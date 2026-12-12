@@ -347,10 +347,12 @@ def fengshui_pan(year: int, direction: str = None, gender: str = '男') -> Dict:
     zhai_base = zhai.replace('宅', '')
     result['游年九星'] = get_fang_wei_ji_xiong(zhai_base)
 
-    # 流年飞星
-    current_year = 2026  # 默认当前年
+    # 流年飞星（按当前年份；如需指定流年，改 here 或由调用方扩展传参）
+    import datetime as _dt
+    current_year = int(_dt.datetime.now().year)
     result['流年飞星'] = get_liu_nian_fei_xing(current_year)
     result['流年方位'] = get_liu_nian_fang_wei(current_year)
+    result['流年年份'] = current_year
 
     # 煞气
     result['煞气'] = get_sha_qi(zhai, current_year)
@@ -384,7 +386,7 @@ def format_output(result: Dict) -> str:
         lines.append(f'  {icon} {fang}（{gua}宫）：{info["九星"]}（{info["吉凶"]}）— {info["含义"]}')
 
     lines.append('')
-    lines.append(f'【流年飞星 2026】')
+    lines.append(f'【流年飞星 {result.get("流年年份", "")}】')
     for palace, info in result.get('流年飞星', {}).items():
         icon = '🟢' if '大吉' in info['吉凶'] else '🔵' if '吉' in info['吉凶'] else '🔴' if '凶' in info['吉凶'] else '⚪'
         lines.append(f'  {icon} {info["方位"]}（{info["卦"]}宫）：{info["名称"]}（{info["吉凶"]}）— {info["含义"]}')

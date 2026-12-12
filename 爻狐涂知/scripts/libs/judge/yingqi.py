@@ -63,18 +63,28 @@ def _liuyao(pan):
                     "窗口": f"填实之月（用神月破，待{branch}月填实）",
                     "依据": [_ev(SRC_LIUYAO_ZHIMONTH)], "置信": "低",
                     "缘故": "用神月破，须待填实，应期判在月级"}
+        if yao.get("冲"):
+            return {"术": "六爻", "可断": True,
+                    "窗口": "逢合之日（用神被日辰冲，合住冲则动）",
+                    "依据": [_ev(SRC_LIUYAO_ZHIRI)], "置信": "低",
+                    "缘故": "用神受日冲，取「冲待合」，只给日级观察点"}
 
     grade = (a.get("旺衰") or {}).get("等级") or ""
     if grade in ("旺", "相"):
         return {"术": "六爻", "可断": True, "窗口": "值日或近期（用神旺相，应期偏近）",
                 "依据": [_ev(SRC_LIUYAO_ZHIRI)], "置信": "中", "缘故": None}
+    if grade in ("平",):
+        return {"术": "六爻", "可断": True,
+                "窗口": "值日或值月（用神旺衰持平，按日辰/月建触发观察）",
+                "依据": [_ev(SRC_LIUYAO_ZHIRI), _ev(SRC_LIUYAO_ZHIMONTH)], "置信": "低",
+                "缘故": "用神旺衰持平，应期只给「值日/值月」量级，难以精确到日"}
     if grade in ("休", "衰"):
         return {"术": "六爻", "可断": True, "窗口": "值月方应（用神休衰，须待月建生扶）",
                 "依据": [_ev(SRC_LIUYAO_ZHIMONTH)], "置信": "低",
                 "缘故": "用神不旺，应期只能给到月，不能精确到日"}
     return {"术": "六爻", "可断": True, "窗口": "按期看用神旺衰与出空，难精确到日",
             "依据": [_ev(SRC_LIUYAO_CHUKONG), _ev(SRC_LIUYAO_ZHIRI)], "置信": "低",
-            "缘故": "缺用神旺衰或旬空字段"}
+            "缘故": "盘面缺用神旺衰字段，只能给观察方向"}
 
 
 def _liuren(pan):
@@ -194,13 +204,84 @@ def _zeri(pan):
 
 _DISPATCH.update({"小六壬": _xiaoliuren, "太乙": _taiyi, "八字": _bazi, "择日": _zeri})
 
-# 明确「本术不断应期」的缘由（不得静默返回空）
-_NOT_APPLICABLE = {
-    "金口诀": "金口诀四位速断来意，应期须合三传另参，本盘不给",
-    "紫微": "紫微只断大限流年，本盘无大限字段，不属日级应期",
-    "七政四余": "七政四余断流年大限，不属日级应期",
-    "风水": "风水断方位与宅运，无时间应期",
-}
+# —— 应期四术补齐（金口诀 / 紫微 / 七政 / 风水）——
+
+SRC_JK = ("六壬神课金口诀古本", 522, "取寅年、月、日、时为应期")
+SRC_ZW = ("紫微斗数全书", 100, "大限十年吉庆无疑")
+SRC_QZ = ("张果星宗", 8, "定行限度法、逐年行限度法")
+SRC_FS = ("天玉经", 81, "阴阳二字看零正，坐向须知病")
+
+# 地支 -> 农历月（金口诀地分定月）
+_ZHI_MONTH = {"寅": 1, "卯": 2, "辰": 3, "巳": 4, "午": 5, "未": 6,
+              "申": 7, "酉": 8, "戌": 9, "亥": 10, "子": 11, "丑": 12}
+
+
+def _jinkoujue(pan):
+    """金口诀应期：地分定月、将神定迟速（《金口诀古本》四位法）。只到月级。"""
+    si = pan.get("四位") or {}
+    if not isinstance(si, dict):
+        return _na("金口诀", "盘面缺四位，无法定应期")
+    di = (si.get("地分") or {}).get("符号") or ""
+    js = si.get("将神") or {}
+    jiang = js.get("名") or js.get("符号") or ""
+    month = _ZHI_MONTH.get(di)
+    if not month:
+        return _na("金口诀", f"地分「{di}」非法，无法定应期之月")
+    return {"术": "金口诀", "可断": True,
+            "窗口": f"约农历{month}月前后（地分{di}当值）",
+            "依据": [_ev(SRC_JK)], "置信": "低",
+            "缘故": f"金口诀以地分定月、将神定迟速（本盘将神{jiang}），只到月级，不给日"}
+
+
+def _ziwei(pan):
+    """紫微应期：大限十年一限、小限一年一宫（《紫微斗数全书》）。"""
+    gong = pan.get("十二宫") or []
+    ranges = [g.get("大限") for g in gong
+              if isinstance(g, dict) and isinstance(g.get("大限"), (list, tuple))
+              and len(g.get("大限")) == 2]
+    if not ranges:
+        return _na("紫微", "盘面缺大限分段，无法定窗口")
+    lo = min(int(r[0]) for r in ranges)
+    hi = max(int(r[1]) for r in ranges)
+    xiao = pan.get("小限") or []
+    tail = "；小限一年一宫" if xiao else ""
+    return {"术": "紫微", "可断": True,
+            "窗口": f"大限分段 {lo}–{hi} 岁（十年一限）{tail}",
+            "依据": [_ev(SRC_ZW)], "置信": "中",
+            "缘故": "紫微断大限流年；未指定查询年时只给限段，落到具体年份需给定流年"}
+
+
+def _qizheng(pan):
+    """七政应期：按行限断年（《张果星宗》定行限度法）。行限度数未实现时只给年级窗口。"""
+    ming = (pan.get("命宫") or {}).get("地支") or ""
+    if not ming:
+        return _na("七政四余", "盘面缺命宫地支，无法定行限起点")
+    return {"术": "七政四余", "可断": True,
+            "窗口": "按行限断年（年级窗口）；本盘行限度数未实现，应期降级",
+            "依据": [_ev(SRC_QZ)], "置信": "低",
+            "缘故": f"七政以行限度数定应期（命宫{ming}）；行限度数字段尚未实现，只给年级窗口，不给具体年份"}
+
+
+def _fengshui(pan):
+    """风水应期：以流年飞星到方之年为应期（《天玉经》坐向零正）。"""
+    fang = pan.get("流年方位") or {}
+    if not isinstance(fang, dict):
+        return _na("风水", "盘面缺流年方位，无法定应期")
+    ji = fang.get("吉方") or []
+    xiong = fang.get("凶方") or []
+    if not ji and not xiong:
+        return _na("风水", "盘面缺流年飞星方位，无法定应期")
+    return {"术": "风水", "可断": True,
+            "窗口": "以流年飞星到方之年为应期（吉方宜用、凶方宜避）",
+            "依据": [_ev(SRC_FS)], "置信": "中",
+            "缘故": "风水断方位与宅运，应期按流年飞星到方之年；不给日级"}
+
+
+_DISPATCH.update({"金口诀": _jinkoujue, "紫微": _ziwei,
+                  "七政四余": _qizheng, "风水": _fengshui})
+
+# 明确「本术不断应期」的缘由（不得静默返回空）；四术补齐后已无永久不适用项
+_NOT_APPLICABLE = {}
 
 
 def compute(shufa, pan):

@@ -644,7 +644,13 @@ def source_sections(text, shufa=""):
             sec["blocks"] = _bazi_reasoning_blocks(lines)
         else:
             sec["blocks"] = _source_blocks(lines, sec["role"])
-    return [s for s in sections if s["blocks"]]
+    sections = [s for s in sections if s["blocks"]]
+    # 兜底：某些术的首段段头是「【XX排盘】/【XX星盘】」，未被识别为 facts，
+    # 会把「盘面事实」整段过滤掉，导致报告缺段拒产；此时令第一个有内容的段承担 facts。
+    if sections and not any(s["role"] == "facts" for s in sections):
+        sections[0]["role"] = "facts"
+        sections[0]["title"] = "盘面事实"
+    return sections
 
 
 def payload_from_text(shufa, text, question="", moment="", title=None):
@@ -744,11 +750,55 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
     }
 
 
-def emit(shufa, text, out_prefix, question="", moment="", title=None):
-    """跑完整产线：payload → 文档模型 → md/html。返回 (md 路径, html 路径)。"""
+# 长名 → 盘图/应期注册表使用的短名（两处注册表用短名，CLI 用长名）
+_SHORT_NAME = {"紫微斗数": "紫微", "太乙神数": "太乙"}
+
+
+def to_short(shufa):
+    """把 CLI 术名归一成注册表短名；未知术原样返回。"""
+    return _SHORT_NAME.get(shufa, shufa)
+
+
+def emit(shufa, text, out_prefix, question="", moment="", title=None, pan=None):
+    """跑完整产线：payload → 文档模型 → md/html。返回 (md 路径, html 路径)。
+
+    W1 接线：
+    - 术名归一（紫微斗数→紫微、太乙神数→太乙），否则盘图/应期注册表查不到；
+    - 盘面：未显式传入时从终端输出的 JSON 段提取（pan_manifest.extract_pan）；
+    - 应期：用 judge.yingqi 的规则化结果覆盖 timing（取不到则保留文本抠取结果）；
+    - 盘图：交给 report.build 的 diagram 参数，报告里才看得到图。
+    """
     from util import report
     payload = payload_from_text(shufa, text, question=question, moment=moment, title=title)
-    doc = report.build(payload)
+    short = to_short(shufa)
+
+    if pan is None:
+        try:
+            from util import pan_manifest
+            pan = pan_manifest.extract_pan(text)
+        except Exception:  # noqa: BLE001
+            pan = None
+
+    if isinstance(pan, dict):
+        try:
+            from judge import yingqi
+            yq = yingqi.compute(short, pan)
+            if yq.get("可断") and yq.get("窗口"):
+                txt = str(yq["窗口"])
+                if yq.get("缘故"):
+                    txt += f"（{yq['缘故']}）"
+                payload["timing"] = {"text": txt, "rule": "judge.yingqi"}
+        except Exception:  # noqa: BLE001
+            pass
+
+    diagram = None
+    if isinstance(pan, dict):
+        try:
+            diagram = report.pan_diagram(short, pan)
+        except Exception:  # noqa: BLE001
+            diagram = None
+
+    doc = report.build(payload, pan=pan, diagram=diagram)
     return report.write(doc, out_prefix)
 
 

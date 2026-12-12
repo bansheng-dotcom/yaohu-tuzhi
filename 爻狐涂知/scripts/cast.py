@@ -938,12 +938,16 @@ def _take_opt(argv, name):
 
 
 def _run_with_report(argv, out):
-    """跑一遍术法，把终端输出直接交给报告产线（不落中间文件）。"""
+    """跑一遍术法，把终端输出直接交给报告产线（不落中间文件）。
+
+    W1：强制带 --json，让报告产线能从输出里提取盘面 JSON（提取盘图与规则应期要它）。
+    """
     from util import report_adapter
 
     cmd = _cmd_of(argv)
     shufa = report_adapter.shufa_of(cmd)
-    md_p, html_p = report_adapter.emit(shufa, _capture(argv), out)
+    cap_argv = list(argv) if "--json" in argv else list(argv) + ["--json"]
+    md_p, html_p = report_adapter.emit(shufa, _capture(cap_argv), out)
     print(f"\n【报告】已生成（{shufa}）：\n  {md_p}\n  {html_p}")
 
 

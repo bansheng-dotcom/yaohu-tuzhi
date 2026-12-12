@@ -204,6 +204,9 @@ def build(payload, pan=None, chain=None, meta=None, diagram=None, include_raw=Tr
         "highlights": _highlights(payload.get("highlights")),
         "terms": _terms(payload.get("terms")),
         "source_sections": payload.get("source_sections") or [],
+        # 新增段（N1–N9）结构化入口：after 指定插在哪一段之后，缺省放末尾
+        "extra_sections": [x for x in (payload.get("extra_sections") or [])
+                           if isinstance(x, dict) and x.get("title") and x.get("body")],
         "raw": raw,
         "disclaimer": _public(payload.get("disclaimer") or DISCLAIMER_DEFAULT) or DISCLAIMER_DEFAULT,
     }
@@ -714,12 +717,28 @@ def to_md(doc):
             L.append(f"{i}. {x}")
         L.append("")
 
+    extra = doc.get("extra_sections") or []
+    used_extra = set()
     for source_sec in source:
-        sec(_source_title(source_sec))
+        _st = _source_title(source_sec)
+        sec(_st)
         L.append(_source_blocks_md(source_sec.get("blocks")))
         if source_sec.get("role") == "facts" and doc.get("diagram"):
             L.extend(["", _MD_PAN_NOTE])
         L.append("")
+        for _i, _ex in enumerate(extra):
+            if _i in used_extra:
+                continue
+            if _ex.get("after") and _ex["after"] in _st:
+                sec(_ex["title"])
+                L.append(str(_ex["body"]).strip())
+                L.append("")
+                used_extra.add(_i)
+    for _i, _ex in enumerate(extra):
+        if _i not in used_extra:
+            sec(_ex["title"])
+            L.append(str(_ex["body"]).strip())
+            L.append("")
 
     mt = doc.get("matrix")
     if mt:
@@ -1298,13 +1317,27 @@ def to_html(doc):
         lis = "".join(f"<li>{_e(x)}</li>" for x in doc["highlights"])
         parts.append(f"<h2>三句话看懂</h2><div class=\"hl\"><ol class=\"buy-ok\">{lis}</ol></div>")
 
+    _extra = doc.get("extra_sections") or []
+    _used_extra = set()
     for source_sec in source:
-        parts.append(f'<h2>{_e(_source_title(source_sec))}</h2>')
+        _st = _source_title(source_sec)
+        parts.append(f'<h2>{_e(_st)}</h2>')
         parts.append(_source_blocks_html(source_sec.get("blocks")))
         if source_sec.get("role") == "facts" and doc.get("diagram"):
             dg = doc["diagram"]
             parts.append(f'<style>{dg.get("css", "")}</style>'
                          f'<div class="pan-diagram">{dg.get("html", "")}</div>')
+        for _i, _ex in enumerate(_extra):
+            if _i in _used_extra:
+                continue
+            if _ex.get("after") and _ex["after"] in _st:
+                parts.append(f'<h2>{_e(_ex["title"])}</h2>'
+                             f'<div class="extra-sec">{_e(_ex["body"]).replace("\n", "<br>")}</div>')
+                _used_extra.add(_i)
+    for _i, _ex in enumerate(_extra):
+        if _i not in _used_extra:
+            parts.append(f'<h2>{_e(_ex["title"])}</h2>'
+                         f'<div class="extra-sec">{_e(_ex["body"]).replace("\n", "<br>")}</div>')
 
     mt = doc.get("matrix")
     if mt:
