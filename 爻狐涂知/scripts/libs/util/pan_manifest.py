@@ -3029,6 +3029,9 @@ def write(shufa, text, out_path, question="", moment="", title=None):
             raise ValueError("输出里既没有盘面 JSON，也没有可抽的「键：值」盘面行")
         doc = build(shufa, None, question=question, moment=moment, title=title,
                     rows=rows, prose=True)
+    from util import workplace
+
+    out_path = workplace.output_path(out_path, "manifest")
     folder = os.path.dirname(os.path.abspath(out_path))
     if folder and not os.path.isdir(folder):
         os.makedirs(folder, exist_ok=True)

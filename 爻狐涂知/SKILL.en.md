@@ -47,6 +47,26 @@ python scripts/cast.py events 2001 9 22 4 1 --lon 119 --future 2   # event-level
 All time-based methods accept `--time "YYYY-MM-DD HH:MM"`; `--json` returns the
 machine-readable chart-fact layer (schema `*-panfact-v1`).
 
+### Runtime artifact paths (local and cloud)
+
+- Runtime-generated artifacts must go to the current workspace's Workplace, never
+  to the skill installation directory. In Trae Cloud, set `YAOHU_WORKPLACE` to the
+  exact writable Workplace directory (not its parent).
+- Without that override, the skill locates an existing `workplace` / `Workplace`;
+  when launched outside the skill with no existing directory, it uses
+  `<current-working-directory>/workplace`. No machine-specific absolute path is required.
+- Layout: drafts in `workplace/drafts/`; reports and standalone chart HTML in
+  `workplace/report/`; chart manifests in `workplace/manifest/`; new cases, errors,
+  feedback, traces and outcomes in `workplace/cases/`; benchmark artifacts in
+  `workplace/bench/`; rebuilt knowledge-graph data in `workplace/data/`.
+- Relative `--out` values resolve under `workplace/report/`; relative `--manifest`
+  values under `workplace/manifest/`; automatic `--html` filenames under
+  `workplace/report/`. Explicit absolute output paths are respected.
+  `YAOHU_OUT_DIR` overrides only the report directory.
+- `--report-from` is an input path and is not redirected. Pass the actual draft path
+  in Workplace. Bundled examples, gold cases, corpus files and frozen samples are
+  read-only resources, not runtime output directories.
+
 ## 4. Output contract (mandatory, never trim)
 
 1. **Chart facts** — verbatim script output (Det / Sto / Und labels).

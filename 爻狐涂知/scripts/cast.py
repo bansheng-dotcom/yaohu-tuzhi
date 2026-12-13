@@ -45,6 +45,9 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
   --report-from <文件>  不重跑术法, 读一份按 docs 写好的厚解读底稿(Markdown)出报告(需与 --out 同用, 首参写术法名)
   --manifest <文件.md>  跑一遍术法, 从盘面 JSON 生成「盘面骨架」(盘图 + 八列总表 + 附录五件)
   注: 报告只从厚解读底稿生成; 术法终端输出仅供人工阅读, 不再直出报告。
+  产物路径: 相对 --out 写入当前工作区 workplace/report/, 相对 --manifest 写入
+            workplace/manifest/, --html 自动文件名写入 workplace/report/。
+            云端用 YAOHU_WORKPLACE 指定可写 Workplace; 技能本体不写运行产物。
 """
 import os
 import sys
@@ -967,7 +970,7 @@ if __name__ == "__main__":
     if "--manifest" in _argv:
         _rest, _md = _take_opt(_argv, "--manifest")
         if not _md:
-            print("用法：cast.py <术法> --manifest <骨架.md>（如 d:/work/六爻_骨架.md）")
+            print("用法：cast.py <术法> --manifest <骨架.md>（相对路径写入 workplace/manifest/）")
             raise SystemExit(2)
         _run_with_manifest(_rest, _md)
         raise SystemExit(0)

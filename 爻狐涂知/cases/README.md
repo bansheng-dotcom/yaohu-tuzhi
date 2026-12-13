@@ -2,7 +2,22 @@
 
 参照 调候参考 的「预注册预测 + 后验验证」思路：**断卦不是一次性空推，而是先写可证伪的预测，事后对照实际结果，用案例库校准。**
 
-## 目录结构
+## 静态资源与动态产物
+
+技能内 `cases/` 的 `_gold/`、古籍案例、模板和已有历史记录只读使用；`new`、`record`、trace、feedback、错因与后验的新增内容全部写当前工作区 Workplace，不再写技能本体。
+
+```
+workplace/cases/
+├── <术法子目录>/          # manage.py new 新建的 .md 案例
+├── cases.jsonl            # scripts/cases/manage.py 的 case-v1 记录
+├── errors.jsonl           # 错因库
+├── outcomes.jsonl         # 预注册与后验闭环
+├── traces/trace.jsonl     # 断卦决策追踪
+├── feedback/feedback.jsonl# 结构化反馈
+└── _feedback.jsonl        # manage.py record 的旧格式反馈
+```
+
+技能内静态目录结构：
 
 ```
 cases/
@@ -20,9 +35,10 @@ cases/
 ├── xiangshu/         # 相术案例
 ├── tianwenzhan/      # 天文占案例
 ├── other/            # 测字/解梦/灵棋/易林等
-├── traces/trace.jsonl      # 断卦决策追踪（记录规则命中/出处/结论/置信度）
-├── feedback/feedback.jsonl # 结构化反馈（五类问题，用于校准规则）
-├── manage.py         # 案例库管理
+├── errors.jsonl            # 历史错因（仅作只读回退，新增写 Workplace）
+├── _feedback.jsonl         # 历史反馈（仅作只读统计来源）
+├── outcomes.sim.jsonl      # 冻结模拟数据（仅用于回归）
+├── manage.py / outcome.py / errorlib.py
 └── 预注册模板.md      # 案例模板
 ```
 
@@ -32,24 +48,24 @@ cases/
 2. **预注册预测**：断卦前，先按 `预注册模板.md` 写下**可证伪的断言**（谁、什么事、什么结果、什么应期），写死，事后不可改。
 3. **断卦**：按 SKILL.md 十节的三层分离 + 三级标注出断语（先看 `_gold/` 对应术的样例）。
 4. **后验**：到应期后，回填实际结果，判定每条预测「命中 / 未命中 / 部分命中 / 未知」。
-5. **入档**：每个案例存一个 `.md` 文件，命名 `YYYYMMDD_所问之事.md`，放在对应术的子目录下。
+5. **入档**：每个案例存一个 `.md` 文件，命名 `YYYYMMDD_所问之事.md`，放在 `workplace/cases/` 下对应术法子目录。
 
 ## manage.py 用法
 
 ```bash
-python cases/manage.py new "跳槽成不成" 梅花易数   # 在 cases/meihua/ 下建案例文件（自动记 trace）
+python cases/manage.py new "跳槽成不成" 梅花易数   # 在 workplace/cases/meihua/ 下建案例文件（自动记 trace）
 python cases/manage.py stats                      # 遍历所有子目录，统计案例数与后验命中率
 python cases/manage.py ls                          # 列出各术案例数
 python cases/manage.py gold 梅花易数               # 打印该术 gold 样例
 ```
 
-- `new` 会把术名自动映射到子目录（`梅花易数→meihua`、`八字/紫微→mingli` 等），并自动记一条 trace。
-- `stats` 会统计各子目录的「已裁决/待验证」与真实命中率（命中/未命中/部分命中/未知 四态）。
+- `new` 会把术名自动映射到 Workplace 下的子目录（`梅花易数→meihua`、`八字/紫微→mingli` 等），并自动记一条 trace。
+- `stats` 会同时读取技能内静态案例与 Workplace 新案例，统计各子目录的「已裁决/待验证」与真实命中率（命中/未命中/部分命中/未知 四态）。
 
 ## 决策追踪（trace）与结构化反馈（feedback）
 
-- `../scripts/libs/trace.py`：断卦**决策追踪**。`record` 记每次断卦的规则命中（R-XX-NN）、引文出处、结论、置信度到 `traces/trace.jsonl`；`feedback` 回填后验；`analyze` 统计复盘。
-- `../scripts/libs/feedback.py`：**结构化反馈契约 feedback-v1**。`record` 采集问题（error/gap/conflict/friction/clarity 五类）到 `feedback/feedback.jsonl`；隐私边界：不采集出生数据、卦题、命盘、对话原文。
+- `../scripts/libs/util/trace.py`：断卦**决策追踪**。`record` 记每次断卦的规则命中（R-XX-NN）、引文出处、结论、置信度到 `workplace/cases/traces/trace.jsonl`；`feedback` 回填后验；`analyze` 统计复盘。
+- `../scripts/libs/util/feedback.py`：**结构化反馈契约 feedback-v1**。`record` 采集问题（error/gap/conflict/friction/clarity 五类）到 `workplace/cases/feedback/feedback.jsonl`；隐私边界：不采集出生数据、卦题、命盘、对话原文。
 - 三者分工：案例库（`*.md`）记「预注册预测 + 后验」；trace 记「过程」；feedback 记「问题」。
 
 ## 后验闭环 `outcome.py`（把「断得准」变成可测）
@@ -77,7 +93,7 @@ python cases/outcome.py --stats          # 按术法/置信度统计 + 校准曲
 
 **模拟数据**：`cases/outcomes.sim.jsonl` 是本仓库自带的 30 条**模拟**记录（每条带 `"sim": true`），
 只用于验证闭环能跑通（登记 → 回填 → 裁决 → 统计 → 曲线）。统计输出会强制告警
-「含 N 条模拟数据，不得当作真实成绩对外引用」。真实记录写 `cases/outcomes.jsonl`，两者互不混用。
+「含 N 条模拟数据，不得当作真实成绩对外引用」。真实记录写 `workplace/cases/outcomes.jsonl`，两者互不混用。
 
 ## 与排盘回归的区别
 

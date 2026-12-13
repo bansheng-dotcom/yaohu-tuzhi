@@ -16,7 +16,7 @@
   --cot                    要求先写推理再给答案（prompt 加 CoT 指令）
   --astro                  注入 cast.py 预排的八字盘面事实（JSON），抑制排盘幻觉
   --shuffle  <seed>       打乱选项顺序（防位置偏置），评分时还原
-产物（三件套，写 bench/logs/<时间戳>/）:
+产物（三件套，写当前工作区 workplace/bench/logs/<时间戳>/）:
   results.json  逐题结果    summary.md  分品类命中率    responses.jsonl  原始回答
 """
 import json
@@ -27,8 +27,14 @@ import subprocess
 import sys
 import datetime as dt
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_LIB = os.path.join(ROOT, "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_dir  # noqa: E402
+
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mingli_bench_data.json")
-LOGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+LOGS = output_dir("bench", "logs")
 LETTERS = "ABCD"
 
 for _s in (sys.stdout, sys.stderr):

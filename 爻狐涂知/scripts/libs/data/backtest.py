@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """投资占后验闭环：登记预测 + 到期自动拉行情回填四态裁决。
 
-登记：占验带 --register 时，把方向预测写入 cases/outcomes.jsonl（哈希锁，防事后改）。
+登记：占验带 --register 时，把方向预测写入当前工作区 `workplace/cases/outcomes.jsonl`（哈希锁，防事后改）。
 回填：cast.py touzi-check 扫描到期的投资预测，拉真实行情计算窗口期涨跌，自动判定。
 
 结构化字段（code/market/direction/days）存在 timing dict 里，回填时恢复；

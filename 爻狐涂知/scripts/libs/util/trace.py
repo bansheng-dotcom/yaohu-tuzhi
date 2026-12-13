@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """断卦决策追踪（trace）—— 记录每次断卦的规则命中、引文出处、结论与置信度，供事后复盘校准。
 
-数据写入 `cases/traces/trace.jsonl`（JSONL，一条一记录，可追加、可批量分析）。
+数据写入当前工作区 `workplace/cases/traces/trace.jsonl`（JSONL，一条一记录，可追加、可批量分析）。
 与 `cases/` 案例库（预注册+后验）、`feedback.py`（问题采集）互补：trace 记「过程」，案例记「预注册+后验」，feedback 记「问题」。
 
 用法（CLI）：
@@ -17,12 +17,17 @@
   trace.analyze([path])
 """
 import os
+import sys
 import json
 import datetime
 from collections import Counter
 
-# 数据目录：<skill>/cases/traces/
-DEFAULT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cases", "traces")
+_LIB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_dir  # noqa: E402
+
+DEFAULT_DIR = output_dir("cases", "traces")
 
 _CONFIDENCE = ("高", "中", "低")
 _LEVELS = ("S", "A", "B", "C", "D", "E")

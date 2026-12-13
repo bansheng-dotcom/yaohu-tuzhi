@@ -2,7 +2,7 @@
 """案例库管理：新建案例（分术法子目录）、统计后验命中率、查看 gold 样例、列出各术案例数。
 
 用法:
-  python cases/manage.py new "跳槽成不成" 梅花易数   # 在 cases/meihua/ 下建案例文件（自动记 trace）
+  python cases/manage.py new "跳槽成不成" 梅花易数   # 在 workplace/cases/meihua/ 下建案例文件（自动记 trace）
   python cases/manage.py stats                      # 遍历所有子目录，统计案例数与后验命中率
   python cases/manage.py ls                          # 列出各术案例数
   python cases/manage.py gold 梅花易数               # 打印该术 gold 样例
@@ -12,6 +12,12 @@ import sys
 import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_LIB = os.path.join(os.path.dirname(HERE), "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_dir  # noqa: E402
+
+WORKPLACE_CASES = output_dir("cases")
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -85,7 +91,7 @@ def new(title, method):
     sub = resolve_dir(method)
     date = datetime.date.today().strftime("%Y%m%d")
     fname = f"{date}_{title}.md"
-    d = os.path.join(HERE, sub)
+    d = os.path.join(WORKPLACE_CASES, sub)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, fname)
     if os.path.exists(path):
@@ -97,11 +103,10 @@ def new(title, method):
         body = body.replace(k, v)
     with open(path, "w", encoding="utf-8") as f:
         f.write(body)
-    print(f"已创建案例: {sub}/{fname}")
+    print(f"已创建案例: {path}")
     # 自动记一条 trace（决策追踪，断卦后补 rules/sources/conclusion）
     try:
-        sys.path.insert(0, os.path.join(HERE, "..", "scripts", "libs"))
-        import trace
+        from util import trace
         trace.record(name=title, method=method, question=title, confidence="中",
                      notes=f"案例已建，待断卦后回填 rules/conclusion")
         print("  已记 trace（待断卦后回填结论）")
@@ -110,14 +115,15 @@ def new(title, method):
 
 
 def iter_case_files():
-    """遍历所有案例 .md（排除 README/模板/复盘总结/gold）。"""
-    for d in ALL_DIRS:
-        p = os.path.join(HERE, d)
-        if not os.path.isdir(p):
-            continue
-        for f in sorted(os.listdir(p)):
-            if f.endswith(".md") and not f.startswith(("README", "预注册", "_")):
-                yield d, os.path.join(p, f)
+    """遍历静态案例与 Workplace 新案例 .md（排除 README/模板/复盘总结/gold）。"""
+    for base in dict.fromkeys((HERE, WORKPLACE_CASES)):
+        for d in ALL_DIRS:
+            p = os.path.join(base, d)
+            if not os.path.isdir(p):
+                continue
+            for f in sorted(os.listdir(p)):
+                if f.endswith(".md") and not f.startswith(("README", "预注册", "_")):
+                    yield d, os.path.join(p, f)
 
 
 def parse_verdict(txt):
@@ -208,9 +214,10 @@ def gold(method):
 
 
 def record(title, method, actual, verdict):
-    """占验反馈：记录一条「问事/实际/判定」，写入 cases/_feedback.jsonl 供统计（借鉴 评估参考 占验反馈系统）。"""
+    """占验反馈：写入 Workplace，供统计（借鉴 评估参考 占验反馈系统）。"""
     import json as _json
-    fb = os.path.join(HERE, "_feedback.jsonl")
+    fb = os.path.join(output_dir("cases"), "_feedback.jsonl")
+    os.makedirs(os.path.dirname(fb), exist_ok=True)
     rec = {"time": datetime.datetime.now().isoformat(), "title": title, "method": method,
            "actual": actual, "verdict": verdict}
     with open(fb, "a", encoding="utf-8") as f:

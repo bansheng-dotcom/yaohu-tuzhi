@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""错因库（errors.jsonl）：每次翻车 24h 内入库，月度出 Top3。
+"""错因库（当前工作区 workplace/cases/errors.jsonl）：每次翻车 24h 内入库，月度出 Top3。
 
 五类错因（与「工程化差距与问题清单」口径一致）：
   盘错 / 取象错 / 规则错 / 表述错 / 信息不足
@@ -32,7 +32,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PATH = os.path.join(HERE, "errors.jsonl")
+_LIB = os.path.join(ROOT, "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_path  # noqa: E402
+
+PATH = output_path("errors.jsonl", "cases")
+LEGACY_PATH = os.path.join(HERE, "errors.jsonl")
 
 CATEGORIES = ("盘错", "取象错", "规则错", "表述错", "信息不足")
 STATUS = ("open", "fixed", "wontfix")
@@ -41,11 +47,14 @@ REQUIRED = ("id", "date", "category", "method", "case", "summary", "evidence",
 
 
 def load(path=PATH):
-    """读全部错因记录。文件不存在返回 []。"""
-    if not os.path.exists(path):
+    """读全部错因记录。文件不存在返回 []；未迁移的旧库只读回退。"""
+    source = path
+    if path == PATH and not os.path.exists(source) and os.path.exists(LEGACY_PATH):
+        source = LEGACY_PATH
+    if not os.path.exists(source):
         return []
     rows = []
-    with open(path, encoding="utf-8") as f:
+    with open(source, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -87,6 +96,7 @@ def add(rec, path=PATH):
     iss = validate(row)
     if iss:
         raise ValueError("；".join(iss))
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
     return row

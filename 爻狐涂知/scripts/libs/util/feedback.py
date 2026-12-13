@@ -11,18 +11,24 @@
 隐私边界：summary / expected / observed 不得包含
 出生数据、姓名、地点、卦题原文、命盘、对话原文；只保留技术摘要与版本号。
 
-数据写入 `cases/feedback/feedback.jsonl`。
+数据写入当前工作区 `workplace/cases/feedback/feedback.jsonl`。
 
 用法（CLI）：
   python libs/feedback.py record --type gap --severity medium --summary "奇门缺 XX 规则" --tool rules.qimen_geju
   python libs/feedback.py analyze [feedback.jsonl ...]
 """
 import os
+import sys
 import json
 import datetime
 from collections import Counter
 
-DEFAULT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "cases", "feedback")
+_LIB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_dir  # noqa: E402
+
+DEFAULT_DIR = output_dir("cases", "feedback")
 SKILL = "爻狐涂知"
 SKILL_VERSION = "1.0"
 SCHEMA_VERSION = "feedback-v1"

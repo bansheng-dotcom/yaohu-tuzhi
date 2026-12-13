@@ -10,7 +10,8 @@
   majority  ：每题都选出现最多的答案字母（测答案分布偏置）
   random    ：以 seed 固定抽样 N 次，给均值与 95% 区间（测运气下限）
 
-输出 `bench/baseline.json`，作为以后跑真实模型时的对照锚。
+输出当前工作区 `workplace/bench/baseline.json`，作为以后跑真实模型时的对照锚。
+技能内已有 `bench/baseline.json` 是历史快照，不在运行时改写。
 **不代表本技能能力**——它测的是「闭着眼睛能拿多少分」。
 
 用法：
@@ -24,8 +25,13 @@ import sys
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_LIB = os.path.join(ROOT, "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_path  # noqa: E402
+
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mingli_bench_data.json")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "baseline.json")
+OUT = output_path("baseline.json", "bench")
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -92,6 +98,7 @@ def main():
         seed = int(sys.argv[sys.argv.index("--seed") + 1])
     r = compute(load(), trials=trials, seed=seed)
     print(format_report(r))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(r, f, ensure_ascii=False, indent=2)
         f.write("\n")

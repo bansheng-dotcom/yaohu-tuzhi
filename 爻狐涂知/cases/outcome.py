@@ -30,7 +30,12 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = os.path.join(HERE, "outcomes.jsonl")
+_LIB = os.path.join(os.path.dirname(HERE), "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_path  # noqa: E402
+
+PATH = output_path("outcomes.jsonl", "cases")
 
 VERDICTS = ("命中", "部分命中", "未命中", "未知")
 CONF = ("高", "中", "低")
@@ -61,6 +66,7 @@ def load(path=PATH):
 
 
 def _dump(rows, path=PATH):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
@@ -239,10 +245,6 @@ def main(argv):
             _s.reconfigure(encoding="utf-8")
         except Exception:
             pass
-    _lib = os.path.join(os.path.dirname(HERE), "scripts", "libs")
-    if _lib not in sys.path:
-        sys.path.insert(0, _lib)
-
     def arg(name, default=None):
         return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
 

@@ -16,7 +16,12 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
    不提供典籍原文引用与逐句白话；原文、白话、断事、应期、趋避必须按 docs 补齐后才算交付。
 3. **原文不得编造**：能 `grep` 到的一律写「书名:行号」；检不到就明标「典籍未收录，据通行断法」，不补引、不杜撰。
 4. **命理三术**第 8 段「时间节奏」必须含前事反推（事实用 `--qianshi` 取），缺前事即不合格。
-5. **交付路径**：按 docs 写好的文案 → `cast.py <术> --report-from 文案.md --out <前缀>` 出报告；不另设格式层、不另立骨架。
+5. **交付路径（本地与云端一致）**：按 docs 写好的文案 → `cast.py <术> --report-from <底稿路径> --out <前缀>` 出报告；不另设格式层、不另立骨架。
+   - **技能自行决定的运行产物一律写入当前工作区的 Workplace，不得写入技能安装目录**；云端必须把 `YAOHU_WORKPLACE` 指向当前工作区可写的 Workplace 精确目录（不是其父目录）。
+   - 未设置该变量时自动定位已有 `workplace` / `Workplace`；在非技能目录启动且无既有目录时，使用 `当前目录/workplace`。本地与云端都不依赖 `d:/卜算01` 等机器路径。
+   - 默认布局：厚解读底稿 `workplace/drafts/`；报告与单独 HTML 盘图 `workplace/report/`；盘面骨架 `workplace/manifest/`；新案例、错因、反馈、trace、后验 `workplace/cases/`；评测 `workplace/bench/`；知识图谱重建产物 `workplace/data/`。
+   - 相对 `--out` 落入 `workplace/report/`，相对 `--manifest` 落入 `workplace/manifest/`，`--html` 的自动文件名落入 `workplace/report/`；显式绝对输出路径尊重调用方。`YAOHU_OUT_DIR` 只覆盖报告目录。
+   - `--report-from` 是**输入**，不重定向；应传 Workplace 中底稿的实际路径。技能内 `examples/`、`cases/_gold/`、典籍与既有样例只读，不作为新产物目录。
 6. **文案即对外交付物**：写文案时就按「展示层 / 校验层分离」降噪——不写脚本名、`Det/Sto/Und`、规则编号、
    `[原文]`/`[规则推演]` 等层标签、`claim/evidence/confidence/limitation` 字段名，出处只留书名；
    带行号的考据标注只进 trace / 案例 / 质检记录。
@@ -262,7 +267,7 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
   - 所有时间起盘方法可加 `--time "YYYY-MM-DD HH:MM"` 指定占时（缺省用当前系统时间）。
   - 八字/紫微/七政四余可加 `--lon 经度`（真太阳时校正，东经 120° 为基准）与 `--dst`（1986-91 中国夏令时回拨 1 小时）；出生时刻临近节气会提示「月柱可能跨节」建议双盘对照。
   - 八字可加 `--zishi same|next`：出生在晚子时（23:00-24:00）时选「子时换日」口径（`same`=00:00 换日主流默认，`next`=晚子时换日推进次日），无论哪种都会打印流派分歧提示。
-  - `--html` 生成自包含 HTML 可视化（水墨风，可截图分享）：八字命盘、紫微命盘、六爻卦图、梅花三卦图、奇门九宫格、大六壬四课三传图、太乙神数盘图、`bazi-liunian` 流年趋势曲线。可视化是「叠加」不是「替代」——文字断语（考据层＋白话两层）永远是主体，图只辅助「看得懂盘面」。
+  - `--html` 生成自包含 HTML 可视化（水墨风，可截图分享），自动文件名写入 `workplace/report/`：八字命盘、紫微命盘、六爻卦图、梅花三卦图、奇门九宫格、大六壬四课三传图、太乙神数盘图、`bazi-liunian` 流年趋势曲线。可视化是「叠加」不是「替代」——文字断语（考据层＋白话两层）永远是主体，图只辅助「看得懂盘面」。
   - `--ref`（仅大六壬）：排盘后加一道**独立九宗门实现交叉校验**（`libs/regress/liuren_regress.py::cross_check_ref`，含涉害深浅独立重算），对比引擎与独立实现的宗门/三传，不一致即标「宗门/三传存疑」，提示按《六壬大全》原文复核——涉害/比用/返吟/八专边界易误判，命中存疑课时断卦须降级。
   - `--json`（仅八字）：结构化双轨输出——散文之外，另给一份**盘面事实层 JSON**（`schema=bazi-panfact-v1`，`libs/pan/bazi_json.py`），四柱/十神/藏干/纳音/地势/空亡/大运/旺衰/格局/喜忌全字段机读可校验，与散文并存（借鉴 参考实现 content/structuredContent）。
   - `--range "HH:MM-HH:MM"`（仅八字）：出生时间只记得范围时**逐分钟枚举候选**（`libs/pan/bazi_json.enumerate_range`），标出稳定柱/变化柱与结论稳定性——时柱随候选变化则涉及时柱/子女/晚年结论降级（借鉴 参考实现）。
@@ -347,8 +352,8 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
 | `--report-from <文件>` | 读一份按 `docs/<术>.md`「输出格式」写好的厚解读底稿（Markdown），直接出报告（需配 `--out`，首参写术法名） |
 
 ```bash
-python scripts/cast.py touzi 018734 --market etf --multi --with-data --out <前缀>   # 投资占验专用装配
-python scripts/cast.py liuyao --report-from 底稿.md --out <前缀>                    # 只读底稿出报告
+python scripts/cast.py touzi 018734 --market etf --multi --with-data --out touzi_018734   # → workplace/report/touzi_018734.{md,html}
+python scripts/cast.py liuyao --report-from "<Workplace>/drafts/六爻底稿.md" --out 六爻报告  # → workplace/report/六爻报告.{md,html}
 ```
 
 报告只从厚解读底稿生成；术法终端输出仅供人工阅读，不再直出报告。

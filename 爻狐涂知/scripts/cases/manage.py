@@ -9,7 +9,8 @@
   - trace.py    记「过程」（规则命中/引文出处），案例记「预注册+后验」，feedback.py 记「问题」。
   - mingli_eval.py 是对案例库 benchmark 表的批量评测；本件是**单案 CLI**，两者互补。
 
-数据：cases/cases.jsonl（JSONL，一条一案例，可追加）。
+数据：当前工作区 `workplace/cases/cases.jsonl`（JSONL，一条一案例，可追加）。
+已有技能内 `scripts/cases/cases.jsonl` 仅作历史只读回退；首次保存会写入 Workplace。
 schema（case-v1）：
   {id, 问事, 术法, 预测, 预测依据, created, status, 结果, 命中, 应期, 后验, resolved}
 
@@ -25,7 +26,13 @@ import json
 import datetime
 
 DEFAULT_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_PATH = os.path.join(DEFAULT_DIR, "cases.jsonl")
+_LIB = os.path.join(os.path.dirname(DEFAULT_DIR), "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_path  # noqa: E402
+
+DEFAULT_PATH = output_path("cases.jsonl", "cases")
+LEGACY_PATH = os.path.join(DEFAULT_DIR, "cases.jsonl")
 
 _STATUS = ("预注册", "已后验", "无法后验")
 
@@ -43,10 +50,13 @@ def _next_id(rows):
 
 def _load(path=None):
     p = path or DEFAULT_PATH
-    if not os.path.isfile(p):
+    source = p
+    if p == DEFAULT_PATH and not os.path.isfile(source) and os.path.isfile(LEGACY_PATH):
+        source = LEGACY_PATH
+    if not os.path.isfile(source):
         return [], p
     out = []
-    with open(p, encoding="utf-8") as f:
+    with open(source, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -58,6 +68,7 @@ def _load(path=None):
 
 
 def _save(rows, path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")

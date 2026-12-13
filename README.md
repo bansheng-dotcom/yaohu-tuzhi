@@ -64,7 +64,7 @@ python 爻狐涂知/scripts/cast.py bazi 2004 2 23 3 40 0 0
 python 爻狐涂知/scripts/cast.py zhiwei 2004 2 23 3 0
 python 爻狐涂知/scripts/cast.py qizheng --time "2004-02-23 03:40"
 
-# 六爻可视化卦图
+# 六爻可视化卦图（写入当前工作区 workplace/report/）
 python 爻狐涂知/scripts/cast.py liuyao --html
 
 # 典籍检索（段落 ID 全文检索 + 原样复核，纯离线）
@@ -78,6 +78,12 @@ python 爻狐涂知/scripts/libs/util/case_search.py "求财" 六爻 3
 # 回归测试
 python 爻狐涂知/tests/regression_test.py
 ```
+
+## 运行产物（本地 / Trae 云端）
+
+所有由技能自行决定位置的新产出统一写入当前工作区的 Workplace，不写入 `爻狐涂知/` 技能本体：底稿在 `workplace/drafts/`，报告与单独盘图在 `workplace/report/`，盘面骨架在 `workplace/manifest/`，新案例与反馈、追踪、后验记录在 `workplace/cases/`，评测产物在 `workplace/bench/`，知识图谱重建产物在 `workplace/data/`。
+
+Trae 云端将环境变量 `YAOHU_WORKPLACE` 指向当前工作区可写的 Workplace 精确目录即可；无需保留任何本机盘符。相对输出路径按上述类别归档，显式绝对输出路径仍按调用方指定位置写出。技能自带样例、金标案例和静态语料仍留在原资源目录，只读使用。
 
 ## 语料库（国学czhengli/）
 

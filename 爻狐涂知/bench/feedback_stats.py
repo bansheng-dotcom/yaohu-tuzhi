@@ -2,8 +2,9 @@
 """反馈统计（P1-5）：只统计、只告警，不改任何规则/类象库。
 
 数据源：
-  cases/feedback/feedback.jsonl   现场反馈（类型见 cases/README.md）
-  cases/_feedback.jsonl           早期反馈样本
+  workplace/cases/feedback/feedback.jsonl   现场反馈（类型见 cases/README.md）
+  workplace/cases/_feedback.jsonl           早期反馈样本
+  技能内 cases/ 下的同名文件仅作历史只读数据源
 
 输出（按月）：
   1. 反馈类型分布；
@@ -22,7 +23,15 @@ import sys
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = [os.path.join(ROOT, "cases", "feedback", "feedback.jsonl"),
+_LIB = os.path.join(ROOT, "scripts", "libs")
+if _LIB not in sys.path:
+    sys.path.insert(0, _LIB)
+from util.workplace import output_dir  # noqa: E402
+
+_CASES = output_dir("cases")
+SOURCES = [os.path.join(_CASES, "feedback", "feedback.jsonl"),
+           os.path.join(_CASES, "_feedback.jsonl"),
+           os.path.join(ROOT, "cases", "feedback", "feedback.jsonl"),
            os.path.join(ROOT, "cases", "_feedback.jsonl")]
 
 for _s in (sys.stdout, sys.stderr):

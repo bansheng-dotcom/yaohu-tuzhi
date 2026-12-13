@@ -19,11 +19,26 @@ python scripts/cast.py events 2001 9 22 4 1 --future 2       # 命理三术·事
 
 输出结构：盘面事实 → 各术专题分析 → 分段推理 → 一眼摘要；stderr 的 `[gate]` 只标审校状态，不进文案与报告。
 
+## 运行产物位置（本地 / Trae 云端）
+
+技能不会把运行产物默认写进技能安装目录。所有新生成的底稿、报告、盘图、盘面骨架、案例与后验记录统一放当前工作区的 Workplace：
+
+| 产物 | 默认位置 |
+|---|---|
+| 厚解读底稿 | `workplace/drafts/` |
+| Markdown / HTML 报告、单独 HTML 盘图 | `workplace/report/` |
+| 盘面骨架 | `workplace/manifest/` |
+| 新案例、错因、反馈、trace、后验 | `workplace/cases/` |
+| 评测结果与日志 | `workplace/bench/` |
+| 知识图谱重建产物 | `workplace/data/` |
+
+云端运行时把 `YAOHU_WORKPLACE` 设为当前工作区可写的 Workplace 精确目录；本地未设置时会自动定位已有 `workplace` / `Workplace`。相对 `--out` 和 `--manifest` 分别落入上述 `report/`、`manifest/` 子目录，显式绝对输出路径仍尊重调用方。`YAOHU_OUT_DIR` 仅覆盖报告目录。`--report-from` 是输入路径，不会被重定向。
+
 ## 产出双格式报告
 
 ```bash
 python scripts/libs/util/report.py --payload draft.json --method 梅花 --chain --embed-pan --out report
-# → report.md + report.html（自包含，盘图内联，可离线打开/截图/打印）
+# → workplace/report/report.md + workplace/report/report.html（自包含，盘图内联，可离线打开/截图/打印）
 ```
 
 同一份 `duan-v1` 断语同时渲染 Markdown 与 HTML，内容同源；渲染前自动降噪（去规则编号、脚本名、
@@ -53,8 +68,8 @@ Markdown + 自包含 HTML）。术法只负责产出自己的文案，产线只�
 | `--report-from <文件>` | 读一份按 docs 写好的厚解读底稿（Markdown），直接出报告（需配 `--out`，首参写术法名） |
 
 ```bash
-python scripts/cast.py liuyao --report-from 底稿.md --out <前缀>            # 只读底稿出报告
-python scripts/cast.py touzi 018734 --market etf --multi --with-data --out <前缀>  # 投资占验专用装配
+python scripts/cast.py liuyao --report-from "<Workplace>/drafts/底稿.md" --out liuyao_report  # → workplace/report/liuyao_report.{md,html}
+python scripts/cast.py touzi 018734 --market etf --multi --with-data --out touzi_018734      # → workplace/report/touzi_018734.{md,html}
 ```
 
 报告只从厚解读底稿生成；术法终端输出仅供人工阅读，不再直出报告。

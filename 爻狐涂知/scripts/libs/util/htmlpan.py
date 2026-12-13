@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """排盘结果 -> 自包含 HTML 可视化（水墨·古籍风，无外部依赖）"""
 import datetime
+import os
 import shensha
 import xingchong
 from judge.qimen_angan import angan_from_sj
@@ -174,6 +175,9 @@ def _xingchong_html(result):
 
 
 def save(path, title, body):
+    from util import workplace
+
+    path = workplace.output_path(path, "report")
     html = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{_esc(title)}</title><style>{_CSS}</style></head>
@@ -182,6 +186,7 @@ def save(path, title, body):
 {body}
 <div class="sub">本盘由 scripts/cast.py 确定性排盘生成，仅供传统文化研习与娱乐参考。</div>
 </div></body></html>"""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"[已生成] {path}")

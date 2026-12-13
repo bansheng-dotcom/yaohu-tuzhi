@@ -17,7 +17,7 @@
 
   from util import report
   doc = report.build(payload, pan=pan, chain=chain, meta={"问事": "..."})
-  report.write(doc, "report")        # -> report.md / report.html
+  report.write(doc, "report")        # -> workplace/report/report.md / report.html
 """
 import base64
 import datetime as _dt
@@ -4173,6 +4173,9 @@ def check_sections(md, html=None):
 
 def write(doc, out_prefix):
     """写出 md + html，返回 (md_path, html_path)。缺段直接拒绝（不产出残缺报告）。"""
+    from util import workplace
+
+    out_prefix = workplace.output_path(out_prefix, "report")
     md_text, html_text = to_md(doc), to_html(doc)
     miss = check_sections(md_text, html_text)
     if miss:
@@ -4208,13 +4211,11 @@ def leakage(doc):
 
 
 def _default_out_dir():
-    """默认产出目录：Windows 下 `d:/卜算01/workplace/report`，其余平台 `./reports`。"""
+    """默认报告目录：当前工作区 `workplace/report`。"""
+    from util import workplace
+
     env = os.environ.get("YAOHU_OUT_DIR", "").strip()
-    if env:
-        return env
-    if os.name == "nt" and os.path.isdir("d:/卜算01"):
-        return "d:/卜算01/workplace/report"
-    return "reports"
+    return workplace.output_path(env) if env else workplace.output_dir("report")
 
 
 def _safe_name(s):
@@ -4237,8 +4238,8 @@ def main(argv):
     ap.add_argument("--no-raw", action="store_true",
                     help="不附「原始分析」附录（默认附，保证原始内容一字不丢）")
     ap.add_argument("--out", default=None,
-                    help="输出前缀（生成 .md 与 .html）；默认写 d:/卜算01/workplace/report/<方法_时间>，"
-                         "可用 YAOHU_OUT_DIR 改目录")
+                    help="输出前缀（生成 .md 与 .html）；默认写 工作区/workplace/report/<方法_时间>；"
+                         "相对路径也落在该目录，可用 YAOHU_OUT_DIR 改目录")
     ap.add_argument("--strict", action="store_true", help="先过结构化 gate，不过则不出报告")
     a = ap.parse_args(argv)
 

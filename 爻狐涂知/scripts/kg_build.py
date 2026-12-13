@@ -7,10 +7,11 @@
 设计纪律：
 - 只从**已有数据结构**抽取，不新增未经核对的断言；
 - 每条边都带 source（书名:行号 或 模块名），可回查；
-- 生成物 `data/kg_seed.jsonl` 可重现（同输入同输出，排序稳定）。
+- 生成物 `workplace/data/kg_seed.jsonl` 可重现（同输入同输出，排序稳定）；
+  技能内已有 `data/kg_seed.jsonl` 是静态快照，不在运行时改写。
 
 用法：
-  python scripts/kg_build.py --build     # 生成 data/kg_seed.jsonl
+  python scripts/kg_build.py --build     # 生成 workplace/data/kg_seed.jsonl
   python scripts/kg_build.py --stats     # 统计节点/边
   python scripts/kg_build.py --check     # 与现有数据一致性自检
 """
@@ -30,7 +31,9 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-OUT = os.path.join(ROOT, "data", "kg_seed.jsonl")
+from util.workplace import output_path  # noqa: E402
+
+OUT = output_path("kg_seed.jsonl", "data")
 
 
 def _nodes_edges():
