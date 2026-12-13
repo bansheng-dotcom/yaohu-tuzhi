@@ -39,25 +39,25 @@ python scripts/libs/util/report.py --payload draft.json --method 梅花 --chain 
 报告不是某个术法的私产：所有对外交付的 md/html 都走同一条产线 `util/report.py`（duan-v1 payload →
 Markdown + 自包含 HTML）。术法只负责产出自己的文案，产线只做两件事：**识别结构、组装文档模型**。
 
-#### 一条链路：术法先断，产线后装
+#### 一条链路：术法先断，底稿后装
 
 ```
 提问 → 选术法 / 确定性排盘 → 术法完成自己的分析与判断
-     → 按 docs 输出契约写出该术完整文案
-     → 产线读取这份文案 → 识别盘面 / 表格 / 专题分析 / 典籍 / 结论 / 应期 / 趋避
+     → 按 docs 输出契约写出该术厚解读底稿（Markdown）
+     → 产线读取底稿 → 识别盘面 / 表格 / 专题分析 / 典籍 / 结论 / 应期 / 趋避
      → 组装报告文档模型 → md + html
 ```
 
 | 开关 | 作用 |
 |---|---|
-| `--out <前缀>` | 跑一遍术法，终端输出直接交给产线出 md/html |
-| `--report-from <文件>` | 不重跑术法：读一份按 docs 写好的文案，直接出报告（需配 `--out`，首参写术法名） |
+| `--report-from <文件>` | 读一份按 docs 写好的厚解读底稿（Markdown），直接出报告（需配 `--out`，首参写术法名） |
 
 ```bash
-python scripts/cast.py liuyao 求财 --out <前缀>                            # 跑一遍直接出报告
-python scripts/cast.py liuyao --report-from 文案.md --out <前缀>            # 只读文案出报告
+python scripts/cast.py liuyao --report-from 底稿.md --out <前缀>            # 只读底稿出报告
 python scripts/cast.py touzi 018734 --market etf --multi --with-data --out <前缀>  # 投资占验专用装配
 ```
+
+报告只从厚解读底稿生成；术法终端输出仅供人工阅读，不再直出报告。
 
 测字 / 相术 / 天文占 / 其他 / 命理三术：脚本只产事实层（排盘 / 前事 / 分段推理），十段里的原文引用、
 逐句白话与断事由断卦方按 `docs/<术>.md`「输出格式」补全，文档写好后直接用 `--report-from` 进产线。docs 是唯一契约。
@@ -144,7 +144,7 @@ HTML 报告要能被手机直接看，排版遵守四条硬约定：
 | `scripts/` | `cast.py` 起盘入口、`libs/pan` 排盘、`libs/judge` 断语规则、`libs/gate` 质检 |
 | `schemas/` | 盘面事实与断语的 JSON 契约 |
 | `cases/` | 案例库、错因库、后验闭环（`outcome.py`） |
-| `examples/` | 盘面填满样例 `*_FCFV样例.md`；**解读层成稿样板** `全术报告_20261212/v2/`（20 术 20 份，报告厚度以此为标准） |
+| `examples/` | 盘面填满样例 `*_FCFV样例.md`；**解读层成稿样板** `全术报告_20261212/厚解读/`（20 术 20 份，报告厚度以此为标准） |
 | `tests/` | 全部回归（金标 / 对抗 / 规则 / 契约 / 后验 / 推理链） |
 
 ## 自检

@@ -239,17 +239,46 @@ def main():
     ck("html 已写", os.path.exists(html_p) and os.path.getsize(html_p) > 800)
     ck("目录自动创建", os.path.isdir(os.path.dirname(md_p)))
 
-    print("[通用产线] 任何术法的 --out 都走同一条报告产线")
+    print("[通用产线] 厚解读底稿走同一条报告产线")
     from util import report_adapter
-    sample = """[小六壬] 农历2026年冬月初三 亥时
-月->小吉  日->大安  时->空亡
-落宫: 空亡
-【排盘分类】
-  ◈ 贵人吉神：
-      太极贵人〔吉〕巳 — 好学上进，喜神秘事物
-【一眼摘要】小六壬 · 落宫：空亡
-吉凶：凶 · 落空，劳而无功
-应期：数日内见分晓，主迟
+    sample = """# 小六壬 · 本周谋事可否
+
+> 占时：2026-12-13 21:00（亥时）｜问事：本周谋事可否
+
+## ① 排盘（盘面事实）
+
+| 项 | 值 |
+|---|---|
+| 落宫 | 空亡 |
+| 月宫 | 小吉 |
+| 日宫 | 大安 |
+
+## ② 一句话定性
+
+吉凶：凶·落空，劳而无功。三宫「小吉、大安、空亡」一路走弱，**宜守不宜进**。
+
+### 三宫走势
+
+结论：**起手能商量，收尾落空。**
+
+**白话**：中间无损，越往后越虚，宜守不宜进。
+
+## ③ 原文
+
+> 「空亡主落空，谋事无成」——《小六壬》
+
+## ④ 应期
+
+数日内见分晓，主迟。
+
+## ⑤ 趋吉避凶
+
+- 趋吉：把手头的事稳住，不新开摊子。
+- 避凶：当日不拍板、不远行。
+
+## ⑥ 白话解读
+
+术语解读：空亡＝事情虚而未实，出了这旬才填实。
 """
     pl = report_adapter.payload_from_text("小六壬", sample)
     dgen = report.build(pl)
@@ -262,78 +291,64 @@ def main():
     ck("通用报告 0 泄漏", not report.leakage(dgen), str(report.leakage(dgen)[:2]))
     ck("通用报告不吐 gate/JSON 噪声",
        "[gate]" not in mdg and "schema=" not in mdg)
-    ck("原文已编译为结构化章节", bool(pl["source_sections"])
-       and {"facts", "summary", "custom"}.issubset({s["role"] for s in pl["source_sections"]}))
-    ck("盘面内容归位为报告表格", "| 落宫 | 空亡 |" in mdg and "月->小吉" in mdg)
-    ck("原术摘要归位为独立报告章节", "、一眼摘要" in mdg)
-    ck("分类内容使用报告子标题与正文",
-       "### ◈ 贵人吉神：" in mdg and "太极贵人〔吉〕巳" in mdg)
-    ck("HTML 使用真正的报告表格与章节",
-       'class="source-table"' in htmg and "<h2>一眼摘要</h2>" in htmg)
-    ck("报告不再附原文副本或重复抽取断语",
-       "原术输出（原文保留）" not in mdg and "原术输出（原文保留）" not in htmg
-       and "断语与依据" not in mdg and mdg.count("太极贵人〔吉〕巳") == 1)
-    qsample = """[六爻] 公历2026-10-09 10:30 农历八月廿九
-【用神断语编译】典籍断语逐条判定
-  [吉] 生用神之神旺相者则以吉断（增删卜易:445）
-"""
-    qpl = report_adapter.payload_from_text("六爻", qsample)
-    qdoc = report.build(qpl)
-    qmd, qhtml = report.to_md(qdoc), report.to_html(qdoc)
-    ck("时间中的冒号不被误拆成字段",
-       "公历2026-10-09 10:30 农历八月廿九" in qmd and "| 公历2026-10-09 10 |" not in qmd)
-    ck("典籍断语归位为引文组件",
-       "、原文依据" in qmd and "「生用神之神旺相者则以吉断」" in qmd
-       and "——《增删卜易》" in qmd and '<blockquote class="quote">' in qhtml)
+    ck("底稿各段按 role 归位",
+       {"facts", "summary", "quotes", "timing", "actions", "baihua"}
+       .issubset({s["role"] for s in pl["source_sections"]}))
+    ck("盘面内容归位为报告表格", "| 落宫 | 空亡 |" in mdg)
+    ck("摘要归位为标准章节", "<h2>一眼摘要</h2>" in htmg)
+    ck("段内子标题成 h3", '<h3 class="source-sub">三宫走势</h3>' in htmg)
+    ck("HTML 使用真正的报告表格", 'class="source-table' in htmg)
+    ck("典籍原文归位为引文",
+       "<blockquote" in htmg and "「空亡主落空，谋事无成」" in htmg)
+    ck("加粗未被转义", "<b>宜守不宜进</b>" in htmg)
+    ck("报告不附原文副本",
+       "原术输出（原文保留）" not in mdg and "断语与依据" not in mdg)
 
-    bsample = """[八字] 公历1990-01-01 12:00:00 农历一九八九年腊月初五 性别男
-乾造 己巳 丙子 丙寅 甲午
-藏干十神:巳藏:丙(比肩) 戊(食神) 庚(偏财)  子藏:癸(正官)  寅藏:甲(偏印) 丙(比肩) 戊(食神)  午藏:丁(劫财) 己(伤官)
-五行力量: 木66.0% 火80.0% 土35.2% 金12.0% 水32.0%
-神煞:
-  ◈ 文星学业：
-  学堂〔吉〕巳 — 学业有成，才华出众
-刑冲合害:
-  ◆ 六冲（变动之象）：
-  子午相冲（月-时） — 子午冲：水火相冲，主变动、冲突、情绪波动
-【一眼摘要】乾造 己巳 丙子 丙寅 甲午
-日元 丙(火) · 弱(36分) · 喜木、火 忌土、水、金 · 综合 65/100 中上
-【用神分析】日主丙寅(火) 得分 36 分 → 弱 连续ratio 0.50 → 偏旺
-得令0分(月支本气正官(官杀))；得地23分(四支比劫根)；得势5分(天干比劫)；得生8分(印)
-【格局】正官（月支本气癸(正官)）→ 破格有救：见破格十神(伤官)，但有救应(印)
-【趋吉避凶】按喜用（木、火）增润，忌神（土、水、金）减耗
-🧭 吉利方位：东方（木）、南方（火）
-"""
-    bpl = report_adapter.payload_from_text("八字", bsample)
-    bdoc = report.build(bpl)
-    bhtml = report.to_html(bdoc)
-    btypes = {b["type"] for s in bpl["source_sections"] for b in s["blocks"]}
-    ck("八字原文编译为语义组件而非通用段落",
-       {"meta_grid", "bazi_chart", "meters", "card_group", "summary_cards",
-        "score_grid", "chain"}.issubset(btypes))
-    ck("命盘、分类卡、量化条与推理链均有独立版式",
-       all(x in bhtml for x in ('class="natal-chart"', 'class="feature-group"',
-                                'class="meter-grid"', 'class="summary-grid"',
-                                'class="score-grid"', 'class="chain-flow"')))
-    ck("选中的生辰与神煞不再退化为 source-p/source-sub",
-       '<p class="source-p">公历1990' not in bhtml
-       and '<h3 class="source-sub">神煞' not in bhtml
-       and '<p class="source-p">学堂' not in bhtml)
-    ck("表头移除装饰 Emoji", "<th>🧭" not in bhtml and "<th>吉利方位</th>" in bhtml)
+    print("[全文摘要] 盘眼、结论卡与末尾总结")
+    _digest = report._reading_digest(dgen)
+    ck("盘眼卡存在", 'class="pan-essence"' in htmg and "盘眼" in htmg)
+    ck("专题结论卡存在", 'class="verdict-card"' in htmg
+       and 'class="vc-conclusion"' in htmg)
+    ck("末尾全文总结存在", 'class="final-verdict"' in htmg
+       and "结论总结" in htmg and "、结论总结" in mdg)
+    ck("全文摘要覆盖主句与专题", bool(_digest.get("cover") and _digest.get("lead")
+       and _digest.get("points")), str(_digest))
+    ck("全文摘要覆盖时间与行动", bool(_digest.get("timing") and _digest.get("action")))
+    ck("专题标题不截半句", report._digest_topic("4.1 吉凶总断（一句话 + 白话）") == "吉凶总断"
+       and report._split_head("⑥ 横看生克（日干宫 vs 时干宫 vs 用神宫）")[0] == "横看生克")
+    _cleaned = report._public("两处硬煞须先化后用（依 F15、依 F16 的布局建议），详见 6.4。"
+                              "苗公:150 说得直接。")
+    ck("内部字段与章节引用清理", not any(x in _cleaned for x in
+       ("F15", "F16", "6.4", ":150", "的布局建议")), _cleaned)
+
+    print("[拒绝] 报告不再接受脚本终端输出直出")
+    try:
+        report_adapter.payload_from_text("六爻", "[六爻] 公历2026-10-09 10:30\n落宫: 空亡\n")
+        _rejected = False
+    except ValueError:
+        _rejected = True
+    ck("非底稿输入被拒绝", _rejected)
+    _op = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "cast.py"),
+                          "liuyao", "求财", "--out", os.path.join(tmp, "cli_out")],
+                         capture_output=True, text=True, encoding="utf-8",
+                         errors="replace", env=env, cwd=ROOT)
+    ck("cast --out 直出被拒绝",
+       _op.returncode == 2 and "report-from" in (_op.stdout or ""))
+
     ck("命令名映射到术法名", report_adapter.shufa_of("liuyao") == "六爻"
        and report_adapter.shufa_of("touzi") == "投资占验")
     _pg = os.path.join(tmp, "gen_report")
     _m, _h = report_adapter.emit("小六壬", sample, _pg)
     ck("通用产线可落盘", os.path.exists(_m) and os.path.exists(_h))
 
-    print("[文案] 按 docs 写好的文案文件可直接出报告（不重跑术法）")
+    print("[文案] 按 docs 写好的厚解读底稿可直接出报告（不重跑术法）")
     _src = os.path.join(tmp, "wenan.md")
     with open(_src, "w", encoding="utf-8") as f:
         f.write(sample)
     _m2, _h2 = report_adapter.emit_from_source("小六壬", _src, os.path.join(tmp, "wy_report"))
-    ck("只读文案即可出报告", os.path.exists(_m2) and os.path.exists(_h2))
-    ck("从文案出的报告保留原术结构",
-       "、一眼摘要" in open(_m2, encoding="utf-8").read())
+    ck("只读底稿即可出报告", os.path.exists(_m2) and os.path.exists(_h2))
+    ck("从底稿出的报告保留标准章节",
+       "一眼摘要" in open(_m2, encoding="utf-8").read())
 
     _rrp = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "cast.py"),
                            "xiaoliuren", "--report-from", _src,
@@ -353,6 +368,47 @@ def main():
                         capture_output=True, text=True, encoding="utf-8")
     ck("strict 拒绝并退出 1", rp.returncode == 1)
     ck("拒绝时不出文件", not os.path.exists(os.path.join(tmp, "x.md")))
+
+    print("[厚解读底稿] Markdown 底稿切段与组件归位")
+    from util import report_adapter
+    md_draft = """# 奇门 · 厚解读（测试样本）
+
+## 一句话定性
+本周内宜主动出击，**忌拖延**。`[代码]` 此标签应被剥离。
+
+## ① 排盘（盘面事实）
+| 项 | 值 |
+|---|---|
+| 落宫 | 兑7 |
+| 日干 | 庚 |
+
+## ⑦ 原文 + 原文解读
+> 「增删卜易」生用神之神旺相者则以吉断
+
+逐句拆解如上。
+"""
+    pl = report_adapter.payload_from_text("奇门", md_draft)
+    ss = pl.get("source_sections") or []
+    roles = {s["role"] for s in ss}
+    _all_blocks = [b for s in ss for b in (s.get("blocks") or [])]
+    dgen = report.build(pl)
+    mdg, htmg = report.to_md(dgen), report.to_html(dgen)
+    ck("底稿切段 ≥3", len(ss) >= 3, f"实际 {len(ss)}")
+    ck("底稿 facts/summary/quotes 归位",
+       {"facts", "summary", "quotes"}.issubset(roles), str(roles))
+    ck("底稿表格解析为 matrix",
+       any(b.get("type") == "matrix" for b in _all_blocks), "缺 matrix")
+    ck("底稿引用解析为 blockquote",
+       any(b.get("type") == "blockquote" for b in _all_blocks), "缺 blockquote")
+    ck("底稿六段齐全可渲染", not report.check_sections(mdg, htmg),
+       str(report.check_sections(mdg, htmg)))
+    ck("HTML 引文渲染", "<blockquote" in htmg)
+    ck("HTML 表格渲染", 'class="source-table' in htmg)
+    ck("底稿层标签 0 泄漏", "[代码]" not in htmg and "[代码]" not in mdg
+       and "[映照]" not in htmg)
+    # source 正文区加粗应渲染为 <b>（raw 附录里的原始 claim 会被 _e 转义成 &lt;b&gt;，属正常，不计入）
+    ck("HTML 加粗未被转义", "<b>忌拖延</b>" in htmg)
+    ck("MD 保留 Markdown 表格", "| 落宫" in mdg)
 
     print()
     if FAILS:

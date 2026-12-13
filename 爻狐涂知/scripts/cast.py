@@ -42,9 +42,9 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
   所有时间起盘的方法均可加 --time "YYYY-MM-DD HH:MM" 指定占时，缺省用当前系统时间。
 
   报告产出:
-  --out <前缀>          跑一遍术法, 直接出 md/html 报告(不落中间文件)
-  --report-from <文件>  不重跑术法, 直接读一份按 docs 写好的文案出报告(需与 --out 同用, 首参写术法名)
+  --report-from <文件>  不重跑术法, 读一份按 docs 写好的厚解读底稿(Markdown)出报告(需与 --out 同用, 首参写术法名)
   --manifest <文件.md>  跑一遍术法, 从盘面 JSON 生成「盘面骨架」(盘图 + 八列总表 + 附录五件)
+  注: 报告只从厚解读底稿生成; 术法终端输出仅供人工阅读, 不再直出报告。
 """
 import os
 import sys
@@ -937,22 +937,8 @@ def _take_opt(argv, name):
     return argv[:i] + argv[i + 2:], argv[i + 1]
 
 
-def _run_with_report(argv, out):
-    """跑一遍术法，把终端输出直接交给报告产线（不落中间文件）。
-
-    W1：强制带 --json，让报告产线能从输出里提取盘面 JSON（提取盘图与规则应期要它）。
-    """
-    from util import report_adapter
-
-    cmd = _cmd_of(argv)
-    shufa = report_adapter.shufa_of(cmd)
-    cap_argv = list(argv) if "--json" in argv else list(argv) + ["--json"]
-    md_p, html_p = report_adapter.emit(shufa, _capture(cap_argv), out)
-    print(f"\n【报告】已生成（{shufa}）：\n  {md_p}\n  {html_p}")
-
-
 def _report_from_source(cmd, src, out):
-    """只读一份按 docs 写好的文案文件，装配报告（不重跑术法）。"""
+    """只读一份按 docs 写好的厚解读底稿，装配报告（不重跑术法）。"""
     from util import report_adapter
 
     shufa = report_adapter.shufa_of(cmd)
@@ -994,10 +980,7 @@ if __name__ == "__main__":
         _report_from_source(_cmd, _src, _out)
         raise SystemExit(0)
     if _cmd != "touzi" and "--out" in _argv:
-        _rest, _out = _take_opt(_argv, "--out")
-        if _out:
-            _run_with_report(_rest, _out)
-        else:
-            print("用法：--out <报告前缀>（如 d:/work/test_report）")
-        raise SystemExit(0)
+        print("报告只从厚解读底稿生成，不再接受脚本终端输出直出。")
+        print("请改用：cast.py <术法> --report-from <底稿.md> --out <报告前缀>")
+        raise SystemExit(2)
     gatewrap.run(main)

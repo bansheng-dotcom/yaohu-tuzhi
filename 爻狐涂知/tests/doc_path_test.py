@@ -9,7 +9,10 @@ libs/xxx.py 都必须能在 scripts/libs 树下按精确相对路径找到」固
 规则：
   1. `scripts/libs/<mod>.py` 与 `libs/<mod>.py` 都解析到 scripts/libs/<mod>.py，须存在；
   2. `libs/<mod>.方法`（如 libs/pan/bazi_json.enumerate_range）解析到 scripts/libs/<mod>.py；
-  3. 顶层非 .py 文件（README / LICENSE，全大写）不参与校验。
+  3. 顶层非 .py 文件（README / LICENSE，全大写）不参与校验；
+  4. `examples/<相对路径>.md` 必须真实存在（含通配符 `*` 的写法不校验）；
+  5. 裸样板文件名（如 `15_射覆_厚解读.md`、`01_六爻_用户版.md`）按 `docs/解读层标准.md`
+     第十节约定，须在 examples/全术报告_20261212/{厚解读,用户版}/ 下存在。
 
 运行: python tests/doc_path_test.py
 """
@@ -32,6 +35,11 @@ for _s in (sys.stdout, sys.stderr):
 _PAT = re.compile(r"(?:scripts/)?libs/([a-z_][a-z_0-9]*(?:/[a-z_][a-z_0-9]*)*)")
 # scripts/ 顶层脚本（cast.py、classical_search.py 等）
 _TOP = re.compile(r"scripts/([a-z_][a-z_0-9]*\.py)")
+# examples/ 下的具体文件引用（排除含 * 的通配写法，如 examples/*_FCFV样例.md）
+_EX = re.compile(r"examples/([^\s`）)，。；、|*]+\.md)")
+# 裸样板文件名（不带 examples/ 前缀，如 `15_射覆_厚解读.md`）；前面紧跟 / 的属 _EX 管辖，此处排除
+_BARE = re.compile(r"(?<![A-Za-z0-9_/])(\d{2}_[^\s`）)，。；、|*/]+?_(?:厚解读版?|用户版)\.md)")
+_SAMPLE_DIRS = ("厚解读", "用户版")
 
 
 def _doc_files():
@@ -56,6 +64,15 @@ def scan_dead_refs():
             target = os.path.join(SCRIPTS, name)
             if not os.path.exists(target):
                 dead.append((os.path.basename(fp), m.group(0), os.path.relpath(target, SKILL)))
+        for m in _EX.finditer(txt):
+            target = os.path.join(SKILL, "examples", *m.group(1).split("/"))
+            if not os.path.exists(target):
+                dead.append((os.path.basename(fp), m.group(0), os.path.relpath(target, SKILL)))
+        for m in _BARE.finditer(txt):
+            name = m.group(1)
+            cands = [os.path.join(SKILL, "examples", "全术报告_20261212", d, name) for d in _SAMPLE_DIRS]
+            if not any(os.path.exists(c) for c in cands):
+                dead.append((os.path.basename(fp), m.group(0), os.path.relpath(cands[0], SKILL)))
     return dead
 
 
@@ -63,12 +80,12 @@ def main():
     dead = scan_dead_refs()
 
     _PASS = _FAIL = 0
-    print("[文档] libs 路径引用必须真实存在（防文档/代码漂移）")
+    print("[文档] 路径引用必须真实存在（libs 模块 / scripts 脚本 / examples 样板）")
 
     total_refs = 0
     for fp in _doc_files():
         txt = open(fp, encoding="utf-8").read()
-        total_refs += len(_PAT.findall(txt)) + len(_TOP.findall(txt))
+        total_refs += len(_PAT.findall(txt)) + len(_TOP.findall(txt)) + len(_EX.findall(txt)) + len(_BARE.findall(txt))
 
     ok = len(dead) == 0
     _PASS += ok

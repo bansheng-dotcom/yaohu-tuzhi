@@ -1,24 +1,22 @@
 # -*- coding: utf-8 -*-
-"""报告产线·通用适配器：任何术法的终端输出 → duan-v1 payload → md/html。
+"""报告产线·通用适配器：厚解读底稿 → duan-v1 payload → md/html。
 
 为什么只有这一条产线
 --------------------
 报告不是某个术法的私产。`util.report` 是唯一渲染器（duan-v1 → Markdown + 自包含 HTML），
-术法侧只负责「把盘面事实与断语喂进 payload」，不各写一套排版。这样 16 术的对外交付物
+术法侧只负责「把盘面事实与断语喂进 payload」，不各写一套排版。这样各术的对外交付物
 结构一致：盘面事实 / 原文依据 / 断语与依据 / 应期 / 趋吉避凶 / 白话解读 / 边界 / 免责。
 
-两个入口（都不落中间文件）
---------------------------
-1. `emit()`：术法终端输出直接进产线（`cast.py <术法> --out`）；
-2. `emit_from_source()`：只读一份按 `docs/<术>.md`「输出格式」写好的文案文件出报告
-   （`cast.py <术法> --report-from 文案.md --out <前缀>`），不重跑术法。
+唯一入口
+--------
+`emit_from_source()`：只读一份按 `docs/<术>.md`「输出格式」写好的厚解读底稿（Markdown）
+出报告（`cast.py <术法> --report-from 底稿.md --out <前缀>`），不重跑术法，也不解析
+脚本终端输出——终端输出只服务于人工阅读，不进报告。
 
-三档装配（按质量从高到低，报告结构不变）
-----------------------------------------
-1. 专用装配器：`util.touzi_report`（投资占验）。有真实盘面结构、矩阵、逐术断语。
-2. 半通用：术法有 `pan_json()` 时，用结构化盘面做 facts（后续逐个补专用）。
-3. 通用兜底（本模块）：从文案里取「键：值」做事实行、取断言行做 claims。
-   **不伪造盘面字段**——宁可少写，不编造。
+专用装配
+--------
+`util.touzi_report`（投资占验）另有专用装配器：从行情与多窗结果直接构造 payload，
+不走本模块，但共用 `util.report` 渲染。
 
 口径（与 SKILL.md「输出规范」一致，不得放宽）
 ---------------------------------------------
@@ -26,6 +24,7 @@
 免责与边界每次必附。
 """
 import datetime as _dt
+import html
 import re
 
 # cast.py 子命令 → 术法名
@@ -39,72 +38,20 @@ CLI_SHUAFA = {
     "touzi": "投资占验", "shefu": "射覆", "shiwu": "失物寻人",
 }
 
-_JSON_BANNER = ("【盘面事实层 JSON】", "【多窗盘面事实层 JSON】", "schema=")
-# 程序性噪声：命令行、seed、重放提示，一概不进报告
-_NOISE = ("[gate]", "[小六壬]", "警告：", "seed=", "重放", "python scripts", "--json", "--out")
-# 盘面表格行（六神爻表、爻画）属于事实，不该被当成断语
-_NOISE_ANY = ("seed=", "重放", "铜钱摇", "自下而上", "━", "六神 爻位", "schema=",
-              "六神", "爻位", "爻画")
-_YAO_ROW = re.compile(r"^(青龙|白虎|朱雀|玄武|勾陈|腾蛇)\s*(初|二|三|四|五|上)爻")
-# 这些「键：值」不是盘面字段，而是断语/应期，归到 claims
-_CLAIM_KEYS = ("断语", "结论", "吉凶", "判", "断法", "综合", "用神", "世应", "评分", "分段推理")
 LIMITATION = ("本报告只呈现该术在本次盘面能断的范围（倾向、关系、应期提示）；"
               "不得由卦象推断具体价格、金额、点位、买卖指令或替代医疗/法律/投资等专业判断。")
 
 DISCLAIMER = ("以上内容属传统术数文化研习，仅供娱乐与文化参考，不构成医疗、法律、投资、"
               "婚姻等任何专业决策依据。重大事项请咨询相应专业人士、理性判断。")
 
+# Markdown 厚解读底稿识别：# 文档标题 / ## 大段 / ### 子节 / #### 细项
+_MD_HEAD_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+_MD_FENCE_RE = re.compile(r"^(`{3,}|~{3,})")
+_MD_TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+
 
 def shufa_of(cmd):
     return CLI_SHUAFA.get(cmd, cmd or "占卜")
-
-
-def _clean(ln):
-    """去掉行首缩进与项目符号，保留原句（一字不删）。"""
-    return ln.strip().lstrip(" 　·-—*#").strip()
-
-
-def _split(text):
-    """把终端输出切成（键值对, 断句行）。跳过 JSON 段与 gate/警告噪声。"""
-    kv, prose, skip_json = [], [], False
-    for raw in (text or "").splitlines():
-        ln = _clean(raw)
-        if not ln:
-            continue
-        if any(ln.startswith(b) for b in _NOISE):
-            continue
-        if any(b in ln for b in _NOISE_ANY) or _YAO_ROW.match(ln):
-            continue
-        if any(b in ln for b in _JSON_BANNER):
-            skip_json = True
-            continue
-        if skip_json:
-            continue
-        # 标题行（【xxx】）作段落名，同时也是一句可读断语
-        if ln.startswith("【") and ln.endswith("】"):
-            prose.append(ln.strip("【】"))
-            continue
-        m = re.match(r"^([^：:]{2,16})[：:](.+)$", ln)
-        if m and not ln.startswith(("http", "→")):
-            k = re.sub(r"[【】\[\]［］]", "", m.group(1)).strip()
-            v = m.group(2).strip()
-            # 断语类不占盘面事实的位置；同名键只留最后一次（如「用神」会在多处出现）
-            if any(x in k for x in _CLAIM_KEYS):
-                prose.append(f"{k}：{v}" if len(k) > 2 else v)
-            else:
-                kv.append((k, v))
-        elif len(ln) >= 12 and not ln.startswith(("+", "-", "|", "=")):
-            prose.append(ln)
-    # 事实去重：同名键以后出现的为准（后面的读数更完整）
-    merged, order = {}, []
-    for k, v in kv:
-        if k not in order:
-            order.append(k)
-        merged[k] = v
-    return [(k, merged[k]) for k in order], prose
-
-
-# 哪些「键：值」行本身是断语（该进 claims，而不是只当事实）
 
 
 # 术语小抄：只解释本盘真出现的词，避免堆词典
@@ -144,20 +91,16 @@ TERMS = {
     "岁运": "八字里的流年与大运",
 }
 
-_SEG_RE = re.compile(r"^(.{1,12}?)[（(]([^)）]{1,8})[)）][：:]\s*(.+)$")
-
-
-def find_terms(text):
-    """从终端输出里挑出真出现的术语，并尽量带出它在盘上的取值。"""
-    kv, _ = _split(text)
+def find_terms(text, facts=None):
+    """从底稿里挑出真出现的术语，并尽量带出它在盘面上的取值。"""
     out = []
     for term, mean in TERMS.items():
-        if term not in text:
+        if term not in (text or ""):
             continue
         hit = ""
-        for k, v in kv:
-            if term in k:
-                hit = v[:40]
+        for f in facts or []:
+            if term in f.get("name", ""):
+                hit = (f.get("value") or "")[:40]
                 break
         out.append({"词": term, "义": mean, "盘": hit})
     # 有盘上取值的排前面（读起来才有对照）；无取值的只留 2 条补充
@@ -167,638 +110,1254 @@ def find_terms(text):
     return (withv + nov)[:6]
 
 
-def parse_segments(text):
-    """解析【分段推理】区块：段名（吉/凶/中）：说明。"""
-    out, inside = [], False
-    for raw in (text or "").splitlines():
-        ln = _clean(raw)
-        if ln.startswith("【分段推理】") or "分段推理" in ln[:8]:
-            inside = True
-            continue
-        if inside and ln.startswith("【"):
-            inside = False
-        if not inside:
-            continue
-        m = _SEG_RE.match(ln)
-        if m:
-            v = m.group(2)
-            out.append({"name": m.group(1).strip(),
-                        "verdict": "吉" if "吉" in v else ("凶" if "凶" in v else "中"),
-                        "detail": m.group(3).strip()})
-    return out[:8]
-
-
-def full_text(text):
-    """原术输出全文：除了 gate 行与 JSON 段，一个字都不删。
-
-    报告第一原则是「原文全留」——抽取式摘要可以加，不能替代原有的输出结构。
-    """
-    out, skip_json = [], False
-    for raw in (text or "").replace("\r\n", "\n").split("\n"):
-        ln = raw.rstrip()
-        if ln.strip().startswith("[gate]"):
-            continue
-        if any(b in ln for b in _JSON_BANNER):
-            skip_json = True
-            continue
-        if skip_json:
-            continue
-        out.append(ln)
-    return "\n".join(out).strip("\n")
-
-
 def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=None):
-    """只读一份文案文件（按 docs 写好的文案）→ duan-v1 payload → 文档模型 → md/html。"""
+    """只读一份厚解读底稿（按 docs 写好的 Markdown）→ duan-v1 payload → 文档模型 → md/html。"""
     with open(src_path, encoding="utf-8") as f:
         text = f.read()
     return emit(shufa, text, out_prefix, question=question, moment=moment, title=title)
 
 
-_SOURCE_HEAD_RE = re.compile(r"^(【[^】\n]{1,50}】|\[[^\]\n]{1,50}\])(.*)$")
-# 文档式段头：`**① 起法/依据（盘面事实）**`（各术 docs 输出契约的样例写法）
-_SOURCE_CIRCLED_RE = re.compile(
-    r"^(?:\*\*)?\s*[①②③④⑤⑥⑦⑧⑨⑩]\s*([^（(：:*\n]{2,20})(?:[（(][^)）]*[)）])?\s*(?:\*\*)?\s*[：:]?\s*(.*)$")
-_SOURCE_INLINE_LABELS = {"[吉]", "[凶]", "[中]", "[高]", "[低]", "[规则推演]", "[主观推断]"}
-_SOURCE_CLASSIC_RE = re.compile(r"^\[(吉|凶|中)\]\s*(.+)（([^()（）]+):(\d+)）\s*$")
-_SOURCE_KV_RE = re.compile(r"^([^：:]{1,24})[：:]\s*(.*)$")
-_SOURCE_MATRIX_RE = re.compile(r"^(\S{1,16})[ \t]{2,}(.+)$")
-_SOURCE_YAO_HEADERS = ("六神", "爻位")
-_SOURCE_SUBHEAD_RE = re.compile(r"^[◈◆◇⚡⚠🔬💡]")
+# 内部质检附录 + 采信声明：写作者与校验器自检用，不面向读者，整段不进报告。
+# 「字段总表」与「盘面字段全表」不同：前者是内部索引，后者是读者要看的盘面依据。
+_DROP_SECTION_RE = re.compile(
+    r"信号簇检查表|被否分支|复核三问|检索留痕|五率自评|字段矩阵|采信声明|读盘声明"
+    r"|引用落实表|六条通道|通道与六档|字段落实|字段总表|脚本\s*(?:bug|问题)"
+    r"|源码校准|引擎修正|起盘指纹|合规声明|评分计算过程|内部交付|交付备注"
+    r"|交付自检|写作自检|起盘命令|实跑记录", re.I)
+
+# 段落、列表项或表格行若只是在交代代码与校验过程，整条不进入读者版。
+# 不在全局替换里笼统删除「评分/校验」，以免误伤前事校验、评级解释等有效内容。
+_INTERNAL_CONTENT_RE = re.compile(
+    r"脚本\s*(?:bug|问题)|脚本(?:分段推理|内部|原始|两套口径)|源码校准|引擎修正|起盘指纹|内部交付|交付备注"
+    r"|(?:^|[|｜\s])(?:判读)?(?:覆盖率|引用率)\s*(?:[|｜：:]|\d)"
+    r"|--(?:seed|multi|window|json|report-from)\b|schema=|paifa="
+    r"|\b(?:lunar_python|sxtwl)\b|我的\s*KPI|项目方核对", re.I)
+_CODE_BODY_RE = re.compile(
+    r"(?m)^\s*(?:from\s+\w+\s+import\s|import\s+\w+|def\s+\w+\s*\(|"
+    r"class\s+\w+\s*[(:]|print\s*\(|python\s+\S+|curl\s+\S+)|\bSELECT\s+.+\s+FROM\b", re.I)
 
 
-def _source_kv(text):
-    """只把真正的短字段名解析成键值，避免时间 10:30、长断语中的冒号被拆错。"""
-    m = _SOURCE_KV_RE.match(text)
-    if not m or text.startswith(("http", "→", "{")):
-        return None
-    key = m.group(1).strip()
-    if re.search(r"\d", key) or re.search(r"[（）()【】\[\]—=]", key):
-        return None
-    if "→" in key and "结论" not in key:
-        return None
-    if re.search(r"\s{2,}", key):
-        return None
-    key = re.sub(r"^[•·→✓]\s*", "", key)
-    if not key:
-        return None
-    return key, m.group(2).strip()
+def _block_plain(text):
+    return html.unescape(re.sub(r"<[^>]+>|\*\*|__|`", "", str(text or ""))).strip()
+
+
+def _internal_content(text):
+    return bool(_INTERNAL_CONTENT_RE.search(_block_plain(text)))
+
+
+def _clean_matrix_rows(rows):
+    rows = _project_table(_drop_field_col(rows))
+    if not rows:
+        return []
+    kept = [rows[0]]
+    kept.extend(r for r in rows[1:] if not _internal_content(" ".join(r)))
+    return kept if len(kept) > 1 else []
 
 
 def _source_role(title):
-    if title == "盘面事实":
+    # 子串匹配，兼容底稿的「圈号 + 标题」格式。
+    t = title or ""
+    if t == "盘面事实" or "盘面事实" in t or "装卦" in t:
         return "facts"
-    if "一眼摘要" in title or "结论摘要" in title:
+    if "一眼摘要" in t or "结论摘要" in t or "一句话" in t or re.search(r"(?<!确)定性", t):
         return "summary"
-    if "应期" in title or "时间节奏" in title:
-        return "timing"
-    if "趋吉避凶" in title or "行动建议" in title:
+    if "趋吉避凶" in t or "行动建议" in t or "行动清单" in t or "怎么用这份报告" in t:
         return "actions"
-    if "断语编译" in title or "典籍" in title or title in ("原文", "原文依据", "原文+解读", "原文＋解读"):
+    if "应期" in t or "时间节奏" in t:
+        return "timing"
+    if "断语编译" in t or "典籍" in t or "原文" in t:
         return "quotes"
-    if "白话" in title:
+    if "白话" in t:
         return "baihua"
     return "custom"
 
 
-def _source_blocks(lines, role):
-    """原文行 → 表格、列表、引文、专题正文；这里只组装数据，不负责 HTML 排版。"""
-    blocks, i = [], 0
-    while i < len(lines):
-        raw = lines[i]
-        stripped = raw.strip()
-        if not stripped:
-            i += 1
-            continue
-
-        if stripped.startswith("{") and stripped.endswith("}"):
-            blocks.append({"type": "data", "text": stripped})
-            i += 1
-            continue
-
-        if role == "quotes":
-            q = _SOURCE_CLASSIC_RE.match(stripped)
-            if q:
-                blocks.append({"type": "quote", "verdict": q.group(1),
-                               "text": q.group(2), "book": q.group(3), "loc": q.group(4)})
-                i += 1
-                continue
-
-        m = _SOURCE_HEAD_RE.match(stripped)
-        if (raw[:1].isspace() and m and m.group(1) not in _SOURCE_INLINE_LABELS) \
-                or _SOURCE_SUBHEAD_RE.match(stripped):
-            label = m.group(1) if m else stripped
-            blocks.append({"type": "subheading", "text": label})
-            tail = m.group(2).strip() if m else ""
-            if tail:
-                blocks.append({"type": "paragraph", "text": tail})
-            i += 1
-            continue
-
-        # 六爻等术已有对齐表头，直接转换成真正的报告表格，而非等宽原文。
-        if stripped.startswith(_SOURCE_YAO_HEADERS) and re.search(r"[ \t]{2,}", stripped):
-            rows = [re.split(r"[ \t]{2,}", stripped)]
-            i += 1
-            while i < len(lines) and re.match(r"^(青龙|白虎|朱雀|玄武|勾陈|腾蛇)\s", lines[i].strip()):
-                rows.append(re.split(r"[ \t]{2,}", lines[i].strip()))
-                i += 1
-            blocks.append({"type": "matrix", "rows": rows, "header": True})
-            continue
-
-        kv = _source_kv(stripped)
-        if kv:
-            if not kv[1]:
-                blocks.append({"type": "subheading", "text": stripped})
-                i += 1
-                continue
-            rows = []
-            while i < len(lines):
-                parsed = _source_kv(lines[i].strip())
-                if not parsed or not parsed[1]:
-                    break
-                rows.append([parsed[0], parsed[1]])
-                i += 1
-            blocks.append({"type": "rows", "rows": rows})
-            continue
-
-        if stripped.startswith(("•", "·", "→", "✓")):
-            items = []
-            while i < len(lines) and lines[i].strip().startswith(("•", "·", "→", "✓")):
-                items.append(re.sub(r"^(?:•|·|→|✓)\s*", "", lines[i].strip()))
-                i += 1
-            blocks.append({"type": "list", "items": items})
-            continue
-
-        # 「人物  [高]...」「旺衰  偏旺...」这类双栏数据，整理为专题表。
-        if _SOURCE_MATRIX_RE.match(stripped) and not stripped.startswith(_SOURCE_YAO_HEADERS):
-            rows = []
-            while i < len(lines):
-                m2 = _SOURCE_MATRIX_RE.match(lines[i].strip())
-                if not m2 or _source_kv(lines[i].strip()):
-                    break
-                rows.append([m2.group(1), m2.group(2).strip()])
-                i += 1
-            if len(rows) >= 2:
-                blocks.append({"type": "rows", "rows": rows})
-                continue
-            if rows:
-                blocks.append({"type": "paragraph", "text": lines[i - 1].strip()})
-                continue
-
-        blocks.append({"type": "paragraph", "text": stripped})
-        i += 1
-    return blocks
+def _drop_section(title):
+    """只丢独立的内部质检章，保留「风险边界＋被否分支」这类混合章的有效部分。"""
+    t = title or ""
+    if re.search(r"风险边界|行动建议|行动清单|怎么用这份报告", t):
+        return False
+    return bool(_DROP_SECTION_RE.search(t))
 
 
-def _clean_source_label(text):
-    return re.sub(r"^[\s◈◆◇⚡⚠🔬💡🧭🎨💼🔢🎁🍵]+", "", text or "").rstrip("：:")
+# 厚解读底稿的行内 Markdown → HTML（加粗/斜体/行内代码/链接）；
+# 先剥内部层标签，避免被当成 <code> 包住留下空标签。
+_LAYER_TAG_RE = re.compile(r"`?\[(代码|映照|原文推演|逻辑|规则推演)\]`?\s*")
 
 
-def _bazi_item(text):
-    m = re.match(r"^(.*?)〔(大吉|吉|凶|中性|中)〕(\S*)\s+—\s+(.+)$", text)
-    if m:
-        return {"title": m.group(1), "verdict": m.group(2),
-                "meta": m.group(3), "desc": m.group(4)}
-    parts = re.split(r"\s+—\s+", text, maxsplit=1)
-    return {"title": parts[0], "verdict": "", "meta": "",
-            "desc": parts[1] if len(parts) > 1 else ""}
-
-
-def _bazi_pan_blocks(lines):
-    """八字开盘不是散文段落：编译为生辰信息、四柱、五行和分类条目。"""
-    blocks, current, notice, i = [], None, None, 0
-    while i < len(lines):
-        raw, stripped = lines[i], lines[i].strip()
-        if not stripped:
-            i += 1
-            continue
-        meta = re.match(
-            r"^公历(?P<date>\d{4}-\d{2}-\d{2})\s+(?P<time>\d{2}:\d{2}:\d{2})\s+"
-            r"农历(?P<lunar>.+?)\s+性别(?P<gender>\S+)$", stripped)
-        if meta:
-            blocks.append({"type": "meta_grid", "items": [
-                {"label": "公历", "value": f"{meta.group('date')} {meta.group('time')}"},
-                {"label": "农历", "value": meta.group("lunar")},
-                {"label": "性别", "value": meta.group("gender")}]})
-            current = notice = None
-            i += 1
-            continue
-        tokens = stripped.split()
-        is_chart = tokens and ((tokens[0] in ("乾造", "坤造") and len(tokens) >= 5)
-                               or (tokens[0].startswith("四柱:") and len(tokens) >= 5))
-        if is_chart:
-            hidden = {}
-            if i + 1 < len(lines) and lines[i + 1].strip().startswith("藏干十神") \
-                    and "藏:" in lines[i + 1]:
-                hidden_text = lines[i + 1].strip().split(":", 1)[-1]
-                marks = list(re.finditer(r"([子丑寅卯辰巳午未申酉戌亥])藏:", hidden_text))
-                for j, mark in enumerate(marks):
-                    end = marks[j + 1].start() if j + 1 < len(marks) else len(hidden_text)
-                    hidden[mark.group(1)] = hidden_text[mark.end():end].strip()
-                i += 1
-            pillars = []
-            for label, ganzi in zip(("年柱", "月柱", "日柱", "时柱"), tokens[-4:]):
-                pillars.append({"label": label, "ganzi": ganzi,
-                                "hidden": hidden.get(ganzi[-1], "")})
-            blocks.append({"type": "bazi_chart", "kind": tokens[0].rstrip(":"),
-                           "pillars": pillars, "extra_rows": []})
-            current = notice = None
-            i += 1
-            continue
-        field = re.match(r"^(十神|五行|纳音|地势|空亡):\s*(.+)$", stripped)
-        if field and blocks and blocks[-1]["type"] == "bazi_chart":
-            chart = blocks[-1]
-            key = {"十神": "shishen", "五行": "wuxing", "纳音": "nayin",
-                   "地势": "dishi", "空亡": "kongwang"}[field.group(1)]
-            values = field.group(2).split()
-            if len(values) == 4:
-                for pillar, value in zip(chart["pillars"], values):
-                    pillar[key] = value
-            else:
-                chart["extra_rows"].append([field.group(1), field.group(2)])
-            i += 1
-            continue
-        extra = re.match(r"^(藏干|藏干十神|日主):\s*(.+)$", stripped)
-        if extra and blocks and blocks[-1]["type"] == "bazi_chart":
-            blocks[-1]["extra_rows"].append([extra.group(1), extra.group(2)])
-            i += 1
-            continue
-        if stripped.startswith("五行力量"):
-            meters = [{"label": k, "value": float(v)}
-                      for k, v in re.findall(r"([金木水火土])([\d.]+)%", stripped)]
-            blocks.append({"type": "meters", "title": "五行力量", "items": meters})
-            current = notice = None
-            i += 1
-            continue
-        if stripped in ("神煞:", "神煞：", "刑冲合害:", "刑冲合害："):
-            current = notice = None
-            i += 1
-            continue
-        if _SOURCE_SUBHEAD_RE.match(stripped):
-            current = {"type": "card_group", "title": _clean_source_label(stripped), "items": []}
-            blocks.append(current)
-            notice = None
-            i += 1
-            continue
-        inline = re.match(r"^【(综合|建议)】\s*(.*)$", stripped)
-        if inline:
-            notice = {"type": "notice", "title": inline.group(1),
-                      "text": inline.group(2), "items": []}
-            blocks.append(notice)
-            current = None
-            i += 1
-            continue
-        luck = re.match(r"^(起运|交运|起运规则):\s*(.+)$", stripped)
-        if luck:
-            if not blocks or blocks[-1].get("type") != "rows" or blocks[-1].get("group") != "luck":
-                blocks.append({"type": "rows", "group": "luck", "rows": []})
-            blocks[-1]["rows"].append([luck.group(1), luck.group(2)])
-            current = notice = None
-            i += 1
-            continue
-        if stripped.startswith("大运:"):
-            blocks.append({"type": "luck_cycle", "title": "大运序列",
-                           "items": [x.strip() for x in stripped.split(":", 1)[1].split("->") if x.strip()]})
-            current = notice = None
-            i += 1
-            continue
-        if notice is not None and stripped.startswith(("•", "·", "→")):
-            notice["items"].append(re.sub(r"^(?:•|·|→)\s*", "", stripped))
-        elif current is not None:
-            current["items"].append(_bazi_item(stripped))
+def _md_inline(text):
+    text = _LAYER_TAG_RE.sub("", text or "")
+    parts = re.split(r"(`[^`]+`)", text)
+    out = []
+    for p in parts:
+        if p.startswith("`") and p.endswith("`") and len(p) >= 2:
+            out.append(f"<code>{html.escape(p[1:-1])}</code>")
         else:
-            blocks.extend(_source_blocks([raw], "custom"))
-        i += 1
-    return blocks
+            t = p
+            t = re.sub(r"\*\*([^*]+?)\*\*", r"<b>\1</b>", t)
+            t = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<i>\1</i>", t)
+            t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+            out.append(t)
+    return "".join(out)
 
 
-def _bazi_summary_blocks(lines):
-    blocks = []
-    for raw in lines:
-        stripped = raw.strip()
-        if not stripped:
+def _md_row_cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _drop_field_col(rows):
+    """表格首列若是内部字段编号（F01…），整列剔除——那是写作者的盘面索引，不对读者展示。"""
+    body = rows[1:] if len(rows) > 1 else []
+    if body and all(re.fullmatch(r"F\d{2}", re.sub(r"<[^>]+>", "", r[0] or "").strip())
+                    for r in body if r):
+        return [r[1:] for r in rows]
+    return rows
+
+
+# 内部字段矩阵的分群逻辑（簇／通道／落段）是写作者归档用的，读者版一律不展示
+_DROP_COLS = ("编号", "簇", "通道", "落段")
+_RENAME_COLS = {"字段": "项目", "盘面值": "盘面事实", "程度": "影响", "依据与实跑": "依据"}
+
+
+def _project_table(rows):
+    """把「编号/字段/盘面值/簇/通道/程度/落段/说明」这类内部矩阵，投影成读者能用的四列。"""
+    if not rows:
+        return rows
+    head = [re.sub(r"<[^>]+>", "", c or "").strip() for c in rows[0]]
+    keep = [i for i, h in enumerate(head) if not any(k in h for k in _DROP_COLS)]
+    if not keep or (len(keep) == len(head) and not any(h in _RENAME_COLS for h in head)):
+        return rows
+    out = []
+    for ri, r in enumerate(rows):
+        cells = []
+        for i in keep:
+            c = r[i] if i < len(r) else ""
+            if ri == 0:
+                c = _RENAME_COLS.get(re.sub(r"<[^>]+>", "", c or "").strip(), c)
+            cells.append(c)
+        out.append(cells)
+    return out
+
+
+_BOX_TOP = re.compile(r"^[┌┏]")
+_BOX_BOT = re.compile(r"^[└┗]")
+_BOX_MID = re.compile(r"^[├┠└┗]")
+_BOX_EDGE = re.compile(r"^[│┃]")
+_GODS = ("值符", "螣蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天")
+
+
+def _split_diagram(raw):
+    """字符画 → {head, text, foot}：框前是标题，框内是盘面，框后是注脚。"""
+    lines = (raw or "").split("\n")
+    top = next((i for i, ln in enumerate(lines) if _BOX_TOP.match(ln.strip())), None)
+    if top is None:
+        return {"head": "", "text": raw, "foot": []}
+    bot = next((i for i in range(len(lines) - 1, top - 1, -1)
+                if _BOX_MID.match(lines[i].strip())), top)
+    head = "　".join(x.strip() for x in lines[:top] if x.strip())
+    foot = [x.strip() for x in lines[bot + 1:] if x.strip()]
+    # 图下的「F 编号：…」是字段索引，读者版不留
+    foot = [x for x in foot if not re.match(r"^\s*\**F\s*编号", x)]
+    return {"head": head, "text": "\n".join(lines[top:bot + 1]), "foot": foot}
+
+
+def _palace_cell(lines):
+    """单宫六层（宫名／门／星／神／天地盘干／四害）→ 结构化字段。"""
+    ls = [x for x in (lines or []) if x and x not in ("·", "—", "-")]
+    if not ls:
+        return None
+    rest = ls[1:]
+    taken = set()
+
+    def take(pred):
+        for x in rest:
+            if x not in taken and pred(x):
+                taken.add(x)
+                return x
+        return ""
+
+    gate = take(lambda x: x.endswith("门"))
+    star = take(lambda x: x.startswith("天") or x.startswith("芮禽"))
+    god = take(lambda x: x in _GODS)
+    gan = take(lambda x: bool(re.search(r"[/／]", x)))
+    mark = take(lambda x: bool(re.search(r"[○◇✕×]", x)))
+    tone = ""
+    if any("🔴" in x for x in rest):
+        tone = "xiong"
+    elif any("🟢" in x for x in rest):
+        tone = "ji"
+    return {"name": ls[0], "gate": gate, "star": star, "god": god, "gan": gan,
+            "mark": mark, "tone": tone, "other": [x for x in rest if x not in taken]}
+
+
+def _parse_grid(raw):
+    """3×3 方框字符画 → 九宫格；不是九宫布局的一律返回 None（保留原字符画）。"""
+    lines = (raw or "").split("\n")
+    top = next((i for i, ln in enumerate(lines) if _BOX_TOP.match(ln.strip())), None)
+    if top is None:
+        return None
+    bot = next((i for i in range(len(lines) - 1, top - 1, -1)
+                if _BOX_BOT.match(lines[i].strip())), None)
+    if bot is None:
+        return None
+    block = lines[top:bot + 1]
+    if block[0].count("┬") != 2:
+        return None
+    groups, cur = [], []
+    for ln in block[1:]:
+        s = ln.strip()
+        if _BOX_MID.match(s):
+            if cur:
+                groups.append(cur)
+                cur = []
             continue
-        tokens = stripped.split()
-        if tokens and tokens[0] in ("乾造", "坤造") and len(tokens) >= 5:
-            blocks.append({"type": "summary_lead", "text": stripped})
+        if not _BOX_EDGE.match(s):
             continue
-        m = re.match(
-            r"^日元\s+(\S+)\s+·\s+([^·]+?)\s+·\s+喜(.+?)\s+忌(.+?)\s+·\s+"
-            r"综合\s+(\d+/100)\s+(\S+)$", stripped)
-        if m:
-            blocks.append({"type": "summary_cards", "items": [
-                {"label": "日主", "value": m.group(1)},
-                {"label": "旺衰", "value": m.group(2).strip()},
-                {"label": "喜用", "value": m.group(3).strip()},
-                {"label": "忌神", "value": m.group(4).strip()},
-                {"label": "综合评分", "value": m.group(5)},
-                {"label": "综合评级", "value": m.group(6)}]})
+        cells = [c.strip() for c in ln.split("│")[1:-1]]
+        if len(cells) == 3:
+            cur.append(cells)
+    if cur:
+        groups.append(cur)
+    if (len(groups) != 3 or any(len(g) != len(groups[0]) for g in groups)
+            or len(groups[0]) < 3):
+        return None
+    grid = [[_palace_cell([ln[ci] for ln in g]) for ci in range(3)] for g in groups]
+    if not any(c for row in grid for c in row):
+        return None
+    return {"cells": grid, "cap": "",
+            "foot": [x.strip() for x in lines[bot + 1:] if x.strip()]}
+
+
+# ==================== 盘面字符画 → 结构化盘图 ====================
+# 字符画只是底稿的「排盘草图」，不能直接给读者看。这里按术法把草图解析成结构化盘图：
+# 卡阵（宫/柱/卦）、爻盘、六宫环、十六宫环、时辰条、对照表。解析失败才退回原字符画。
+
+_ART_EDGE = ("│", "┃")
+_ART_SEP_RE = re.compile(r"^[├┠└┗]")
+_YAO_POS = ("上爻", "五爻", "四爻", "三爻", "二爻", "初爻")
+_SHEN6 = ("青龙", "白虎", "朱雀", "玄武", "勾陈", "腾蛇", "螣蛇")
+_LIUQIN_RE = re.compile(r"^(父母|兄弟|子孙|妻财|官鬼)([甲乙丙丁戊己庚辛壬癸][\u4e00-\u9fa5])?$")
+_MARK_RE = re.compile(r"世|应|空|破|冲|刑|墓|暗动|伏|飞|进|退|合|临日建|回头")
+_BRANCH = "子丑寅卯辰巳午未申酉戌亥"
+
+
+def _art_find_box(lines):
+    top = next((i for i, ln in enumerate(lines) if ln.strip().startswith(("┌", "┏"))), None)
+    if top is None:
+        return None
+    bot = next((i for i in range(len(lines) - 1, top - 1, -1)
+                if lines[i].strip().startswith(("└", "┗"))), None)
+    return (top, bot) if bot is not None else None
+
+
+def _art_segments(line):
+    """内容行 → [(起始字符偏移, 文本, 原始段长)]；尾部空段丢弃。"""
+    out, off = [], 0
+    for k, p in enumerate(line.split("│")):
+        if k:
+            out.append((off, p.strip(), len(p)))
+        off += len(p) + 1
+    while out and not out[-1][1]:
+        out.pop()
+    return out
+
+
+def _art_rule_cols(rule):
+    return 1 + sum(1 for ch in rule if ch in "┬┼┴┷")
+
+
+def _art_bands(raw):
+    """方框字符画 → {head, bands:[{rule, lines}], foot}。"""
+    lines = (raw or "").split("\n")
+    fb = _art_find_box(lines)
+    if not fb:
+        return None
+    top, bot = fb
+    head = "".join(ch for ch in lines[top].strip()
+                   if ch not in "─┌┐┬┴┼├┤└┘┏┓┗┛ ").strip()
+    bands, cur, rule = [], None, lines[top]
+    for ln in lines[top + 1:bot + 1]:
+        s = ln.strip()
+        if not s:
             continue
-        blocks.extend(_source_blocks([raw], "summary"))
-    return blocks
-
-
-def _bazi_analysis_blocks(lines, plain_as_lead=False):
-    blocks = []
-    for raw in lines:
-        stripped = raw.strip()
-        if not stripped:
+        if _ART_SEP_RE.match(s):
+            if cur and cur["lines"]:
+                bands.append(cur)
+            cur, rule = None, s
             continue
-        if stripped.startswith("得令"):
-            scores = []
-            for part in stripped.split("；"):
-                m = re.match(r"^(得令|得地|得势|得生)(\d+)分(?:\((.*)\))?$", part)
-                if m:
-                    scores.append({"label": m.group(1), "score": m.group(2),
-                                   "hint": m.group(3) or ""})
-            if scores:
-                blocks.append({"type": "score_grid", "items": scores})
-                continue
-        if "→" in stripped:
-            blocks.append({"type": "chain", "items": [x.strip() for x in stripped.split("→") if x.strip()]})
+        if not s.startswith(_ART_EDGE):
             continue
-        if plain_as_lead:
-            blocks.append({"type": "summary_lead", "text": stripped})
-        else:
-            blocks.extend(_source_blocks([raw], "custom"))
-    return blocks
+        if cur is None:
+            cur = {"rule": rule, "lines": []}
+        cur["lines"].append(s)
+    if cur and cur["lines"]:
+        bands.append(cur)
+    foot = [x.strip() for x in lines[bot + 1:] if x.strip()]
+    return {"head": head, "bands": bands, "foot": foot}
 
 
-def _bazi_overview_blocks(lines):
-    text = " ".join(x.strip() for x in lines if x.strip())
-    m = re.match(r"^(\d+/100)\s+(\S+)\s+\((.*)\)$", text)
-    if not m:
-        return _source_blocks(lines, "custom")
-    items = [{"label": "综合评分", "value": m.group(1)},
-             {"label": "综合评级", "value": m.group(2)}]
-    for part in m.group(3).split("；"):
-        pair = re.match(r"^(.+?)\s+(\d+)$", part.strip())
-        if pair:
-            items.append({"label": pair.group(1), "value": pair.group(2)})
-    return [{"type": "summary_cards", "items": items}]
+def _band_matrix(band):
+    """一条带 → {n, rows}；rows 里每格带 col 与 span。
 
-
-def _bazi_preference_blocks(lines):
-    text = " ".join(x.strip() for x in lines if x.strip())
-    m = re.search(r"喜[：:]\s*(.+?)\s+忌[：:]\s*(.+?)\s+调候[：:]\s*(.+)$", text)
-    if not m:
-        return _source_blocks(lines, "custom")
-    return [{"type": "summary_cards", "items": [
-        {"label": "喜用五行", "value": m.group(1)},
-        {"label": "忌神五行", "value": m.group(2)},
-        {"label": "调候参考", "value": m.group(3)}]}]
-
-
-def _bazi_chain_document_blocks(lines):
-    items, blocks = [], []
-    for raw in lines:
-        stripped = raw.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("{") and stripped.endswith("}"):
-            if items:
-                blocks.append({"type": "chain", "items": items})
-                items = []
-            blocks.append({"type": "data", "text": stripped})
-            continue
-        if "→" in stripped and not re.match(r"^\S+\s{2,}", stripped):
-            items.extend(x.strip() for x in stripped.split("→") if x.strip())
-        else:
-            items.append(re.sub(r"\s{2,}", "　｜　", stripped))
-    if items:
-        blocks.append({"type": "chain", "items": items})
-    return blocks
-
-
-def _bazi_reasoning_blocks(lines):
-    verdict, items, notes = "", [], []
-    for raw in lines:
-        stripped = raw.strip()
-        if not stripped:
-            continue
-        m = re.match(r"^.+?→\s*结论[：:]\s*(吉|凶|中)$", stripped)
-        if m:
-            verdict = m.group(1)
-            continue
-        m = re.match(r"^[·•]?\s*([^：:]+)[：:]\s*(吉|凶|中)｜(.+)$", stripped)
-        if m:
-            items.append({"label": m.group(1).strip(), "verdict": m.group(2),
-                          "detail": m.group(3).strip()})
-        else:
-            notes.append(re.sub(r"^[·•]\s*", "", stripped))
-    return [{"type": "reasoning", "verdict": verdict, "items": items, "notes": notes}]
-
-
-def _doc_head(line):
-    """识别段头：`【原文】…` / `[装卦]…` / `**① 起法/依据（盘面事实）**`。
-
-    各术 docs 的输出契约样例用「圈号 + 粗体」写段头，产线必须认，不能只认【】。
+    字符画的竖线位置常与顶边不对齐（手画宽度不一），所以列数与内容段数不等时，
+    按各段原始宽度占整行宽度的比例推列位与跨度，而不是按竖线绝对位置硬对。
     """
-    m = _SOURCE_HEAD_RE.match(line)
-    if m and m.group(1) not in _SOURCE_INLINE_LABELS:
-        return m.group(1), m.group(2).strip()
-    m = _SOURCE_CIRCLED_RE.match(line)
-    if m:
-        return f"【{m.group(1).strip()}】", (m.group(2) or "").strip().strip("*").strip()
-    return None
+    rows = [_art_segments(ln) for ln in band["lines"]]
+    rows = [r for r in rows if r]
+    if not rows:
+        return None
+    n = max([_art_rule_cols(band["rule"])] + [len(r) for r in rows])
+    grid = []
+    for r in rows:
+        if len(r) == n:
+            grid.append([{"col": i, "span": 1, "text": t} for i, (_, t, _w) in enumerate(r)])
+            continue
+        total = sum(x[2] for x in r) or 1
+        out, pos = [], 0
+        for _, t, w in r:
+            col = int(round(pos / total * n))
+            span = max(1, int(round(w / total * n)))
+            out.append({"col": col, "span": span, "text": t})
+            pos += w
+        for i, c in enumerate(out):
+            nxt = out[i + 1]["col"] if i + 1 < len(out) else n
+            c["col"] = max(0, min(c["col"], max(0, n - 1)))
+            c["span"] = max(1, min(n - c["col"], nxt - c["col"]))
+        if out:
+            out[-1]["span"] = max(1, n - out[-1]["col"])
+        grid.append(out)
+    return {"n": n, "grid": grid}
+
+
+def _split_cells(text):
+    """面板行 → 单元格：按 2 个以上空白（含全角）切分。"""
+    return [x for x in re.split(r"\s{2,}|　+", (text or "").strip()) if x]
+
+
+def _panel_groups(bands):
+    """单列表格带 → [{title, rows:[{label, vals}]}]；行内多列按空白切。"""
+    groups = []
+    for b in bands:
+        texts = [re.sub(r"^[│┃]\s*|\s*[│┃]$", "", ln).strip() for ln in b["lines"]]
+        texts = [_clean_art_cell(t) for t in texts if t]
+        if not texts:
+            continue
+        rows, title = [], ""
+        if len(texts) > 1 and len(_split_cells(texts[0])) == 1 and not re.search(r"[：:→]", texts[0]) \
+                and len(texts[0]) <= 26 and re.search(r"[（(·]|^[\u4e00-\u9fa5]{2,8}$", texts[0]):
+            title, texts = texts[0], texts[1:]
+        for t in texts:
+            cells = _split_cells(t)
+            if not cells:
+                continue
+            if len(cells) == 1:
+                rows.append({"label": "", "vals": cells})
+            else:
+                rows.append({"label": cells[0], "vals": cells[1:]})
+        if rows:
+            groups.append({"title": title, "rows": rows})
+    return groups
+
+
+def _clean_art_cell(t):
+    """剥掉盘面行里的框线与内部字段编号（F03 之类），只留人看得懂的取值。"""
+    t = re.sub(r"F\d{2}(?:\s*[/／–—-]\s*F?\d{2})*", " ", t or "")
+    return t.replace("│", " ").replace("┃", " ").strip()
+
+
+def _yao_block(raw, lines, foot):
+    """六爻盘：行式（上爻/五爻/…）与列式（上 五 四 三 二 初）两种画法都还原成爻盘。"""
+    yaos = []
+    texts = [re.sub(r"^[│┃]\s*|\s*[│┃]$", "", ln.strip()) for ln in lines]
+    # 列式：一行六个爻位，下一行爻画，再下两行六亲/标注
+    for i, t in enumerate(texts):
+        toks = t.split()
+        if len(toks) == 6 and all(x in ("上", "五", "四", "三", "二", "初") for x in toks):
+            glyphs = _split_cells(texts[i + 1]) if i + 1 < len(texts) else []
+            lq = re.sub(r"F\d{2}", " ", texts[i + 2]).split() if i + 2 < len(texts) else []
+            mk = re.sub(r"F\d{2}", " ", texts[i + 3]).split() if i + 3 < len(texts) else []
+            for j, pos in enumerate(toks):
+                g = glyphs[j] if j < len(glyphs) else ""
+                yaos.append({
+                    "pos": pos + "爻",
+                    "glyph": "broken" if re.search(r"[━─]\s+[━─]", g) else "solid",
+                    "lq": lq[j] if j < len(lq) else "",
+                    "shen": "",
+                    "marks": [mk[j]] if j < len(mk) and re.search(_MARK_RE, mk[j]) else [],
+                })
+            break
+    if not yaos:
+        for t in texts:
+            if not re.search(r"[━─]", t):
+                continue
+            pos = next((p for p in _YAO_POS if p in t), "")
+            if not pos:
+                continue
+            glyph = "broken" if re.search(r"[━─]\s+[━─]", t) else "solid"
+            rest = t.replace(pos, " ")
+            rest = re.sub(r"[━─]+", " ", rest)
+            toks = [x for x in re.split(r"[\s　]+", rest) if x]
+            shen = next((x for x in toks if x in _SHEN6), "")
+            lq = next((x for x in toks if _LIUQIN_RE.match(x)), "")
+            if lq and re.fullmatch(r"父母|兄弟|子孙|妻财|官鬼", lq):
+                k = toks.index(lq)
+                if k + 1 < len(toks) and re.fullmatch(r"[甲乙丙丁戊己庚辛壬癸][\u4e00-\u9fa5]", toks[k + 1]):
+                    lq += toks[k + 1]
+            marks = [x for x in toks
+                     if x not in (shen, lq) and _MARK_RE.search(x) and not re.match(r"^[○●▲★]", x)]
+            yaos.append({"pos": pos, "glyph": glyph, "lq": lq, "shen": shen,
+                         "marks": marks[:3]})
+    if not yaos:
+        return None
+    order = {p: i for i, p in enumerate(_YAO_POS)}
+    yaos.sort(key=lambda x: order.get(x["pos"], 9))
+    title = ""
+    for t in texts:
+        if re.search(r"[卦为]", t) and not re.search(r"[━─]", t) and len(t) <= 30:
+            title = t
+            break
+    return {"type": "chart_yao", "title": title or "六爻盘", "yaos": yaos, "foot": foot}
+
+
+def _pillar_block(bands, foot):
+    """八字四柱：表头带（年柱/月柱/…）+ 数据带 → 四张柱卡。"""
+    names, rows = [], []
+    for b in bands:
+        m = _band_matrix(b)
+        if not m:
+            continue
+        if len(m["grid"]) == 1 and m["n"] >= 2:
+            names = [c["text"] for c in m["grid"][0]]
+            continue
+        rows.extend(m["grid"])
+    if not rows:
+        return None
+    labels = ["干支", "十神", "藏干", "地势", "纳音", "空亡"]
+    for f in foot:
+        mm = re.search(r"读法[：:]\s*(.+)", f)
+        if mm:
+            got = re.findall(r"\d\s*([\u4e00-\u9fa5]{2,4})", mm.group(1))
+            if len(got) >= 3:
+                labels = got
+    cols = len(rows[0])
+    cells = []
+    for i in range(cols):
+        vals = [(r[i]["text"] if i < len(r) else "") for r in rows]
+        vals = [v for v in vals if v]
+        if not vals:
+            continue
+        hero = vals[0]
+        lines = [{"k": labels[j + 1] if j + 1 < len(labels) else "", "v": v}
+                 for j, v in enumerate(vals[1:])]
+        cells.append({"span": 1, "name": names[i] if i < len(names) else "",
+                      "hero": hero, "lines": lines})
+    if not cells:
+        return None
+    return {"type": "chart_cols", "title": "", "cols": len(cells), "cells": cells,
+            "foot": foot, "kind": "pillar"}
+
+
+def _palace_block(bands, foot, shufa):
+    """紫微／七政：4×4 环，中宫合并格 → 逐宫卡（含合并跨度）。"""
+    cells, cols = [], 4
+    for bi, b in enumerate(bands):
+        m = _band_matrix(b)
+        if not m:
+            continue
+        cols = max(cols, m["n"])
+        first = m["grid"][0]
+        names = [c["text"] for c in first]
+        for ci, c in enumerate(first):
+            name = names[ci] if ci < len(names) else ""
+            lines = []
+            for r in m["grid"][1:]:
+                hit = next((x for x in r if x["col"] == c["col"]), None)
+                if hit and hit["text"]:
+                    lines.append({"k": "", "v": hit["text"]})
+            # 中宫＝第二环带里跨列的那一格（紫微「五行局」／七政「命宫 巳」）
+            center = bool(bi == 1 and c["col"] == 1 and c["span"] >= 2)
+            cells.append({"span": c["span"], "name": name, "hero": "", "lines": lines,
+                          "center": center})
+    if not cells:
+        return None
+    return {"type": "chart_cols", "title": "", "cols": cols, "cells": cells,
+            "foot": foot, "kind": "palace"}
+
+
+def _gua_block(bands, foot):
+    """梅花五卦：本卦/互卦/变卦/错卦/综卦 逐卦卡。"""
+    cells = []
+    for b in bands:
+        m = _band_matrix(b)
+        if not m:
+            continue
+        first = m["grid"][0]
+        for ci, c in enumerate(first):
+            lines = [{"k": "", "v": r[ci]["text"]} for r in m["grid"][1:] if ci < len(r)]
+            cells.append({"span": 1, "name": c["text"], "hero": "", "lines": lines})
+    if not cells:
+        return None
+    return {"type": "chart_cols", "title": "", "cols": len(cells), "cells": cells,
+            "foot": foot, "kind": "gua"}
+
+
+def _compare_block(bands, foot):
+    """合婚对照：行内三列（项/男/女）→ 两造对照表。"""
+    def cells_of(t):
+        parts = [p.strip() for p in t.split("│") if p.strip()]
+        if len(parts) <= 1:
+            parts = _split_cells(t)
+        return parts
+
+    rows, head = [], []
+    for gi, b in enumerate(bands):
+        texts = [re.sub(r"^[│┃]\s*|\s*[│┃]$", "", ln).strip() for ln in b["lines"]]
+        texts = [_clean_art_cell(t) for t in texts if t]
+        for t in texts:
+            cells = cells_of(t)
+            if len(cells) == 2 and gi == 0 and not head:
+                head = cells
+                continue
+            if len(cells) >= 2:
+                rows.append(cells)
+            elif cells:
+                rows.append([cells[0]])
+    if len(rows) < 3:
+        return None
+    width = max(len(r) for r in rows)
+    return {"type": "chart_table", "title": "", "head": ([""] + head) if head else [],
+            "rows": [r + [""] * (width - len(r)) for r in rows], "foot": foot}
+
+
+_LXL = ("大安", "留连", "速喜", "赤口", "小吉", "空亡")
+
+
+def _wheel_block(bands, foot, raw):
+    """小六壬：六宫环 + 月/日/时/落 四步落宫。"""
+    found = {}
+    for name in _LXL:
+        m = re.search(name + r"（([^）]*)）", raw)
+        if m:
+            found[name] = m.group(1)
+        elif name in raw:
+            found[name] = ""
+    if len(found) < 4:
+        return None
+    route = []
+    for key, label in (("月", "月宫"), ("日", "日宫"), ("时", "时宫"), ("落", "落宫")):
+        m = re.search(key + r"[^\n]{0,6}→\s*(" + "|".join(_LXL) + ")", raw)
+        if m:
+            route.append({"step": label, "palace": m.group(1),
+                          "main": bool(re.search(key + r"[^\n]{0,6}→\s*" + m.group(1) + r"\s*★", raw))})
+    items = [{"name": n, "attr": found.get(n, ""),
+              "roles": [r["step"] for r in route if r["palace"] == n]} for n in _LXL]
+    return {"type": "chart_wheel", "title": "", "items": items, "route": route, "foot": foot}
+
+
+_TAIYI_RING = [
+    ["巽", "巳", "午", "未", "坤"],
+    ["辰", None, None, None, "申"],
+    ["卯", None, None, None, "酉"],
+    ["寅", None, None, None, "戌"],
+    ["艮", "丑", "子", "亥", "乾"],
+]
+
+
+def _ring_block(foot, raw):
+    """太乙十六宫：按标准环位重建，落宫符号从注脚取（字符画本身对不齐，不作依据）。"""
+    if "太乙" not in raw:
+        return None
+    plain = " ".join(foot)
+    marks = {}
+    for name in ("太乙", "文昌", "始击", "计神", "天乙"):
+        m = re.search(name + r"[^\n，。；]{0,8}?（?([乾坤艮巽子丑寅卯辰巳午未申酉戌亥])", plain)
+        if m:
+            marks.setdefault(m.group(1), []).append(name)
+    if "太乙" not in sum(marks.values(), []):
+        return None
+    cells = []
+    for row in _TAIYI_RING:
+        for x in row:
+            cells.append({"name": x or "", "marks": marks.get(x, [])} if x else None)
+    return {"type": "chart_ring", "title": "太乙十六宫", "cells": cells, "foot": foot}
+
+
+def _hours_block(bands, foot):
+    """择日：十二时辰吉凶条。"""
+    texts = []
+    for b in bands:
+        for ln in b["lines"]:
+            texts.append(_clean_art_cell(re.sub(r"^[│┃]\s*|\s*[│┃]$", "", ln.strip())))
+    hour_line = next((t for t in texts if t.startswith("时辰")), "")
+    mark_line = next((t for t in texts if re.match(r"^吉凶", t)), "")
+    if not hour_line or not mark_line:
+        return None
+    names = [x for x in hour_line.replace("时辰", " ").split() if x]
+    marks = [x for x in mark_line.replace("吉凶", " ").split() if x]
+    if len(names) < 8 or len(marks) != len(names):
+        return None
+    return {"type": "chart_hours", "title": "",
+            "items": [{"name": n, "mark": m} for n, m in zip(names, marks)], "foot": foot}
+
+
+def _num_list_block(raw):
+    """①②③ 编号块（天文占的象目清单）→ 编号卡片。"""
+    items, cur = [], None
+    for ln in (raw or "").split("\n"):
+        s = ln.strip()
+        if not s:
+            continue
+        m = re.match(r"^([①-⑳])\s*(.+)$", s)
+        if m:
+            cur = {"no": m.group(1), "head": m.group(2).strip(), "lines": []}
+            items.append(cur)
+        elif cur is not None:
+            cur["lines"].append(s)
+    if len(items) < 3:
+        return None
+    return {"type": "chart_list", "items": items}
+
+
+def _art_block(raw, shufa):
+    """字符画 → 结构化盘图块；无法结构化时返回 None（调用方保留原字符画）。"""
+    sf = shufa or ""
+    info = _art_bands(raw)
+    if info is None:
+        # 无边框的纯爻画（如「震为雷 本卦/变卦」）
+        if len(re.findall(r"[━─]", raw)) >= 6 and "爻" in raw:
+            return _yao_block(raw, raw.split("\n"), [])
+        return None
+    bands, foot, head = info["bands"], info["foot"], info["head"]
+    if not bands:
+        return None
+    mode = "auto"
+    if "六爻" in sf or "其他" in sf:
+        mode = "yao"
+    elif "八字" in sf:
+        mode = "pillar"
+    elif "紫微" in sf or "七政" in sf:
+        mode = "palace"
+    elif "梅花" in sf:
+        mode = "gua"
+    elif "小六壬" in sf:
+        mode = "wheel"
+    elif "太乙" in sf:
+        mode = "ring"
+    elif "合婚" in sf:
+        mode = "compare"
+    elif "择日" in sf:
+        mode = "hours"
+    elif "奇门" in sf or "风水" in sf:
+        mode = "palace3"
+
+    made = None
+    if mode == "yao":
+        made = _yao_block(raw, [ln for b in bands for ln in b["lines"]], foot)
+    elif mode == "pillar":
+        made = _pillar_block(bands, foot)
+    elif mode == "palace":
+        made = _palace_block(bands, foot, sf)
+    elif mode == "gua":
+        made = _gua_block(bands, foot)
+    elif mode == "wheel":
+        made = _wheel_block(bands, foot, raw)
+    elif mode == "ring":
+        made = _ring_block(foot, raw)
+    elif mode == "compare":
+        made = _compare_block(bands, foot)
+    elif mode == "hours":
+        made = _hours_block(bands, foot)
+
+    if made:
+        made.setdefault("kind", mode)
+        made["cap"] = head
+        return made
+
+    # 兜底：多列且各带列数一致的 → 卡阵；否则 → 属性面板
+    mats = [(b, _band_matrix(b)) for b in bands]
+    mats = [(b, m) for b, m in mats if m]
+    if not mats:
+        return None
+    cols = max(m["n"] for _, m in mats)
+    if cols >= 3 and all(m["n"] == cols for _, m in mats):
+        cells = []
+        for b, m in mats:
+            first = m["grid"][0]
+            for ci, c in enumerate(first):
+                lines = [{"k": "", "v": r[ci]["text"]} for r in m["grid"][1:] if ci < len(r)]
+                cells.append({"span": c["span"], "name": c["text"], "hero": "", "lines": lines})
+        return {"type": "chart_cols", "title": "", "cap": head, "cols": cols,
+                "cells": cells, "foot": foot, "kind": "auto"}
+    groups = _panel_groups(bands)
+    if not groups:
+        return None
+    return {"type": "chart_panel", "title": "", "cap": head, "groups": groups, "foot": foot}
+
+
+def _md_blocks(lines, shufa=""):
+    """Markdown 厚解读底稿段内解析 → 报告组件块（text 已是行内 HTML，渲染端不再转义）。"""
+    blocks, i, n = [], 0, len(lines)
+    while i < n:
+        s = lines[i].strip()
+        if not s:
+            i += 1
+            continue
+
+        # 代码围栏（九宫字符画等）
+        if _MD_FENCE_RE.match(s):
+            body = []
+            i += 1
+            while i < n and not _MD_FENCE_RE.match(lines[i].strip()):
+                body.append(lines[i])
+                i += 1
+            i += 1  # 跳过结束围栏
+            raw = "\n".join(body)
+            if _CODE_BODY_RE.search(raw):
+                continue
+            grid = _parse_grid(raw)
+            chart = None if grid else _art_block(raw, shufa)
+            if grid:
+                blocks.append({"type": "palace_grid", "raw": raw, "md": True, **grid})
+            elif chart:
+                chart.update({"raw": raw, "md": True})
+                blocks.append(chart)
+            elif re.search(r"[┌┏│]", raw):
+                blocks.append({"type": "diagram", "raw": raw, "md": True,
+                               **_split_diagram(raw)})
+            elif _num_list_block(raw):
+                blocks.append(dict(_num_list_block(raw), raw=raw, md=True))
+            else:
+                blocks.append({"type": "code", "raw": raw, "text": raw, "md": True})
+            continue
+
+        # Markdown 表格：表头行 + 分隔行
+        if s.startswith("|") and i + 1 < n and _MD_TABLE_SEP_RE.match(lines[i + 1].strip()):
+            rows = [[_md_inline(c) for c in _md_row_cells(s)]]
+            i += 2  # 跳过表头与分隔行
+            while i < n and lines[i].strip().startswith("|"):
+                rows.append([_md_inline(c) for c in _md_row_cells(lines[i].strip())])
+                i += 1
+            rows = _clean_matrix_rows(rows)
+            if rows:
+                blocks.append({"type": "matrix", "rows": rows,
+                               "header": True, "md": True})
+            continue
+
+        # 引用块（典籍原文等）
+        if s.startswith(">"):
+            body = []
+            while i < n and lines[i].strip().startswith(">"):
+                body.append(re.sub(r"^>\s?", "", lines[i]).rstrip())
+                i += 1
+            joined = "\n".join(body)
+            # 读盘声明 / 本段采信 / 实跑参数 是写作者的自检元信息（字段编号、种子命令），
+            # 整块不对读者展示
+            if re.search(r"读盘声明|本段采信|另读未采信|本段不采信|实跑|--seed|--multi|"
+                         r"--window|可复现|种子", joined) or _internal_content(joined):
+                continue
+            blocks.append({"type": "blockquote", "text": _md_inline(joined), "md": True})
+            continue
+
+        # 段内子标题
+        mdh = _md_head(s)
+        if mdh and mdh[0] >= 3:
+            if _drop_section(mdh[1]):
+                # 内部质检子节：整节跳过，直到同级或更高级标题
+                lvl = mdh[0]
+                i += 1
+                while i < n:
+                    nxt = _md_head(lines[i].strip())
+                    if nxt and nxt[0] <= lvl:
+                        break
+                    i += 1
+                continue
+            blocks.append({"type": "subheading", "text": _md_inline(mdh[1]),
+                           "level": mdh[0], "md": True})
+            i += 1
+            continue
+
+        # 水平线
+        if re.match(r"^(-{3,}|\*{3,}|_{3,})\s*$", s):
+            i += 1
+            continue
+
+        # 列表
+        if re.match(r"^([-*+]|\d+\.)\s+", s):
+            items = []
+            while i < n:
+                lm = re.match(r"^([-*+]|\d+\.)\s+(.*)$", lines[i].strip())
+                if not lm:
+                    break
+                items.append(_md_inline(lm.group(2)))
+                i += 1
+            # 「F 编号对照」条目是写作者的字段索引，不进读者版
+            items = [x for x in items
+                     if not re.match(r"^\s*\**F\s*编号", re.sub(r"<[^>]+>", "", x))
+                     and not _internal_content(x)]
+            if items:
+                blocks.append({"type": "list", "items": items, "md": True})
+            continue
+
+        # 段落：合并连续普通行
+        body = []
+        while i < n:
+            s2 = lines[i].strip()
+            if not s2:
+                break
+            if (_MD_FENCE_RE.match(s2) or _md_head(s2) or s2.startswith(">")
+                    or re.match(r"^([-*+]|\d+\.)\s+", s2)
+                    or re.match(r"^(-{3,}|\*{3,}|_{3,})\s*$", s2)
+                    or (s2.startswith("|") and i + 1 < n
+                        and _MD_TABLE_SEP_RE.match(lines[i + 1].strip()))):
+                break
+            body.append(s2)
+            i += 1
+        text = " ".join(body)
+        # 「图后三行（强制）」是写作提示；「F 编号对照」是字段索引——都不进读者版
+        if re.fullmatch(r"\**图后三行（强制）\**\s*[：:]?", text.strip()):
+            continue
+        if re.match(r"^\s*\**F\s*编号", text):
+            continue
+        # 采信/未采信清单（哪怕是段落形态）也是写作者自检，不进读者版
+        if re.search(r"读盘声明|采信声明|另读未采信", re.sub(r"<[^>]+>", "", text)) \
+                or _internal_content(text):
+            continue
+        blocks.append({"type": "paragraph", "text": _md_inline(text), "md": True})
+    return blocks
+
+
+def _md_head(line):
+    """识别 Markdown 标题行，返回 (level, text) 或 None。"""
+    m = _MD_HEAD_RE.match((line or "").strip())
+    if not m:
+        return None
+    return len(m.group(1)), m.group(2).strip()
+
+
+def _is_markdown_draft(text):
+    """判断输入是否为 Markdown 厚解读底稿（含 # 级标题行）。"""
+    return bool(re.search(r"(?m)^#{1,4}\s+\S", text or ""))
 
 
 def source_sections(text, shufa=""):
-    """把各术原文编译成报告章节模型；原文只是输入，不作为一整块再次输出。"""
+    """把厚解读底稿编译成报告章节模型：`##` 切大段，段内由 `_md_blocks` 解析为组件。"""
+    raw_text = (text or "").replace("\r\n", "\n")
     sections, current = [], None
-    for raw in full_text(text).split("\n"):
+    seen_roles = set()
+    for raw in raw_text.split("\n"):
         stripped = raw.strip()
-        head = _doc_head(stripped) if not raw[:1].isspace() else None
-        if head:
-            label, tail = head
-            title = label.strip("【】[]")
-            first_pan = not sections and current is None and label.startswith("[") \
-                and title not in ("装卦", "旺衰量化", "格局", "合化")
-            if first_pan:
-                title = "盘面事实"
-            current = {"title": title, "role": _source_role(title), "lines": []}
-            sections.append(current)
-            if tail:
-                current["lines"].append(tail)
-            continue
+        mdh = _md_head(stripped)
+        if mdh:
+            level, mtext = mdh
+            if level == 1:
+                continue          # 文档大标题交给封面，正文不重复
+            if level == 2:
+                if _drop_section(mtext):
+                    current = None
+                    continue
+                role = _source_role(mtext)
+                # 「③ 原文」「④ 原文解读」本来就分属同一件事的两半：合并成一个 H2，
+                # 后段以原题作子节（原文在上、逐句解读在下），读者不用来回翻两段。
+                if role == "quotes" and role in seen_roles:
+                    prev = next((s for s in sections if s.get("role") == "quotes"), None)
+                    if prev is not None:
+                        prev["lines"].append(f"### {mtext}")
+                        current = prev
+                        continue
+                # 同 role 多个底稿段：首段保留 role（供骨架去重与 check_sections 命中），
+                # 后续段降为 custom 显示原始标题，避免渲染出同名 H2。
+                if role != "custom" and role in seen_roles:
+                    role = "custom"
+                else:
+                    seen_roles.add(role)
+                current = {"title": mtext, "role": role, "lines": [], "md": True}
+                sections.append(current)
+                continue
         if current is None:
-            current = {"title": "盘面事实", "role": "facts", "lines": []}
-            sections.append(current)
+            # 首个 ## 大段之前的元信息（占时/问事/来源声明）已在封面体现，不单独成段。
+            continue
         current["lines"].append(raw.rstrip())
     for sec in sections:
-        lines = sec.pop("lines")
-        if shufa == "八字" and sec["role"] == "facts":
-            sec["blocks"] = _bazi_pan_blocks(lines)
-        elif shufa == "八字" and sec["role"] == "summary":
-            sec["blocks"] = _bazi_summary_blocks(lines)
-        elif shufa == "八字" and sec["title"] in ("用神分析", "旺衰量化", "格局"):
-            sec["blocks"] = _bazi_analysis_blocks(lines)
-        elif shufa == "八字" and sec["title"] in ("合化", "病药框架"):
-            sec["blocks"] = _bazi_analysis_blocks(lines, plain_as_lead=True)
-        elif shufa == "八字" and sec["title"] == "综合评分":
-            sec["blocks"] = _bazi_overview_blocks(lines)
-        elif shufa == "八字" and sec["title"] == "喜忌五行":
-            sec["blocks"] = _bazi_preference_blocks(lines)
-        elif shufa == "八字" and sec["title"] == "八字推演链":
-            sec["blocks"] = _bazi_chain_document_blocks(lines)
-        elif shufa == "八字" and sec["title"] == "分段推理":
-            sec["blocks"] = _bazi_reasoning_blocks(lines)
-        else:
-            sec["blocks"] = _source_blocks(lines, sec["role"])
+        sec["blocks"] = _md_blocks(sec.pop("lines"), shufa)
     sections = [s for s in sections if s["blocks"]]
-    # 兜底：某些术的首段段头是「【XX排盘】/【XX星盘】」，未被识别为 facts，
-    # 会把「盘面事实」整段过滤掉，导致报告缺段拒产；此时令第一个有内容的段承担 facts。
+    # 兜底：未识别出「盘面事实」段时，令第一段承担 facts，避免报告缺段拒产。
     if sections and not any(s["role"] == "facts" for s in sections):
         sections[0]["role"] = "facts"
         sections[0]["title"] = "盘面事实"
     return sections
 
 
-def payload_from_text(shufa, text, question="", moment="", title=None):
-    """终端摘要 → duan-v1 payload。facts 取键值行，claims 取断语行，二者不重复。"""
-    kv, prose = _split(text)
+# 各术封面后的「盘眼」不是同一套通用字段：只把本术真正承重的盘面前置。
+# 每项为（对读者显示的名称，底稿字段名匹配式）；值仍从底稿取，不另行推算。
+_ESSENCE_SPECS = {
+    "六爻": [("世应", r"^世应$|^世爻"), ("用神", r"^用神"), ("动爻", r"^动爻|^动变"),
+             ("变卦", r"变卦"), ("卦性", r"特殊卦象|六冲")],
+    "梅花": [("体用", r"体用关系|^体用"), ("体卦", r"^体卦"), ("用卦", r"^用卦"),
+             ("互卦", r"^互卦"), ("变卦", r"^变卦")],
+    "小六壬": [("月宫", r"^月宫"), ("日宫", r"^日宫"), ("时宫", r"^时宫"),
+               ("落宫", r"^落宫")],
+    "大六壬": [("月将", r"月将"), ("四课", r"^四课"), ("三传", r"^三传"),
+               ("课体", r"课体|课名")],
+    "奇门": [("值符", r"^值符"), ("值使", r"^值使"), ("用神", r"^用神"),
+             ("空亡", r"空亡|旬空"), ("反吟", r"反吟")],
+    "八字": [("日主", r"^日主"), ("旺衰", r"旺衰|身强|身弱"), ("喜忌", r"喜忌|喜用|忌神"),
+             ("大运", r"大运|当前运"), ("格局", r"^格局|特殊格局")],
+    "紫微": [("命宫", r"^命宫"), ("身宫", r"^身宫"), ("五行局", r"五行局"),
+             ("四化", r"四化"), ("大限", r"大限")],
+    "紫微斗数": [("命宫", r"^命宫"), ("身宫", r"^身宫"), ("五行局", r"五行局"),
+                 ("四化", r"四化"), ("大限", r"大限")],
+    "七政四余": [("命宫", r"^命宫"), ("身宫", r"^身宫"), ("命主", r"命主|命宫主星"),
+                 ("庙陷", r"庙陷|庙旺|落陷|七政庙旺"), ("大限", r"大限")],
+    "金口诀": [("人元", r"^人元"), ("贵神", r"^贵神"), ("将神", r"^将神"),
+               ("地分", r"^地分"), ("用爻", r"用爻")],
+    "择日": [("建除", r"^建除"), ("黄道", r"黄道"), ("值神", r"值神"),
+             ("宜忌", r"^宜忌|当日宜忌"), ("候选日", r"候选日|首选日|次选日")],
+    "风水": [("坐向", r"坐向"), ("命卦", r"命卦"), ("宅型", r"宅型|宅命"),
+             ("游年", r"游年"), ("飞星", r"飞星|流年星")],
+    "投资占验": [("方向", r"^方向|综合方向"), ("评级", r"^评级|综合评级"),
+                 ("置信", r"置信"), ("时间窗", r"时间窗|观察窗|窗口")],
+    "太乙神数": [("局式", r"局式|局数"), ("主算", r"^主算"), ("客算", r"^客算"),
+                 ("定算", r"^定算"), ("太乙落宫", r"太乙落宫|太乙.*宫")],
+    "太乙": [("局式", r"局式|局数"), ("主算", r"^主算"), ("客算", r"^客算"),
+             ("定算", r"^定算"), ("太乙落宫", r"太乙落宫|太乙.*宫")],
+    "合婚": [("总分", r"总分|综合分"), ("男方", r"男方|男命"), ("女方", r"女方|女命"),
+             ("日柱", r"日柱"), ("互补", r"互补")],
+    "八字合婚": [("总分", r"总分|综合分"), ("男方", r"男方|男命"), ("女方", r"女方|女命"),
+                 ("日柱", r"日柱"), ("互补", r"互补")],
+    "射覆": [("候选", r"候选"), ("材质", r"材质"), ("功能", r"功能"), ("颜色", r"颜色")],
+    "失物寻人": [("方位", r"^方位"), ("能否寻回", r"能否寻回|寻回结论|找回"),
+                 ("应期", r"^应期|寻回应期"), ("自失或被盗", r"自失|被盗|是否被盗"),
+                 ("快慢", r"^快慢")],
+    "测字": [("所测字", r"^所测之字|^所测字|^测字$|^字$|^字形"), ("拆字", r"拆出之字|拆字结果|字形拆解"),
+              ("取格", r"取格|字格"), ("五行", r"五行")],
+    "相术": [("三停", r"三停"), ("形局", r"形局|五行形"), ("神气", r"^神$|神气|神色"),
+             ("气色", r"气色")],
+    "天文占": [("太阳", r"^太阳$"), ("太阴", r"^太阴$"), ("应期", r"应期|时间窗"),
+               ("相位", r"^相位|格局|六合")],
+    "其他": [("本卦", r"本卦"), ("主辞", r"主辞|林辞"), ("用神", r"用神"),
+             ("之卦", r"之卦|变卦")],
+}
 
-    facts = [{"name": k, "value": v} for k, v in kv[:18]]
-    claims, seen = [], set()
-    for p in prose:
-        if p in seen or len(p) < 8:
+
+def _essence_value(value):
+    t = re.sub(r"\s+", " ", _block_plain(value)).strip(" ：:，,")
+    # 盘眼是给读者看的结论入口，不带底稿字段号、脚本口径或典籍行号。
+    t = re.sub(r"[（(][^）)]*F\d{2}[^）)]*[）)]", "", t)
+    t = re.sub(r"(?:依|见|按)\s*F\d{2}\s*[–—-]\s*(?:依\s*)?F\d{2}", "", t)
+    t = re.sub(r"(?:依|见|按)\s*F\d{2}(?:\s*[/、／]\s*F\d{2})*", "", t)
+    t = re.sub(r"(?<![A-Za-z])F\d{2}(?:\s*[/、／–—-]\s*F?\d{2})*", "", t)
+    t = re.sub(r"《([^》]+)》\s*[:：]?\s*\d+(?:\s*[-–—]\s*\d+)?", r"《\1》", t)
+    t = re.sub(r"脚本(?:原始输出|原始|判|输出|口径)?", "盘面", t)
+    t = re.sub(r"\s+", " ", t)
+    t = re.sub(r"[、，；,;]{2,}", "、", t)
+    t = re.sub(r"[（(][\s、，；,;]*[）)]", "", t).strip(" ：:，,、；")
+    t = re.split(r"[。；]", t, maxsplit=1)[0].strip()
+    if len(t) > 46:
+        cut = max(t.rfind(x, 0, 44) for x in "，、/")
+        t = (t[:cut] if cut >= 18 else t[:44]).rstrip("，、/") + "…"
+    return t
+
+
+def _pan_essence(shufa, sections):
+    specs = _ESSENCE_SPECS.get(shufa) or []
+    if not specs:
+        return []
+    candidates = []
+
+    def add(label, value, priority):
+        label = _block_plain(label).strip(" ①-⑳①②③④⑤⑥⑦⑧⑨⑩")
+        value = _essence_value(value)
+        if (not label or not value or len(label) > 28
+                or value in ("—", "-", "/", "无", "未给", "未判", "见下")):
+            return
+        candidates.append((label, value, priority))
+
+    for sec in sections or []:
+        role = sec.get("role")
+        priority = 0 if role == "facts" else 2 if role == "summary" else 4
+        topic = ""
+        for b in sec.get("blocks") or []:
+            typ = b.get("type")
+            if typ == "subheading":
+                topic = re.sub(r"^[\d.、\s]+", "", _block_plain(b.get("text")))
+                continue
+            if typ == "matrix":
+                rows = b.get("rows") or []
+                if not rows:
+                    continue
+                head = [_block_plain(x) for x in rows[0]] if b.get("header") else []
+                body = rows[1:] if b.get("header") else rows
+                if shufa == "相术" and head and head[0] == "停":
+                    stops = []
+                    for row in body:
+                        if len(row) >= 2:
+                            plain = _block_plain(row[-1])
+                            if "未提供" in plain:
+                                value = "未给"
+                            else:
+                                value = re.split(r"[＝=]", plain, maxsplit=1)[-1]
+                                value = re.split(r"[，。《]", value, maxsplit=1)[0]
+                            stops.append(f"{_block_plain(row[0])}{value}")
+                    add("三停", " · ".join(stops), priority)
+                for row in body:
+                    if len(row) >= 2:
+                        add(row[0], row[1], priority)
+                    for i, value in enumerate(row):
+                        if i < len(head):
+                            add(head[i], value, priority + 1)
+            elif typ == "rows":
+                for row in b.get("rows") or []:
+                    if len(row) >= 2:
+                        add(row[0], row[1], priority)
+            elif typ in ("meta_grid", "summary_cards"):
+                for item in b.get("items") or []:
+                    add(item.get("label"), item.get("value"), priority)
+            elif typ in ("paragraph", "summary_lead", "list"):
+                texts = b.get("items") or [] if typ == "list" else [b.get("text") or ""]
+                for text in texts:
+                    plain = _block_plain(text)
+                    for m in re.finditer(
+                            r"(?:^|[。；\n])\s*([\w\u4e00-\u9fa5·（）()]{1,18})[：:]\s*"
+                            r"([^。；\n]{1,180})", plain):
+                        label = m.group(1)
+                        add(label, m.group(2), priority + 2)
+                        if topic and label in ("结论", "定性", "总断", "白话", "问事解读"):
+                            add(topic, m.group(2), priority + 1)
+
+    preferred = {
+        "世应": ("世应", "世爻"), "大限": ("当前大限", "大限", "大限宫"),
+        "大运": ("当前大运", "现阶段大运", "大运"), "宅型": ("宅型", "宅命"),
+        "游年": ("游年九星", "游年"), "命主": ("命宫主星", "命主星", "命主"),
+        "庙陷": ("七政庙旺", "庙旺", "庙陷"),
+        "所测字": ("所测之字", "所测字", "字"), "拆字": ("拆出之字", "拆字结果", "拆字"),
+    }
+    numeric_ok = {"总分", "主算", "客算", "定算", "太乙落宫"}
+    result = []
+    for display, pattern in specs:
+        if display == "四课":
+            lessons = []
+            for name in ("一课", "二课", "三课", "四课"):
+                hits = [c for c in candidates if c[0].startswith(name) and "/" in c[1]]
+                if hits:
+                    value = max((c[1] for c in hits), key=len)
+                    lessons.append(f"{name[0]} {value}")
+            if len(lessons) == 4:
+                result.append({"label": display, "value": "；".join(lessons)})
+                continue
+        if display == "四化":
+            four = []
+            for key in ("化禄", "化权", "化科", "化忌"):
+                hit = next((c for c in candidates if c[0] == key), None)
+                if hit:
+                    four.append(f"{key[1]}{hit[1]}")
+            if four:
+                result.append({"label": display, "value": " · ".join(four)})
             continue
-        seen.add(p)
-        claims.append({
-            "text": p,
-            "evidence": [{"type": "rule", "ref": f"{shufa}.断法"}],
-            "confidence": "中",
-        })
-    claims = claims[:10]
-    if not claims:
-        claims = [{"text": f"{shufa}：本次盘中未见可独立成条的断语，仅列盘面事实。",
-                   "evidence": [{"type": "rule", "ref": f"{shufa}.断法"}],
-                   "confidence": "低"}]
+        hits = [c for c in candidates if re.search(pattern, c[0])]
+        if display in ("男方", "女方"):
+            full = [c for c in hits if len(re.findall(
+                r"[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]", c[1])) >= 4]
+            if full:
+                hits = full
+        if display == "庙陷":
+            hits = [c for c in hits if re.search(r"庙|陷", c[1])]
+        elif display == "命主":
+            hits = [c for c in hits if not re.search(r"同宫|相位|°|六合|拱|刑", c[1])]
+        if display not in numeric_ok:
+            hits = [c for c in hits if not re.fullmatch(r"[\d\s./%＋+\-−—]+", c[1])]
+        if not hits:
+            continue
+        prefs = preferred.get(display, ())
 
-    def _pick(*keys):
-        for k, v in kv:
-            if any(x in k for x in keys):
-                return v
+        def rank(c):
+            label = c[0]
+            exact = 0 if re.fullmatch(pattern, label) else 1 if re.match(pattern, label) else 2
+            pref = prefs.index(label) if label in prefs else len(prefs)
+            return (pref, exact, c[2], len(label), -len(c[1]))
+
+        label, value, _ = min(hits, key=rank)
+        result.append({"label": display, "value": value})
+    return result[:5] if len(result) >= 2 else []
+
+
+def payload_from_text(shufa, text, question="", moment="", title=None):
+    """厚解读底稿 → duan-v1 payload。
+
+    报告只从底稿生成，不再解析脚本终端输出；facts/claims 等骨架字段一律由底稿各段
+    派生，正文以 `source_sections` 为准。
+    """
+    if not _is_markdown_draft(text):
+        raise ValueError(
+            f"{shufa}：报告只能由厚解读底稿（Markdown）生成。请先按 docs/{shufa}.md 的段骨架"
+            "写好底稿，再用 `cast.py <术法> --report-from <底稿.md> --out <前缀>` 出报告。")
+
+    raw = (text or "").replace("\r\n", "\n")
+    parsed_sections = source_sections(raw, shufa)
+    if not parsed_sections:
+        raise ValueError(f"{shufa}：底稿未解析出任何 `##` 大段，请检查标题格式（如「## ① 排盘（盘面事实）」）。")
+
+    def _plain(t):
+        return re.sub(r"</?(?:b|i|code|a|strong|em)\b[^>]*>", "", t or "").strip()
+
+    def _paras(sec):
+        return [_plain(b.get("text")) for b in (sec.get("blocks") or [])
+                if b.get("type") in ("paragraph", "summary_lead") and b.get("text")]
+
+    def _top_verdict(t):
+        """首个 `##` 之前的卷首语常写「一句话定性」，封面结论优先取它（正文不重复）。"""
+        head = re.split(r"(?m)^##\s", t, maxsplit=1)[0]
+        for para in re.split(r"\n\s*\n", head):
+            p = re.sub(r"(?m)^>\s?", "", para.strip()).strip()
+            if re.match(r"^\**一句话(定性|结论|总断)", p) and len(p) > 20:
+                return _plain(_md_inline(p))
         return ""
 
-    timing_text = _pick("应期", "节点", "时间窗")
-    timing = {
-        "text": timing_text or f"{shufa}本术未给应期刻度：到点只看断语里的信号是否兑现。",
-        "note": "应期是观察刻度、不是承诺日期；到点只核对信号，不据此替换专业判断。",
-    }
-    qu = _pick("趋吉", "宜", "吉法") or "按上文断语里「顺」的那一侧安排节奏"
-    bi = _pick("避凶", "忌", "凶法") or "按上文断语里「滞/克」的那一侧留出退路"
-
-    # 三句话看懂：一句结论 + 一条最具体的断语 + 应期。给不读长文的人一个入口。
-    def _is_key(p):
-        return any(w in p for w in ("结论", "评分", "吉凶", "综合", "旺衰", "世应", "断：", "判"))
-
-    hl = []
-    for p in prose:
-        if _is_key(p) and len(p) <= 60:
-            hl.append(p)
+    # 封面元信息：一级标题 + 开头引用行里的占时/问事
+    doc_title = ""
+    for ln in raw.split("\n"):
+        m = _MD_HEAD_RE.match(ln.strip())
+        if m and len(m.group(1)) == 1:
+            doc_title = m.group(2).strip()
             break
-    if not hl and kv:
-        hl.append(f"{kv[0][0]}：{kv[0][1]}")
-    for p in prose:
-        if p not in hl and 12 <= len(p) <= 70:
-            hl.append(p)
-            break
-    hl.append(f"应期：{timing_text}" if timing_text
-              else "应期：本术未给刻度，到点只看断语里的信号是否兑现。")
+    anchor = " ".join(ln.strip().lstrip("> ") for ln in raw.split("\n")
+                      if ln.strip().startswith(">"))[:600]
+    dm = re.search(r"\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}", anchor)
+    # 问事只取「问事／事项／所问：」那一行，剥掉 Markdown 记号与行内分隔，别把下一行「口径」串进来
+    qm = re.search(r"(?m)^>\s*(?:问事|事项|所问|问)[（(]?[^：:\n]{0,12}[）)]?[：:]\s*(.+)$", raw)
+    question_text = ""
+    if qm:
+        question_text = re.sub(r"\*+", "", qm.group(1))
+        question_text = re.split(r"[｜|]", question_text)[0].strip()[:60]
+    if not question_text:
+        q2 = re.search(r"(?m)^>.*?事项[：:]\s*\**([^｜|\n]{2,60})", raw)
+        if q2:
+            question_text = re.sub(r"\*+", "", q2.group(1)).strip()
 
-    parsed_sections = source_sections(text, shufa)
-    summary_sec = next((s for s in parsed_sections if s["role"] == "summary"), None)
-    summary_bits = []
-    for block in (summary_sec or {}).get("blocks") or []:
-        if block["type"] == "paragraph":
-            summary_bits.append(block["text"])
-        elif block["type"] == "summary_cards":
-            summary_bits.extend(f"{x['label']}：{x['value']}" for x in block["items"])
-        elif block["type"] == "rows":
-            summary_bits.extend(f"{r[0]}：{r[1]}" for r in block["rows"])
-    term_items = find_terms(text)
+    # 盘面事实：仅取「盘面事实」段的键值表与表格前两列
+    facts = []
+    facts_sec = next((s for s in parsed_sections if s.get("role") == "facts"), None)
+    for b in (facts_sec or {}).get("blocks") or []:
+        if b.get("type") == "rows":
+            facts.extend({"name": _plain(r[0]), "value": _plain(r[1])}
+                         for r in b.get("rows") or [] if len(r) >= 2)
+        elif b.get("type") == "matrix":
+            rows = b.get("rows") or []
+            for r in (rows[1:] if b.get("header") else rows):
+                if len(r) >= 2:
+                    facts.append({"name": _plain(r[0]), "value": _plain(r[1])})
+    facts = facts[:18]
+
+    summary_sec = next((s for s in parsed_sections if s.get("role") == "summary"), None)
+    summary_bits = _paras(summary_sec or parsed_sections[0])
+    # 封面「结论」：有定性段就用定性段首句；没有就去正文里找带结论口吻的一句，
+    # 实在找不到才退回首段，绝不留一句「盘面见下」的空话。
+    conclusion = _top_verdict(raw)
+    if not conclusion:
+        conclusion = summary_bits[0] if (summary_sec and summary_bits) else ""
+    if not conclusion:
+        for sec in parsed_sections:
+            for p in _paras(sec):
+                if re.match(r"^一句话(定性|结论|总断)", p):
+                    conclusion = p
+                    break
+            if conclusion:
+                break
+    if not conclusion:
+        for sec in parsed_sections:
+            for p in _paras(sec):
+                if 12 <= len(p) <= 220 and re.search(r"结论|定性|总断|评级|综上", p) \
+                        and not re.match(r"^(套到|落到|依据|术语|反例|读法|符号|校验"
+                                         r"|本节|本章|本文|本报告)", p):
+                    conclusion = p
+                    break
+            if conclusion:
+                break
+    if not conclusion:
+        conclusion = summary_bits[0] if summary_bits else ""
+    claims = [{"text": p, "evidence": [{"type": "rule", "ref": f"{shufa}.断法"}],
+               "confidence": "中"}
+              for p in summary_bits[:6] if len(p) >= 8]
+    if not claims:
+        claims = [{"text": summary_bits[0] if summary_bits else (doc_title or f"{shufa}本次解读"),
+                   "evidence": [{"type": "rule", "ref": f"{shufa}.断法"}],
+                   "confidence": "中"}]
+
+    hl = summary_bits[:3] or [f"{facts[0]['name']}：{facts[0]['value']}" if facts
+                              else (doc_title or f"{shufa}本次解读")]
+    term_items = find_terms(raw, facts)
     term_summary = "；".join(f"{x['词']}：{x['义']}" for x in term_items[:2]) \
         or "本盘术语与取值见「术语小抄」。"
     question_summary = "；".join(summary_bits[:2]) or "；".join(hl[:2]) \
         or f"本次{shufa}的判断见各专题章节。"
+    essence = _pan_essence(shufa, parsed_sections)
+
+    def set_essence(label, value):
+        value = _essence_value(value)
+        if not value:
+            return
+        for item in essence:
+            if item["label"] == label:
+                item["value"] = value
+                return
+        essence.append({"label": label, "value": value})
+
+    if shufa == "八字":
+        change = re.search(r"([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2})运末[、，\s]+"
+                           r"([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2})运初", raw[:1200])
+        if change:
+            set_essence("大运", f"{change.group(1)}运末 → {change.group(2)}运初")
+        patterns = re.findall(r"(?m)^\|\s*特殊格局\s*\|\s*([^|\n]+)", raw)
+        patterns = list(dict.fromkeys(_essence_value(x) for x in patterns if _essence_value(x)))
+        if patterns:
+            set_essence("格局", " · ".join(patterns[:3]))
+    elif shufa == "风水":
+        zhai = re.search(r"(?m)^\|\s*宅型\s*\|\s*([^|\n]*宅[^|\n]*)", raw)
+        if zhai:
+            set_essence("宅型", zhai.group(1))
+        you = re.findall(r"(?m)^\|\s*F\d+\s*\|\s*游年九星\s*\|\s*([^|\n]+)", raw)
+        if you:
+            set_essence("游年", max(you, key=len))
+        fly_line = next((ln for ln in raw.splitlines()
+                         if ln.startswith("| F08") and "流年飞星 2026" in ln and "一白" in ln), "")
+        stars = re.findall(r"五黄正南|八白正东|九紫东南", fly_line)
+        if stars:
+            set_essence("飞星", " · ".join(stars))
 
     return {
         "schema": "duan-v1",
-        "method": title or f"{shufa}（通用报告产线）",
+        "method": title or doc_title or f"{shufa}（厚解读）",
         "meta": {
-            "方法": f"{shufa}（通用报告产线）",
-            "占期": moment or _pick("占时", "时间", "干支") or
+            "方法": shufa,
+            "占期": moment or (dm.group(0) if dm else "") or
                     _dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "问事": question or _pick("问事", "所问") or "本次所问之事",
-            "综合结论": kv[0][1] if kv else f"{shufa}盘面见下",
+            "问事": question or question_text,
+            "综合结论": conclusion or f"{shufa}盘面见下",
+            "盘眼": essence,
         },
         "highlights": hl[:3],
         "terms": term_items,
-        "segments": parse_segments(text),
+        "segments": [],
         "source_sections": parsed_sections,
         "facts": facts,
         "claims": claims,
-        "timing": timing,
-        "actions": {"qu": qu, "bi": bi,
-                    "step": "今天做一件小事：把这份报告里你最在意的一条断语记下来，到观察点只核对它有没有兑现。"},
-        "baihua": {
-            "shuyu": term_summary,
-            "wenshi": question_summary,
+        "timing": {
+            "text": f"{shufa}本术未给应期刻度：到点只看断语里的信号是否兑现。",
+            "note": "应期是观察刻度、不是承诺日期；到点只核对信号，不据此替换专业判断。",
         },
+        "actions": {"qu": "按上文断语里「顺」的那一侧安排节奏",
+                    "bi": "按上文断语里「滞/克」的那一侧留出退路",
+                    "step": "今天做一件小事：把这份报告里你最在意的一条断语记下来，到观察点只核对它有没有兑现。"},
+        "baihua": {"shuyu": term_summary, "wenshi": question_summary},
         "limitation": LIMITATION,
         "disclaimer": DISCLAIMER,
     }
 
 
-# 长名 → 盘图/应期注册表使用的短名（两处注册表用短名，CLI 用长名）
-_SHORT_NAME = {"紫微斗数": "紫微", "太乙神数": "太乙"}
-
-
-def to_short(shufa):
-    """把 CLI 术名归一成注册表短名；未知术原样返回。"""
-    return _SHORT_NAME.get(shufa, shufa)
-
-
-def emit(shufa, text, out_prefix, question="", moment="", title=None, pan=None):
-    """跑完整产线：payload → 文档模型 → md/html。返回 (md 路径, html 路径)。
-
-    W1 接线：
-    - 术名归一（紫微斗数→紫微、太乙神数→太乙），否则盘图/应期注册表查不到；
-    - 盘面：未显式传入时从终端输出的 JSON 段提取（pan_manifest.extract_pan）；
-    - 应期：用 judge.yingqi 的规则化结果覆盖 timing（取不到则保留文本抠取结果）；
-    - 盘图：交给 report.build 的 diagram 参数，报告里才看得到图。
-    """
+def emit(shufa, text, out_prefix, question="", moment="", title=None):
+    """厚解读底稿 → duan-v1 payload → 文档模型 → md/html。返回 (md 路径, html 路径)。"""
     from util import report
     payload = payload_from_text(shufa, text, question=question, moment=moment, title=title)
-    short = to_short(shufa)
-
-    if pan is None:
-        try:
-            from util import pan_manifest
-            pan = pan_manifest.extract_pan(text)
-        except Exception:  # noqa: BLE001
-            pan = None
-
-    if isinstance(pan, dict):
-        try:
-            from judge import yingqi
-            yq = yingqi.compute(short, pan)
-            if yq.get("可断") and yq.get("窗口"):
-                txt = str(yq["窗口"])
-                if yq.get("缘故"):
-                    txt += f"（{yq['缘故']}）"
-                payload["timing"] = {"text": txt, "rule": "judge.yingqi"}
-        except Exception:  # noqa: BLE001
-            pass
-
-    diagram = None
-    if isinstance(pan, dict):
-        try:
-            diagram = report.pan_diagram(short, pan)
-        except Exception:  # noqa: BLE001
-            diagram = None
-
-    doc = report.build(payload, pan=pan, diagram=diagram)
+    doc = report.build(payload)
     return report.write(doc, out_prefix)
 
 
