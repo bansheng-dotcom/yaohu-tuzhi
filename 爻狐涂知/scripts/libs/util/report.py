@@ -75,6 +75,8 @@ _LEAK_PATTERNS = [
     (re.compile(r"手动补排"), "校正排盘"),
     (re.compile(r"机器给的综合分"), "综合评分"),
     (re.compile(r"YOU_NIAN\s*\[[^\]]*\]"), "游年表"),
+    (re.compile(r"\bYOU_NIAN\b"), "游年表"),
+    (re.compile(r"排盘代码"), "排盘"),
     (re.compile(r"\b(?:lunar_python|sxtwl)\b"), "排盘库"),
     (re.compile(r"\bdirection\s*参数|\bdirection\b"), "坐向参数"),
     (re.compile(r"起盘脚本"), "排盘"),
@@ -89,8 +91,8 @@ _LEAK_PATTERNS = [
     (re.compile(r"脚本判"), "盘面判"),
     (re.compile(r"脚本给的"), "盘面给的"),
     (re.compile(r"脚本"), "排盘"),
-    (re.compile(r"python\s+scripts[^\s）)，。]*"), ""),
-    (re.compile(r"scripts/libs[^\s）)，。]*"), ""),
+    (re.compile(r"python\s+scripts[^\s）)，。<]*"), ""),
+    (re.compile(r"scripts/libs[^\s）)，。<]*"), ""),
     # 5) 脚本实跑回显（命令、参数、schema、种子、源码定位）：读者不需要看这些
     (re.compile(r"[（(][^）)]*(?:实跑|--json|schema=|seed=|paifa=|\.py|\.json)[^）)]*[）)]"), ""),
     (re.compile(r"实跑输出[「“][^」”]*[」”]"), ""),
@@ -101,7 +103,7 @@ _LEAK_PATTERNS = [
     (re.compile(r"seed=\d+"), ""),
     (re.compile(r"\bpaifa=\d+"), ""),
     (re.compile(r"(?:排|起)[盘盤]:\s*[^，。；）<\n]*"), ""),
-    (re.compile(r"docs/[^\s）)，。]*\.md"), ""),
+    (re.compile(r"docs/[^\s）)，。<]*\.md"), ""),
     (re.compile(r"`?[\w\u4e00-\u9fa5/\\-]+\.md`?"), ""),
     (re.compile(r"实跑"), "试排"),
     (re.compile(r"<(code|b|i|em|span)>\s*</\1>"), ""),
@@ -138,6 +140,47 @@ _LEAK_PATTERNS = [
     (re.compile(r"[（(]\s*(?:见|详见|参见)?\s*\d+(?:\.\d+)+\s*(?:已详|详见)?\s*[）)]"), ""),
     (re.compile(r"(?:，|,)?\s*(?:详见|参见|见)\s*\d+(?:\.\d+)+(?:\s*(?:与|、|和)\s*\d+(?:\.\d+)+)?"), ""),
     (re.compile(r"(《[^》]{2,30}》)\s*\d{1,4}(?=[）)，,。、；;])"), r"\1"),
+    # 10) 书名后紧跟的裸行号（黄金策:2415–2416）：正文已有书名，这串定位读者不需要
+    (re.compile(r"[（(]\s*[\u4e00-\u9fa5]{2,12}\s*[:：]\s*\d{1,5}(?:\s*[–—~-]\s*\d{1,5})?\s*[）)]"), ""),
+    (re.compile(r"(?<=[》」”])\s*\d{1,5}\s*[–—~-]\s*\d{1,5}(?=[，。；、）)])"), ""),
+    # 11) 典籍书名后紧跟的「冒号 + 行号」：读者只要书名，不要考据定位。
+    #     带书名号的信号最强：《六壬大全》:3881 / 《御定星历考原》:2496-2502 → 只留书名
+    (re.compile(r"(《[^》]{2,30}》)\s*[:：]\s*\d{1,5}(?:\s*[–—~/、-]\s*\d{1,5})*"), r"\1"),
+    #     裸书名 + ≥3 位行号：苗公:184 / 沈氏玄空学:153 / 原文:144 → 只留书名。
+    #     行号≥3 位、且前一词不以「分/值/率」收尾，避免误伤「评分:100」「置信:85」等读数。
+    (re.compile(r"([\u4e00-\u9fa5]{2,12})(?<!分)(?<!值)(?<!率)\s*[:：]\s*\d{3,5}(?:\s*[–—~/、-]\s*\d{1,5})*(?![\d%])"), r"\1"),
+    #     两位行号但带典籍特征字（经/书/诀/原/鉴/牒/宗/古本/通会/大全/易林/卜易/辨方）
+    (re.compile(r"([\u4e00-\u9fa5]{0,10}(?:经|书|诀|原|鉴|牒|宗|古本|通会|大全|易林|卜易|辨方|神鉴|星宗)[\u4e00-\u9fa5]{0,6})\s*[:：]\s*\d{1,5}(?:\s*[–—~/、-]\s*\d{1,5})*(?![\d%])"), r"\1"),
+    # 12) 起盘脚本的结构化字段名漏进正文：EVENT_JI_XIONG['婚嫁']['忌'] → 事件宜忌表
+    (re.compile(r"[A-Z][A-Z0-9_]{3,}(?:\s*\[[^\]\[]*\])+"), "事件宜忌表"),
+    #     单独写出的数组下标片段 `['重吉神']`：去掉脚本下标壳，只留字段名（单引号可能已转成 HTML 实体）
+    (re.compile(r"\[\s*(?:'|\"|&#x27;|&#39;|&quot;)([^'\"\[\]&]+)(?:'|\"|&#x27;|&#39;|&quot;)\s*\]"), r"\1"),
+    # 13) JSON / Det 叠加残留的口语化
+    (re.compile(r"排盘\s*JSON\s*输出"), "排盘结果"),
+    (re.compile(r"\bJSON\b"), "盘面数据"),
+    (re.compile(r"事实层\s*\+"), "事实层，依"),
+    # 14) 内部质检豁免语（FCFV 图存在项……）：改写成读者能懂的说明
+    (re.compile(r"属\s*FCFV[^。]*豁免条件"), "（本术不立盘图，故在报告开头另作无盘图声明）"),
+    (re.compile(r"\bFCFV\b"), "盘图校验"),
+    # 15) 底稿前文已点名典籍、后文用「:行号」指代的裸定位，统一翻成「原文」，别留考据编号
+    (re.compile(r"(?<=原文)\s*:\d{3,5}(?:\s*[、，]\s*:\d{3,5})*"), ""),
+    (re.compile(r":\d{3,5}\s*与\s*:\d{3,5}"), "原文两处"),
+    (re.compile(r":\d{3,5}(?:\s*、\s*:\d{3,5})+"), "原文多处"),
+    (re.compile(r"(?<=[按见依据在从据])\s*:\d{3,5}(?:\s*[–—~-]\s*\d{1,5})*"), "原文"),
+    (re.compile(r"(?<=[（(「“\s）)])\s*:\d{3,5}(?:\s*[–—~-]\s*\d{1,5})*(?!\d)"), "原文"),
+    # 16) 「它和 184 行打架：144 说…，184 说…」这类行号残片，翻成读者能懂的指代
+    (re.compile(r"它和\s*\d{3,5}\s*行\s*打架"), "它和原文另一处打架"),
+    (re.compile(r"(?<=[：:])\s*\d{3,5}(?=\s*说)"), "一处"),
+    (re.compile(r"(?<=，)\s*\d{3,5}(?=\s*说)"), "另一处"),
+    # 17) 单元格／片段开头就是「:行号」（典籍名在另一列）：这种位置不可能是时间，收掉裸编号
+    (re.compile(r"(?<=>)\s*:\d{1,5}(?:\s*[–—~-]\s*\d{1,5})*"), "原文"),
+    (re.compile(r"^\s*:\d{1,5}(?:\s*[–—~-]\s*\d{1,5})*"), "原文"),
+    # 18) 出处注脚里的典籍库名标签（【易藏】[道藏] 等）是内部库结构，读者不需要；残留标点一并收
+    (re.compile(r"[【\[]\s*(?:易藏|道藏|四库|国学|czhengli)\s*[】\]]"), ""),
+    (re.compile(r"原文\s*·\s*。"), "原文"),
+    (re.compile(r"·\s*。"), "。"),
+    # 19) 起盘命令行参数残留（--pan / --paifa / --seed 等）：统一翻成读者能懂的说法
+    (re.compile(r"--[a-zA-Z][\w-]*(?:=[^\s，。；）)]*)?"), "起盘参数"),
 ]
 
 DISCLAIMER_DEFAULT = ("以上内容属传统术数文化研习，仅供娱乐与文化参考，"
@@ -452,7 +495,7 @@ def _head_text(s, sub=False):
     t = re.sub(r"[（(]\s*(?:九宫|七宫)?字符画\s*[）)]", "", t)
     t = re.sub(r"[九七]?宫?字符画|字符图", "盘图", t)
     # 标题后半截常是写作指令（「每句＝结论＋依据半句」「逐号落实」），不是标题
-    m = re.match(r"^(.{2,}?)\s+(?:每|逐|只|仅|须|按|依|用|以|全部|一律|决定级|不许).{0,32}$", t)
+    m = re.match(r"^(.{2,}?)\s+(?:每|逐|只|仅|须|按|依|全部|一律|决定级|不许).{0,32}$", t)
     # 「（日干宫 vs 时干宫 vs 用神宫）」里的“用”不是写作指令；括号未闭合前不截。
     if m and not re.search(r"[（(][^）)]*$", m.group(1)):
         return m.group(1).rstrip(" ，,、")
@@ -530,7 +573,8 @@ def _h3(text, md=False, level=3):
 
 def _kpi_text(s, limit=36):
     """KPI「结论」：只放一句能独立读懂的短结论，细节留给正文与末尾「结论总结」。"""
-    t = re.sub(r"\s+", " ", _public(re.sub(r"\*\*|</?b>", "", str(s or "")))).strip()
+    t = _html.unescape(str(s or ""))
+    t = re.sub(r"\s+", " ", _public(re.sub(r"\*\*|</?b>", "", t))).strip()
     # 「一句话定性（依 F25 的问事范围——……）：」这类标签壳先剥掉，只留结论本体
     t = re.sub(r"^(?:一句话给行动|一句话定性|一句话结论|一句话|定性|结论|总断)\s*"
                r"[（(][^）)]*[）)]\s*[：:，,]?\s*", "", t)
@@ -550,7 +594,8 @@ def _kpi_text(s, limit=36):
 
 def _verdict_full(s, max_len=240):
     """末尾「结论总结」用：结论说完整，但最多两句，不把整段摘要搬过来。"""
-    t = re.sub(r"\s+", " ", _public(re.sub(r"\*\*|</?b>", "", str(s or "")))).strip()
+    t = _html.unescape(str(s or ""))
+    t = re.sub(r"\s+", " ", _public(re.sub(r"\*\*|</?b>", "", t))).strip()
     t = re.sub(r"^(?:一句话给行动|一句话定性|一句话结论|一句话|定性|结论|总断)\s*"
                r"[（(][^）)]*[）)]\s*[：:，,]?\s*", "", t)
     t = re.sub(r"^(?:一句话给行动|一句话定性|一句话结论|一句话|定性|结论|总断)[：:]\s*", "", t)
@@ -563,6 +608,383 @@ def _verdict_full(s, max_len=240):
         cut = max(t.rfind(p, 0, max_len) for p in "。！？；，")
         t = (t[:cut + 1] if cut >= 40 else t[:max_len] + "……")
     return t
+
+
+def _plain_parts(doc):
+    """从底稿里捡出结论总结要用的白话素材：白话、落到你、结论、避凶、应期窗口、一小步。"""
+    parts = {"bai": [], "fall": [], "step": "", "concl": [], "avoid": [], "timing": []}
+    in_plain = step_next = want_avoid = want_timing = False
+    for sec in doc.get("source_sections") or []:
+        for b in sec.get("blocks") or []:
+            typ = b.get("type")
+            if typ == "subheading":
+                title = _public(b.get("text") or "")
+                in_plain = "白话" in title
+                step_next = bool(re.search(r"今日可行|一小步", title))
+                want_avoid = "避凶" in title
+                want_timing = re.search(r"应期|时间窗口", title) is not None
+                continue
+            if typ == "list":
+                items = [_digest_plain(x) for x in b.get("items") or []]
+                # 「今天做三件事：」后面紧跟的清单，接在 step 里，别让总结断在冒号上
+                if parts["step"] and parts["step"].rstrip().endswith(("：", ":")):
+                    tail = "；".join(x.strip(" 　") for x in items if x.strip())
+                    if tail:
+                        head = parts["step"].rstrip()
+                        if not head.endswith(("：", ":", "，", ",")):
+                            head += "："
+                        parts["step"] = head + " " + tail
+                    continue
+                if want_avoid:
+                    for x in items[:3]:
+                        if len(x) > 8:
+                            parts["avoid"].append(x)
+                    want_avoid = False
+                    continue
+                # 五件套式清单：**结论**／**落到你身上**／**白话** 逐条收进素材池
+                for x in items:
+                    label, body = _digest_label(x)
+                    if not label or len(body) < 14:
+                        continue
+                    if re.search(r"结论|判词|定性", label):
+                        parts["concl"].append(body.strip())
+                    elif re.search(r"落到你|套到|用在你身上", label):
+                        parts["fall"].append(body.strip())
+                    elif re.search(r"白话|说白了|说人话", label):
+                        parts["bai"].append(body.strip())
+                continue
+            if typ == "matrix":
+                if want_timing:
+                    rows = b.get("rows") or []
+                    head = [_digest_plain(x) for x in (rows[0] if b.get("header") else [])]
+                    # 只有真正按「日期/时间」立表的才当应期窗口；其余表格不是时间表
+                    if not any(re.search(r"日期|时间|应期|窗口|节点", h) for h in head):
+                        want_timing = False
+                        continue
+                    body = rows[1:] if b.get("header") else rows
+                    di = next((i for i, h in enumerate(head) if "日期" in h), 0)
+                    oi = next((i for i, h in enumerate(head) if "观察" in h), len(head) - 1)
+                    for r in body[:3]:
+                        d = _digest_plain(r[di]) if di < len(r) else ""
+                        o = _digest_plain(r[oi]) if oi < len(r) else ""
+                        if d and o:
+                            o = re.sub(r"^[^：:]{0,12}[：:]\s*", "", o).strip() or o
+                            parts["timing"].append(f"{d}：{o}")
+                want_timing = False
+                continue
+            if typ == "paragraph":
+                raw = _digest_plain(b.get("text") or "")
+                if step_next and raw:
+                    parts["step"] = raw.strip()
+                    step_next = False
+                    continue
+                label, body = _digest_label(raw)
+                if re.search(r"结论|判词|定性", label) and len(body) > 10 \
+                        and len(parts["concl"]) < 8:
+                    parts["concl"].append(body.strip())
+                    continue
+                if re.search(r"落到你|套到|用在你身上", label) and len(body) > 16:
+                    parts["fall"].append(body.strip())
+                    continue
+                if in_plain and len(raw) > 12:
+                    parts["fall"].append(re.sub(r"^(?:说人话|说白了)\s*[—–-]+\s*", "", raw).strip())
+                    continue
+                m = re.search(r"(?:说人话|说白了)\s*[—–-]+\s*(.+)$", raw, re.S)
+                if m and len(m.group(1)) > 12:
+                    parts["fall"].append(m.group(1).strip())
+            elif typ == "verdict_card":
+                for it in b.get("items") or []:
+                    label, body = _digest_label(_digest_plain(it))
+                    if re.search(r"结论|判词|定性", label):
+                        if len(body) > 10 and len(parts["concl"]) < 4:
+                            parts["concl"].append(body.strip())
+                    elif re.search(r"落到你|套到", label) and len(body) > 12:
+                        parts["fall"].append(body.strip())
+                    elif re.search(r"白话|说白了", label) and len(body) > 12:
+                        parts["bai"].append(body.strip())
+    return parts
+
+
+_LIUYAO_WORDS = (
+    ("静卦的盘面语言是", "说白了就是"), ("静卦的盘面语言", "说白了就是"),
+    ("旬空而假空", "暂时空着、但其实补得上"),
+    ("六冲主散", "这种卦最怕的就是事情散掉"),
+    ("「财」坐在你自己身上", "钱就挂在你名下"),
+    ("临玄武，玄武主暗昧、盗骗、私情", "暗处有说不清的手脚"),
+    ("合住应位之财", "资金那头对上了"), ("衰待旺", "钱慢慢回劲"),
+    ("动待合", "暗处的扣减被合住"), ("暗切", "暗处扣减"),
+    ("劫财当值", "同业争利当值"), ("来分你钱的那股力位", "那个分钱的位置"),
+    ("暗处在来分你钱的那股力位", "暗处那个分钱的位置"),
+    ("暗动能克", "暗里能动、但克力有限"), ("冲克", "冲住"), ("克力打折", "力量打折"),
+    ("有而不畅", "钱有、但流得不顺"), ("衰而不破", "力量弱、但根没断"),
+    ("玄武", "暗处"), ("腾蛇", "缠绕"), ("青龙", "喜事"), ("白虎", "急事"),
+    ("勾陈", "拖延"), ("朱雀", "口舌"),
+    ("财持世", "钱在你名下"), ("妻财", "这笔钱"), ("用神", "你问的这件事"),
+    ("原神", "支撑它的来路"), ("忌神", "来分你钱的那股力"),
+    ("世爻", "你这一方"), ("应爻", "对方"), ("旬空", "暂时落空"),
+    ("月令", "这个月的力量"), ("月建", "这个月的力量"), ("月破", "这个月最弱"),
+    ("日辰", "今天"), ("日建", "今天"), ("动爻", "会变动的那一处"),
+    ("本卦", "这个卦"), ("变卦", "结果"), ("静卦", "六个爻都不动"),
+    ("六冲卦主散", "这种卦最怕的就是事情散掉"), ("六冲卦", "这种卦"),
+    ("六冲", "六冲卦"), ("假空", "看着空、其实补得上"),
+    ("卦里六爻一个都不动", "这件事现在一点没动"), ("六爻一个都不动", "一点没动"),
+    ("六个爻都不动", "整件事一动没动"), ("六个爻", "整件事"),
+    ("盘面语言是", "说白了就是"), ("盘面语言", "说白了"),
+    ("从盘面看", "说白了"), ("盘面", ""), ("卦里", ""),
+    ("「财」", "「钱」"), ("两支相冲", "两边对不上"),
+    ("父母", "凭证"), ("官鬼", "压力与风险"), ("兄弟", "同业"),
+    ("财衰", "钱的力量偏弱"), ("财旺", "钱的力量足"),
+    ("旺相", "力量足"), ("休囚", "没劲"),
+    ("子水", ""), ("辰土", ""), ("戌土", ""), ("寅木", ""), ("卯木", ""),
+    ("申金", ""), ("酉金", ""), ("亥水", ""), ("巳火", ""), ("午火", ""),
+    ("丑土", ""), ("未土", ""),
+    # 「忌神」已换成「来分你钱的那股力」，后面再跟「位」就变成病句，收一下
+    ("来分你钱的那股力位", "那个分钱的位置"),
+)
+
+# 各术结论总结里的术语 → 日常说法（只作用于结尾这段白话，不改正文断语）
+_METHOD_WORDS = {
+    "梅花": (("用克体", "事压着你"), ("体克用", "你能压住事"), ("用生体", "事来帮你"),
+             ("体生用", "你一直往外贴力气"), ("比和", "两边合得上"),
+             ("互卦", "过程"), ("变卦", "结果"), ("体卦", "你这一方"), ("用卦", "对方")),
+    "奇门": (("值符", "主事的那一方"), ("日干", "你这一方"), ("时干", "这件事"),
+             ("生门得九天", "生门又得高处之力"), ("生门", "生路"), ("死门", "死路"),
+             ("反吟", "反复"), ("伏吟", "原地打转"), ("空亡", "落空"), ("九星", "那几颗星")),
+    "大六壬": (("初传", "开头"), ("中传", "中间"), ("末传", "结尾"),
+              ("入墓", "使不上劲"), ("天空", "落空"), ("八专", "这种课式"), ("空亡", "落空")),
+    "八字": (("用神土不透干", "那点能帮你的土气没露出来"), ("印星", "底牌（学历、证书、名声）"),
+             ("庚金", "你这副金命"), ("用神", "对你最有用的一股力"), ("透干", "摆到明面上"),
+             ("自刑", "自己跟自己较劲"), ("七杀", "压力"), ("正官", "规矩"), ("偏财", "外快")),
+    "合婚": (("自刑", "自己跟自己较劲"), ("属相", "生肖")),
+    "紫微": (("紫微天相这一组", "这一组星"), ("这一步大限", "这一步运"), ("铃星", "一股急火"),
+             ("紫微天相", "这一组星"), ("廉贞庙", "旺位"), ("（四辅）", ""),
+             ("（科忌同宫）", ""), ("官禄", "工作"), ("子女宫", "子女与作品"),
+             ("父母宫", "父母与文书"),
+             ("空宫", "那一格空着"), ("借对宫", "借对面的宫位"),
+             ("大限", "这十年"), ("流年", "今年")),
+    "七政": (("木星庙当限", "木星旺的十年"), ("木星庙", "木星旺的十年"),
+             ("田宅空宫", "家宅这一格空着"),
+             ("男女宫", "子女与作品那一格"), ("金木相刑", "金木相克"),
+             ("命宫无星", "命宫没有主星")),
+    "金口诀": (("上面有人卡（官动）", "上面有人卡"), ("贵神", "对方的态度"),
+              ("用爻", "事情本身"), ("四位", "四个方面"), ("这一课", "这一盘"),
+              ("本课", "这一盘"), ("方克将·钱财散失", "「方克将」（钱容易散）"),
+              ("吉神", "好的信号"), ("凶神", "坏的信号"),
+              ("空亡", "落空"), ("官动", "上面有人卡"), ("贼动", "里面有人分"),
+              ("鬼动", "话说坏了")),
+    "射覆": (("天将临辰未给", "天将那一层也没给出区分"),),
+    "风水": (("游年四吉四凶", "按你的命卦排出的四方吉、四方凶"),
+             ("五黄压延年", "最凶的煞星压住寿和之位"), ("二黑叠六煞", "病符星叠在煞位"),
+             ("八白左辅星", "当旺的财星"), ("九紫右弼星", "喜庆星"),
+             ("五黄", "最凶的煞星"), ("二黑", "病符星"),
+             ("八白", "当旺的财星"), ("九紫", "喜庆星"),
+             ("延年", "寿和之位"), ("六煞", "煞位"), ("绝命", "尽绝之位"),
+             ("东四宅", "东边这一路的宅子"), ("坎命", "坎水命"),
+             ("坎宅", "坐北朝南的宅子"), ("游年", "按命卦排的方位")),
+    "太乙神数": (("五将不发", "现在还不是动手的时候"), ("掩格", "赢了外面、掏了里面"),
+                 ("主客算", "主客对比"), ("主方", "后手一方"), ("客方", "先手一方"),
+                 ("始击", "开局的那股势")),
+    "天文占": (("荧惑守张", "火星停在张宿"), ("金星陷角", "金星落在角宿、位置失当"),
+               ("金星陷", "金星失位"), ("火水相刑", "火星水星相克"),
+               ("火金六合", "火星金星相合"), ("土水拱照", "土星水星互拱"),
+               ("荧惑", "火星"), ("辰星", "水星"), ("太白", "金星"),
+               ("岁星", "木星"), ("镇星", "土星"),
+               ("拱照", "拱着帮"), ("相刑", "相克"), ("六合", "相合")),
+    "其他": (("世应比和", "你和对方气场合得上"), ("枯瓠", "空心的老葫芦"),
+             ("震之震", "这一卦"), ("之卦", "变出来的那一卦")),
+    "失物寻人": (("财爻", "代表失物的那一项"), ("持世", "在你这一方"), ("衰", "力量偏弱")),
+    "相术": (("神藏", "藏得住神"), ("上停", "额头这一段"),
+             ("中停", "鼻梁这一段"), ("下停", "下巴这一段")),
+}
+
+
+def _summary_words(text, method=""):
+    """结论总结里只留人话：括号里的术语注脚去掉，六爻的术语换成日常说法。"""
+    s = str(text or "")
+    s = re.sub(r"[（(][^）)]{0,20}(?:用神|原神|忌神|世爻|应爻|旬空|月破|日辰|六冲|动爻|财持世)"
+               r"[^）)]{0,20}[）)]", "", s)
+    if "六爻" in (method or ""):
+        for a, b in _LIUYAO_WORDS:
+            s = s.replace(a, b)
+    for key, words in _METHOD_WORDS.items():
+        if key in (method or ""):
+            for a, b in words:
+                s = s.replace(a, b)
+    # 底稿里的书名:行号定位，读者不需要（别误伤「12-21」这类日期）
+    s = re.sub(r"综合\s*\d+(?:\.\d+)?\s*/\s*100[，、。]?", "", s)
+    s = re.sub(r"(?:七级)?评级\s*[「“\"][^」”\"]*[」”\"]", "", s)
+    s = re.sub(r"[\u4e00-\u9fa5]{2,6}\s*[:：]\s*\d{2,4}(?![\d\-–/])", "", s)
+    # 「T+3」「1+2」里的加号是编号，不是并列；只有真正连接词句的加号才改成逗号
+    s = re.sub(r"(?<![A-Za-z0-9])\+", "，", s)
+    s = s.replace("＋", "，")
+    s = re.sub(r"[ \t]*，[ \t]*", "，", s)
+    s = re.sub(r"[、，]?；[、，]?", "；", s)
+    s = s.replace("。；", "；").replace("；。", "；")
+    s = re.sub(r"([\u4e00-\u9fa5A-Za-z0-9]{2,12})（\1）", r"\1", s)
+    s = re.sub(r"[（(]\s*[）)]", "", s)
+    s = re.sub(r"[，、]{2,}", "，", s)
+    s = re.sub(r"。{2,}", "。", s)
+    s = s.replace("。，", "。")
+    s = re.sub(r"\s{2,}", " ", s).strip()
+    # 删掉编号/书行定位后常留下「、：」「，：」这类标点残头，收干净
+    return s.lstrip("、，：:；; 　")
+
+
+def _narrative(parts, digest, meta):
+    """结论总结：你问的 / 一句话 / 整件事怎么走到现在 / 关键几处 / 时间点 / 落到你身上 / 先别做 / 现在能做。
+
+    底稿信息足时如实铺开（每组 3–4 条）；信息少的盘用「接下来怎么做」「时间上怎么把握」
+    「再说明白一点」补上，让每份都读得出一件事的来龙去脉，而不是只留一个结论壳。
+    """
+    method = meta.get("方法") or ""
+    out = []
+
+    def total():
+        n = 0
+        for _, v in out:
+            n += len(v) if isinstance(v, str) else sum(len(x) for x in v)
+        return n
+
+    ask = _public(meta.get("问事") or "").strip(" ：:，,。")
+    if ask:
+        out.append(("你问的", ask))
+    plain = _full_plain(digest.get("plain") or "", max_len=560)
+    head, _ = _first_sentence(plain) if plain else ("", "")
+    one = _kpi_text(digest.get("cover") or meta.get("综合结论") or "", limit=120) or head
+    if one:
+        out.append(("一句话", one))
+    seen = one
+    # 整段白话展开：这是「厚」的主体，把话说完，不截成两句
+    story = plain
+    if not story:
+        story = _full_plain(digest.get("lead") or "", max_len=560)
+    if story and one and story[:12] == one[:12]:
+        story = story[len(one):].lstrip("。；，：、 ")
+    if story and len(story) > 30:
+        out.append(("整件事怎么走到现在", story))
+        seen += story
+    # 底稿分步断下的几条结论，挑不重复的，当「关键几处」；整体薄就多给一条
+    picks = []
+    pick_limit = 4 if total() < 950 else 3
+    raw_picks = list(parts.get("concl") or []) + [p.get("text") or "" for p in digest.get("points") or []]
+    for x in raw_picks:
+        t = _full_plain(x, max_len=190)
+        if len(t) < 14 or t[:14] in seen:
+            continue
+        # 只讲「未接行情／不作依据」这类口径说明，不是断事结论，别当要点
+        if re.search(r"未接行情|交叉验证|本报告|这份报告|不作方向依据|只作参考", t):
+            continue
+        if one and one[-20:] in t:
+            continue
+        bare_t = re.sub(r"[\s，。；：、「」“”（）()]", "", t)
+        bare_one = re.sub(r"[\s，。；：、「」“”（）()]", "", one or "")
+        if bare_t and bare_t[:12] in bare_one:
+            continue
+        picks.append(t)
+        seen += t
+        if len(picks) >= pick_limit:
+            break
+    if picks:
+        out.append(("再往下看，关键在这几处", picks))
+    # 应期：优先底稿的应期窗口清单，没有再退到底稿摘出的应期判断
+    timing = [x for x in parts.get("timing") or [] if len(x) > 6][:4]
+    if not timing:
+        dt = _full_plain(digest.get("timing") or "", max_len=220)
+        if len(dt) > 15 and dt[:14] not in seen:
+            timing = [dt]
+            seen += dt
+    if timing:
+        out.append(("时间上的观察点", timing))
+    # 落到你身上：短的盘放宽到四条，把话讲透；多条并成一栏列表，别重复同一行标题。
+    # 同一份底稿里既有白话版、也有术语版时，优先留说人话的那几条。
+    fall_raw = []
+    for x in parts.get("fall") or []:
+        t = _full_plain(x, max_len=320)
+        if len(t) < 16 or t[:14] in seen:
+            continue
+        fall_raw.append(t)
+    fall_limit = 4 if total() < 1000 else 3
+    if fall_raw:
+        def _fall_score(t):
+            s = 3 * len(re.findall(r"白话|说白了|你的处境|落到你", t)) + t.count("你")
+            s -= 2 * len(re.findall(r"用神|世爻|应爻|旬空|月破|旺相|休囚|三传|四课|课体|黄经|纳甲", t))
+            return s
+        keep = sorted(sorted(range(len(fall_raw)),
+                             key=lambda i: (-_fall_score(fall_raw[i]), i))[:fall_limit])
+        falls = [fall_raw[i] for i in keep]
+        for t in falls:
+            seen += t
+        out.append(("落到你身上", falls[0] if len(falls) == 1 else falls))
+    avoid = [x for x in parts.get("avoid") or [] if len(_digest_plain(x)) > 8][:3]
+    if avoid:
+        out.append(("这几件事先别做", avoid))
+    st = parts.get("step") or ""
+    if st:
+        out.append(("现在就能做", _full_plain(st, max_len=260)))
+    elif digest.get("action"):
+        act = _full_plain(digest["action"], max_len=260)
+        if len(act) > 15 and act[:14] not in seen:
+            out.append(("接下来怎么做", act))
+            seen += act
+    # 仍然偏薄：把底稿里另外几段白话补上来，宁可多给一句，不留空壳
+    if total() < 1000:
+        for x in parts.get("bai") or []:
+            t = _full_plain(x, max_len=300)
+            if len(t) < 20 or t[:14] in seen:
+                continue
+            out.append(("再说明白一点", t))
+            seen += t
+            if total() >= 1000:
+                break
+    if total() < 800 and digest.get("boundary"):
+        bd = _full_plain(digest["boundary"], max_len=240)
+        if len(bd) > 15 and bd[:14] not in seen:
+            out.append(("这份盘管不到的地方", bd))
+            seen += bd
+    cleaned = []
+    for h, v in out:
+        if h == "你问的":
+            # 问事是用户原话，只做去噪，不翻成白话，免得把问题本身改掉
+            cleaned.append((h, v))
+            continue
+        if isinstance(v, list):
+            cleaned.append((h, [_summary_words(x, method) for x in v]))
+        else:
+            cleaned.append((h, _summary_words(v, method)))
+    return cleaned
+
+
+def _full_plain(text, max_len=420):
+    """白话总结整段照收（不截成两句），只在超长时按句号收口。"""
+    t = re.sub(r"</?(?:b|i|code|a|strong|em)\b[^>]*>", "", str(text or ""))
+    t = _html.unescape(t).replace("**", "").replace("__", "").replace("`", "")
+    t = re.sub(r"\s+", " ", _public(t)).strip()
+    t = re.sub(r"^(?:说人话|一句话白话)[——:：\s]*", "", t)
+    # 底稿偶有一句在段首重复一遍（标题句 + 正文句），去掉后半段重复，别在结尾连着说两遍
+    probe = t[:16]
+    if len(probe) >= 8:
+        k = t.find(probe, 8)
+        if 0 < k < len(t) - 10:
+            t = t[:k].strip(" ，,；;、")
+    if len(t) <= max_len:
+        return t
+    cut = max(t.rfind(p, 0, max_len) for p in "。！？；")
+    return t[:cut + 1] if cut >= 40 else t[:max_len].rstrip("，、；") + "。"
+
+
+def _first_sentence(text):
+    """把一段白话拆成「主句 + 余下」。主句太短（<12 字）就并到下一句，不硬断。"""
+    t = str(text or "").strip()
+    if not t:
+        return "", ""
+    parts = re.split(r"(?<=[。！？])", t)
+    head = parts[0].strip()
+    i = 1
+    while len(head) < 12 and i < len(parts):
+        head += parts[i].strip()
+        i += 1
+    rest = "".join(parts[i:]).strip()
+    return head, rest
 
 
 # ==================== 全文研读摘要 ====================
@@ -808,6 +1230,10 @@ def _reading_digest(doc):
         if role in ("facts", "quotes", "baihua", "timing", "actions") \
                 or re.search(r"边界|免责|确定性标注|分歧并列|评级精讲", title):
             continue
+        # 盘面解读类小段（术语解读／白话／落到你）是过程文字，不当结论要点；
+        # 要点只从「分步解读／专项断事／结论摘要」这类下了判断的段里取。
+        if role == "custom" and not re.search(r"分步|专项|五件套|结论|评级", title):
+            continue
         sec_name = _split_head(_source_title(sec))[0]
         for topic, raw in _digest_candidates(sec):
             order += 1
@@ -987,7 +1413,64 @@ def _reading_digest(doc):
         boundary = _digest_clip(boundary_body, 110)
     else:
         boundary = ""
-    return {"cover": cover, "lead": lead, "points": points,
+
+    # 白话总结：底稿里最像「说人话」的那一段，封面结论与结尾总结都以它为骨。
+    # 它通常是小节（4.3／8.3）而不是大段标题，所以要按子标题往下取整段。
+    plain = ""
+    for si, sec in indexed:
+        grab, best = False, ""
+        for b in sec.get("blocks") or []:
+            typ = b.get("type")
+            if typ == "subheading":
+                grab = "白话总结" in (b.get("text") or "")
+                continue
+            if not grab or typ not in ("paragraph", "summary_lead"):
+                continue
+            raw = b.get("text") or ""
+            if _digest_noise(raw):
+                continue
+            label, body = _digest_label(_digest_plain(raw))
+            if label and not re.search(r"白话|总断|结论|说人话", label):
+                continue
+            if len(body) > len(best):
+                best = body
+        if len(best) > 40:
+            plain = re.sub(r"^(?:说人话|一句话白话)[——:：\s]*", "", best).strip()
+            break
+    if not plain:
+        # 没有「白话总结」小节时，退一步在「白话／一句白话」小节里取最长的一段，
+        # 它通常就是作者把整盘翻成人话的那一段（如「一句白话」「问事解读」）。
+        best = ""
+        for si, sec in indexed:
+            grab = False
+            for b in sec.get("blocks") or []:
+                typ = b.get("type")
+                if typ == "subheading":
+                    grab = "白话" in (b.get("text") or "")
+                    continue
+                if not grab or typ not in ("paragraph", "summary_lead"):
+                    continue
+                raw = b.get("text") or ""
+                if _digest_noise(raw):
+                    continue
+                _, body = _digest_label(_digest_plain(raw))
+                if len(body) > len(best):
+                    best = body
+        if len(best) > 40:
+            plain = re.sub(r"^(?:说人话|一句话白话)[——:：\s]*", "", best).strip()
+    if not plain:
+        # 最后兜底：全文里最长的一段「说人话——」，比评分句更适合当结尾主句。
+        best = ""
+        for si, sec in indexed:
+            for b in sec.get("blocks") or []:
+                if b.get("type") not in ("paragraph", "summary_lead"):
+                    continue
+                m = re.search(r"(?:说人话|说白了)\s*[—–-]+\s*(.+)$",
+                              _digest_plain(b.get("text") or ""), re.S)
+                if m and len(m.group(1)) > len(best):
+                    best = m.group(1).strip()
+        plain = best
+    return {"cover": cover, "lead": lead, "plain": plain, "points": points,
             "timing": best_detail("timing"), "action": best_detail("actions"),
             "boundary": boundary}
 
@@ -1213,20 +1696,48 @@ def _palace_rows_html(names, rows, cell):
 _POINT_RE = re.compile(r'^\s*(?:<b>([^<>]{2,10})</b>|([^<>：:\n]{2,10}?))\s*[：:]\s*')
 _LONE_LABEL_RE = re.compile(r'^\s*<b>([^<>]{2,14})</b>\s*[：:]\s*$')
 _POINT_KEYS = ("结论", "定性", "判词", "综合判断", "术语解读", "术语", "白话",
-               "落到你", "反例", "依据", "一门深入", "怎么读")
-_POINT_HEAD_KEYS = ("结论", "定性", "判词", "综合判断")
+               "落到你", "套到", "反例", "什么时候算我错", "依据", "证据", "原文",
+               "一门深入", "怎么读", "一句话")
+_POINT_HEAD_KEYS = ("结论", "定性", "判词", "综合判断", "一句话定性", "术语解读")
+
+
+def _label_of(text):
+    """正文导语 `<b>标签</b>：` → (标签, 正文)。非导语返回空标签。"""
+    m = _POINT_RE.match(text or "")
+    if not m:
+        return "", text or ""
+    label = (m.group(1) or m.group(2)).strip()
+    if not (2 <= len(label) <= 10) or re.search(r"[。，、；：！？「」『』（）()]+", label):
+        return "", text or ""
+    if re.match(r"^[①-⑳]", label):
+        return "", text or ""
+    return label, text[m.end():]
+
+
+def _step_html(text):
+    """「② 本报告取谁：…」这类编号小节 → 编号 + 小题 + 正文，四处分歧一个版式。"""
+    s = re.sub(r"^\s*<b>([^<>]*?)</b>\s*([：:]?)", r"\1\2", str(text or ""))
+    m = re.match(r"^\s*([①-⑳])\s*([^：:<>\n]{0,16})[：:]?\s*(.*)$", s, re.S)
+    if not m:
+        return None
+    num, title, body = m.group(1), m.group(2).strip(), m.group(3).strip()
+    if not title and not body:
+        return None
+    title_html = f'<b>{_e(title)}</b>' if title else ""
+    body_html = f'<p>{body}</p>' if body else ""
+    return (f'<div class="step-row"><span class="step-n">{_e(num)}</span>'
+            f'<div class="step-v">{title_html}{body_html}</div></div>')
 
 
 def _point_html(text):
-    """正文里「结论／术语解读／白话／落到你身上／反例」等导语 → 带标签的版式块。"""
-    m = _POINT_RE.match(text or "")
-    if not m:
+    """正文里「结论／术语解读／白话／落到你身上／套到本卦／什么时候算我错」等导语 → 带标签的版式块。"""
+    label, body = _label_of(text)
+    if not label:
         return None
-    label = (m.group(1) or m.group(2)).strip()
-    if not any(k in label for k in _POINT_KEYS):
+    if not any(k in label for k in _POINT_KEYS) and len(label) > 8:
         return None
     return (f'<p class="source-p point" data-k="{_e(label)}">'
-            f'<span class="p-label">{_e(label)}</span>{text[m.end():]}</p>')
+            f'<span class="p-label">{_e(label)}</span>{body}</p>')
 
 
 def _verdict_card_html(items):
@@ -1241,7 +1752,8 @@ def _verdict_card_html(items):
     head = ""
     if head_i >= 0:
         m = _POINT_RE.match(texts[head_i])
-        head = (f'<div class="vc-head"><span>{_e(m.group(1) or m.group(2))}</span>'
+        head = (f'<div class="vc-head" data-k="{_e(m.group(1) or m.group(2))}">'
+                f'<span>{_e(m.group(1) or m.group(2))}</span>'
                 f'<div class="vc-conclusion">{texts[head_i][m.end():]}</div></div>')
     body = []
     for i, text in enumerate(texts):
@@ -1266,7 +1778,8 @@ def _coalesce_verdict_blocks(blocks):
         typ = b.get("type")
         if typ == "list" and b.get("md"):
             items = b.get("items") or []
-            count = sum(_point_html(_public(x)) is not None for x in items)
+            count = sum(1 for x in items
+                        if (l := _label_of(_public(x))[0]) and any(k in l for k in _POINT_KEYS))
             has_head = any((m := _POINT_RE.match(_public(x)))
                            and any(k in (m.group(1) or m.group(2)) for k in _POINT_HEAD_KEYS) for x in items)
             if len(items) >= 2 and (count >= 2 or has_head):
@@ -1437,14 +1950,16 @@ def _chart_yao_html(b):
     for y in b.get("yaos") or []:
         glyph = "broken" if y.get("glyph") == "broken" else "solid"
         bars = ('<i></i><i></i>' if glyph == "broken" else '<i></i>')
-        marks = "".join(f'<span class="yao-mk {_mark_class(m)}">{_e(m)}</span>'
-                        for m in (y.get("marks") or []))
-        rows.append(f'<div class="yao-row">'
+        marks = y.get("marks") or []
+        role = "shiy" if any("世" in str(m) for m in marks) else (
+            "ying" if any("应" in str(m) for m in marks) else "")
+        mark_html = "".join(f'<span class="yao-mk {_mark_class(m)}">{_e(m)}</span>' for m in marks)
+        rows.append(f'<div class="yao-row {role}">'
                     f'<span class="yao-pos">{_e(y.get("pos"))}</span>'
                     f'<span class="yao-glyph {glyph}">{bars}</span>'
                     f'<span class="yao-lq">{_e(y.get("lq"))}</span>'
                     f'<span class="yao-shen">{_e(y.get("shen"))}</span>'
-                    f'<span class="yao-mks">{marks}</span></div>')
+                    f'<span class="yao-mks">{mark_html}</span></div>')
     cap = b.get("title") or ""
     cap_html = f'<figcaption class="pan-cap">{_e(cap)}</figcaption>' if cap else ""
     return (f'<figure class="pan-card chart-yao">{cap_html}'
@@ -1520,6 +2035,206 @@ _CHART_RENDER = {
 }
 
 
+def _records_html(hnames, body, cell, cap="", mode=""):
+    """宽表改「一条一行」的记录清单：首格当条目名，其余列做标签—取值。
+
+    底稿里的七列、八列表格直接摆在纸面上没法读；这里按「一行一条」重排，
+    行间只用细虚线分隔（不套卡片边框），既有表格的秩序感，又不至于「一格一格」。
+    """
+    heads = [_public(re.sub(r"<[^>]+>", "", h or "")).strip() for h in hnames]
+    rows = []
+    for r in body:
+        if not r:
+            continue
+        head_cell = cell(r[0]) if r else ""
+        start = 1
+        badge = ""
+        if heads and _cell_clean(heads[0]) in ("优先", "序", "序号", "编号", "#", "№"):
+            badge = f'<span class="rec-badge">{head_cell}</span>'
+            head_cell = cell(r[1]) if len(r) > 1 else ""
+            start = 2
+        pairs = []
+        for i in range(start, len(r)):
+            v = cell(r[i])
+            if not _cell_clean(v):
+                continue
+            pairs.append((heads[i] if i < len(heads) else "", v))
+        joined = " ".join(_cell_clean(v) for _, v in pairs)
+        tone = ""
+        if re.search(r"不成立|不适用|无影响|不取", joined):
+            tone = "mute"
+        elif re.search(r"成立|主线|决定", joined):
+            tone = "hot"
+        body_html = "".join(f'<div class="rec-f"><i>{_e(h)}</i><span>{v}</span></div>'
+                            for h, v in pairs)
+        # 十字诀这类「能不能套 + 落点」两字段的记录：把结论提成右上角标签，条目更紧凑
+        tag = ""
+        if len(pairs) >= 2 and re.search(r"能不能|是否|适用|成立", pairs[0][0]):
+            val0 = pairs[0][1]
+            tone0 = "bad" if re.search(r"不成立|不适用|不能|不取", val0) else "good"
+            tag = f'<span class="rec-tag {tone0}">{val0}</span>'
+            body_html = "".join(f'<div class="rec-f"><i>{_e(h)}</i><span>{v}</span></div>'
+                                for h, v in pairs[1:])
+        head_html = head_cell if head_cell.lstrip().startswith("<b>") else f"<b>{head_cell}</b>"
+        rows.append(f'<article class="rec {tone}"><header>{badge}{head_html}{tag}</header>'
+                    f'<div class="rec-body">{body_html}</div></article>')
+    cap_html = f'<p class="tbl-cap">{_e(cap)}</p>' if cap else ""
+    return f'{cap_html}<div class="rec-list {mode}">{"".join(rows)}</div>'
+
+
+def _matrix_cards_html(hnames, body, cell, cap=""):
+    """吉凶判断矩阵：判断项 / 本盘实况 / 矩阵取值 → 三段式判断行，取值做色标。"""
+    rows = []
+    for r in body:
+        item = cell(r[0]) if r else ""
+        fact = cell(r[1]) if len(r) > 1 else ""
+        val = cell(r[2]) if len(r) > 2 else ""
+        tone = ("bad" if re.search(r"凶|克|不能|失陷", val)
+                else "good" if re.search(r"吉|能生|上修", val) else "flat")
+        key = " key" if re.search(r"初判|综合落档|合计|终判", item) else ""
+        rows.append(f'<div class="mx-row{key}"><span class="mx-item">{item}</span>'
+                    f'<span class="mx-fact">{fact}</span>'
+                    f'<span class="mx-val {tone}">{val}</span></div>')
+    cap_html = f'<p class="tbl-cap">{_e(cap)}</p>' if cap else ""
+    return f'{cap_html}<div class="mx-list">{"".join(rows)}</div>'
+
+
+def _score_bars_html(hnames, body, cell, cap=""):
+    """七级评级的维度打分表 → 分值条：哪一项把分数拉下来，一眼看得见。"""
+    rows = []
+    for r in body:
+        name = cell(r[0]) if r else ""
+        score = _public(re.sub(r"<[^>]+>", "", r[1])) if len(r) > 1 else ""
+        why = cell(r[2]) if len(r) > 2 else ""
+        m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", score)
+        if not m:
+            rows.append(f'<div class="sb-row total"><span class="sb-name">{name}</span>'
+                        f'<span class="sb-num">{_e(score)}</span><p>{why}</p></div>')
+            continue
+        val, full = float(m.group(1)), float(m.group(2)) or 1.0
+        pct = max(0.0, min(100.0, val / full * 100))
+        tone = "bad" if pct < 40 else "mid" if pct < 70 else "good"
+        rows.append(f'<div class="sb-row"><div class="sb-top"><span class="sb-name">{name}</span>'
+                    f'<span class="sb-num">{_e(score)}</span></div>'
+                    f'<div class="sb-track"><span class="sb-fill {tone}" style="width:{pct:.1f}%"></span></div>'
+                    f'<p>{why}</p></div>')
+    cap_html = f'<p class="tbl-cap">{_e(cap)}</p>' if cap else ""
+    return f'{cap_html}<div class="sb-list">{"".join(rows)}</div>'
+
+
+def _gloss_list_html(items):
+    """逐句白话：原文一句 → 白话一句，左右分栏，不再是一长串圆点。"""
+    rows = []
+    for x in items:
+        s = str(x or "").strip()
+        if not s:
+            continue
+        m = re.match(r"^\s*(「[^」]{2,}」)\s*(?:——|—|--)\s*(.+)$", s, re.S)
+        q, a = (m.group(1), m.group(2)) if m else ("", s)
+        rows.append(f'<div class="gl-row">{f"<p class=gl-q>{q}</p>" if q else ""}'
+                    f'<p class="gl-a">{a}</p></div>')
+    return f'<div class="gloss">{"".join(rows)}</div>'
+
+
+def _is_gloss(items):
+    if len(items or []) < 2:
+        return False
+    hit = sum(1 for x in items if re.match(r"^\s*「[^」]{2,}」\s*(?:——|—|--)", str(x)))
+    return hit >= max(2, len(items) * 0.6)
+
+
+def _def_list_html(items, tone=""):
+    """「标签：正文」列表 → 左标签右正文的对齐清单（风险边界、病药、缺项）。
+
+    标签太长（如 A／B／C 三说并列）就不切栏，改成带细线的普通段落清单，
+    免得把一整句判断挤进 20mm 的窄栏里。
+    """
+    parsed = []
+    for x in items:
+        s = str(x or "").strip()
+        if not s:
+            continue
+        label, body = _label_of(s)
+        if not label:
+            m = re.match(r"^\s*<b>([^<>（）()]{1,10})</b>\s*[：:]\s*(.+)$", s)
+            if m:
+                label, body = m.group(1), m.group(2)
+        parsed.append((label, body if label else s))
+    if not parsed:
+        return ""
+    if not any(label and len(label) <= 10 for label, _ in parsed):
+        rows = "".join(f"<p>{body}</p>" for _, body in parsed)
+        return f'<div class="plain-list {tone}">{rows}</div>'
+    rows = []
+    for label, body in parsed:
+        if label:
+            rows.append(f'<div class="def-row"><span class="def-k">{_e(label)}</span>'
+                        f'<div class="def-v">{body}</div></div>')
+        else:
+            rows.append(f'<div class="def-row"><span class="def-k dot">·</span>'
+                        f'<div class="def-v">{body}</div></div>')
+    return f'<div class="def-list {tone}">{"".join(rows)}</div>'
+
+
+def _plain_talk_html(text):
+    """「说人话——…」整段 → 单独一块白话提示，不混在正文里。"""
+    t = re.sub(r"^\s*<b>\s*", "", str(text or ""))
+    if not re.match(r"^(?:说人话|一句话白话)\s*[—–-]+", t):
+        return None
+    body = re.sub(r"^(?:说人话|一句话白话)\s*[—–-]+\s*", "", t).strip()
+    return f'<div class="plain-talk"><p>{body}</p></div>'
+
+
+def _why_html(text):
+    """「为什么不是『中平』：差在…」→ 设问小段，问句与理由分开。"""
+    s = re.sub(r"^\s*<b>([^<>]*?)</b>\s*([：:]?)", r"\1\2", str(text or ""))
+    m = re.match(r"^(为什么[^：:]{0,30})[：:]\s*(.+)$", s, re.S)
+    if not m:
+        return None
+    return (f'<div class="why"><b>{_e(m.group(1))}</b>'
+            f'<p>{m.group(2)}</p></div>')
+
+
+_CERT_TONES = (("✅", "ok"), ("⚠", "warn"), ("❌", "bad"))
+
+
+def _cert_html(text):
+    """确定性标注：✅／⚠️／❌ 三类信号各成一色块，标签与正文分开。"""
+    # 标签本身常带加粗：**✅ 确定（…）**，先剥掉 <b> 再认信号。
+    t = re.sub(r"^\s*<b>\s*", "", str(text or ""))
+    t = re.sub(r"\s*</b>\s*", " ", t, count=1)
+    tone, body = "", t.strip()
+    for mark, cls in _CERT_TONES:
+        if t.startswith(mark) or t.startswith(mark + "\ufe0f"):
+            tone = cls
+            body = t[len(mark):].lstrip("\ufe0f ").strip()
+            break
+    if not tone:
+        return None
+    m = re.match(r"^([^）]{2,30}）)\s*(.*)$", body, re.S)
+    label, rest = (m.group(1), m.group(2)) if m else ("", body)
+    head = f'<b>{label}</b>' if label else ""
+    return f'<div class="cert {tone}">{head}<p>{rest}</p></div>'
+
+
+_GRADE_LEVELS = ("上上", "上吉", "中上", "中平", "中下", "下平", "下下")
+
+
+def _grade_html(text):
+    """「七级评级：中下（46/100）」→ 七档刻度带，当前档高亮。"""
+    plain = re.sub(r"</?b>", "", str(text or ""))
+    m = re.match(r"^\s*(?:七级评级|评级)\s*[：:]\s*([^\s（(]{2,4})\s*[（(]\s*(\d+(?:\.\d+)?)\s*/\s*100\s*[）)]", plain)
+    if not m:
+        return None
+    level, score = m.group(1), m.group(2)
+    ticks = "".join(f'<span class="{"on" if lv == level else ""}">{lv}</span>'
+                    for lv in _GRADE_LEVELS)
+    return (f'<div class="grade"><div class="grade-h"><span>七级评级</span>'
+            f'<b>{_e(level)}</b><em>{_e(score)}<i>/100</i></em></div>'
+            f'<div class="grade-bar">{ticks}</div></div>')
+
+
+
 def _matrix_table_html(hnames, head, body, head_cell, cell, cap_html=""):
     """常规网格表：首列加重、表头留白、窄屏自动折成「标签 + 值」。"""
     labels = [_public(re.sub(r"<[^>]+>", "", x)) for x in head]
@@ -1559,7 +2274,7 @@ def _impact_html(hnames, body, cell, cap=""):
         tag = f'<span class="imp-tag {tone}">{_e(imp)}</span>' if imp else ""
         row = (f'<div class="imp-row"><div class="imp-h"><b>{name}</b>'
                f'{f"<span>{fact}</span>" if fact else ""}</div>'
-               f'<div class="imp-b">{tag}{f"<p>{note}</p>" if note else ""}</div></div>')
+               f'<div class="imp-b">{tag}{f"<span>{note}</span>" if note else ""}</div></div>')
         # 「盘面自检／未判象」是写作者的核对记录；刻度与取象只补细节，不改判断
         secondary = (not re.search(r"决定|修正", imp)
                      or re.search(r"自检|未判|统计|无影响|不适用", name_raw + imp))
@@ -1592,15 +2307,57 @@ def _field_cards_html(hnames, body, cell, cap=""):
     return f'{cap_html}<div class="fc-grid">{"".join(cards)}</div>'
 
 
-def _source_blocks_html(blocks):
-    """与 Markdown 共用结构化块，生成表格、列表、引文和专题正文。"""
+def _verdict_grid_html(hnames, body, cell, cap=""):
+    """成课／格局判定表（九宗门、格局校验…）：判定列抽成色标，整表紧凑铺开。
+
+    这类表一行一个候选格局，过去被转成一串记录卡片，十几行就要翻两三屏；
+    判定才是读者要扫的重点，所以把判定列做成色标、其余列保持紧凑表格。
+    """
+    di = next((i for i, h in enumerate(hnames) if "判定" in h or "结论" in h), -1)
+    if di < 0:
+        return ""
+    cap_html = f'<caption class="tbl-cap">{_e(cap)}</caption>' if cap else ""
+    head = "".join(f"<th>{_e(_public(h))}</th>" for h in hnames)
+    rows = []
+    for r in body:
+        tds = []
+        for i, v in enumerate(r):
+            if i == di:
+                txt = re.sub(r"<[^>]+>", "", str(v)).strip()
+                if re.search(r"存疑|两说|部分|待定", txt):
+                    cls = "warn"
+                elif "成立" in txt and "不成立" not in txt:
+                    cls = "ok"
+                elif re.search(r"确定|命中|吉", txt) and "不" not in txt[:2]:
+                    cls = "ok"
+                else:
+                    cls = "mute"
+                tds.append(f'<td class="vd-cell"><span class="vd-badge {cls}">{cell(v)}</span></td>')
+            elif i == 0:
+                tds.append(f'<td class="vd-name">{cell(v)}</td>')
+            else:
+                tds.append(f"<td>{cell(v)}</td>")
+        rows.append("<tr>" + "".join(tds) + "</tr>")
+    return (f'<div class="table-wrap"><table class="vd-grid">{cap_html}'
+            f'<thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _source_blocks_html(blocks, ctx=""):
+    """与 Markdown 共用结构化块，生成表格、列表、引文和专题正文。
+
+    ctx 是所在大段的标题，用来决定同一形状的内容该用哪种读法：
+    「风险边界」读成边界清单、「分歧」读成分歧清单、「行动」读成行动清单。
+    """
     blocks = _coalesce_verdict_blocks(blocks)
     out = []
     pending_cap = ""
+    step_mode = False
+    sub = ""
     for b in blocks or []:
         typ = b.get("type")
         if pending_cap and typ != "matrix":
-            out.append(f'<p class="tbl-cap">{_e(pending_cap)}</p>')
+            cls = "grp-label" if typ == "list" else "tbl-cap"
+            out.append(f'<p class="{cls}">{_e(pending_cap)}</p>')
             pending_cap = ""
         if typ == "verdict_card":
             out.append(_verdict_card_html(b.get("items")))
@@ -1681,6 +2438,8 @@ def _source_blocks_html(blocks):
                             for idx, item in enumerate(b.get("items") or [], 1))
             out.append(f'<div class="chain-flow">{steps}</div>')
         elif typ == "subheading":
+            sub = _public(b.get("text") or "")
+            step_mode = bool(re.search(r"今日可行|一小步", sub))
             out.append(_h3(b.get("text"), md=bool(b.get("md")), level=b.get("level") or 3))
         elif typ == "rows":
             rows = "".join(f"<tr><th>{_e(_report_label(r[0]))}</th><td>{_e(_public(r[1]))}</td></tr>"
@@ -1735,18 +2494,51 @@ def _source_blocks_html(blocks):
             if ("盘面事实" in "".join(kv_head) and "影响" in "".join(kv_head)):
                 out.append(_impact_html(kv_head, body, cell, cap_text))
                 continue
+            # ②b 成课／格局判定表（九宗门等，≥5 行）：判定列抽成色标，紧凑整表
+            if any("判定" in h for h in kv_head) and len(body) >= 5:
+                out.append(_verdict_grid_html(kv_head, body, cell, cap_text))
+                continue
             # ③ 3–5 列、不超过 6 行的小表：逐行卡片（如四路取用、三说并列）
             if 3 <= width <= 5 and 2 <= len(body) <= 6 and \
                     max(len(_cell_clean(x)) for r in body for x in r) <= 34:
                 out.append(_field_cards_html(kv_head, body, cell, cap_text))
                 continue
+            # ④ 判断矩阵 / 评级打分：换成判断行与分值条，不再把表直接贴上来
+            sig = "".join(kv_head)
+            if "判断项" in sig and "矩阵取值" in sig:
+                out.append(_matrix_cards_html(kv_head, body, cell, cap_text))
+                continue
+            if "维度" in sig and "判分" in sig:
+                out.append(_score_bars_html(kv_head, body, cell, cap_text))
+                continue
+            # ⑤ 其余多列长表：一行一条的记录清单（应期表带时间轴样式）
+            #    对照矩阵（六神、旺衰七查）仍用表格：列短、要横向比对，改成一串记录反而难读。
+            lens = [len(_cell_clean(x)) for r in body for x in r] or [0]
+            longcell = max((len(re.sub(r"<[^>]+>", "", x or "")) for r in body for x in r), default=0)
+            avg = sum(lens) / len(lens)
+            if longcell > 30 or (width >= 4 and avg >= 9) or "月令旺衰" in sig:
+                mode = "tl" if ("日期" in sig and "干支" in sig) else ""
+                out.append(_records_html(kv_head, body, cell, cap_text, mode))
+                continue
             out.append(_matrix_table_html(kv_head, head, body, head_cell, cell, cap_html))
         elif typ == "list":
+            raw_items = b.get("items") or []
             if b.get("md"):
-                items = "".join(f"<li>{_public(x)}</li>" for x in b.get("items") or [])
+                items = [_public(x) for x in raw_items]
             else:
-                items = "".join(f"<li>{_e(_public(x))}</li>" for x in b.get("items") or [])
-            out.append(f"<ul>{items}</ul>")
+                items = [_e(_public(x)) for x in raw_items]
+            labelled = sum(1 for x in items if _label_of(x)[0]
+                           or re.match(r"^\s*<b>[^<>]{1,10}</b>\s*[：:]", x))
+            if _is_gloss(items):
+                out.append(_gloss_list_html(items))
+            elif "避凶" in (ctx + sub):
+                rows = "".join(f"<p>{x}</p>" for x in items)
+                out.append(f'<div class="plain-list warn">{rows}</div>')
+            elif "边界" in (ctx + sub) or "分歧" in (ctx + sub) \
+                    or labelled >= max(2, len(items) * 0.6):
+                out.append(_def_list_html(items, "bound" if "边界" in (ctx + sub) else ""))
+            else:
+                out.append(f"<ul>{''.join(f'<li>{x}</li>' for x in items)}</ul>")
         elif typ == "quote":
             verdict = _e(_public(b.get("verdict")))
             out.append(f'<blockquote class="quote"><b>【{verdict}】</b> '
@@ -1772,10 +2564,18 @@ def _source_blocks_html(blocks):
                 txt = _public(b.get("text"))
                 lone = _LONE_LABEL_RE.match(txt)
                 if lone:
-                    # 「四路取用：」这类只剩标签的段落，交给下一张表当题头
+                    # 「四路取用：」「逐句白话：」这类只剩标签的段落，给下一块当题头
                     pending_cap = lone.group(1)
                     continue
-                out.append(_point_html(txt) or f'<p class="source-p">{txt}</p>')
+                if step_mode:
+                    out.append(f'<div class="step-line">{txt}</div>')
+                    step_mode = False
+                    continue
+                grade = _grade_html(txt)
+                cert = None if grade else _cert_html(txt)
+                out.append(grade or cert or _plain_talk_html(txt) or _why_html(txt)
+                           or _step_html(txt) or _point_html(txt)
+                           or f'<p class="source-p">{txt}</p>')
             else:
                 out.append(f'<p class="source-p">{_e(_public(b.get("text")))}</p>')
     if pending_cap:
@@ -1929,7 +2729,9 @@ def to_md(doc):
     it = doc.get("intro")
     source = doc.get("source_sections") or []
     source_roles = {s.get("role") for s in source}
-    source_has_step = any(re.search(r"今日可行|一小步", s.get("title") or "") for s in source)
+    source_has_step = any(re.search(r"今日可行|一小步", (s.get("title") or "") + " " + " ".join(
+        b.get("text") or "" for b in (s.get("blocks") or []) if b.get("type") == "subheading"))
+        for s in source)
     if it:
         sec("投资占卜（白话版）")
         if it["lead"]:
@@ -2714,6 +3516,20 @@ padding:2.6mm 3mm;box-shadow:1mm 1mm 0 var(--drop)}
 .fc-f{display:flex;gap:2mm;font-size:8.4pt;line-height:1.75;margin-top:.8mm}
 .fc-f i{font-style:normal;flex:0 0 14mm;color:var(--faint);font-size:7pt;padding-top:.6mm}
 .fc-f span{color:var(--ink2);overflow-wrap:anywhere}
+.vd-grid{width:100%;border-collapse:collapse;font-size:8.6pt;margin:2mm 0 4mm}
+.vd-grid caption{text-align:left}
+.vd-grid thead th{font-size:7.6pt;color:var(--faint);font-weight:600;text-align:left;
+padding:1.6mm 2.4mm;border-bottom:1pt solid var(--line);white-space:nowrap}
+.vd-grid td{padding:2mm 2.4mm;border-bottom:.6pt solid var(--line2);
+vertical-align:top;line-height:1.75;color:var(--ink2)}
+.vd-grid tbody tr:last-child td{border-bottom:0}
+.vd-name{font-weight:700;color:var(--ink);font-family:var(--serif);line-height:1.6}
+.vd-cell{white-space:nowrap}
+.vd-badge{display:inline-block;padding:.5mm 2mm;border-radius:2mm;font-size:8pt;
+font-weight:700;line-height:1.5}
+.vd-badge.ok{background:#EAF4EC;color:#2F7A45;border:.6pt solid #B7DAC2}
+.vd-badge.warn{background:#FBF3E2;color:#9A6A12;border:.6pt solid #E8D3A6}
+.vd-badge.mute{background:#F2F0EC;color:#8A857C;border:.6pt solid #DDD8CE}
 .cl-list{display:grid;gap:2mm;margin:2mm 0 4mm}
 .cl-item{display:flex;gap:3mm;padding:2.6mm 3mm;border:1pt solid var(--line);
 border-radius:2.4mm;background:var(--card);box-shadow:1mm 1mm 0 var(--drop)}
@@ -2778,6 +3594,234 @@ color:var(--fox-deep);border-bottom:1.2pt solid var(--fox);font-weight:700}
 table.source-table.grid tbody tr:hover{background:rgba(232,131,58,.07)}
 table.source-table.grid td{border-bottom:1pt dotted var(--line)}
 table.source-table.grid tbody tr:last-child td{border-bottom:0}
+/* ===== 封面一句话结论：把「结论」从 KPI 小卡里拎出来，单独一块大字直读 ===== */
+.cover-verdict{margin-top:7mm;padding:4.2mm 4.8mm 4mm;
+background:linear-gradient(180deg,#fff 0%,var(--fox-soft) 100%);
+border:1pt solid var(--ink);border-left:3.2mm solid var(--cinnabar);border-radius:2.6mm;
+box-shadow:1.8mm 1.8mm 0 var(--drop)}
+.cover-verdict .cv-l{font-size:7pt;letter-spacing:.22em;color:var(--cinnabar);font-weight:700}
+.cover-verdict .cv-v{margin:1.8mm 0 0;font-family:var(--serif);font-size:14.4pt;font-weight:700;
+line-height:1.86;color:var(--ink);letter-spacing:.01em;text-wrap:pretty}
+.kpis{margin-top:4.6mm}
+/* 导语标签补充：套到本卦 / 什么时候算我错 / 证据 / 原文 */
+.source-p.point[data-k*="套到"] .p-label{color:#2F5F9E;background:#EAF1FB}
+.source-p.point[data-k*="什么时候算我错"] .p-label{color:var(--cinnabar);background:#FDF1EE}
+.source-p.point[data-k*="证据"] .p-label,
+.source-p.point[data-k*="原文"] .p-label{color:var(--ink2);background:var(--paper-deep)}
+/* 只剩标签的段落（逐句白话 / ① 各判什么）→ 小节题头，而不是表格题注 */
+p.grp-label{display:flex;align-items:center;gap:2.4mm;margin:4.6mm 0 2mm;
+font-family:var(--serif);font-size:9.8pt;font-weight:700;color:var(--ink);letter-spacing:.04em}
+p.grp-label::before{content:"";width:1.8mm;height:1.8mm;border-radius:50%;
+background:var(--fox);flex:0 0 auto}
+p.grp-label::after{content:"";flex:1 1 auto;border-top:1pt dotted var(--line2)}
+/* ===== 逐句白话：原文一句、白话一句，上下成对 ===== */
+.gloss{margin:1.6mm 0 4.2mm;padding-left:3.4mm;border-left:1.4pt solid var(--line2)}
+.gl-row{padding:2.2mm 0;border-bottom:1pt dotted var(--line)}
+.gl-row:last-child{border-bottom:0}
+.gl-q{margin:0 0 1.2mm;padding:1.2mm 2.4mm;border-radius:1.2mm;background:var(--fox-soft);
+font-family:var(--serif);font-size:9.2pt;line-height:1.8;color:var(--ink)}
+.gl-a{margin:0;font-size:9.3pt;line-height:1.92;color:var(--ink2)}
+/* ===== 标签清单：风险边界 / 分歧 / 病药 ===== */
+.def-list{margin:2mm 0 4.4mm;border-top:1.4pt solid var(--ink)}
+.def-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3mm;padding:2.2mm 0;
+border-bottom:1pt dotted var(--line2)}
+.def-k{font-size:7.8pt;font-weight:700;color:var(--fox-deep);letter-spacing:.04em;
+line-height:1.95;white-space:nowrap;padding-right:1mm}
+.def-k.dot{color:var(--faint);text-align:center}
+.def-v{font-size:9.3pt;line-height:1.92;color:var(--ink2)}
+.def-list.bound{border-top-color:var(--cinnabar)}
+.def-list.bound .def-k{color:var(--cinnabar)}
+.plain-list{margin:2mm 0 3.6mm}
+.plain-list p{position:relative;margin:0;padding:2.2mm 0 2.2mm 5.4mm;
+border-bottom:1pt dotted var(--line2);font-size:9.2pt;line-height:1.9;color:var(--ink2)}
+.plain-list p::before{content:"";position:absolute;left:0;top:3.5mm;width:1.6mm;height:1.6mm;
+border-radius:50%;background:var(--fox)}
+.plain-list.warn p::before{background:var(--cinnabar)}
+.plain-list p:last-child{border-bottom:0}
+/* ===== 说人话：白话总结单独成块 ===== */
+.plain-talk{margin:2.8mm 0 3.4mm;padding:3.2mm 3.8mm;border:1pt dashed var(--line2);
+border-radius:2.2mm;background:var(--paper-deep)}
+.plain-talk::before{content:"说人话";display:block;margin-bottom:1.4mm;
+font-size:7pt;font-weight:700;letter-spacing:.2em;color:var(--fox-deep)}
+.plain-talk p{margin:0;font-size:9.8pt;line-height:1.98;color:var(--ink)}
+/* ===== 设问段：为什么不是「中平」 ===== */
+.why{margin:2.4mm 0;padding-left:3.6mm;border-left:1.4pt solid var(--line2)}
+.why b{display:block;margin-bottom:.8mm;font-family:var(--serif);font-size:9.4pt;color:var(--ink)}
+.why p{margin:0;font-size:9pt;line-height:1.9;color:var(--ink2)}
+/* ===== 确定性标注：三类信号各成一色块 ===== */
+.cert{margin:2.2mm 0;padding:2.8mm 3.4mm;border:1pt solid var(--line2);border-radius:2.2mm;
+border-left:2.6mm solid var(--line2);background:var(--card)}
+.cert b{display:block;margin-bottom:1mm;font-family:var(--serif);font-size:9.8pt}
+.cert>p b{display:inline;margin:0;font-family:inherit;font-size:inherit;font-weight:700}
+.cert p{margin:0;font-size:9pt;line-height:1.9;color:var(--ink2)}
+.cert.ok{border-left-color:var(--jade-deep);background:var(--jade-soft)}
+.cert.ok b{color:var(--jade-deep)}
+.cert.warn{border-left-color:var(--fox);background:var(--fox-soft)}
+.cert.warn b{color:var(--fox-deep)}
+.cert.bad{border-left-color:var(--cinnabar);background:#FDF1EE}
+.cert.bad b{color:var(--cinnabar)}
+/* ===== 七级评级：七档刻度，当前档压深色 ===== */
+.grade{margin:3mm 0 3.6mm;padding:3mm 3.6mm;background:var(--paper-deep);
+border:1pt solid var(--line2);border-radius:2.4mm}
+.grade-h{display:flex;align-items:baseline;gap:3mm}
+.grade-h span{font-size:7.2pt;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.grade-h b{font-family:var(--serif);font-size:15pt;letter-spacing:.06em;color:var(--cinnabar)}
+.grade-h em{margin-left:auto;font-style:normal;font-family:var(--num);font-size:11pt;color:var(--ink2)}
+.grade-h em i{font-style:normal;font-size:7.4pt;color:var(--faint)}
+.grade-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:1mm;margin-top:2.4mm}
+.grade-bar span{text-align:center;padding:1.1mm 0;border-radius:1mm;background:rgba(255,255,255,.72);
+font-size:7pt;color:var(--faint)}
+.grade-bar span.on{background:var(--ink);color:var(--paper);font-weight:700}
+/* ===== 一行一条的记录清单：多列长表的替代版式 ===== */
+.rec-list{margin:1.8mm 0 4.4mm;border-top:1.4pt solid var(--ink)}
+.rec{padding:2.4mm 0;border-bottom:1pt solid var(--line)}
+.rec header{display:flex;align-items:baseline;gap:2.4mm;margin-bottom:1mm}
+.rec header b{font-family:var(--serif);font-size:10pt;line-height:1.6;color:var(--ink)}
+.rec-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+min-width:5.4mm;height:5.4mm;border-radius:50%;background:var(--fox);color:#fff;
+font-family:var(--num);font-size:7.4pt}
+.rec-f{display:grid;grid-template-columns:17mm minmax(0,1fr);gap:2.4mm;
+font-size:8.8pt;line-height:1.8;color:var(--ink2)}
+.rec-f i{font-style:normal;font-size:7pt;color:var(--faint);letter-spacing:.04em;line-height:2.2}
+.rec.hot header b{color:var(--fox-deep)}
+.rec-tag{margin-left:auto;padding:.6mm 2mm;border-radius:1mm;
+font-size:7.6pt;font-weight:700;white-space:nowrap}
+.rec-tag.good{color:var(--jade-deep);background:var(--jade-soft)}
+.rec-tag.bad{color:var(--muted);background:var(--paper-deep)}
+.rec.mute{opacity:.72}
+.rec-list.tl .rec{display:grid;grid-template-columns:23mm minmax(0,1fr);gap:3mm;align-items:start}
+.rec-list.tl .rec header{flex-direction:column;gap:.4mm;margin:0}
+.rec-list.tl .rec header b{font-family:var(--num);font-size:11pt;color:var(--fox-deep)}
+.rec-list.tl .rec-f:first-child{grid-template-columns:1fr}
+.rec-list.tl .rec-f:first-child i{display:none}
+.rec-list.tl .rec-f:first-child span{font-weight:700;color:var(--ink)}
+/* ===== 判断矩阵 / 维度分值条 ===== */
+.mx-list{margin:1.6mm 0 4.4mm;border-top:1.4pt solid var(--ink)}
+.mx-row{display:grid;grid-template-columns:32mm minmax(0,1fr) 26mm;gap:3mm;
+align-items:baseline;padding:2.2mm 0;border-bottom:1pt dotted var(--line2)}
+.mx-item{font-family:var(--serif);font-size:9.6pt;font-weight:700;color:var(--ink)}
+.mx-fact{font-size:8.8pt;line-height:1.8;color:var(--ink2)}
+.mx-val{justify-self:end;text-align:right;font-size:8.4pt;font-weight:700}
+.mx-val.bad{color:var(--cinnabar)}
+.mx-val.good{color:var(--jade-deep)}
+.mx-val.flat{color:var(--muted)}
+.mx-row.key{background:rgba(232,131,58,.06);border-bottom:1pt solid var(--line2)}
+.mx-row.key .mx-item{color:var(--fox-deep)}
+.sb-list{margin:2mm 0 4mm}
+.sb-row{padding:2.2mm 0;border-bottom:1pt dotted var(--line2)}
+.sb-row .sb-top{display:flex;justify-content:space-between;align-items:baseline;gap:3mm}
+.sb-name{font-family:var(--serif);font-size:9.6pt;font-weight:700;color:var(--ink)}
+.sb-num{font-family:var(--num);font-size:9pt;color:var(--ink2)}
+.sb-track{height:1.6mm;margin-top:1.4mm;border-radius:1mm;background:var(--line);overflow:hidden}
+.sb-fill{display:block;height:100%}
+.sb-fill.good{background:var(--jade-deep)}
+.sb-fill.mid{background:var(--fox)}
+.sb-fill.bad{background:var(--cinnabar)}
+.sb-row p{margin:1.4mm 0 0;font-size:8.4pt;line-height:1.8;color:var(--ink2)}
+.sb-row.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:1mm 4mm;
+padding-top:2.6mm;border-top:1.4pt solid var(--ink);border-bottom:0}
+.sb-row.total .sb-num{font-family:var(--serif);font-size:13pt;color:var(--cinnabar)}
+.sb-row.total p{flex:1 0 100%;margin:0}
+/* ===== 盘面影响总表：行式清单（不再一项一卡） ===== */
+.imp-list{margin:1.6mm 0 4mm;border-top:1.4pt solid var(--ink)}
+.imp-row{display:grid;grid-template-columns:44mm minmax(0,1fr);gap:3mm;
+align-items:baseline;padding:2mm 0;border:0;border-bottom:1pt dotted var(--line2);
+border-radius:0;background:transparent;box-shadow:none}
+.imp-h{display:block}
+.imp-h b{font-family:var(--serif);font-size:9.4pt;line-height:1.6;color:var(--ink)}
+.imp-h span{display:block;margin-top:.4mm;font-size:7.6pt;line-height:1.6;color:var(--muted)}
+.imp-b{display:flex;flex-wrap:wrap;align-items:baseline;gap:1.6mm}
+.imp-b span{font-size:8.6pt;line-height:1.8;color:var(--ink2)}
+.imp-b p{margin:0}
+.imp-more{border:0;border-top:1.2pt dotted var(--line2);border-radius:0;background:transparent;padding:2mm 0}
+.imp-more summary{color:var(--muted);font-weight:600}
+.imp-more .imp-list{margin-top:2mm}
+.imp-more .imp-row{background:transparent;border:0;border-bottom:1pt dotted var(--line)}
+/* 对照矩阵：去外框、去竖线，只留横向细线与表头小字，读起来像排过的表 */
+.table-wrap>table.source-table.grid{border:0;border-top:1.4pt solid var(--ink);
+border-radius:0;box-shadow:none;background:transparent}
+table.source-table.grid thead th{padding:2mm 2.4mm 2mm 0;border:0;
+border-bottom:1pt solid var(--line2);background:transparent;text-align:left;
+font-size:7.4pt;font-weight:700;color:var(--muted);letter-spacing:.1em}
+table.source-table.grid tbody td{padding:2.4mm 2.4mm 2.4mm 0;border:0;
+border-bottom:1pt dotted var(--line);font-size:9pt;line-height:1.8;vertical-align:top}
+table.source-table.grid tbody td:first-child{font-family:var(--serif);font-weight:700;color:var(--ink)}
+table.source-table.grid tbody tr:nth-child(even){background:rgba(232,131,58,.035)}
+/* 起卦信息汇总：去框的键值行 ===== */
+.table-wrap>table.source-table.kv{border:0;border-top:1.4pt solid var(--ink);
+border-radius:0;box-shadow:none;background:transparent}
+table.source-table.kv th{width:24%;padding:2.2mm 3mm 2.2mm 0;border:0;background:transparent;
+font-size:7.6pt;font-weight:700;color:var(--muted);letter-spacing:.08em}
+table.source-table.kv td{padding:2.2mm 0;border:0;border-bottom:1pt dotted var(--line);
+font-size:9pt;line-height:1.85}
+table.source-table.kv tr+tr{border-top:0}
+table.source-table.kv tr:last-child td{border-bottom:0}
+/* 术语解读当卡头时：别用结论的字重压住正文 */
+.vc-head[data-k*="术语"]{background:var(--paper-deep)}
+.vc-head[data-k*="术语"] .vc-conclusion{font-size:9.6pt;font-weight:600;line-height:1.9}
+/* 结尾总结：主句之后的白话正文 */
+.final-verdict .fv-plain{margin:2mm 0 0;font-size:9.4pt;line-height:1.95;color:var(--ink2)}
+.final-verdict .fv-ask{margin:0 0 3.2mm;font-size:9pt;line-height:1.85;color:var(--ink2)}
+.final-verdict .fv-ask span{display:inline-block;margin-right:2.4mm;padding:.5mm 1.8mm;
+border-radius:1mm;background:var(--paper-deep);font-size:7pt;font-weight:700;
+color:var(--muted);letter-spacing:.1em}
+.final-verdict .fv-part{margin-top:3.4mm;padding-top:2.8mm;border-top:1pt dotted var(--line2)}
+.final-verdict .fv-h{margin:0 0 1.4mm;font-size:7.4pt;font-weight:700;
+letter-spacing:.16em;color:var(--fox-deep)}
+.final-verdict .fv-t{margin:0;font-size:9.6pt;line-height:2.02;color:var(--ink)}
+.final-verdict .fv-ul{list-style:none;margin:0;padding:0}
+.final-verdict .fv-ul li{position:relative;margin:0;padding:1.6mm 0 1.6mm 5mm;
+border-bottom:1pt dotted var(--line2);font-size:9.4pt;line-height:1.94;color:var(--ink)}
+.final-verdict .fv-ul li:last-child{border-bottom:0}
+.final-verdict .fv-ul li::before{content:"";position:absolute;left:0;top:3mm;
+width:1.5mm;height:1.5mm;border-radius:50%;background:var(--fox)}
+.final-verdict .fv-points{margin-top:3.4mm;padding-top:2.6mm;border-top:1pt dotted var(--line2)}
+.final-verdict .fv-points li{grid-template-columns:9mm minmax(0,1fr);gap:0 2.4mm}
+.final-verdict .fv-points li::before{grid-row:1/3}
+.final-verdict .fv-points li span{grid-column:2;grid-row:1;padding-left:0;
+font-size:8pt;letter-spacing:.02em;color:var(--fox-deep)}
+.final-verdict .fv-points li p{grid-column:2;grid-row:2;margin-top:.8mm;
+font-size:9pt;line-height:1.86;color:var(--ink2)}
+/* 今日可行的一小步：底稿正文里的一步，单独压成行动块 */
+.step-line{margin:1.6mm 0 3mm;padding:3.2mm 3.6mm;border:1pt solid var(--line2);
+border-left:2.6mm solid var(--fox);border-radius:2.2mm;background:var(--fox-soft);
+font-size:9.6pt;line-height:1.95;color:var(--ink)}
+.rec-list.tl .rec-f{grid-template-columns:24mm minmax(0,1fr)}
+@media screen and (max-width:760px){
+.cover-verdict{padding:3.2mm 3.6mm}
+.cover-verdict .cv-v{font-size:12.4pt}
+.def-row{grid-template-columns:auto minmax(0,1fr);gap:2mm}
+.rec-list.tl .rec{grid-template-columns:1fr;gap:.8mm}
+.mx-row{grid-template-columns:1fr;gap:.8mm}
+.mx-val{justify-self:start;text-align:left}
+.rec-f{grid-template-columns:14mm minmax(0,1fr)}
+.imp-row{grid-template-columns:1fr;gap:1mm}
+.grade-bar span{font-size:6pt}
+}
+/* ===== 编号小节：分歧 ①②③④ 共用一套编号版式 ===== */
+.step-row{display:grid;grid-template-columns:7mm minmax(0,1fr);gap:2.4mm;
+padding:2.2mm 0;border-bottom:1pt dotted var(--line2)}
+.step-n{font-family:var(--num);font-size:9pt;line-height:1.9;color:var(--fox-deep)}
+.step-v b{display:block;margin-bottom:.6mm;font-family:var(--serif);font-size:9.6pt;color:var(--ink)}
+.step-v p{margin:0;font-size:9.2pt;line-height:1.9;color:var(--ink2)}
+/* ===== 六爻盘图：一行一爻，世应行着色，爻线加粗 ===== */
+.yao-chart{display:grid;gap:0;padding:1.4mm 3mm 2mm}
+.yao-row{grid-template-columns:12mm 30mm minmax(0,1fr) 15mm auto;gap:2.4mm;
+padding:2.2mm 2mm;border-radius:0;border-top:1pt dotted var(--line)}
+.yao-row:first-child{border-top:0}
+.yao-row:nth-child(odd){background:transparent}
+.yao-row.shiy{background:var(--fox-soft)}
+.yao-row.ying{background:var(--jade-soft)}
+.yao-row.shiy .yao-pos{color:var(--cinnabar)}
+.yao-row.ying .yao-pos{color:var(--jade-deep)}
+.yao-glyph i{height:2.6mm;border-radius:.4mm}
+.yao-lq{font-family:var(--serif);font-size:10.6pt;letter-spacing:.02em}
+.yao-shen{font-size:8.2pt}
+@media screen and (max-width:760px){
+.yao-chart{padding:1mm 2mm 1.6mm}
+.yao-row{grid-template-columns:10mm 24mm minmax(0,1fr) auto;gap:1.4mm 2mm}
+.yao-shen{grid-column:4}
+}
 @media print{
 @page{size:A4;margin:15mm 15mm 13mm}
 body{background:#fff}
@@ -2830,17 +3874,24 @@ def to_html(doc):
     conf_order = {"高": 0, "中": 1, "低": 2}
     conf = min((c.get("confidence") for c in doc["claims"] if c.get("confidence") in conf_order),
                key=lambda x: conf_order[x], default="—")
-    concl = _kpi_text(digest.get("cover") or meta.get("综合结论") or "", limit=64)
+    plain = digest.get("plain") or ""
+    cover_src = digest.get("cover") or meta.get("综合结论") or ""
+    # 封面优先用底稿写好的「一句话定性」；只有它被评分前缀占满时，才换成白话段的首句。
+    if re.search(r"^(?:中偏上|上上|上吉|中上|中平|中下|下平|下下)\s*[（(]|综合\s*\d+\s*/\s*100",
+                 cover_src):
+        cover_src = plain or cover_src
+    concl = _kpi_text(cover_src, limit=120)
     kpis = [("术法", meta.get("方法") or "—",
              "多术互参" if "参断" in str(meta.get("方法")) else "单术立盘"),
             ("占期", meta.get("占期") or "—", "起盘时刻"),
             ("置信", conf, "整体判断强度")]
-    kpi_html = (f'<div class="kpi kpi-main"><div class="l">结论</div>'
-                f'<p class="v">{_e(concl)}</p></div><div class="kpi-row">'
+    kpi_html = ('<div class="kpi-row">'
                 + "".join(f'<div class="kpi"><div class="l">{_e(l)}</div>'
                           f'<div class="v">{_e(v)}</div>'
                           f'<div class="s">{_e(s)}</div></div>' for l, v, s in kpis)
                 + "</div>")
+    verdict_html = (f'<div class="cover-verdict"><div class="cv-l">一句话结论</div>'
+                    f'<p class="cv-v">{_e(concl)}</p></div>') if concl and concl != "—" else ""
     meta_strip = "".join(f'<span><i>{_e(k)}</i>{_e(meta[k])}</span>'
                          for k in ("方法", "占期", "生成时间") if meta.get(k))
     essence = [x for x in (meta.get("盘眼") or [])
@@ -2873,6 +3924,7 @@ def to_html(doc):
   <div class="rule"></div>
   <div class="sub">{_e(meta.get('方法') or '')}{('　·　' + _e(meta['占期'])) if meta.get('占期') else ''}</div>
   {f'<p class="stand">问事：{_e(ask)}</p>' if ask else ''}
+  {verdict_html}
   <div class="kpis">{kpi_html}</div>
 </section>
 {essence_html}
@@ -2881,7 +3933,9 @@ def to_html(doc):
     it = doc.get("intro")
     source = doc.get("source_sections") or []
     source_roles = {s.get("role") for s in source}
-    source_has_step = any(re.search(r"今日可行|一小步", s.get("title") or "") for s in source)
+    source_has_step = any(re.search(r"今日可行|一小步", (s.get("title") or "") + " " + " ".join(
+        b.get("text") or "" for b in (s.get("blocks") or []) if b.get("type") == "subheading"))
+        for s in source)
     if it:
         parts.append("<h2>投资占卜（白话版）</h2>")
         if it["lead"]:
@@ -2910,12 +3964,19 @@ def to_html(doc):
         lis = "".join(f"<li>{_e(x)}</li>" for x in doc["highlights"])
         parts.append(f"<h2>三句话看懂</h2><div class=\"hl\"><ol class=\"buy-ok\">{lis}</ol></div>")
 
+    if doc.get("terms"):
+        rows = "".join(
+            f'<tr><th>{_e(t["词"])}</th><td>{_e(t["义"])}'
+            f'<span class="ev">本盘：{_e(t["盘"] or "—")}</span></td></tr>'
+            for t in doc["terms"])
+        parts.append(f"<h2>术语小抄</h2><table>{rows}</table>")
+
     _extra = doc.get("extra_sections") or []
     _used_extra = set()
     for source_sec in source:
         _st = _source_title(source_sec)
         parts.append(_h2(_st))
-        parts.append(_source_blocks_html(source_sec.get("blocks")))
+        parts.append(_source_blocks_html(source_sec.get("blocks"), ctx=_st))
         if source_sec.get("role") == "facts" and doc.get("diagram"):
             dg = doc["diagram"]
             parts.append(f'<style>{dg.get("css", "")}</style>'
@@ -2987,13 +4048,6 @@ def to_html(doc):
             for s in doc["shijia"])
         parts.append(f"<table>{rows}</table>")
 
-    if doc.get("terms"):
-        rows = "".join(
-            f'<tr><th>{_e(t["词"])}</th><td>{_e(t["义"])}'
-            f'<span class="ev">本盘：{_e(t["盘"] or "—")}</span></td></tr>'
-            for t in doc["terms"])
-        parts.append(f"<h2>术语小抄</h2><table>{rows}</table>")
-
     if "quotes" not in source_roles:
         parts.append("<h2>原文依据</h2>")
 
@@ -3045,7 +4099,7 @@ def to_html(doc):
                      f"<li><b>趋吉</b>：{_e(doc['qu'] or '—')}</li>"
                      f"<li><b>避凶</b>：{_e(doc['bi'] or '—')}</li></ul>")
 
-    if "baihua" not in source_roles:
+    if not source and "baihua" not in source_roles:
         parts.append("<h2>白话解读</h2><ul>"
                      f"<li><b>术语解读</b>：{_e(doc['shuyu'] or '—')}</li>"
                      f"<li><b>问事解读</b>：{_e(doc['wenshi'] or '—')}</li></ul>")
@@ -3053,36 +4107,29 @@ def to_html(doc):
     if doc.get("limitation") and not any("边界" in (s.get("title") or "") for s in source):
         parts.append(f'<h2>边界（不得往哪推断）</h2><p class="ev">{_e(doc["limitation"])}</p>')
 
-    if doc["step"] and not source_has_step:
+    if doc["step"] and not source and not source_has_step:
         parts.append(f'<h2>今日可行的一小步</h2><div class="step">{_e(doc["step"])}</div>')
 
-    # 结尾是全文研读后的再概括：主句 + 各专题要点 + 时间 + 行动 + 边界。
-    # 非底稿类 payload 仍沿用原有字段，不影响投资专用装配与旧入口。
-    verdict = digest.get("lead") or _verdict_full(meta.get("综合结论") or "")
-    if verdict:
-        points = digest.get("points") or []
-        point_html = ""
-        if points:
-            point_html = ('<ol class="fv-points">' + "".join(
-                f'<li><span>{_e(p["label"])}</span><p>{_e(p["text"])}</p></li>'
-                for p in points) + "</ol>")
-        subs = []
-        if source:
-            for key, label in (("timing", "时间"), ("action", "行动"), ("boundary", "边界")):
-                if digest.get(key):
-                    subs.append((label, digest[key]))
-        else:
-            if doc.get("timing") and doc["timing"] not in ("应期难定", "—"):
-                subs.append(("应期", doc["timing"]))
-            if doc.get("qu") and not doc["qu"].startswith("按上文"):
-                subs.append(("趋吉", doc["qu"]))
-            if doc.get("bi") and not doc["bi"].startswith("按上文"):
-                subs.append(("避凶", doc["bi"]))
+    # 结尾只讲人话：你问的 → 一句话 → 盘面怎么说 → 落到你身上 → 现在就能做。
+    # 不再把评分、用神、世应、应期干支这些盘面字段搬进总结——那是过程，不是结论。
+    np = _plain_parts(doc) if source else {}
+    narr = _narrative(np, digest, meta)
+    if narr:
+        blocks = []
+        for h, t in narr:
+            if h == "一句话":
+                blocks.append(f'<p class="fv-main">{_e(t)}</p>')
+            elif h == "你问的":
+                blocks.append(f'<p class="fv-ask"><span>你问的事</span>{_e(t)}</p>')
+            elif isinstance(t, list):
+                lis = "".join(f"<li>{_e(x)}</li>" for x in t)
+                blocks.append(f'<div class="fv-part"><p class="fv-h">{_e(h)}</p>'
+                              f'<ul class="fv-ul">{lis}</ul></div>')
+            else:
+                blocks.append(f'<div class="fv-part"><p class="fv-h">{_e(h)}</p>'
+                              f'<p class="fv-t">{_e(t)}</p></div>')
         parts.append('<h2>结论总结</h2><div class="final-verdict">'
-                     f'<p class="fv-main">{_e(verdict)}</p>{point_html}'
-                     + "".join(f'<p class="fv-sub"><i>{_e(k)}</i>{_e(_kpi_text(v, 150))}</p>'
-                               for k, v in subs)
-                     + "</div>")
+                     + "".join(blocks) + "</div>")
 
     if not any(re.match(r"^\s*免责", s.get("title") or "") for s in source):
         parts.append("<h2>免责声明</h2>")
@@ -3109,9 +4156,18 @@ def to_html(doc):
 
 def check_sections(md, html=None):
     """结构完整性：六段必须齐全（只增不减）。返回缺失列表。"""
-    miss = [s for s in REQUIRED_SECTIONS if s not in md]
+    def missing(text):
+        out = []
+        for s in REQUIRED_SECTIONS:
+            # 厚解读底稿把这一节写成「白话总结」，同样是白话解读，不另起一节
+            keys = (s, "白话") if s == "白话解读" else (s,)
+            if not any(k in text for k in keys):
+                out.append(s)
+        return out
+
+    miss = missing(md)
     if html is not None:
-        miss += [f"html:{s}" for s in REQUIRED_SECTIONS if s not in html]
+        miss += [f"html:{s}" for s in missing(html)]
     return miss
 
 

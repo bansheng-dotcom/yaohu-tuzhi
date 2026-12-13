@@ -130,6 +130,7 @@ _DROP_SECTION_RE = re.compile(
 _INTERNAL_CONTENT_RE = re.compile(
     r"脚本\s*(?:bug|问题)|脚本(?:分段推理|内部|原始|两套口径)|源码校准|引擎修正|起盘指纹|内部交付|交付备注"
     r"|(?:^|[|｜\s])(?:判读)?(?:覆盖率|引用率)\s*(?:[|｜：:]|\d)"
+    r"|^\s*统计\s*[：:]\s*\d+\s*项|统计\s*[：:]\s*\d+\s*项\s*[＝=]"
     r"|--(?:seed|multi|window|json|report-from)\b|schema=|paifa="
     r"|\b(?:lunar_python|sxtwl)\b|我的\s*KPI|项目方核对", re.I)
 _CODE_BODY_RE = re.compile(
