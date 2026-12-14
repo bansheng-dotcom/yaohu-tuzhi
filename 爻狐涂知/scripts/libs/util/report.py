@@ -914,7 +914,8 @@ def _narrative(parts, digest, meta):
         seen += story
     # 底稿分步断下的几条结论，挑不重复的，当「关键几处」；整体薄就多给一条
     picks = []
-    pick_limit = 4 if total() < 950 else 3
+    # 命理三术的结论总结要能收束全文，给到六条；其余术法保持精简。
+    pick_limit = 6 if method.startswith(("八字", "紫微", "七政")) else (4 if total() < 950 else 3)
     raw_picks = list(parts.get("concl") or []) + [p.get("text") or "" for p in digest.get("points") or []]
     for x in raw_picks:
         t = _full_plain(x, max_len=190)
@@ -3050,16 +3051,20 @@ def to_md(doc):
         L.append(doc["step"])
         L.append("")
 
-    if digest.get("lead"):
+    np = _plain_parts(doc) if source else {}
+    narr = _narrative(np, digest, meta)
+    if narr:
         sec("结论总结")
-        L.append(digest["lead"] + "\n")
-        for p in digest.get("points") or []:
-            L.append(f"- **{p['label']}**：{p['text']}")
-        if digest.get("points"):
-            L.append("")
-        for key, label in (("timing", "时间"), ("action", "行动"), ("boundary", "边界")):
-            if digest.get(key):
-                L.append(f"**{label}**：{digest[key]}\n")
+        for h, t in narr:
+            if h == "一句话":
+                L.append(f"**一句话**：{t}\n")
+            elif isinstance(t, list):
+                L.append(f"**{h}**：")
+                for x in t:
+                    L.append(f"- {x}")
+                L.append("")
+            else:
+                L.append(f"**{h}**：{t}\n")
 
     if not any("免责" in (s.get("title") or "") for s in source):
         sec("免责声明")
@@ -4486,7 +4491,7 @@ font-weight:600;line-height:1.8;color:var(--ink)}
 .gl-q:empty{display:none}
 .gl-a{margin:0;padding:0 0 3mm 4.6mm;border-left:2.4pt solid var(--jade);
 font-size:9.1pt;line-height:1.92;color:var(--ink2)}
-/* 状态清单：✅⚠️❌ 换成画出来的圆标 + 横线行，不再出现表情符号 */
+/* 状态清单：用画出来的圆标 + 横线行，不再出现表情符号 */
 .st-list{display:grid;gap:0;margin:2.6mm 0 4.6mm;border-top:1.4pt solid var(--ink)}
 .st-row{display:grid;grid-template-columns:7mm minmax(0,1fr);gap:3.6mm;align-items:start;
 padding:3mm 0;border-bottom:.5pt solid var(--line)}
@@ -5819,6 +5824,96 @@ h2::after{box-shadow:2px 2px 0 var(--jade)!important}
 
 /* ===== 品牌视觉 8.0：封面去掉青绿色块，只留灵狐本体 ===== */
 .bc-art::before{display:none!important}
+/* ===== 品牌视觉 9.0：彻底清除网格留白灰洞 ===== */
+/* 不再用容器底色画网格线；网格线由子项外描边形成，末行不满也不会露灰洞 */
+.pe-grid{gap:1px!important;background:transparent!important}
+.pe-item{box-shadow:0 0 0 1px var(--line)!important}
+.pe-item:first-child{box-shadow:inset 3px 0 0 var(--fox),0 0 0 1px var(--line)!important}
+.tb-kv{gap:1px!important;background:transparent!important}
+.tb-kv-item{box-shadow:0 0 0 1px var(--line)!important}
+.tb-rcs,.tb-rcs.tb-pillars{gap:1px!important;background:transparent!important}
+.tb-rc,.tb-rcs.tb-pillars .rcp,.rcp{box-shadow:0 0 0 1px var(--line)!important}
+.tb-vds{gap:1px!important;background:transparent!important}
+.tb-vd{box-shadow:0 0 0 1px var(--line)!important}
+.fc-grid,.fc-grid.fc-metric{gap:1px!important;background:transparent!important}
+.fc-grid>.fc,.fc-grid.fc-metric>.fc{box-shadow:0 0 0 1px var(--line)!important}
+@media screen and (max-width:760px){
+.pe-grid:has(> .pe-item:nth-child(5):last-child)>.pe-item:nth-child(5){grid-column:1/-1}
+}
+/* ===== 品牌视觉 10.0：流年记录改为「三栏编年史」，而不是三张白卡 ===== */
+.tb-rcs.tb-rcs-years{
+display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+gap:0!important;background:#fff!important;border:0!important;
+border-top:3px solid var(--ink)!important;border-bottom:1px solid var(--ink)!important;
+box-shadow:none!important;counter-reset:yrc}
+.tb-rcs.tb-rcs-years .tb-rc{
+--acc:var(--jade-deep);
+display:flex!important;flex-direction:column;gap:0!important;min-width:0;
+padding:0!important;background:#fff!important;border:0!important;
+border-right:1px solid var(--line2)!important;box-shadow:none!important;counter-increment:yrc}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(1){--acc:var(--jade-deep)}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(2){--acc:var(--fox-deep)}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(3){--acc:#8A6A1F}
+.tb-rcs.tb-rcs-years .tb-rc:last-child{border-right:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-k{
+position:relative!important;display:block!important;margin:0!important;
+padding:4.6mm 4.6mm 3.4mm!important;border:0!important;border-top:4px solid var(--acc)!important;
+background:transparent!important;font-family:var(--serif)!important;
+font-size:24pt!important;font-weight:900!important;line-height:1!important;
+letter-spacing:-.02em!important;color:var(--ink)!important}
+.tb-rcs.tb-rcs-years .tb-rc-k::before{
+content:"流年";display:block;margin-bottom:2.2mm;font-family:var(--sans);
+font-size:6.2pt;font-weight:800;letter-spacing:.3em;line-height:1;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-k::after{
+content:counter(yrc,decimal-leading-zero);position:absolute;right:4.6mm;top:4.8mm;
+font-family:var(--sans);font-size:6.4pt;font-weight:700;letter-spacing:.04em;color:var(--faint)}
+.tb-rcs.tb-rcs-years .tb-rc-body{
+display:flex!important;flex-direction:column;gap:0!important;
+padding:0 4.6mm 4.6mm!important;border:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-body>span{
+display:grid!important;grid-template-columns:13mm minmax(0,1fr)!important;gap:2.4mm!important;
+align-items:baseline;min-width:0;padding:2mm 0!important;border:0!important;
+border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;
+font-size:8.4pt!important;line-height:1.7!important;color:var(--ink2)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span i{
+font-size:6.4pt!important;font-weight:700!important;letter-spacing:.08em!important;
+color:var(--muted)!important;white-space:nowrap}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(1){
+font-family:var(--serif);font-size:10pt!important;font-weight:700;color:var(--ink)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(2){
+font-family:var(--serif);font-size:11pt!important;font-weight:900;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(4){
+font-weight:700;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:last-child{
+display:block!important;margin-top:3mm;padding:3mm 0 0 3.4mm!important;
+border:0!important;border-left:3px solid var(--acc)!important;
+font-family:var(--serif);font-size:8.6pt!important;line-height:1.9!important;color:var(--ink2)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:last-child i{
+display:block;margin-bottom:1.4mm;color:var(--acc);font-size:6.2pt}
+@media screen and (max-width:760px){
+.tb-rcs.tb-rcs-years{grid-template-columns:1fr!important}
+.tb-rcs.tb-rcs-years .tb-rc{
+border-right:0!important;border-bottom:1px solid var(--line2)!important}
+.tb-rcs.tb-rcs-years .tb-rc:last-child{border-bottom:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-k{font-size:21pt!important;padding:4mm 4mm 3mm!important}
+.tb-rcs.tb-rcs-years .tb-rc-body{padding:0 4mm 4mm!important}
+}
+/* ===== 品牌视觉 11.0：全站网格末行自动补齐，不再留下半格空白 ===== */
+.pe-grid{display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.pe-item{flex:1 1 28mm;min-width:28mm}
+
+.tb-kv{display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.tb-kv-item{flex:1 1 calc(33.333% - 1px);min-width:52mm}
+
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars){
+display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars)>.tb-rc{flex:1 1 calc(50% - 1px);min-width:0}
+
+@media screen and (max-width:760px){
+.pe-item{flex:1 1 calc(50% - 1px);min-width:0}
+.tb-kv-item{flex:1 1 100%;min-width:0}
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars)>.tb-rc{flex:1 1 100%}
+}
 """
 
 # 旧版小头像仅在独立分发、工作区品牌主标不可用时兜底。
@@ -5869,7 +5964,7 @@ def _e(s):
 
 # 报告成品禁止出现 emoji/pictograph（保留卦象 ☰☱☲☳☴☵☶☷ 与版面符号 ✓✗★○● 等文本记号）。
 _OUT_EMOJI_RE = re.compile(
-    "[\U0001F000-\U0001FAFF\u2600-\u2604\u2607-\u262F\u2705\u274C\u274E"
+    "[\U0001F000-\U0001FAFF\u2600-\u262F\u2638-\u26FF\u2705\u274C\u274E"
     "\u2B00-\u2BFF\uFE0F\u200D]+[ \t]?"
 )
 

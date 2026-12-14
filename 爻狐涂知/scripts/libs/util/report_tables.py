@@ -250,6 +250,7 @@ def t_records(heads, rows, cell, cap):
             return special
     i_key = 0
     cards = []
+    keys = []
     for r in rows:
         if not any(_plain(x) for x in r):
             continue
@@ -262,9 +263,12 @@ def t_records(heads, rows, cell, cap):
             continue
         cards.append(f'<div class="tb-rc"><b class="tb-rc-k">{key}</b>'
                      f'<div class="tb-rc-body">{"".join(pairs)}</div></div>')
+        keys.append(_plain(r[i_key]))
     if len(cards) < 2:
         return None
-    return _frame(cap, f'<div class="tb-rcs">{"".join(cards)}</div>')
+    years = len(cards) == 3 and all(k.isdigit() and len(k) == 4 for k in keys)
+    cls = "tb-rcs tb-rcs-years" if years else "tb-rcs"
+    return _frame(cap, f'<div class="{cls}">{"".join(cards)}</div>')
 
 
 # ------------------------------------------------------------------ 键值 / 术语 → 定义阵

@@ -2718,6 +2718,96 @@ h2::after{box-shadow:2px 2px 0 var(--jade)!important}
 
 /* ===== 品牌视觉 8.0：封面去掉青绿色块，只留灵狐本体 ===== */
 .bc-art::before{display:none!important}
+/* ===== 品牌视觉 9.0：彻底清除网格留白灰洞 ===== */
+/* 不再用容器底色画网格线；网格线由子项外描边形成，末行不满也不会露灰洞 */
+.pe-grid{gap:1px!important;background:transparent!important}
+.pe-item{box-shadow:0 0 0 1px var(--line)!important}
+.pe-item:first-child{box-shadow:inset 3px 0 0 var(--fox),0 0 0 1px var(--line)!important}
+.tb-kv{gap:1px!important;background:transparent!important}
+.tb-kv-item{box-shadow:0 0 0 1px var(--line)!important}
+.tb-rcs,.tb-rcs.tb-pillars{gap:1px!important;background:transparent!important}
+.tb-rc,.tb-rcs.tb-pillars .rcp,.rcp{box-shadow:0 0 0 1px var(--line)!important}
+.tb-vds{gap:1px!important;background:transparent!important}
+.tb-vd{box-shadow:0 0 0 1px var(--line)!important}
+.fc-grid,.fc-grid.fc-metric{gap:1px!important;background:transparent!important}
+.fc-grid>.fc,.fc-grid.fc-metric>.fc{box-shadow:0 0 0 1px var(--line)!important}
+@media screen and (max-width:760px){
+.pe-grid:has(> .pe-item:nth-child(5):last-child)>.pe-item:nth-child(5){grid-column:1/-1}
+}
+/* ===== 品牌视觉 10.0：流年记录改为「三栏编年史」，而不是三张白卡 ===== */
+.tb-rcs.tb-rcs-years{
+display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+gap:0!important;background:#fff!important;border:0!important;
+border-top:3px solid var(--ink)!important;border-bottom:1px solid var(--ink)!important;
+box-shadow:none!important;counter-reset:yrc}
+.tb-rcs.tb-rcs-years .tb-rc{
+--acc:var(--jade-deep);
+display:flex!important;flex-direction:column;gap:0!important;min-width:0;
+padding:0!important;background:#fff!important;border:0!important;
+border-right:1px solid var(--line2)!important;box-shadow:none!important;counter-increment:yrc}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(1){--acc:var(--jade-deep)}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(2){--acc:var(--fox-deep)}
+.tb-rcs.tb-rcs-years .tb-rc:nth-child(3){--acc:#8A6A1F}
+.tb-rcs.tb-rcs-years .tb-rc:last-child{border-right:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-k{
+position:relative!important;display:block!important;margin:0!important;
+padding:4.6mm 4.6mm 3.4mm!important;border:0!important;border-top:4px solid var(--acc)!important;
+background:transparent!important;font-family:var(--serif)!important;
+font-size:24pt!important;font-weight:900!important;line-height:1!important;
+letter-spacing:-.02em!important;color:var(--ink)!important}
+.tb-rcs.tb-rcs-years .tb-rc-k::before{
+content:"流年";display:block;margin-bottom:2.2mm;font-family:var(--sans);
+font-size:6.2pt;font-weight:800;letter-spacing:.3em;line-height:1;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-k::after{
+content:counter(yrc,decimal-leading-zero);position:absolute;right:4.6mm;top:4.8mm;
+font-family:var(--sans);font-size:6.4pt;font-weight:700;letter-spacing:.04em;color:var(--faint)}
+.tb-rcs.tb-rcs-years .tb-rc-body{
+display:flex!important;flex-direction:column;gap:0!important;
+padding:0 4.6mm 4.6mm!important;border:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-body>span{
+display:grid!important;grid-template-columns:13mm minmax(0,1fr)!important;gap:2.4mm!important;
+align-items:baseline;min-width:0;padding:2mm 0!important;border:0!important;
+border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;
+font-size:8.4pt!important;line-height:1.7!important;color:var(--ink2)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span i{
+font-size:6.4pt!important;font-weight:700!important;letter-spacing:.08em!important;
+color:var(--muted)!important;white-space:nowrap}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(1){
+font-family:var(--serif);font-size:10pt!important;font-weight:700;color:var(--ink)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(2){
+font-family:var(--serif);font-size:11pt!important;font-weight:900;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:nth-child(4){
+font-weight:700;color:var(--acc)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:last-child{
+display:block!important;margin-top:3mm;padding:3mm 0 0 3.4mm!important;
+border:0!important;border-left:3px solid var(--acc)!important;
+font-family:var(--serif);font-size:8.6pt!important;line-height:1.9!important;color:var(--ink2)}
+.tb-rcs.tb-rcs-years .tb-rc-body>span:last-child i{
+display:block;margin-bottom:1.4mm;color:var(--acc);font-size:6.2pt}
+@media screen and (max-width:760px){
+.tb-rcs.tb-rcs-years{grid-template-columns:1fr!important}
+.tb-rcs.tb-rcs-years .tb-rc{
+border-right:0!important;border-bottom:1px solid var(--line2)!important}
+.tb-rcs.tb-rcs-years .tb-rc:last-child{border-bottom:0!important}
+.tb-rcs.tb-rcs-years .tb-rc-k{font-size:21pt!important;padding:4mm 4mm 3mm!important}
+.tb-rcs.tb-rcs-years .tb-rc-body{padding:0 4mm 4mm!important}
+}
+/* ===== 品牌视觉 11.0：全站网格末行自动补齐，不再留下半格空白 ===== */
+.pe-grid{display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.pe-item{flex:1 1 28mm;min-width:28mm}
+
+.tb-kv{display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.tb-kv-item{flex:1 1 calc(33.333% - 1px);min-width:52mm}
+
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars){
+display:flex!important;flex-wrap:wrap;gap:1px!important;background:transparent!important}
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars)>.tb-rc{flex:1 1 calc(50% - 1px);min-width:0}
+
+@media screen and (max-width:760px){
+.pe-item{flex:1 1 calc(50% - 1px);min-width:0}
+.tb-kv-item{flex:1 1 100%;min-width:0}
+.tb-rcs:not(.tb-rcs-years):not(.tb-pillars)>.tb-rc{flex:1 1 100%}
+}
 </style></head><body data-shufa="tianwen">
 <div class="page">
 <section class="cover brand-cover">
