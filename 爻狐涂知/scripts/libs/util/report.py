@@ -6991,6 +6991,13 @@ width:100%!important;min-width:0!important;overflow:hidden!important}
 border-right:0!important;border-bottom:.5pt dotted var(--line2)!important;
 overflow-wrap:anywhere!important}
 }
+
+/* ===== 去粗黑线：封面报头、KPI、盘眼、章节标题上方的黑线统一移除 ===== */
+.page{border-top:0!important}
+.bc-masthead{border-bottom:0!important}
+.brand-cover .kpi-row{border-top:0!important}
+.pan-essence{border-top:0!important}
+h2{border-top:0!important;padding-top:0!important}
 """
 
 
