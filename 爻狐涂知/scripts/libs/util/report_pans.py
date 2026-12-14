@@ -23,8 +23,30 @@ _GUA_NAME = {"乾": "天", "兑": "泽", "离": "火", "震": "雷",
              "巽": "风", "坎": "水", "艮": "山", "坤": "地"}
 
 
+def _pub_text(s):
+    """盘面显示文本降噪：去内部 F 编号、seed、典籍行号与空括注。"""
+    x = str(s or "")
+    if not x:
+        return ""
+    if re.search(r"F\s*编号", x):
+        return ""
+    x = re.sub(r"\bseed=\d+\b", " ", x)
+    x = re.sub(r"[（(][^（）()]*F\d{2}[^（）()]*[）)]", "", x)
+    x = re.sub(r"(?<![A-Za-z])F\d{2}\s*[=＝]\s*", "", x)
+    x = re.sub(r"(?<![A-Za-z])F\d{2}\s*[：:]\s*", "", x)
+    x = re.sub(r"\s*(?<![A-Za-z])F\d{2}(?:\s*[/、／–—-]\s*F?\d{2})*\s*", "", x)
+    x = re.sub(r"(《[^》]{2,30}》)\s*\d{1,4}\s*行\s*", r"\1", x)
+    x = x.replace("脚本", "排盘")
+    x = re.sub(r"[（(]\s*[·、，,;；\s]*[）)]", "", x)
+    x = re.sub(r"\s*·\s*([）)])", r"\1", x)
+    x = re.sub(r"\s{2,}", " ", x)
+    x = re.sub(r"\s+([，。；、：！？）)」』】》])", r"\1", x)
+    x = re.sub(r"([（(])\s+", r"\1", x)
+    return x.strip()
+
+
 def _e(s):
-    return html.escape(str(s or ""), quote=False)
+    return html.escape(_pub_text(s), quote=False)
 
 
 def _t(s):
@@ -54,7 +76,7 @@ def _frame(cls, cap, body, foot=None, extra=""):
         cap_html = f'<figcaption class="pan-cap">{_e(cap)}</figcaption>'
     foot_html = ""
     if foot:
-        spans = "".join(f'<span>{_e(_t(x))}</span>' for x in foot if _t(x))
+        spans = "".join(f'<span>{_e(_t(x))}</span>' for x in foot if _pub_text(_t(x)))
         if spans:
             foot_html = f'<div class="pan-foot">{spans}</div>'
     return f'<figure class="pan-card {cls}">{cap_html}{body}{extra}{foot_html}</figure>'
@@ -423,7 +445,14 @@ def pan_hours2(b):
     for it in items:
         name = _t(it.get("name"))
         mark = _t(it.get("mark"))
-        tone = "good" if mark in ("✅", "⭕", "○") else ("bad" if mark in ("❌", "✕", "✖", "×") else "flat")
+        if mark in ("✅", "⭕", "○", "吉"):
+            tone, mark = "good", "○"
+        elif mark in ("❌", "✕", "✖", "×", "凶"):
+            tone, mark = "bad", "×"
+        elif not mark or mark in ("—", "-"):
+            tone, mark = "flat", "—"
+        else:
+            tone = "flat"
         cells.append(f'<div class="hr-c {tone}"><b>{_e(name)}</b>'
                      f'<span>{_e(mark)}</span></div>')
     body = head_html + f'<div class="hr-axis">{"".join(cells)}</div>'
@@ -436,15 +465,28 @@ def pan_ring(b):
     if len(cells) < 16:
         return None
     out = []
-    for c in cells:
+    for i, c in enumerate(cells[:25]):
         if not c:
-            out.append('<div class="rn-cell void"></div>')
             continue
+        r, col = i // 5 + 1, i % 5 + 1
         name = _t(c.get("name"))
         marks = [_t(x) for x in (c.get("marks") or []) if _t(x)]
-        cls = " hot" if marks else (" mid" if name == "中" else "")
+        cls = " hot" if marks else ""
+        if name in ("乾", "坤", "艮", "巽"):
+            cls += " corner"
         badges = "".join(f"<em>{_e(m)}</em>" for m in marks)
-        out.append(f'<div class="rn-cell{cls}"><b>{_e(name)}</b>{badges}</div>')
+        out.append(f'<div class="rn-cell{cls}" style="--r:{r};--c:{col}">'
+                   f'<b>{_e(name)}</b>{badges}</div>')
+    raw = " ".join(_t(x) for x in (b.get("foot") or []))
+    ju = re.search(r"局式[：:]\s*(\S*?局)", raw)
+    ji = re.search(r"计式[：:]\s*(\S+)", raw)
+    sub = " · ".join(x for x in ((ju.group(1) if ju else ""), (ji.group(1) if ji else "")) if x)
+    out.append('<div class="rn-center"><div class="rn-plaque">'
+               '<span class="rn-c-cap">太 乙</span>'
+               '<b class="rn-c-name">十六宫</b>'
+               '<i class="rn-c-rule"></i>'
+               f'<span class="rn-c-sub">{_e(sub) if sub else "统宗神数"}</span>'
+               '</div></div>')
     body = f'<div class="rn-grid">{"".join(out)}</div>'
     return _frame("pn-ring", b.get("cap") or "宫位环", body, b.get("foot"))
 
@@ -570,6 +612,568 @@ def pan_xiang(b):
                   b.get("foot"))
 
 
+# ---------------------------------------------------------------- 投资占验：六爻 × 梅花双盘
+_TZ_TRI_NATURE = {"天": "乾", "泽": "兑", "火": "离", "雷": "震",
+                  "风": "巽", "水": "坎", "山": "艮", "地": "坤"}
+_TZ_POS = ["上", "五", "四", "三", "二", "初"]
+
+
+def _tz_names_in(text):
+    """按出现顺序找 64 卦名，长名优先，避免子串误匹配。"""
+    try:
+        from gua import GUA64
+        names = sorted(set(GUA64.values()), key=len, reverse=True)
+    except Exception:
+        names = []
+    found, used = [], []
+    for name in names:
+        for m in re.finditer(re.escape(name), text or ""):
+            if any(s <= m.start() < e for s, e in used):
+                continue
+            used.append((m.start(), m.end()))
+            found.append((m.start(), name))
+    return [n for _, n in sorted(found)]
+
+
+def _tz_bits(name):
+    try:
+        from pan import najia
+        u, d = najia._gua64_rev()[name]
+        num = {1: "乾", 2: "兑", 3: "离", 4: "震",
+               5: "巽", 6: "坎", 7: "艮", 8: "坤"}
+        u = u if isinstance(u, str) else num.get(u)
+        d = d if isinstance(d, str) else num.get(d)
+        if u not in _TRI or d not in _TRI:
+            return None
+        return _TRI[u] + _TRI[d]
+    except Exception:
+        return None
+
+
+def _tz_clean(s):
+    s = re.sub(r"\bF\d+\s*", "", str(s or ""))
+    s = re.sub(r"^(?:矩阵|主判|数据|数轴)\s*", "", s.strip())
+    s = re.sub(r"^[：:·\s]+", "", s)
+    return s.strip(" ｜|·")
+
+
+def _tz_metrics(axis, foot):
+    items, notes = [], []
+    raw = " ｜ ".join([axis or ""] + list(foot or []))
+    for part in re.split(r"[｜|]", raw):
+        raw_p = str(part or "").strip()
+        if not raw_p:
+            continue
+        m = re.search(r"数轴\s*(?:F\d+)?\s*[：:]\s*(.+)", raw_p)
+        if m:
+            val = re.sub(r"\s*[─—–-]{2,}\s*", " · ", m.group(1)).strip()
+            items.append(("节点", val))
+            continue
+        p = _tz_clean(raw_p)
+        if not p:
+            continue
+        # 同一段里并排的「评级 中下 48/100 强度中」拆成两个指标
+        p = re.sub(r"(?<=\d)\s+(?=强度[高中低])", " · ", p)
+        p = re.sub(r"\s+(?=(?:方向|评级|强度|置信|节点)\s*[：:])", " · ", p)
+        if re.search(r"方向|评级|强度|置信|节点|数轴|T\+", p):
+            bits = [x.strip() for x in re.split(r"\s*[·•]\s*", p) if x.strip()]
+            for b in bits:
+                b = _tz_clean(b)
+                if not b:
+                    continue
+                m = re.match(r"^(方向|评级|强度|置信|节点|数轴)\s*[：:]?\s*(.+)$", b)
+                if m:
+                    items.append((m.group(1) if m.group(1) != "数轴" else "节点", m.group(2)))
+                elif "行情" in b or "数据" in b:
+                    notes.append(b)
+        elif re.search(r"行情|数据|内置|外部|参考", p):
+            notes.append(p)
+    # 去重保序
+    seen = set()
+    uniq = []
+    for k, v in items:
+        key = (k, v)
+        if key not in seen:
+            seen.add(key)
+            uniq.append((k, v))
+    return uniq, notes
+
+
+def _tz_note_row(rows, pred):
+    for label, text in rows:
+        if pred(label, text):
+            return label, text
+    return "", ""
+
+
+def pan_touzi(b):
+    """投资占验盘面：六爻纳甲卦（六亲/世应/动空）+ 梅花三卦（本互变/体用/卦气）。"""
+    groups = b.get("groups") or []
+    rows = []
+    for g in groups:
+        for r in g.get("rows") or []:
+            label = _t(r.get("label"))
+            text = " ".join(_t(x) for x in (r.get("vals") or []) if _t(x))
+            if label or text:
+                rows.append((label, text))
+    if not rows:
+        return None
+
+    axis = ""
+    for label, text in rows:
+        if "方向" in label + text and "矩阵" in label + text:
+            axis = label + " " + text
+            break
+    foot = [(_t(x)) for x in (b.get("foot") or []) if _t(x)]
+    if not axis:
+        for f in foot:
+            if "方向" in f:
+                axis = f
+                break
+
+    # ---------- 六爻
+    hlabel, htext = _tz_note_row(rows, lambda l, t: "六爻" in l or "六爻" in t[:12])
+    hnames = _tz_names_in(re.sub(r"[（(][^）)]*[）)]", " ", htext))
+    if not hnames:
+        return pan_timeline(b)
+    ben = hnames[0]
+    bian = next((n for n in hnames[1:] if n != ben), None)
+    hbits = _tz_bits(ben) or []
+    bbits = _tz_bits(bian) if bian else None
+    if len(hbits) != 6:
+        return pan_timeline(b)
+
+    gong_name, gong_wx, shi = "", "", 0
+    lines_bu = []
+    try:
+        from pan import najia
+        gmap = najia._gong_map()
+        if ben in gmap:
+            gong_name, gong_wx, shi = gmap[ben]
+        lines_bu = najia.najia_lines(ben)
+    except Exception:
+        pass
+    if not lines_bu:
+        return pan_timeline(b)
+    ying = ((shi + 2) % 6) + 1 if shi else 0
+
+    # 旬空
+    xk = set()
+    for _, text in rows:
+        m = re.search(r"旬空\s*([子丑寅卯辰巳午未申酉戌亥]{2})", text)
+        if m:
+            xk = set(m.group(1))
+            break
+
+    # 六亲/干支自下而上 → 自上而下
+    lines_td = list(reversed(lines_bu))
+    hrow = []
+    for i, gz in enumerate(lines_td):
+        br = gz[1]
+        try:
+            from pan import najia
+            q = najia.liuqin(gong_wx, br) if gong_wx else ""
+        except Exception:
+            q = ""
+        pos_no = 6 - i  # 上=6 ... 初=1
+        moving = bool(bbits and hbits[i] != bbits[i])
+        tags = []
+        if shi and pos_no == shi:
+            tags.append("世")
+        if ying and pos_no == ying:
+            tags.append("应")
+        if moving:
+            tags.append("动")
+        if br in xk:
+            tags.append("空")
+        solid = bool(hbits[i])
+        bar_cls = "tz-bar" + ("" if solid else " broken") + (" moving" if moving else "")
+        bar = f'<div class="{bar_cls}"><b></b></div>' if solid else f'<div class="{bar_cls}"><b></b><b></b></div>'
+        tag_html = "".join(f'<em class="tz-tag {"hot" if t in ("动","世","应") else ""}">{_e(t)}</em>' for t in tags)
+        hrow.append(
+            f'<div class="tz-line{" moving" if moving else ""}">'
+            f'<i class="tz-pos">{_e(_TZ_POS[i])}</i>'
+            f'<span class="tz-q">{_e(q)}<b class="tz-br">{_e(br)}</b></span>'
+            f'{bar}<span class="tz-tags">{tag_html}</span></div>')
+
+    # 伏神/注记
+    note_rows = []
+    for label, text in rows:
+        if "六爻" in label:
+            continue
+        if not re.search(r"[\u4e00-\u9fa5]", label):
+            continue
+        if re.search(r"伏|旬空", label + " " + text):
+            note_rows.append((label, text))
+    note_bits = []
+    for label, text in note_rows:
+        if label or text:
+            t = " · ".join(x for x in (label, text) if x)
+            if t and t not in note_bits:
+                note_bits.append(t)
+    # 只保留简短的伏神/旬空注
+    note_bits = [x for x in note_bits if not re.search(r"風|风|→", x)][:2]
+    # 去掉「平 ·」这类无信息的修饰，留「伏神 + 旬空」
+    note_bits = [x.replace(" · 平 · ", " · ") for x in note_bits]
+    hnote = " ｜ ".join(note_bits)
+
+    # ---------- 梅花
+    mlabel, mtext = _tz_note_row(rows, lambda l, t: "梅花" in l or ("本卦" in t and "变卦" in t))
+    mnames_all = _tz_names_in(mtext)
+    mben = mnames_all[0] if mnames_all else ""
+    mbian = mnames_all[1] if len(mnames_all) > 1 else ""
+    parent = re.search(r"[（(]([^）)]*)[）)]", mtext)
+    hu_text = parent.group(1) if parent else ""
+    hnames_m = [n for n in _tz_names_in(hu_text)]
+    mhu = hnames_m[0] if hnames_m else (mnames_all[2] if len(mnames_all) > 2 else "")
+    mben_bits = _tz_bits(mben) if mben else None
+    mbian_bits = _tz_bits(mbian) if mbian else None
+    mhu_bits = _tz_bits(mhu) if mhu else None
+
+    def _gua_col(kind, name, bits, cmp_bits=None):
+        if not name or not bits:
+            return ""
+        lines = []
+        for i, bit in enumerate(bits):
+            moving = bool(cmp_bits and bits[i] != cmp_bits[i])
+            cls = "tz-gbar" + ("" if bit else " broken") + (" moving" if moving else "")
+            bars = f'<div class="{cls}"><b></b></div>' if bit else f'<div class="{cls}"><b></b><b></b></div>'
+            lines.append(bars)
+        return (f'<div class="tz-gua"><span>{_e(kind)}</span><b>{_e(name)}</b>'
+                f'<div class="tz-glines">{"".join(lines)}</div></div>')
+
+    if mben_bits:
+        cols = _gua_col("本卦", mben, mben_bits) + _gua_col("互卦", mhu, mhu_bits) + \
+               _gua_col("变卦", mbian, mbian_bits, mben_bits)
+    else:
+        cols = ""
+
+    # 体用 / 卦气
+    mp_notes = []
+    for label, text in rows:
+        if re.search(r"体|用|卦气", label + " " + text):
+            if any(x in label + text for x in ("六爻", "方向", "评级", "置信")):
+                continue
+            t = " · ".join(x for x in (label, text) if x)
+            if t and t not in mp_notes:
+                mp_notes.append(t)
+    mp_html = "".join(f'<span>{_e(x)}</span>' for x in mp_notes[:3])
+
+    metrics, notes = _tz_metrics(axis, foot)
+    metric_html = "".join(
+        f'<div class="tz-metric"><span>{_e(k)}</span><b>{_e(v)}</b></div>'
+        for k, v in metrics[:6])
+    data_note = ""
+    if notes:
+        data_note = f'<div class="tz-data">{_e("；".join(notes[:2]))}</div>'
+
+    hex_panel = (
+        '<div class="tz-panel tz-hex"><div class="tz-ph">'
+        f'<b>六爻</b><span>{_e(ben)}{(" → " + _e(bian)) if bian else " · 静卦"}</span>'
+        f'</div><div class="tz-hexbody">{"".join(hrow)}</div>'
+        + (f'<div class="tz-hnote">{_e(hnote)}</div>' if hnote else "") + '</div>')
+    mei_panel = (
+        '<div class="tz-panel tz-mei"><div class="tz-ph"><b>梅花</b>'
+        f'<span>{_e(mben)}{(" → " + _e(mbian)) if mbian else ""}</span></div>'
+        + (f'<div class="tz-gua-grid">{cols}</div>' if cols else '')
+        + (f'<div class="tz-mp">{mp_html}</div>' if mp_html else "") + '</div>')
+
+    body = (f'<div class="tz-top"><div class="tz-title">主判盘 · 六爻 × 梅花</div>'
+            f'<div class="tz-metrics">{metric_html}</div></div>'
+            f'<div class="tz-grid">{hex_panel}{mei_panel}</div>{data_note}')
+    return _frame("pn-touzi", b.get("cap") or "盘面", body)
+
+
+# ---------------------------------------------------------------- 紫微：十二宫环 + 中宫
+_ZW_POS = {
+    "巳": (1, 1), "午": (1, 2), "未": (1, 3), "申": (1, 4),
+    "酉": (2, 4), "戌": (3, 4), "亥": (4, 4), "子": (4, 3),
+    "丑": (4, 2), "寅": (4, 1), "卯": (3, 1), "辰": (2, 1),
+}
+
+
+_ZW_PALACES = ("命宫", "兄弟", "夫妻", "子女", "财帛", "疾厄",
+               "迁移", "交友", "官禄", "田宅", "福德", "父母")
+_ZW_HUA_CLS = {"禄": "lu", "权": "quan", "科": "ke", "忌": "ji"}
+
+
+def _zw_cell(c, style=""):
+    name = _t(c.get("name"))
+    br = next((ch for ch in name[:2] if ch in _ZW_POS), "")
+    rest = name.replace(br, "", 1).strip() if br else name
+    palace, inline_star = "", ""
+    for p in _ZW_PALACES:
+        if rest.startswith(p):
+            palace, inline_star = p, rest[len(p):].strip()
+            break
+    if not palace:
+        parts = rest.split(None, 1)
+        palace = parts[0] if parts else ""
+        inline_star = parts[1] if len(parts) > 1 else ""
+    raw_lines = []
+    if inline_star:
+        raw_lines.append(inline_star)
+    for ln in c.get("lines") or []:
+        k, v = _t(ln.get("k")), _t(ln.get("v"))
+        txt = f"{k} {v}".strip() if k else v
+        if txt:
+            raw_lines.append(txt)
+    stars, ranges, shen = [], [], False
+    for txt in raw_lines:
+        m = re.search(r"(\d+)\s*[-–—~]\s*(\d+)", txt)
+        if m:
+            ranges.append(f"{m.group(1)}–{m.group(2)}")
+            if "身" in txt:
+                shen = True
+            txt = (txt[:m.start()] + txt[m.end():]).replace("身", " ").strip()
+        if txt and not re.fullmatch(r"[\s—\-–—·•.]+", txt):
+            stars.append(txt)
+    star_html = []
+    for i, s in enumerate(stars):
+        cls = "zw-star" if i == 0 else "zw-star sub"
+        if s.startswith("空宫"):
+            tail = s[len("空宫"):].strip()
+            inner = '<span class="zw-kong">空宫</span>' + (f' {_e(tail)}' if tail else "")
+            star_html.append(f'<div class="{cls} empty">{inner}</div>')
+        else:
+            star_html.append(f'<div class="{cls}">{_e(s)}</div>')
+    head = (f'<div class="zw-head"><b class="zw-br">{_e(br)}</b>'
+            f'<span class="zw-pal">{_e(palace)}</span></div>')
+    foot = ""
+    if ranges or shen:
+        bits = []
+        if ranges:
+            bits.append(f'<span class="zw-range">{" · ".join(ranges)}</span>')
+        if shen:
+            bits.append('<span class="zw-shen">身</span>')
+        foot = f'<div class="zw-foot">{"".join(bits)}</div>'
+    cls = "zw-cell" + (" noble" if "命" in palace else "")
+    st = f' style="{style}"' if style else ""
+    return (f'<div class="{cls}"{st}>{head}'
+            f'<div class="zw-stars">{"".join(star_html)}</div>{foot}</div>')
+
+
+def _zw_center(c):
+    name = _t(c.get("name"))
+    val = ""
+    m = re.search(r"五行局\s*(.+)", name)
+    if m:
+        val = m.group(1).strip()
+    lines = []
+    for ln in c.get("lines") or []:
+        k, v = _t(ln.get("k")), _t(ln.get("v"))
+        txt = f"{k} {v}".strip() if k else v
+        if not txt:
+            continue
+        if txt.startswith("五行局"):
+            val = txt[len("五行局"):].strip() or val
+        else:
+            lines.append(txt)
+    pairs = []
+    for txt in lines:
+        for tok in re.split(r"\s+", txt):
+            m2 = re.match(r"^([禄权科忌])([\u4e00-\u9fa5]{1,4})$", tok)
+            if m2:
+                pairs.append((m2.group(1), m2.group(2)))
+    hua = "".join(
+        f'<span class="zw-hua"><i class="zw-h-{_ZW_HUA_CLS.get(h, "ji")}">{_e(h)}</i>'
+        f'{_e(s)}</span>' for h, s in pairs)
+    inner = (f'<div class="zw-plaque"><span class="zw-c-cap">五 行 局</span>'
+             f'<b class="zw-c-name">{_e(val or "—")}</b>'
+             f'<i class="zw-c-rule"></i>'
+             + (f'<div class="zw-hua-grid">{hua}</div>' if hua else "")
+             + '</div>')
+    return f'<div class="zw-cell center" style="--r:2;--c:2">{inner}</div>'
+
+
+def pan_ziwei(b):
+    cells = b.get("cells") or []
+    if len(cells) < 12:
+        return None
+    outer, center = [], []
+    for c in cells:
+        name = _t(c.get("name"))
+        br = next((ch for ch in name[:2] if ch in _ZW_POS), "")
+        if c.get("center") or not br:
+            center.append(c)
+        elif br in _ZW_POS:
+            outer.append((br, c))
+        else:
+            center.append(c)
+    if len(outer) < 12:
+        return None
+    outer.sort(key=lambda x: _ZW_POS[x[0]])
+    out = []
+    for br, c in outer:
+        r, col = _ZW_POS[br]
+        out.append(_zw_cell(c, f"--r:{r};--c:{col}"))
+    for c in center:
+        out.append(_zw_center(c))
+    body = f'<div class="zw-grid">{"".join(out)}</div>'
+    return _frame("pn-ziwei", b.get("cap") or "紫微命盘", body, b.get("foot"))
+
+
+# ---------------------------------------------------------------- 失物寻人：续盘专用
+_SHEN6 = ("青龙", "朱雀", "勾陈", "腾蛇", "白虎", "玄武")
+_YAO_ORD = {"上": 0, "五": 1, "四": 2, "三": 3, "二": 4, "初": 5}
+
+
+def _mark_tone(t):
+    if re.search(r"空|破|冲|刑|墓|煞|凶|失|绝|死", t):
+        return "xiong"
+    if re.search(r"吉|旺|相|生|成", t):
+        return "ji"
+    return ""
+
+
+def _block_rows(b):
+    rows = []
+    for g in b.get("groups") or []:
+        for r in g.get("rows") or []:
+            label = _t(r.get("label"))
+            text = " ".join(_t(x) for x in (r.get("vals") or []) if _t(x))
+            if label or text:
+                rows.append((label, text))
+    return rows
+
+
+def _pan_liuyao6(rows, cap="", foot=None):
+    """失物寻人第二盘：把六神六爻行还原成爻盘（爻画 + 六亲干支 + 标注）。"""
+    shens = [(l, t) for l, t in rows
+             if l in _SHEN6 or re.match(r"^[青龙朱雀勾陈腾蛇白虎玄武]", l)]
+    if len(shens) < 4:
+        return None
+    allt = " ".join(l + " " + t for l, t in rows)
+    names = _tz_names_in(re.sub(r"[（(][^）)]*[）)]", " ", allt))
+    ben = names[0] if names else ""
+    bits = _tz_bits(ben) if ben else None
+    if not bits or len(bits) != 6:
+        return None
+    xk = set()
+    m = re.search(r"旬空[：:]?\s*([子丑寅卯辰巳午未申酉戌亥]{2})", allt)
+    if m:
+        xk = set(m.group(1))
+    parsed = []
+    for shen, text in shens:
+        m = re.match(r"^\s*([上五四三二初])爻?\s*(?:[（(]([^）)]*)[）)])?\s*(.*)$", text)
+        if not m:
+            continue
+        pos, paren, rest = m.group(1), m.group(2) or "", m.group(3)
+        lq_m = re.search(r"(父母|兄弟|子孙|妻财|官鬼)", rest)
+        lq = lq_m.group(1) if lq_m else ""
+        gz_m = re.search(r"([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])", rest)
+        gz = gz_m.group(1) if gz_m else ""
+        residual = rest
+        for part in (lq, gz):
+            if part:
+                residual = residual.replace(part, " ", 1)
+        marks = []
+        for tok in re.split(r"[\s、，,]+", (paren + " " + residual).strip()):
+            tok = tok.strip("（）() ")
+            if tok and re.search(r"^(?:世|应|空|破|冲|动|暗动|日冲|月破|旬空|墓|绝|伏|临日建)$", tok):
+                if tok not in marks:
+                    marks.append(tok)
+        if gz and gz[-1] in xk and "空" not in marks:
+            marks.append("空")
+        parsed.append((pos, lq, gz, shen, marks))
+    if len(parsed) < 4:
+        return None
+    parsed.sort(key=lambda x: _YAO_ORD.get(x[0], 9))
+    out = []
+    for pos, lq, gz, shen, marks in parsed:
+        solid = bool(bits[_YAO_ORD[pos]])
+        bars = "<i></i>" if solid else "<i></i><i></i>"
+        glyph = "solid" if solid else "broken"
+        role = " shiy" if "世" in marks else (" ying" if "应" in marks else "")
+        mk = "".join(f'<span class="yao-mk {_mark_tone(x)}">{_e(x)}</span>' for x in marks)
+        out.append(
+            f'<div class="yao-row{role}"><span class="yao-pos">{_e(pos)}爻</span>'
+            f'<span class="yao-glyph {glyph}">{bars}</span>'
+            f'<span class="yao-lq">{_e(lq + gz)}</span>'
+            f'<span class="yao-shen">{_e(shen)}</span>'
+            f'<span class="yao-mks">{mk}</span></div>')
+    title = cap or "六爻卦象"
+    if ben and ben not in title:
+        title += f" · {ben}"
+    if "静卦" in allt and "静卦" not in title:
+        title += " · 静卦"
+    chips = []
+    _pos_name = {"1": "初", "2": "二", "3": "三", "4": "四", "5": "五", "6": "上"}
+    for l, t in rows:
+        if l in _SHEN6:
+            continue
+        m_shi = re.fullmatch(r"世(\d)\s+应(\d)", l.strip())
+        if m_shi:
+            joined = (f"世爻在{_pos_name.get(m_shi.group(1), m_shi.group(1))}爻 · "
+                      f"应爻在{_pos_name.get(m_shi.group(2), m_shi.group(2))}爻 · {t}")
+        elif re.search(r"月建|日辰|旬空|用神|世|应|静卦", l + " " + t) and len(l + t) <= 46:
+            joined = " · ".join(x for x in (l, t) if x)
+        else:
+            continue
+        if joined and joined not in chips:
+            chips.append(joined)
+    for x in (foot or []):
+        if _t(x) and _t(x) not in chips:
+            chips.append(_t(x))
+    return _frame("chart-yao pn-yao6", title,
+                  f'<div class="yao-chart">{"".join(out)}</div>', chips)
+
+
+def _pan_jinkou4(rows, cap="", foot=None):
+    """失物寻人续盘：金口诀四位盘 + 五位断语，不再堆成键值列表。"""
+    allt = " ".join(l + " " + t for l, t in rows)
+    if not all(x in allt for x in ("人元", "贵神", "将神", "地分")):
+        return None
+    idx = next((i for i, (l, t) in enumerate(rows)
+                if l == "人元" or (not l and t.startswith("人元"))), -1)
+    if idx < 0 or idx + 2 >= len(rows):
+        return None
+    l0, t0 = rows[idx]
+    headers = [x for x in ([l0] if l0 else []) + re.split(r"\s+", t0)
+               if x in ("人元", "贵神", "将神", "地分")]
+    if len(headers) < 4:
+        return None
+    r1l, r1t = rows[idx + 1]
+    r2l, r2t = rows[idx + 2]
+    t1 = re.split(r"\s+", r1t.strip())
+    t2 = re.split(r"\s+", r2t.strip())
+    if len(t1) < 3 or len(t2) < 3:
+        return None
+    pillars = [("人元", r1l, r2l)]
+    for j, key in enumerate(("贵神", "将神", "地分")):
+        if not t1[j] or not t2[j]:
+            return None
+        pillars.append((key, t1[j], t2[j]))
+    f4 = "".join(
+        f'<div class="f4-row"><span class="f4-k">{_e(k)}</span>'
+        f'<b class="f4-v">{_e(v)}</b><span class="f4-m">{_e(m)}</span></div>'
+        for k, v, m in pillars)
+    chips = []
+    for l, t in rows[:idx]:
+        s = re.sub(r"^金口诀\s*", "", " ".join(x for x in (l, t) if x).strip())
+        if s:
+            chips.append(s)
+    for x in (foot or []):
+        if _t(x) and _t(x) not in chips:
+            chips.append(_t(x))
+    notes = []
+    for l, t in rows[idx + 3:]:
+        s = " · ".join(x for x in (l, t) if x).strip().strip("· ")
+        if not s:
+            continue
+        key = bool(re.search(r"关键|总断|用爻", s))
+        notes.append((s, key))
+    notes_html = ""
+    if notes:
+        notes_html = ('<div class="jk-notes">' + "".join(
+            f'<div class="jk-note{" key" if k else ""}">{_e(s)}</div>' for s, k in notes)
+            + '</div>')
+    if cap in ("", "续盘", "盘面"):
+        cap = f"{cap} · 金口诀四位盘" if cap else "金口诀四位盘"
+    body = f'<div class="f4-col">{f4}</div>{notes_html}'
+    return _frame("pn-four pn-jinkou", cap, body, chips)
+
+
 _RENDER = {
     ("梅花", "chart_cols"): pan_gua5,
     ("小六壬", "chart_wheel"): pan_wheel6,
@@ -584,7 +1188,8 @@ _RENDER = {
     ("太乙神数", "chart_ring"): pan_ring,
     ("八字", "chart_cols"): pan_sizhu,
     ("七政四余", "chart_cols"): pan_band12,
-    ("投资占验", "chart_panel"): pan_timeline,
+    ("紫微", "chart_cols"): pan_ziwei,
+    ("投资占验", "chart_panel"): pan_touzi,
     ("天文占", "chart_list"): pan_xiang,
 }
 
@@ -600,9 +1205,14 @@ def render(shufa, block):
         html = None
     if html:
         return html
-    # 失物寻人是多盘术法：第一盘是方位盘，后两盘按内容另取标题，避免三张盘同名
+    # 失物寻人是多盘术法：第一盘是方位盘，后续依次是六爻卦象、金口诀续盘。
     if str(shufa or "") == "失物寻人" and block.get("type") == "chart_panel":
         raw = repr(block.get("raw") or "")
         cap = "六爻卦象" if "六爻" in raw else ("应期盘" if "应期" in raw else "续盘")
+        rows = _block_rows(block)
+        for extra in (_pan_liuyao6, _pan_jinkou4):
+            html = extra(rows, cap, block.get("foot") or [])
+            if html:
+                return html
         return _kv_panel(block, cap)
     return None

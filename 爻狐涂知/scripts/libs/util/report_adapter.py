@@ -34,8 +34,11 @@ CLI_SHUAFA = {
     "meihua-duanfa": "梅花", "xiaoliuren": "小六壬", "liuyao": "六爻",
     "liuren": "大六壬", "jinkoujue": "金口诀", "qimen": "奇门", "taiyi": "太乙神数",
     "bazi": "八字", "bazi-liunian": "八字", "liuyue": "八字", "zhiwei": "紫微斗数",
+    "ziwei": "紫微斗数",
     "qizheng": "七政四余", "fengshui": "风水", "zeri": "择日", "hehun": "八字合婚",
     "touzi": "投资占验", "shefu": "射覆", "shiwu": "失物寻人",
+    "cezi": "测字", "xiangshu": "相术", "tianwen": "天文占", "tianwenzhan": "天文占",
+    "qita": "其他", "other": "其他",
 }
 
 LIMITATION = ("本报告只呈现该术在本次盘面能断的范围（倾向、关系、应期提示）；"
