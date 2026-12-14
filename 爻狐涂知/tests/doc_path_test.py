@@ -7,12 +7,13 @@
 libs/xxx.py 都必须能在 scripts/libs 树下按精确相对路径找到」固化成硬 gate。
 
 规则：
-  1. `scripts/libs/<mod>.py` 与 `libs/<mod>.py` 都解析到 scripts/libs/<mod>.py，须存在；
+  1. `scripts/libs/<mod>.py` 与 `libs/<mod>.py` 都解析到 scripts/libs/<mod>.py，须存在
+     （子目录引用如 `libs/data/` 按目录存在性判定）；
   2. `libs/<mod>.方法`（如 libs/pan/bazi_json.enumerate_range）解析到 scripts/libs/<mod>.py；
   3. 顶层非 .py 文件（README / LICENSE，全大写）不参与校验；
   4. `examples/<相对路径>.md` 必须真实存在（含通配符 `*` 的写法不校验）；
   5. 裸样板文件名（如 `15_射覆_厚解读.md`、`01_六爻_用户版.md`）按 `docs/解读层标准.md`
-     第十节约定，须在 examples/全术报告_20261212/{厚解读,用户版}/ 下存在。
+     第十节约定，须在 examples/{厚解读,用户版}/ 下存在。
 
 运行: python tests/doc_path_test.py
 """
@@ -57,7 +58,9 @@ def scan_dead_refs():
         for m in _PAT.finditer(txt):
             mod = m.group(1)
             target = os.path.join(SCRIPTS, "libs", *mod.split("/")) + ".py"
-            if not os.path.exists(target):
+            # 也允许引用整个子目录（如 libs/data/），此时按目录存在性判定
+            as_dir = os.path.join(SCRIPTS, "libs", *mod.split("/"))
+            if not os.path.exists(target) and not os.path.isdir(as_dir):
                 dead.append((os.path.basename(fp), m.group(0), os.path.relpath(target, SKILL)))
         for m in _TOP.finditer(txt):
             name = m.group(1)
@@ -70,7 +73,7 @@ def scan_dead_refs():
                 dead.append((os.path.basename(fp), m.group(0), os.path.relpath(target, SKILL)))
         for m in _BARE.finditer(txt):
             name = m.group(1)
-            cands = [os.path.join(SKILL, "examples", "全术报告_20261212", d, name) for d in _SAMPLE_DIRS]
+            cands = [os.path.join(SKILL, "examples", d, name) for d in _SAMPLE_DIRS]
             if not any(os.path.exists(c) for c in cands):
                 dead.append((os.path.basename(fp), m.group(0), os.path.relpath(cands[0], SKILL)))
     return dead

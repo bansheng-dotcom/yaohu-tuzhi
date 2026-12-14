@@ -4,7 +4,7 @@
 
 ## 这是什么
 
-传统术数占卜的确定性工程：**起盘用脚本算**（`scripts/cast.py`，16 术里 13 术可确定性起盘；测字 / 相术 / 天文占为纯文本断法），**断卦引典籍原文**（`国学czhengli/` 语料 + `references/` 速查），
+传统术数占卜的确定性工程：**起盘用脚本算**（`scripts/cast.py`，17 术里 13 术可确定性起盘；测字 / 相术 / 天文占 / 其他为纯文本断法），**断卦引典籍原文**（`国学czhengli/` 语料 + `references/` 速查），
 每条判断都必须落到「典籍原句 / 规则编号 / 盘面字段」三类证据之一，并由 `gate/` 复核。
 
 ## 30 秒上手
@@ -154,20 +154,22 @@ HTML 报告要能被手机直接看，排版遵守四条硬约定：
 |---|---|
 | `SKILL.md` | 总纲：路由 → 选术 → 起盘 → 分层断卦 → 质检 |
 | `SKILL.en.md` | 英文路由与输出契约 |
-| `docs/` | 16 术分文档 + 跨术能力文档（如 `前事反推事件级升级方案.md`）+ `RULE_SPEC_*.md` 规则表 |
+| `docs/` | 17 份分术文档 + 跨术能力文档（如 `前事反推事件级升级方案.md`）+ `RULE_SPEC_*.md` 规则表 |
 | `references/` | 结构化速查（用神表 / 格局 / 取象 / 术语） |
-| `scripts/` | `cast.py` 起盘入口、`libs/pan` 排盘、`libs/judge` 断语规则、`libs/gate` 质检 |
+| `scripts/` | `cast.py` 起盘入口、`libs/pan` 排盘、`libs/judge` 断语规则、`libs/data` 行情、`libs/gate` 质检 |
 | `schemas/` | 盘面事实与断语的 JSON 契约 |
 | `cases/` | 案例库、错因库、后验闭环（`outcome.py`） |
-| `examples/` | 盘面填满样例 `*_FCFV样例.md`；**解读层成稿样板** `全术报告_20261212/厚解读/`（20 术 20 份，报告厚度以此为标准） |
-| `tests/` | 全部回归（金标 / 对抗 / 规则 / 契约 / 后验 / 推理链） |
+| `examples/` | 盘面填满样例 `*_FCFV样例.md`（16 份）；**解读层成稿样板** `厚解读/`（20 份 / 13,645 行，报告厚度以此为标准）；渲染样张 `html/`（20 份） |
+| `tests/` | 全部回归（金标 / 对抗 / 规则 / 契约 / 后验 / 推理链 / 路径守护 / 盘面清单） |
 
 ## 自检
 
 ```bash
-python tests/regression_test.py            # 全量回归
+python tests/regression_test.py            # 全量回归（342 项）
 python tests/reasoning_chain_regression.py # 12 术分段推理链
 python tests/gold_regression.py            # 20 例冻结金标
+python tests/doc_path_test.py              # 文档路径守护
+python tests/pan_manifest_test.py          # 盘面清单产线验收
 ```
 
 ## 边界

@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": "image-001",
+      "title": "灵狐主标·青玉",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1796975351447,
+      "canvasData": {
+        "x": 600,
+        "y": 156,
+        "naturalSize": {
+          "width": 1920,
+          "height": 1920
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/yaohu-tuzhi-fox-jade.jpg"
+      }
+    },
+    {
+      "id": "image-005",
+      "title": "爻狐涂知·左狐右字主标",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1796975975668,
+      "canvasData": {
+        "x": 24,
+        "y": 792,
+        "overrideWidth": 1368,
+        "naturalSize": {
+          "width": 900,
+          "height": 340
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/yaohu-tuzhi-lockup.svg"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": false,
+    "deviceType": "freeSize",
+    "projectName": "爻狐涂知 品牌"
+  }
+}

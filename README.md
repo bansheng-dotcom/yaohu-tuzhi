@@ -8,8 +8,9 @@
 
 | 目录 | 说明 |
 | --- | --- |
-| `爻狐涂知/` | 技能本体：起盘引擎、典籍检索、断卦规则、案例库、测试与评测（`SKILL.md` 总纲 + `docs/` 分术文档 + `references/` 速查层） |
-| `国学czhengli/` | 古籍术数语料库（425 份干净 txt + 案例库），断卦「回溯原文佐证」的数据底座 |
+| `爻狐涂知/` | 技能本体：起盘引擎、典籍检索、断卦规则、案例库、样板集、测试与评测（`SKILL.md` 总纲 + `docs/` 分术文档 + `references/` 速查层 + `examples/` 样板） |
+| `国学czhengli/` | 古籍术数语料库（429 份干净 txt + 1490 则案例库，另有 `_去重备份/` 38 份），断卦「回溯原文佐证」的数据底座 |
+| `workplace/` | 运行产物（底稿 / 报告 / 盘面骨架 / 案例 / 评测），不写入技能本体；云端由 `YAOHU_WORKPLACE` 指定 |
 | `爻狐涂知技能升级方案.md` | 确定性架构升级方案（DET/STO/UND 三档 + 文件分层 + 依赖只向内） |
 
 ## 支持的术数
@@ -18,23 +19,25 @@
 
 | 类别 | 引擎 |
 | --- | --- |
-| 命理 | 八字/四柱（`bazi.py`）、紫微斗数（`zhiwei.py`）、合婚（`hehun.py`） |
+| 命理 | 八字/四柱（`bazi.py` / `bazi_json.py`）、紫微斗数（`zhiwei.py` + 运限 `ziwei_horoscope.py` / 流年 `ziwei_liunian.py`）、合婚（`hehun.py`）、八字流年流月（`liunian.py` / `bazi_liunian.py`） |
 | 三式 | 大六壬（`liuren.py`）、奇门遁甲（`qimen.py`）、太乙神数（`taiyi.py`） |
-| 占卜 | 梅花易数（`meihua.py`）、六爻/纳甲（`liuyao.py` / `najia.py`）、小六壬（`xiaoliuren.py`） |
+| 占卜 | 梅花易数（`meihua.py`）、六爻/纳甲（`liuyao.py` / `najia.py`）、小六壬（`xiaoliuren.py`）、金口诀（`jinkoujue.py`）、投资占验（`touzi.py`） |
 | 星命 | 七政四余（`qizheng.py`） |
 | 风水 | 风水/堪舆（`fengshui.py`） |
-| 择日 | 择日/黄历（`zeri.py` + `almanac.py`：彭祖百忌、值神、宜忌等） |
+| 择日 | 择日/黄历（`zeri.py` + `lifa/almanac.py`：彭祖百忌、值神、宜忌等） |
 
-代码按三段流水线分层：`lifa/`（历法·Det）→ `pan/`（排盘·Det）→ `judge/`（判断·Und/Int）→ `gate/`（质检），另有 `regress/`（独立交叉校验）、`util/`（案例检索/决策追踪/反馈）、`engines/`（奇门/太乙内置引擎）。
+共 13 个能独立起盘的术，另有 4 个纯文本断法（相术 / 天文占 / 测字 / 其他）、3 个派生盘（合婚 / 射覆 / 失物寻人，复用起盘术的字段组）。
+代码按三段流水线分层：`lifa/`（历法·Det）→ `pan/`（排盘·Det）→ `judge/`（判断·Und/Int）→ `gate/`（质检），另有 `data/`（行情缓存/指标/回测）、`regress/`（独立交叉校验）、`util/`（案例检索/决策追踪/反馈/报告产线）、`engines/`（奇门/太乙内置引擎）。
 
 **断卦质量双 gate**：排盘前 `gate/precheck.py` + 断卦后 `gate/review.py`（七项强制检查），配套 `judge/adversarial.py`（对抗性第二意见）、`util/trace.py`（决策追踪）、`util/feedback.py`（反馈契约）、`util/htmlpan.py`（可视化排盘）。
 
 ## 盘图渲染器
 
-十二术均可出图，渲染函数集中在 `爻狐涂知/scripts/libs/util/htmlpan.py`。报告端由
-`util/report.py` 的 `_PAN_FUNCS` 按术名分派：`pan_diagram(术, 盘面JSON)` 负责调渲染函数、
+12 术盘图 + 1 张流年趋势曲线的渲染函数集中在 `爻狐涂知/scripts/libs/util/htmlpan.py`。报告端由
+`util/report.py` 的 `_PAN_FUNCS` 按术名分派（现登记 11 术：梅花 / 六爻 / 奇门 / 大六壬 / 小六壬 /
+金口诀 / 七政四余 / 择日 / 风水 / 太乙 / 紫微）：`pan_diagram(术, 盘面JSON)` 负责调渲染函数、
 取出 `<body>` 片段、并把盘图 CSS 全部加 `.pan-diagram ` 前缀后返回 `{html, css}`；
-`report.py --embed-pan` 直接内嵌，`cast.py <术> --html` 另可单独导出整页样张。
+八字盘图不在登记表内，用 `cast.py bazi --html` 单独导出整页样张。
 术名没有对应渲染器时如实返回 `None`，不臆造图形。
 
 | 术 | 渲染函数 | 盘面数据 | 版式要点 |
@@ -54,7 +57,7 @@
 
 **统一视觉**：全部复用同一套 token（`--ink / --fox / --jade / --line / --drop`），白底圆角卡＋硬投影＋点线分隔；动爻与用卦用狐橙 `#C9641E`，体卦与吉用青玉 `#2F7F6B`，凶用朱砂 `#C0392B`；表格与盘面数字启用 `tnum`，A4 打印时自动去掉投影。
 
-**自包含与隔离**：盘图样式经 `_scoped_css()` 统一加 `.pan-diagram ` 前缀（当前 95 条规则）并剔除 `*` / `body` / `.wrap` 规则，嵌入报告不会污染正文；盘图 SVG 与图片来源均为内联或自绘，不依赖外部字体与图片。
+**自包含与隔离**：盘图样式经 `_scoped_css()` 统一加 `.pan-diagram ` 前缀（当前 93 条规则）并剔除 `*` / `body` / `.wrap` 规则，嵌入报告不会污染正文；盘图 SVG 与图片来源均为内联或自绘，不依赖外部字体与图片。
 
 ## 快速开始
 
@@ -63,6 +66,12 @@
 python 爻狐涂知/scripts/cast.py bazi 2004 2 23 3 40 0 0
 python 爻狐涂知/scripts/cast.py zhiwei 2004 2 23 3 0
 python 爻狐涂知/scripts/cast.py qizheng --time "2004-02-23 03:40"
+
+# 命理三术前事反推 / 事件级（八字·紫微·七政三通道独立，不融合）
+python 爻狐涂知/scripts/cast.py events 2004 2 23 3 0 --lon 116 --future 2
+
+# 投资占验（只出方向 / 时间窗 / 风险信号，不出买卖点）
+python 爻狐涂知/scripts/cast.py touzi 600519 --market a --multi --with-data
 
 # 六爻可视化卦图（写入当前工作区 workplace/report/）
 python 爻狐涂知/scripts/cast.py liuyao --html
@@ -77,6 +86,11 @@ python 爻狐涂知/scripts/libs/util/case_search.py "求财" 六爻 3
 
 # 回归测试
 python 爻狐涂知/tests/regression_test.py
+
+# 守护类校验（路径 / 盘面清单 / 报告五率）
+python 爻狐涂知/tests/doc_path_test.py
+python 爻狐涂知/tests/pan_manifest_test.py
+python 爻狐涂知/tests/fcfv_test.py "爻狐涂知/examples/厚解读/01_六爻_厚解读.md" --strict
 ```
 
 ## 运行产物（本地 / Trae 云端）
@@ -89,13 +103,13 @@ Trae 云端将环境变量 `YAOHU_WORKPLACE` 指向当前工作区可写的 Work
 
 古籍术数原文语料，是断卦「回溯原文佐证」的数据底座：
 
-- `txt/`（425 份干净 txt，命名 `[术数]/[易藏]/[道藏]/[其他] 书名.txt`；繁简重复备份至 `_去重备份/`）
-- `txt/案例库/`（1490 则占验案例，按术分类：六爻 381 / 大六壬 757 / 天文占 120 / 奇门 117 / 梅花 79 / 八字·紫微 33 / 太乙 1 / 小六壬 1）
+- `txt/`（429 份干净 txt，命名 `[术数]/[易藏]/[道藏]/[其他] 书名.txt`；另有 38 份繁简重复备份在 `_去重备份/`）
+- `txt/案例库/`（1490 则占验案例 `.md`，按术分类：六爻 381 / 大六壬 757 / 天文占 120 / 奇门 117 / 梅花 79 / 八字·紫微 33 / 太乙 1 / 小六壬 1，另 1 份取象速记）
 
 ## 案例库与评测
 
 - **案例库**：1490 则，见 `国学czhengli/txt/案例库/`，语义检索走 `scripts/libs/util/case_search.py`
-- **测试**：回归测试 331 项 + 架构测试 4 项（依赖只向内）+ 文档路径守护 1 项（防文档/代码路径漂移），全部通过
+- **测试**：`tests/` 共 41 个脚本（另 `tests/event_backtest/` 5 个回测脚本）。当前实测：回归 **342 项全过**；文档路径守护 1 项全过；架构测试 4 项中 3 项通过，`pan→judge` 内联断卦债务现 20 处、超登记基线 1 处（待拆分，见「工程化差距与问题清单」）
 - **紫微对照**：108 命例与独立实现对照校验，见 `bench/ziwei_crosscheck.py`
 - **能力边界**：MingLi-Bench 160 题评测，有信号组（健康/事业/财运/家庭/婚姻）与无信号组（学业/性格/外貌）已在 `SKILL.md` 标注
 
@@ -104,8 +118,9 @@ Trae 云端将环境变量 `YAOHU_WORKPLACE` 指向当前工作区可写的 Work
 | 文档 | 说明 |
 | --- | --- |
 | `爻狐涂知/SKILL.md` | 技能总纲（路由 → 选术 → 起盘 → 分层断卦 → 质检完整流程） |
-| `爻狐涂知/docs/` | 16 术法分文档（起盘命令 / 断卦流程 / 排盘自检 / 输出格式） |
+| `爻狐涂知/docs/` | 17 份分术文档（起盘命令 / 断卦流程 / 排盘自检 / 输出格式）+ 规则表与解读层标准 |
 | `爻狐涂知/references/` | 结构化速查层（紫微庙旺四化 / 奇门格局 / 六爻用神 / 射覆画像 / 术语百科等） |
+| `爻狐涂知/examples/` | 样板集：`厚解读/` 20 份厚解读成稿、`*_FCFV样例.md` 16 份盘面填满样例、`html/` 20 份渲染样张（均只读） |
 
 ## 免责声明
 

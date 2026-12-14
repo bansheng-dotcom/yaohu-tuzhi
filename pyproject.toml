@@ -28,12 +28,17 @@ astro = ["ephem>=4.1,<5"]
 viz = ["drawsvg>=2.4,<3"]
 ziwei = ["py-iztro>=0.9,<1"]
 text = ["cn2an>=0.5.22,<1", "bidict>=0.23,<1"]
+# 投资占验·行情数据层（可选；未安装时投资占验自动降级为纯术数推演）
+data = ["akshare", "pandas", "numpy"]
 all = [
     "ephem>=4.1,<5",
     "drawsvg>=2.4,<3",
     "py-iztro>=0.9,<1",
     "cn2an>=0.5.22,<1",
     "bidict>=0.23,<1",
+    "akshare",
+    "pandas",
+    "numpy",
 ]
 
 [project.scripts]

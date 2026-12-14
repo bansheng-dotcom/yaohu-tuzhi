@@ -28,7 +28,13 @@ for _s in (sys.stdout, sys.stderr):
 
 from judge import ziwei_geju_data as ZG
 
-_TXT = r"国学czhengli/txt/[术数] 紫微斗数全书.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+
+_TXT = os.path.join(_CORPUS, "[术数] 紫微斗数全书.txt")
 
 # 骨髓赋可判句的「星曜组合」清单：每句提取的核心星曜（这些必须已在判定表出现）
 # (句关键字, [核心星曜])

@@ -29,7 +29,13 @@ for _s in (sys.stdout, sys.stderr):
 
 from judge import ziwei_geju_data as ZG  # noqa: E402
 
-_TXT = r"国学czhengli/txt/[术数] 紫微斗数全书.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+
+_TXT = os.path.join(_CORPUS, "[术数] 紫微斗数全书.txt")
 
 # 14 主星 + 主要辅星 + 化四化（用于「含星曜名」自动检测；「忌/禄/权/科」单字太通用，
 # 只在与「化」连用或作「化忌」时算，故单独归一为「化忌/化禄/化权/化科」）

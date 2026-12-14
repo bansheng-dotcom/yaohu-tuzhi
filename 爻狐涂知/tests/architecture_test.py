@@ -96,10 +96,13 @@ def main():
     judge_gate = sum(len(v) for k, v in by_kind.items() if k == ("judge", "gate"))
     check("judge→gate违规数", judge_gate, 0)
 
-    # pan→judge 是「排盘内联断卦」的已知债务，登记基线、不许再涨
+    # pan→judge 是「排盘内联断卦」的已知债务，登记基线、不许再涨。
+    # 2026-12-14：pan_meta（盘面元信息，无断卦计算）已下移到 pan/panmeta.py，
+    # 13 处同源越层随之消除，20 → 7；基线同步收紧到 7，防未来回退。
     pan_judge = sum(len(v) for k, v in by_kind.items() if k == ("pan", "judge"))
-    print(f"  · pan→judge 已知债务 {pan_judge} 处（排盘 cast() 内联调 rules 断卦，待拆分）")
-    check("pan→judge不超过基线(19)", pan_judge <= 19, True)
+    print(f"  · pan→judge 已知债务 {pan_judge} 处（排盘内联调 judge 断卦：tiaohou / "
+          f"bazi_evaluator / liuren_shensha / liuren_bifa / rules.meihua / qimen_angan，待拆分）")
+    check("pan→judge不超过基线(7)", pan_judge <= 7, True)
 
     if _FAIL:
         print("\n越层详情：")

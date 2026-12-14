@@ -199,7 +199,7 @@ def pan_json(r):
     合婚的「盘」是两张四柱并排比对：双方四柱/日主/旺衰/喜忌 + 六维关系 + 总分。
     全量摆出——每一项关系都有分值，扣分处不许藏。
     """
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     out = {"schema": "hehun-panfact-v1"}
     out.update(r or {})
     out.update(pan_meta("八字合婚"))

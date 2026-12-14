@@ -28,7 +28,12 @@ import io, contextlib  # noqa: E402
 from judge import ziwei_xian as zx  # noqa: E402
 from pan import zhiwei  # noqa: E402
 
-_TXT = r"国学czhengli/txt/[术数] 紫微斗数全书.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+_TXT = os.path.join(_CORPUS, "[术数] 紫微斗数全书.txt")
 
 # 14 颗主星（紫微斗数全书「诸星问答论」问答的 14 主星）
 _MAIN_STARS = ["紫微", "天机", "太阳", "武曲", "天同", "廉贞", "天府",

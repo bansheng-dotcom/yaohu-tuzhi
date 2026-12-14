@@ -24,7 +24,11 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-_TXT = r"国学czhengli/txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，且不依赖运行时 cwd
+_TXT = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
 _DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 
 
@@ -125,10 +129,10 @@ def main():
     for name, dianji_names, doc in no_code:
         dianji_ok = all(os.path.exists(os.path.join(_TXT, f"[易藏] {n}.txt")) for n in dianji_names)
         doc_ok = os.path.exists(os.path.join(_DOCS, doc))
-        # rules 无 Det 计算层：pan_meta 对无盘术法返回空
+        # rules 无 Det 计算层：determinism 对无盘术法返回 []（limitation 仍须非空，不得硬造判定）
         from judge import rules
         meta = rules.pan_meta(name)
-        det_ok = meta.get("计算层") == [] or meta.get("计算层") is None
+        det_ok = meta.get("确定性") == [] and bool(str(meta.get("limitation", "")).strip())
         print(f"    {name}: 典籍 txt {'✓' if dianji_ok else '✗'} 分术文档 {'✓' if doc_ok else '✗'} "
               f"无Det计算层 {'✓' if det_ok else '✗'}")
         fail |= not (dianji_ok and doc_ok)

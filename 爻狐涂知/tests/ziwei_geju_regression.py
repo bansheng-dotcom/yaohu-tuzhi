@@ -27,7 +27,13 @@ for _s in (sys.stdout, sys.stderr):
 from judge import ziwei_geju_data as ZG
 from pan import zhiwei
 
-_TXT = r"国学czhengli/txt/[术数] 紫微斗数全书.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+
+_TXT = os.path.join(_CORPUS, "[术数] 紫微斗数全书.txt")
 
 _REQUIRED = ["id", "name", "verdict", "text", "note", "cond", "reading"]
 

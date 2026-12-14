@@ -669,7 +669,7 @@ def qizheng_pan(
     }
     duan_yu = QiZhengPan.get_duan_yu(temp_result, ming_gong_index)
     
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     result = {
         **pan_meta("七政四余"),
         '公历时间': dt.strftime("%Y 年 %m 月 %d 日 %H 时 %M 分"),

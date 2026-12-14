@@ -8,8 +8,13 @@ Deterministic chart casting + classical-text based reading.
 ## 1. When to trigger
 
 Trigger when the user asks to cast a chart, divine, read a hexagram, pick a date,
-read a face/feng shui, or names a method (BaZi, Zi Wei, Liu Yao, Da Liu Ren,
-Qi Men, Mei Hua, Xiao Liu Ren, Tai Yi, Jin Kou Jue, Qi Zheng Si Yu, Ze Ri, Xiang Shu).
+read a face / feng shui, invest (direction & timing window only), or names a method
+(BaZi, Zi Wei, Liu Yao, Da Liu Ren, Qi Men, Mei Hua, Xiao Liu Ren, Tai Yi, Jin Kou Jue,
+Qi Zheng Si Yu, Ze Ri, Xiang Shu, Ce Zi, Tian Wen Zhan, Jiao Shi Yi Lin, Ling Qi).
+
+Coverage: 17 method docs = 13 castable methods + 4 text-only methods (face reading,
+astrology/天文占, character divination, others). 16 methods have chart field-groups
+(13 castable + marriage matching / object-guessing / lost-item derivations).
 
 Do **not** trigger for pure history questions, method introductions, book lists,
 or when the user only wants emotional support with no chart.
@@ -23,6 +28,7 @@ then recommend 2–3 methods, then state required inputs, then cast. Never open 
 | Question | Primary | Alternatives |
 |---|---|---|
 | Wealth / investment | Liu Yao (妻财) | Da Liu Ren, Xiao Liu Ren |
+| Stock / fund / gold trend | Investment reading (六爻 + 梅花 + 5 time-frames) | Xiao Liu Ren, Jin Kou Jue, Qi Men |
 | Relationship | Da Liu Ren | Mei Hua, Liu Yao |
 | Career | Liu Yao (官鬼) | Mei Hua, Qi Men |
 | Exams | Liu Yao (父母) | Mei Hua |
@@ -32,7 +38,17 @@ then recommend 2–3 methods, then state required inputs, then cast. Never open 
 | Lost item / missing person | Liu Yao (子孙) | Jin Kou Jue, Xiao Liu Ren |
 | Date selection | Ze Ri | — |
 | Lifetime chart | BaZi / Zi Wei | Qi Zheng Si Yu |
+| Marriage matching | BaZi hehun | Qi Zheng Si Yu, Zi Wei |
+| Face reading / character divination / astrology | Xiang Shu / Ce Zi / Tian Wen Zhan (text-only, no chart) | — |
 | Feng shui | Feng Shui (八宅 / 玄空) | — |
+
+### Bundled samples (read-only, never runtime output)
+
+- `examples/厚解读/` — 20 full-length sample readings (17 methods + marriage matching /
+  object-guessing / lost-item), 13,645 lines in total, all pass `fcfv --strict`.
+- `examples/*_FCFV样例.md` — 16 chart-coverage samples; `pan_manifest_test.py` compares
+  the generated manifest against them row by row.
+- `examples/html/` — 20 rendered report samples.
 
 ## 3. Casting
 
@@ -93,7 +109,10 @@ python tests/gold_regression.py                # 20 frozen gold cases
 python tests/duanyu_regression.py              # 70 rules with positive & negative cases
 python tests/schema_regression.py              # chart-fact contract for 12 methods
 python tests/judge_modules_regression.py       # event-rules / adjudicator / channel selftest
-python tests/doc_path_test.py                  # docs must not reference nonexistent libs paths
+python tests/doc_path_test.py                  # docs must not reference nonexistent paths
+python tests/pan_manifest_test.py              # manifest skeleton + sample comparison
+python tests/report_regression.py              # report pipeline regressions
+python tests/fcfv_test.py examples/厚解读/01_六爻_厚解读.md --strict  # five-rate acceptance
 ```
 
 ## 7. Event-level retrodiction (命理三术)

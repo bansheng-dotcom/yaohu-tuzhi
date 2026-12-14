@@ -70,6 +70,6 @@
 
 纳甲干支 → 安世应 → 配六亲（按宫五行）→ 定六神（按日干）→ 标旬空/动爻。
 
-> 装卦由 `scripts/libs/pan/najia.py` 落地，`tests/test_liuyao_najia` 锁定（风雷益→水风井，世3应6，旬空子丑）。
+> 装卦由 `scripts/libs/pan/najia.py` 落地，`tests/regression_test.py` 锁定（风雷益→水风井，世3应6，旬空子丑）。
 
 > 免责：以上属传统术数文化研习，仅供娱乐与文化参考，不构成投资、法律等任何专业决策依据。

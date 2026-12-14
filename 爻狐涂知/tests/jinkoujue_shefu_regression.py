@@ -31,7 +31,12 @@ for _s in (sys.stdout, sys.stderr):
 
 from judge import rules  # noqa: E402
 
-_TXT = r"国学czhengli/txt/[易藏] 六壬神课金口诀古本.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+_TXT = os.path.join(_CORPUS, "[易藏] 六壬神课金口诀古本.txt")
 
 _ZHI = "子丑寅卯辰巳午未申酉戌亥"
 # 十二贵神（去别名后的标准名）

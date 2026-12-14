@@ -161,5 +161,5 @@ def summary(r):
 
 def pan_json(r):
     """盘面事实层 JSON（机读，schema=liuren-panfact-v1）。"""
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     return {"schema": "liuren-panfact-v1", **r, **pan_meta("大六壬")}

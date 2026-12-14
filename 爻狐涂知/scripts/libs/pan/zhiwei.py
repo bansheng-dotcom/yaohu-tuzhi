@@ -302,7 +302,7 @@ def cast(sy, sm, sd, hour, gender, lon=None, dst=False, fix_leap=True):
                                        "四化": si_name, "星": star_name,
                                        "飞入": palace_name(j), "支": ZHI[(j + 2) % 12]})
 
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     return {
         **pan_meta("紫微"),
         "四柱": f"{year_gan}{year_zhi}  {lunar.getMonthInGanZhi()}  {lunar.getDayInGanZhi()}  {lunar.getTimeInGanZhi()}",

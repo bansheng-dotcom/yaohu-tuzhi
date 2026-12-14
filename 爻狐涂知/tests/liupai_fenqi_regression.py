@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""流派分歧显式化回归：`rules._DETERMINISM` 12 术全覆盖 + 每术有 Und + pan_json 接入。
+"""流派分歧显式化回归：`pan.panmeta._DETERMINISM` 12 术全覆盖 + 每术有 Und + pan_json 接入。
 
-收口「流派分歧显式化只覆盖 6/16 术」的差距——`judge/rules.py::_DETERMINISM` 是「术法
+收口「流派分歧显式化只覆盖 6/16 术」的差距——`pan/panmeta.py::_DETERMINISM` 是「术法
 各计算方面 → Det/Sto/Und + note」的确定性标注骨架（借鉴 mingli declare.rs），`pan_meta(shufa)`
 把它 + limitation 接进各术 pan_json。本测试把「显式化」变成可复核断言：
 
 1. 硬断言：12 个有盘计算的术全覆盖（八字/紫微/六爻/大六壬/梅花/奇门/小六壬/金口诀/
    七政四余/风水/择日/太乙），每术至少有 Det（确定性）+ Und（流派分歧显式化）。
-2. 硬断言：各术 pan_json 调用了 pan_meta（确定性标注真正接进盘面事实层，非只在 rules 定义）。
+2. 硬断言：各术 pan_json 调用了 pan_meta（确定性标注真正接进盘面事实层，非只定义不接线）。
+
+定义处原在 `judge/rules.py`（致 13 个排盘模块反向依赖高层），2026-12-14 下移到
+`pan/panmeta.py`；`judge/rules.py` 保留同名 re-export，故 `rules._DETERMINISM` 仍可用。
 3. 报告：每术的 Und 项（流派分歧点）清单。
 
 无盘术法（相术/天文占/测字/其他）无 Det 计算层，`determinism` 返回 []，不在 12 术内。

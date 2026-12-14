@@ -111,14 +111,14 @@ def check_samples():
     """骨架 ↔ 两份样例总表对拍，要求 0 漏行。"""
     from fcfv_test import compare_manifest
 
-    here = os.path.dirname(os.path.dirname(ROOT))
+    here = os.path.join(ROOT, "examples")
     pairs = (
         ("六爻_FCFV样例.md", ["liuyao", "求财", "--json", "--time", MOMENT]),
         ("奇门_FCFV样例.md", ["qimen", "--json", "--time", MOMENT]),
     )
     problems = []
     for fname, argv in pairs:
-        path = os.path.join(here, "workplace", fname)
+        path = os.path.join(here, fname)
         if not os.path.isfile(path):
             print("  · 跳过 %s（未找到 %s）" % (fname, path))
             continue

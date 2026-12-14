@@ -25,7 +25,12 @@ for _s in (sys.stdout, sys.stderr):
 
 from judge import qimen_keying
 
-_TXT = r"国学czhengli/txt/[易藏] 奇门遁甲秘笈大全.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+_TXT = os.path.join(_CORPUS, "[易藏] 奇门遁甲秘笈大全.txt")
 
 # 地盘干别名 -> 干（纳甲六仪 + 三奇别名）
 _NAJIA = {"甲子戊": "戊", "甲戌己": "己", "甲申庚": "庚", "甲午辛": "辛",

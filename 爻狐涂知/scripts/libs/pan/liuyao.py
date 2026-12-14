@@ -58,6 +58,6 @@ def summary(ben, bian, dong, r, question="通用"):
 
 def pan_json(ben, bian, dong, r, question="通用"):
     """盘面事实层 JSON（机读，schema=liuyao-panfact-v1）。"""
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     return {"schema": "liuyao-panfact-v1", "问事": question, "本卦": ben, "变卦": bian,
             "动爻": dong, "装卦": r, "分析": najia.yongshen_analysis(r, question), **pan_meta("六爻")}

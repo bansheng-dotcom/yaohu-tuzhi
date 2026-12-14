@@ -28,7 +28,12 @@ for _s in (sys.stdout, sys.stderr):
 
 from util import liuyao_knowledge as lk
 
-_TXT = r"国学czhengli/txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+_TXT = _CORPUS
 _BOOKS = ["增删卜易", "卜筮正宗", "易冒", "易隐", "火珠林", "黄金策", "断易天机", "卜筮全书"]
 
 

@@ -375,7 +375,7 @@ def pan_json(r):
     「时间」在 cast 里是 datetime（print_pan 要用），机读层必须转字符串——
     否则 `--json` 直接 json.dumps 崩（TypeError: Object of type datetime ...）。
     """
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     out = dict(r)
     t = out.get("时间")
     if hasattr(t, "strftime"):

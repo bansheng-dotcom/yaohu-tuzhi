@@ -30,7 +30,12 @@ for _s in (sys.stdout, sys.stderr):
 
 from judge import miaogong_shefu as ms  # noqa: E402
 
-_TXT = r"国学czhengli/txt/[易藏] 六壬苗公射覆鬼撮脚.txt"
+from util import corpus as _corpus_mod  # noqa: E402
+
+# 语料定位走 corpus.resolve()（不联网），与其余回归测试同源，不依赖运行时 cwd
+_CORPUS = _corpus_mod.resolve() or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "国学czhengli", "txt")
+_TXT = os.path.join(_CORPUS, "[易藏] 六壬苗公射覆鬼撮脚.txt")
 
 _ZHI = "子丑寅卯辰巳午未申酉戌亥"
 # 通用后缀（拆分后剥离，避免「等物/之物」这类通用词误判为可 Grep）

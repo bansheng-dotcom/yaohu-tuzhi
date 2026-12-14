@@ -78,7 +78,7 @@ def cast_json(y, mo, d, hh=12, mi=0, ss=0, gender=1, lon=None, dst=False, zishi=
     indep = ev.derive_from_solar(y2, mo2, d2, h2, mi2, s2, gender)
 
     ws = main["旺衰"]
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     return {
         "schema": "bazi-panfact-v1",
         **pan_meta("八字"),

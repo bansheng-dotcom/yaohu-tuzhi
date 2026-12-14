@@ -73,7 +73,7 @@ def pan_json(gong, detail=None):
     全量摆出——v4「字段一个不丢」要求盘面缺什么就写什么，不许只留一个落宫。
     `detail` 不给时（只有落宫字符串的旧调用）只出属性与落点，不编造三宫。
     """
-    from judge.rules import pan_meta
+    from pan.panmeta import pan_meta
     jx, duan = _XLR_JX.get(gong, ("？", ""))
     wx, fang, shu, zhu = _GONG_ATTR.get(gong, ("", "", "", ""))
     out = {"schema": "xiaoliuren-panfact-v1"}

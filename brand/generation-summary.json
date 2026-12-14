@@ -1,0 +1,65 @@
+{
+  "brand": {
+    "nameZh": "爻狐涂知",
+    "namePinyin": "YAOHU TUZHI",
+    "mascot": "涂青玉（灵狐吉祥物）",
+    "slogan": "一爻知几",
+    "previousName": "青丘 QINGQIU（已废弃）"
+  },
+  "skill": {
+    "name": "solo-graphic-generation",
+    "plugin": "trae-remote-official:trae-design",
+    "version": "2026.10.13.09.48.16",
+    "release": "canonical-image-node-append-plugin-0.1.3",
+    "version_source": "skill-release-manifest.json"
+  },
+  "requestedSize": "1:1 方图 1920×1920（用户选项，原样保留）",
+  "actualImageSize": "1920x1920",
+  "sizeAdjustmentConfirmedByUser": false,
+  "assetCount": 4,
+  "assets": [
+    {
+      "filename": "yaohu-tuzhi-fox-jade.jpg",
+      "title": "灵狐主标·青玉",
+      "intendedSize": "1920x1920",
+      "status": "generated",
+      "nodeId": "image-001",
+      "note": "用户确认的主标"
+    },
+    {
+      "filename": "yaohu-tuzhi-fox-coins.jpg",
+      "title": "灵狐·三钱起卦",
+      "intendedSize": "1920x1920",
+      "status": "generated",
+      "nodeId": "image-002"
+    },
+    {
+      "filename": "yaohu-tuzhi-fox-scroll.jpg",
+      "title": "灵狐·竹简星盘",
+      "intendedSize": "1920x1920",
+      "status": "generated",
+      "nodeId": "image-003"
+    },
+    {
+      "filename": "yaohu-tuzhi-wordmark.svg",
+      "title": "爻狐涂知·字标",
+      "intendedSize": "620x200 矢量",
+      "status": "authored",
+      "nodeId": "image-004",
+      "note": "纯字版（无狐），留作窄位/小尺寸备用"
+    },
+    {
+      "filename": "yaohu-tuzhi-lockup.svg",
+      "title": "爻狐涂知·左狐右字主标",
+      "intendedSize": "900x340 矢量",
+      "status": "authored",
+      "nodeId": "image-005",
+      "note": "主标：整张灵狐贴纸（内嵌 base64）+ 宋体主字 + 朱印，自包含无外链"
+    }
+  ],
+  "canvas": {
+    "designFile": "brand.design",
+    "projectName": "爻狐涂知 品牌",
+    "validation": "passed"
+  }
+}
