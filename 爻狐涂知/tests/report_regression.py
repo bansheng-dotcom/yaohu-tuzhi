@@ -295,9 +295,13 @@ def main():
        {"facts", "summary", "quotes", "timing", "actions", "baihua"}
        .issubset({s["role"] for s in pl["source_sections"]}))
     ck("盘面内容归位为报告表格", "| 落宫 | 空亡 |" in mdg)
-    ck("摘要归位为标准章节", "<h2>一眼摘要</h2>" in htmg)
-    ck("段内子标题成 h3", '<h3 class="source-sub">三宫走势</h3>' in htmg)
-    ck("HTML 使用真正的报告表格", 'class="source-table' in htmg)
+    ck("摘要归位为标准章节",
+       "<h2>一眼摘要</h2>" in htmg or 'class="h2-t">一眼摘要</span>' in htmg)
+    ck("段内子标题成 h3",
+       '<h3 class="source-sub">三宫走势</h3>' in htmg
+       or ('<h3 class="source-sub">' in htmg and '三宫走势</span>' in htmg))
+    ck("HTML 使用真正的报告表格",
+       'class="source-table' in htmg or ('class="tb"' in htmg and "落宫" in htmg))
     ck("典籍原文归位为引文",
        "<blockquote" in htmg and "「空亡主落空，谋事无成」" in htmg)
     ck("加粗未被转义", "<b>宜守不宜进</b>" in htmg)
@@ -403,7 +407,7 @@ def main():
     ck("底稿六段齐全可渲染", not report.check_sections(mdg, htmg),
        str(report.check_sections(mdg, htmg)))
     ck("HTML 引文渲染", "<blockquote" in htmg)
-    ck("HTML 表格渲染", 'class="source-table' in htmg)
+    ck("HTML 表格渲染", 'class="source-table' in htmg or 'class="tb"' in htmg)
     ck("底稿层标签 0 泄漏", "[代码]" not in htmg and "[代码]" not in mdg
        and "[映照]" not in htmg)
     # source 正文区加粗应渲染为 <b>（raw 附录里的原始 claim 会被 _e 转义成 &lt;b&gt;，属正常，不计入）

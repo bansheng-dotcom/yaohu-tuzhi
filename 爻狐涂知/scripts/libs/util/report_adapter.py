@@ -397,17 +397,19 @@ def _art_bands(raw):
     return {"head": head, "bands": bands, "foot": foot}
 
 
-def _band_matrix(band):
+def _band_matrix(band, n=None):
     """一条带 → {n, rows}；rows 里每格带 col 与 span。
 
     字符画的竖线位置常与顶边不对齐（手画宽度不一），所以列数与内容段数不等时，
     按各段原始宽度占整行宽度的比例推列位与跨度，而不是按竖线绝对位置硬对。
+    n 给定时按整盘的列数推列位（紫微/七政的 4×4 环里，中宫那一行只有 3 段，
+    但必须对齐到 4 列，否则整盘会错位）。
     """
     rows = [_art_segments(ln) for ln in band["lines"]]
     rows = [r for r in rows if r]
     if not rows:
         return None
-    n = max([_art_rule_cols(band["rule"])] + [len(r) for r in rows])
+    n = n or max([_art_rule_cols(band["rule"])] + [len(r) for r in rows])
     grid = []
     for r in rows:
         if len(r) == n:
@@ -560,12 +562,17 @@ def _pillar_block(bands, foot):
 
 def _palace_block(bands, foot, shufa):
     """紫微／七政：4×4 环，中宫合并格 → 逐宫卡（含合并跨度）。"""
-    cells, cols = [], 4
+    cols = 0
+    for b in bands:
+        cols = max(cols, _art_rule_cols(b["rule"]))
+        for ln in b["lines"]:
+            cols = max(cols, len(_art_segments(ln)))
+    cols = max(cols, 1)
+    cells = []
     for bi, b in enumerate(bands):
-        m = _band_matrix(b)
+        m = _band_matrix(b, n=cols)
         if not m:
             continue
-        cols = max(cols, m["n"])
         first = m["grid"][0]
         names = [c["text"] for c in first]
         for ci, c in enumerate(first):
@@ -719,6 +726,30 @@ def _num_list_block(raw):
     return {"type": "chart_list", "items": items}
 
 
+_PAN_CAP_BY_SHUFA = (
+    ("紫微", "紫微命盘"), ("七政", "七政星盘"), ("太乙", "太乙十六宫"),
+    ("奇门", "奇门九宫盘"), ("风水", "九宫飞星盘"), ("八字", "四柱盘"),
+    ("合婚", "两造对照"), ("择日", "十二时辰吉凶"), ("梅花", "卦盘"),
+    ("小六壬", "六宫盘"), ("六爻", "六爻盘"), ("大六壬", "课盘"),
+    ("金口诀", "四位盘"), ("射覆", "卦盘"), ("失物", "寻物盘"),
+    ("测字", "字象盘"), ("相术", "形相盘"),
+)
+
+_PAN_CAP_BY_KIND = {
+    "yao": "六爻盘", "pillar": "四柱盘", "palace": "命盘", "gua": "卦盘",
+    "wheel": "六宫盘", "ring": "宫位环", "compare": "两造对照",
+    "hours": "时辰吉凶", "palace3": "九宫盘",
+}
+
+
+def _pan_cap(shufa, mode):
+    """盘图题头：底稿没写标题时，按术法给一个能读的名字，避免盘图变成无名图。"""
+    for key, cap in _PAN_CAP_BY_SHUFA:
+        if key in (shufa or ""):
+            return cap
+    return _PAN_CAP_BY_KIND.get(mode or "", "盘面")
+
+
 def _art_block(raw, shufa):
     """字符画 → 结构化盘图块；无法结构化时返回 None（调用方保留原字符画）。"""
     sf = shufa or ""
@@ -771,7 +802,7 @@ def _art_block(raw, shufa):
 
     if made:
         made.setdefault("kind", mode)
-        made["cap"] = head
+        made["cap"] = head or _pan_cap(sf, mode)
         return made
 
     # 兜底：多列且各带列数一致的 → 卡阵；否则 → 属性面板
@@ -787,12 +818,13 @@ def _art_block(raw, shufa):
             for ci, c in enumerate(first):
                 lines = [{"k": "", "v": r[ci]["text"]} for r in m["grid"][1:] if ci < len(r)]
                 cells.append({"span": c["span"], "name": c["text"], "hero": "", "lines": lines})
-        return {"type": "chart_cols", "title": "", "cap": head, "cols": cols,
-                "cells": cells, "foot": foot, "kind": "auto"}
+        return {"type": "chart_cols", "title": "", "cap": head or _pan_cap(sf, "auto"),
+                "cols": cols, "cells": cells, "foot": foot, "kind": "auto"}
     groups = _panel_groups(bands)
     if not groups:
         return None
-    return {"type": "chart_panel", "title": "", "cap": head, "groups": groups, "foot": foot}
+    return {"type": "chart_panel", "title": "", "cap": head or _pan_cap(sf, "panel"),
+            "groups": groups, "foot": foot}
 
 
 def _md_blocks(lines, shufa=""):
@@ -818,6 +850,7 @@ def _md_blocks(lines, shufa=""):
             grid = _parse_grid(raw)
             chart = None if grid else _art_block(raw, shufa)
             if grid:
+                grid["cap"] = grid.get("cap") or _pan_cap(shufa, "palace3")
                 blocks.append({"type": "palace_grid", "raw": raw, "md": True, **grid})
             elif chart:
                 chart.update({"raw": raw, "md": True})
