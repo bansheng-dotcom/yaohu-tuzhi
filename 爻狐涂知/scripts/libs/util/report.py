@@ -2822,7 +2822,8 @@ def pan_diagram(shufa, pan):
     if shufa == "八字":
         try:
             inner = _bazi_diagram(pan)
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            sys.stderr.write(f"[report] 八字盘图生成失败：{exc}\n")
             inner = None
         return {"html": inner, "css": _scoped_css()} if inner else None
 
@@ -2845,7 +2846,8 @@ def pan_diagram(shufa, pan):
         if not inner:
             return None
         return {"html": inner, "css": _scoped_css()}
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        sys.stderr.write(f"[report] 盘图生成失败（{shufa}）：{exc}\n")
         return None
 
 

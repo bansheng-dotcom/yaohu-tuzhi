@@ -33,7 +33,7 @@
 
 ## 6. 版本号与更新日志（每次更新必做）
 
-- 当前基线为 **v1.0.0**（2026-12-15，见 `爻狐涂知/VERSION`）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
+- 当前版本为 **v1.0.1**（2026-12-15，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
 - 版本号语义（SemVer）：`MAJOR` 不兼容变更 / `MINOR` 新增功能 / `PATCH` 修复与样式微调。
 - 版本号同步点（缺一不可）：`pyproject.toml` `version`、`CITATION.cff` `version` + `date-released`、`爻狐涂知/VERSION`、`爻狐涂知/scripts/mcp_server.py` `SERVER_INFO`、`爻狐涂知/scripts/api_server.py` `FastAPI(version=...)`。
 - 更新日志写在仓库根 `CHANGELOG.md` 顶部：新版本一节置于最上，含日期与「新增 / 变更 / 修复」分类；已发布版本不删改。

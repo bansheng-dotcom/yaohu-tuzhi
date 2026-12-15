@@ -13,9 +13,10 @@
    `.palace-detail` → 宫位卡；`.rec-list` / `.fc-grid` → 档案卡 / 四化流转。
 3. 在 `</style>` 前注入信息图样式（ATLAS_CSS + GEN_CSS），保证自包含。
 
-依赖 BeautifulSoup；若环境缺少 bs4，则只注入样式、不改 HTML（不影响成报告）。
+依赖 BeautifulSoup；若环境缺少 bs4，则只注入样式、不改 HTML（并在 stderr 告警）。
 """
 import re
+import sys
 
 try:
     from bs4 import BeautifulSoup
@@ -2063,13 +2064,14 @@ def apply(html, shufa=""):
     if not isinstance(html, str) or not html or not _TABLE_HINT.search(html):
         return html
     if BeautifulSoup is None:
+        sys.stderr.write("[report_atlas] 缺少 beautifulsoup4：已降级为只注入样式、不做专属图鉴重排\n")
         return _inject_css(html)
     soup = BeautifulSoup(html, "html.parser")
     if shufa == _ZIWEI_SLUG:
         try:
             _ziwei(soup)
-        except Exception:
-            pass
+        except Exception as exc:
+            sys.stderr.write(f"[report_atlas] 紫微专属图鉴重排失败：{exc}\n")
     else:
         bespoke = (_FOUR_ATLAS.get(shufa) or _MORE_ATLAS.get(shufa)
                    or _MORE2_ATLAS.get(shufa) or _MORE3_ATLAS.get(shufa)
@@ -2077,13 +2079,13 @@ def apply(html, shufa=""):
         if bespoke is not None:
             try:
                 bespoke(soup)
-            except Exception:
-                pass
+            except Exception as exc:
+                sys.stderr.write(f"[report_atlas] 术法专属图鉴重排失败（{shufa}）：{exc}\n")
     for fn in TRANSFORMS:
         try:
             fn(soup)
-        except Exception:
-            continue
+        except Exception as exc:
+            sys.stderr.write(f"[report_atlas] 通用转换失败（{getattr(fn, '__name__', fn)}）：{exc}\n")
     return _inject_css(str(soup), lux=(shufa != _ZIWEI_SLUG))
 
 
@@ -3254,24 +3256,46 @@ def _xiaoliuren(soup):
 
 # ---------------- 04 大六壬 ----------------
 
+_GAN_JIGONG = {"甲": "寅", "乙": "辰", "丙": "巳", "丁": "未", "戊": "巳",
+               "己": "未", "庚": "申", "辛": "戌", "壬": "亥", "癸": "丑"}
+_BRANCHES = set("子丑寅卯辰巳午未申酉戌亥")
+
+
 def _daliuren(soup):
     _run_terms(soup)
+    # 1.3 四课先提取日干（定干寄宫）与日支，供 1.2 天地盘谱按本盘标注
+    jigong = rizhi = ""
+    el13 = _sec(soup, "1.3", "tb-rcs")
+    for key, fields in (_rc_items(el13) or []):
+        k = strip_tags(key).strip()
+        ch = strip_tags(_fget(fields, "下神")).strip()[:1]
+        if not jigong and "干" in k and ch in _GAN_JIGONG:
+            jigong = _GAN_JIGONG[ch]
+        if not rizhi and "支" in k and ch in _BRANCHES:
+            rizhi = ch
     # 1.2 天地盘 → 十二支天地盘谱
     el = _sec(soup, "1.2", "tb-rcs")
     recs = _rc_items(el)
     if len(recs) >= 2:
         tian = recs[0][1]
         jiang = {strip_tags(k).strip(): strip_tags(v).strip() for k, v in recs[1][1]}
+        marks = {x for x in (rizhi, jigong) if x}
         cols = []
         for di, tv in tian:
             d = strip_tags(di).strip()
             t = strip_tags(tv).strip()
             j = jiang.get(d, "")
-            mark = " mark" if d == "申" else ""
+            mark = " mark" if d in marks else ""
             cols.append(f'<div class="lj-col{mark}"><em class="lj-jiang">{esc(j)}</em>'
                         f'<b class="lj-tian">{esc(t)}</b><span class="lj-di">{esc(d)}</span></div>')
+        labs = []
+        if rizhi:
+            labs.append(f"日支（{rizhi}）")
+        if jigong:
+            labs.append(f"干寄宫（{jigong}）")
+        note = f"<em>赭线标{' · '.join(labs)}</em>" if labs else ""
         legend = ('<div class="lj-plate-legend"><span>天将</span><span>天盘</span>'
-                  '<span>地盘</span><em>赭线标日支 · 干寄宫（申）</em></div>')
+                  f'<span>地盘</span>{note}</div>')
         replace(el, f'<div class="lj-plate-wrap">{legend}<div class="lj-plate">{"".join(cols)}</div></div>')
     # 1.3 四课
     el = _sec(soup, "1.3", "tb-rcs")

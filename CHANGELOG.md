@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [1.0.1] - 2026-12-15
+
+### 修复
+- 核心依赖补齐 `beautifulsoup4>=4.12,<5`（`requirements.txt` / `pyproject.toml` 的 dependencies 与 all extras）：
+  此前未声明 bs4，缺包环境运行 `report_atlas.apply()` 会静默降级为「只注入样式、不做 DOM 重排」，
+  表现为报告 CSS 是新的、但大六壬天地盘/四课/三传仍显示为通用兜底表格（无 `lj-plate` / `lj-ke` / `lj-chuan` 专属组件）。
+  补齐依赖后，按 docs 写好的底稿经 `cast.py <术法> --report-from … --out …` 即可得到与 `examples/html/` 同款专属图鉴。
+- `report_atlas._daliuren` 天地盘谱不再硬编码「日支 · 干寄宫（申）」：改为从 1.3 四课提取本盘日干/日支，
+  按十干寄宫表动态标注（如癸亥日 → 干寄宫丑、日支亥），修正非八专日大六壬报告的标注错误。
+- 渲染链路静默降级改为显式告警：`report_atlas.apply` 缺 bs4 / 专属重排 / 通用转换异常，以及 `report.pan_diagram` 盘图生成异常，均向 stderr 输出 `[report_atlas]` / `[report]` 告警，便于发现环境缺包或底稿格式漂移。
+
 ## [1.0.0] - 2026-12-15
 
 首个正式版本：17 份分术文档、20 份厚解读样板、20 份报告渲染样张定版，技能本体 `爻狐涂知/` 达到可交付标准。
