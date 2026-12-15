@@ -6992,12 +6992,31 @@ border-right:0!important;border-bottom:.5pt dotted var(--line2)!important;
 overflow-wrap:anywhere!important}
 }
 
-/* ===== 去粗黑线：封面报头、KPI、盘眼、章节标题上方的黑线统一移除 ===== */
+/* ===== 去粗黑线：封面报头、KPI、盘眼、章节标题、页脚与面板边线统一收敛 ===== */
 .page{border-top:0!important}
 .bc-masthead{border-bottom:0!important}
 .brand-cover .kpi-row{border-top:0!important}
 .pan-essence{border-top:0!important}
 h2{border-top:0!important;padding-top:0!important}
+footer{border-top:.5pt solid var(--line2)!important}
+p.stand{border-top:.5pt solid var(--line2)!important}
+.ly-str-sum,.mh-srow.key{border-top:.5pt solid var(--line2)!important}
+
+/* ===== 末章合并：免责声明 + 卷末落款同属一节 ===== */
+.end-note{margin:8mm 0 6mm!important;padding:0!important;border:0!important;background:transparent!important}
+.end-note footer{display:block!important;margin:0 0 9mm!important;padding:0!important;border:0!important;
+font-family:var(--sans)!important;font-size:9.4pt!important;line-height:1.95!important;
+letter-spacing:.02em!important;color:var(--ink2)!important;max-width:none!important}
+.end-note .be-grid{display:grid;grid-template-columns:minmax(0,1fr) 44mm;gap:8mm;align-items:center;
+margin:0;padding:0;border:0;page-break-inside:avoid;break-inside:avoid}
+.end-note .be-copy{min-width:0;order:1}
+.end-note .be-art{order:2;justify-content:flex-end}
+@media screen and (max-width:760px){
+.end-note .be-grid{grid-template-columns:minmax(0,1fr) 32mm;gap:4mm}
+.end-note .be-art img{max-width:32mm}
+.end-note .be-title{font-size:14pt}
+.end-note .be-note{font-size:8.4pt}
+}
 """
 
 
@@ -7284,9 +7303,19 @@ def to_html(doc):
         parts.append('<h2>结论总结</h2><div class="final-verdict">'
                      + "".join(blocks) + "</div>")
 
-    if not any(re.match(r"^\s*免责", s.get("title") or "") for s in source):
-        parts.append("<h2>免责声明</h2>")
-    parts.append(f"<footer>{_e(doc['disclaimer'])}</footer>")
+    end_head = ("" if any(re.match(r"^\s*免责", s.get("title") or "") for s in source)
+                else "<h2>免责声明</h2>")
+    parts.append(
+        '<section class="end-note">'
+        + end_head
+        + f"<footer>{_e(doc['disclaimer'])}</footer>"
+        + '<div class="be-grid">'
+        f'<div class="be-art"><img src="data:image/jpeg;base64,{hero_b64}" alt="{hero_alt}"></div>'
+        '<div class="be-copy"><div class="be-kicker">爻狐涂知 · 一爻知几</div>'
+        '<p class="be-title">势在盘上，路在脚下。</p>'
+        '<p class="be-note">本册由爻狐涂知依据传统术数典籍与盘面事实推演生成，仅供自我观察与决策参考。</p>'
+        '<div class="be-sign"><span class="be-stamp">爻</span><span>涂青玉 · 敬呈</span></div></div>'
+        '</div></section>')
 
     if doc.get("raw") and not source:
         parts.append('<details class="trace"><summary>附录：原始分析（校验信息）</summary>'
@@ -7302,14 +7331,6 @@ def to_html(doc):
             parts.append(f'<li>{_e(c.get("text"))}<br><span class="ev">证据：{evs}'
                          f'　置信度：{_e(c.get("confidence"))}</span></li>')
         parts.append("</ol></details>")
-    parts.append(
-        '<section class="brand-end">'
-        f'<div class="be-art"><img src="data:image/jpeg;base64,{hero_b64}" alt="{hero_alt}"></div>'
-        '<div class="be-copy"><div class="be-kicker">爻狐涂知 · 一爻知几</div>'
-        '<p class="be-title">知命不是认命，是看清手里的牌。</p>'
-        '<p class="be-note">本册由爻狐涂知依据传统术数典籍与盘面事实推演生成，仅供自我观察与决策参考。</p>'
-        '<div class="be-sign"><span class="be-stamp">爻</span><span>涂青玉 · 敬呈</span></div></div>'
-        '</section>')
     parts.append('<div class="wm">传统文化研习</div>')
     parts.append("</div></body></html>")
     out = "".join(parts)
@@ -7324,6 +7345,8 @@ def to_html(doc):
     _atlas_mod = _atlas()
     if _atlas_mod is not None:
         out = _atlas_mod.apply(out, shufa=_CUR["slug"])
+        if hasattr(_atlas_mod, "soften_ink"):
+            out = _atlas_mod.soften_ink(out)
     return _strip_emoji_output(out)
 
 

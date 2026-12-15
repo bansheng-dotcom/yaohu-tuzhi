@@ -1757,13 +1757,54 @@ def _ziwei(soup):
 _ZIWEI_SLUG = "ziwei"
 _TABLE_HINT = re.compile(r'class="(?:tb(?:["\s-])|imp-list|fc-grid|rec-list|palace-detail)')
 
+# ===== 粗黑线治理 =====
+# 报头、KPI、盘眼、章节标题、尾声以及各信息图面板上/下的粗黑线（>1px 的深墨色
+# 上/下边线，如 1.2pt / 1.5pt / 2px 等）统一降为 0.5pt 浅发丝线或无；
+# 真正的 1px 细线与语义色线（朱砂/青玉/狐橙）保持不动。
+_INK_HEAVY_RE = re.compile(
+    r"(border-(?:top|bottom)\s*:\s*)([0-9]*\.?[0-9]+)(pt|px)\s+solid\s+var\(--ink\)")
+
+BASE_DELINE_CSS = r"""
+/* ===== 去粗黑线：封面报头、KPI、盘眼、章节标题、页脚与面板边线统一收敛 ===== */
+.page{border-top:0!important}
+.bc-masthead{border-bottom:0!important}
+.brand-cover .kpi-row{border-top:0!important}
+.pan-essence{border-top:0!important}
+h2{border-top:0!important;padding-top:0!important}
+footer{border-top:.5pt solid var(--line2)!important}
+p.stand{border-top:.5pt solid var(--line2)!important}
+.ly-str-sum,.mh-srow.key{border-top:.5pt solid var(--line2)!important}
+"""
+
+
+def soften_ink(text):
+    """把 >1px 的深墨色上/下边线降为 0.5pt 浅发丝线。
+
+    覆盖 1.2pt（约 1.6px，各信息图面板的下边框）、1.4pt、1.5pt、2px 及以上；
+    精确 1px / 1pt 的细线与语义色线不动。另把结论判词图版的外框淡化。
+    """
+    if not isinstance(text, str) or "var(--ink)" not in text:
+        return text
+    text = text.replace("border:1.4pt solid var(--ink)", "border:.5pt solid var(--line2)")
+
+    def _sub(m):
+        val = float(m.group(2))
+        px = val * 96.0 / 72.0 if m.group(3) == "pt" else val
+        if px < 1.5:
+            return m.group(0)
+        return m.group(1) + ".5pt solid var(--line2)"
+
+    return _INK_HEAVY_RE.sub(_sub, text)
+
 
 def _inject_css(html):
     if "<!-- atlas-css-start -->" in html:
         return html
     css = ("<!-- atlas-css-start -->\n" + ATLAS_CSS + "\n" + GEN_CSS
            + "\n" + METHOD_CSS + "\n" + METHOD2_CSS + "\n" + METHOD3_CSS
-           + "\n" + METHOD4_CSS + "\n" + METHOD5_CSS + "\n<!-- atlas-css-end -->")
+           + "\n" + METHOD4_CSS + "\n" + METHOD5_CSS
+           + "\n" + BASE_DELINE_CSS + "\n<!-- atlas-css-end -->")
+    css = soften_ink(css)
     return html.replace("</style>", "\n" + css + "\n</style>", 1)
 
 
