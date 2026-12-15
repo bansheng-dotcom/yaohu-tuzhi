@@ -5981,7 +5981,7 @@ def _e(s):
 
 # 报告成品禁止出现 emoji/pictograph（保留卦象 ☰☱☲☳☴☵☶☷ 与版面符号 ✓✗★○● 等文本记号）。
 _OUT_EMOJI_RE = re.compile(
-    "[\U0001F000-\U0001FAFF\u2600-\u262F\u2638-\u26FF\u2705\u274C\u274E"
+    "[\U0001F000-\U0001FAFF\u2600-\u2604\u2607-\u262F\u2638-\u26FF\u2705\u274C\u274E"
     "\u2B00-\u2BFF\uFE0F\u200D]+[ \t]?"
 )
 
@@ -5989,7 +5989,9 @@ _OUT_EMOJI_RE = re.compile(
 def _strip_emoji_output(html):
     """清掉成品里的 emoji 与表情符号；图形化圆圈/警示标/对勾全部转为纯文字版式。"""
     html = html.replace("\u2796", "—")
-    return _OUT_EMOJI_RE.sub("", html)
+    html = _OUT_EMOJI_RE.sub("", html)
+    # 去掉图标后残留的空括号（如「（★）」被清成「（）」）
+    return re.sub(r"[（(]\s*[）)]", "", html)
 
 
 _TOUZI_PAN_CSS = r"""

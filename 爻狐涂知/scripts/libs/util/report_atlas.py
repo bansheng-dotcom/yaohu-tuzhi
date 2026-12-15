@@ -1776,6 +1776,253 @@ p.stand{border-top:.5pt solid var(--line2)!important}
 .ly-str-sum,.mh-srow.key{border-top:.5pt solid var(--line2)!important}
 """
 
+# ===== 信息图层 L：非紫微 19 术的专属图鉴与舒展版式 =====
+# 只作用于非紫微（07_紫微 保持既有基准），由 _inject_css(..., lux=True) 注入。
+# 设计取向：减少并列小卡片，把核心盘面做成各术自己的图鉴；正文与标签整体放大一档，
+# 让每个术法既保留自身辨识度，又与紫微的纸本档案气质一致。
+LUX_CSS = r"""
+/* ===== 信息图层 L：19 术专属图鉴与舒展版式 ===== */
+@media (min-width:761px){
+/* —— 01 六爻：卦象题头 —— */
+.ly-hero{display:grid;grid-template-columns:minmax(0,1fr) 12mm minmax(0,1fr);align-items:center;gap:0 4mm;
+ margin:3mm 0 4.4mm;padding:4mm 4mm 3.6mm;border:0;border-top:1pt solid var(--ink);border-bottom:.5pt solid var(--line2);background:#FCFBF8}
+.ly-hex-panel{display:flex;align-items:center;gap:4mm;min-width:0}
+.ly-hex-panel.right{flex-direction:row-reverse;text-align:right}
+.ly-hex-glyph{display:flex;flex-direction:column;gap:1.8mm;flex:0 0 auto}
+.ly-hex-yao{display:block;width:26mm;height:2.4mm;background:var(--ink)}
+.ly-hex-yao.yin{background:linear-gradient(90deg,var(--ink) 0 43%,transparent 43% 57%,var(--ink) 57% 100%)}
+.ly-hex-yao.moving{background:var(--fox-deep)}
+.ly-hex-yao.yin.moving{background:linear-gradient(90deg,var(--fox-deep) 0 43%,transparent 43% 57%,var(--fox-deep) 57% 100%)}
+.ly-hex-meta{display:flex;flex-direction:column;gap:.8mm;min-width:0}
+.ly-hex-meta i{font-style:normal;font-size:6.4pt;font-weight:700;letter-spacing:.16em;color:var(--muted)}
+.ly-hex-meta b{font-family:var(--serif);font-size:16pt;font-weight:700;color:var(--ink);line-height:1.3}
+.ly-hex-meta span{font-size:6.8pt;color:var(--muted);letter-spacing:.04em}
+.ly-hex-arrow{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:14pt;color:var(--fox-deep)}
+.ly-fives{grid-template-columns:repeat(3,minmax(0,1fr));gap:5.6mm 6mm}
+.ly-five{padding:3.4mm 3mm 3mm}
+.ly-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:5.6mm 5mm}
+.ly-lrow{padding:3mm 0}
+
+/* —— 02 梅花：主卦三席 + 辅卦两席 —— */
+.mh-hexes{grid-template-columns:repeat(6,minmax(0,1fr));gap:6mm 6mm}
+.mh-hex{grid-column:span 2;padding:4.4mm 3mm 3.8mm}
+.mh-hex:nth-child(4),.mh-hex:nth-child(6){grid-column:2 / span 2}
+.mh-hex:nth-child(5),.mh-hex:nth-child(7){grid-column:4 / span 2}
+.mh-hex-k{font-size:7pt;letter-spacing:.18em}
+.mh-fig{gap:2mm;margin:3mm 0 2.4mm}
+.mh-yao{width:21mm;height:2.2mm}
+.mh-hex-name{font-size:16pt}
+.mh-hex-sub{font-size:7.6pt}
+.mh-hex-wx{font-size:6.8pt;margin-top:1.6mm;padding:.15mm 1.4mm}
+.mh-hex-note{font-size:8.4pt;line-height:1.72;margin-top:1.8mm;padding-top:1.6mm}
+
+/* —— 03 小六壬：掌诀六宫（3×2） —— */
+.xl-orbit{grid-template-columns:repeat(3,minmax(0,1fr))}
+.xl-on{padding:3.8mm 2mm 3.4mm;gap:1.2mm;border-bottom:.5pt solid var(--line)}
+.xl-on:nth-child(3n){border-right:0}
+.xl-on:nth-child(-n+3){border-bottom:.5pt solid var(--line)}
+.xl-on:nth-child(n+4){border-bottom:0}
+.xl-on-name{font-size:11.8pt}
+.xl-on-mk em{font-size:6.6pt;padding:.15mm 1.2mm}
+.xl-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 6mm}
+
+/* —— 04 大六壬：十二支天地盘 + 四课 2×2 大卡 —— */
+.lj-col{padding:3.6mm 0 3.2mm;gap:1.2mm}
+.lj-jiang{font-size:7.4pt}
+.lj-tian{font-size:17pt}
+.lj-di{font-size:8.8pt}
+.lj-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm 8mm}
+.lj-ke{padding:4mm 3.4mm 3.6mm}
+.lj-shen{padding:2.2mm 2.6mm}
+.lj-shen b{font-size:20pt}
+.lj-three{gap:5.6mm 7mm}
+
+/* —— 05 奇门：九宫盘（放大宫位，中宫提亮） —— */
+.qm-pal{padding:3.6mm 3.4mm 3.2mm;min-height:38mm}
+.qm-pal:nth-child(5){background:#FCFAF5}
+.qm-pal-h{padding-bottom:1.6mm}
+.qm-pal-h b{font-size:14pt}
+.qm-pal-grid{gap:2mm 2.4mm;padding:2.2mm 0 1.8mm}
+.qm-pal-grid b{font-size:9.8pt}
+.qm-pal-ke{font-size:8.6pt;line-height:1.7;padding-top:1.4mm}
+.qm-pal-hai{margin-top:1.6mm}
+.qm-pal-hai i{font-size:6pt}
+.qm-hai-chip{font-size:6.6pt;padding:.15mm 1.3mm}
+
+/* —— 06 八字：四柱如旧，大运/五行/四法舒展 —— */
+.bz-dayun{grid-template-columns:repeat(4,minmax(0,1fr));gap:5.6mm 6mm}
+.bz-dy{padding:3.6mm 2.4mm 3.2mm}
+.bz-dy-name{font-size:18pt;margin:1.4mm 0 .6mm}
+.bz-dy-meta span{font-size:7.8pt;padding:.25mm 1.5mm}
+.bz-fives{grid-template-columns:repeat(3,minmax(0,1fr));gap:5.6mm 6mm}
+.bz-five{padding:3.4mm 3mm 3mm}
+.bz-five-wx{font-size:24pt}
+.bz-fasi{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.bz-geju{gap:5.6mm 6mm}
+
+/* —— 08 七政四余：七政两栏档案 + 十二宫三栏星盘 —— */
+.qz-planets{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.qz-planet{padding:3.6mm 3mm 3.2mm}
+.qz-planet header b{font-size:14pt}
+.qz-palaces{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qz-pal:nth-child(4n){border-right:.5pt solid var(--line)}
+.qz-pal:nth-last-child(-n+4){border-bottom:.5pt solid var(--line)}
+.qz-pal:nth-child(3n){border-right:0}
+.qz-pal:nth-last-child(-n+3){border-bottom:0}
+.qz-pal{padding:3.6mm 3.4mm 3.2mm}
+.qz-pal-h b{font-size:12.6pt}
+.qz-pal-branch{font-size:28pt;top:5.4mm}
+
+/* —— 09 金口诀：四位 2×2 式盘 —— */
+.jk-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm 7mm;border:0;background:#fff;margin:3mm 0 5.6mm}
+.jk-row{display:grid;grid-template-columns:1fr;gap:1.4mm;align-items:start;padding:4.4mm 4mm 4mm;
+ border:0;border-top:1pt solid var(--ink);border-bottom:.5pt solid var(--line2);background:#fff}
+.jk-row.yong{border-top-color:var(--fox-deep)}
+.jk-row-name{flex-direction:row;align-items:baseline;gap:2mm}
+.jk-row-name b{font-size:11.4pt}
+.jk-row-char{font-size:30pt;line-height:1.15;margin:.8mm 0}
+.jk-row-tags{gap:1.4mm 1.6mm}
+.jk-row-tags span{font-size:6.8pt;padding:.15mm 1.5mm}
+.jk-row-why{grid-column:auto;border-top:.5pt dotted var(--line2);padding-top:1.6mm;font-size:8.4pt;line-height:1.7}
+.jk-yong{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.jk-wx{grid-template-columns:repeat(3,minmax(0,1fr));gap:5.6mm 6mm}
+.jk-cands{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 6mm}
+
+/* —— 10 择日：十二时辰（3×4 图鉴） —— */
+.zr-hours{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zr-hc{padding:4mm 2mm 3.6mm;gap:1mm}
+.zr-hc:nth-child(6n){border-right:.5pt solid var(--line)}
+.zr-hc:nth-child(3n){border-right:0}
+.zr-hc:nth-last-child(-n+6){border-bottom:.5pt solid var(--line)}
+.zr-hc:nth-last-child(-n+3){border-bottom:0}
+.zr-hc-h b{font-size:13pt}
+.zr-hc-time{font-size:7.6pt;margin-top:.6mm}
+.zr-hc-j{font-size:7pt;margin-top:1.4mm;padding:.3mm 1.8mm}
+
+/* —— 11 风水：洛书九宫（放大九宫格） —— */
+.fs-ycell,.fs-fcell{padding:3.6mm 3.4mm 3.2mm;min-height:36mm}
+.fs-ycell-h b{font-size:12.4pt}
+.fs-ycell-star{font-size:15pt}
+.fs-ycell p{font-size:8.4pt;line-height:1.7}
+.fs-fcell-star{font-size:12.6pt}
+.fs-center{background:#FCFAF5}
+.fs-center b{font-size:19pt}
+
+/* —— 12 投资占验：五档窗口两栏 + 时间节点两栏 —— */
+.tz-windows{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.tz-win{padding:3.6mm 3.4mm 3.2mm}
+.tz-win:last-child:nth-child(odd){grid-column:1 / -1}
+.tz-win-dir{font-size:14pt}
+.tz-win-tag span{font-size:7pt;padding:.15mm 1.4mm}
+.tz-win-row{font-size:8pt;line-height:1.68;padding:1.4mm 0}
+.tz-nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.tz-node:last-child:nth-child(odd){grid-column:1 / -1}
+.tz-node-k{font-size:16pt}
+.tz-node-cond{font-size:8.4pt}
+.tz-node-row{font-size:8pt}
+.tz-six{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+
+/* —— 13 太乙神数：八宫旺衰两栏 —— */
+.ty-gongs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+
+/* —— 14 合婚：六维两栏 + 逐柱比对两栏 —— */
+.hh-dims{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.hh-compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.hh-years{grid-template-columns:repeat(4,minmax(0,1fr));gap:5mm 5mm}
+
+/* —— 15 射覆：候选物象单栏大卡 + 六维两栏 —— */
+.sf-cands{grid-template-columns:1fr;gap:6mm}
+.sf-cand{padding:4.4mm 4mm 4mm;border-top:1pt solid var(--ink);border-bottom:.5pt solid var(--line2);background:#fff}
+.sf-cand header b{font-size:12.6pt}
+.sf-cand-prob{font-size:7.4pt;padding:.3mm 1.8mm}
+.sf-cand-sub{font-size:8.6pt;line-height:1.72}
+.sf-cand-rows{display:grid;grid-template-columns:1fr 1fr;gap:0 7mm}
+.sf-cr{padding:1.5mm 0}
+.sf-cert{grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm 6mm}
+
+/* —— 16 失物寻人：三术并参 2×2 —— */
+.sw-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.sw-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.sw-tiles{gap:5.6mm 6mm}
+.sw-tile{padding:3mm 0 2.6mm}
+
+/* —— 17 测字：字卡米字格 —— */
+.cz-sum{grid-template-columns:56mm minmax(0,1fr);gap:0 8mm;padding:4mm 0}
+.cz-char{position:relative;min-height:56mm;gap:1.6mm;padding:4mm 3mm;background:#FCFBF8;border:.5pt solid var(--line2)}
+.cz-char::before{content:"";position:absolute;inset:3mm;pointer-events:none;
+ background:linear-gradient(to right,transparent calc(50% - .25pt),rgba(186,160,130,.30) 50%,transparent calc(50% + .25pt)),
+ linear-gradient(to bottom,transparent calc(50% - .25pt),rgba(186,160,130,.30) 50%,transparent calc(50% + .25pt))}
+.cz-char>*{position:relative;z-index:1}
+.cz-char b{font-size:58pt}
+.cz-dim-mid{padding:2mm 0}
+
+/* —— 18 相术：五官/十二宫两栏图鉴 —— */
+.xs-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.xs-organs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.xs-palaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.xs-st{padding:3.6mm 0;grid-template-columns:20mm 46mm minmax(0,1fr);gap:0 5mm}
+.xs-st>b{font-size:18pt}
+
+/* —— 19 天文占：黄道星位图 + 四余两栏 + 星曜行加宽 —— */
+.tw-sky{margin:3mm 0 5.6mm;padding:4mm 0 3.4mm;border:0;border-top:1pt solid var(--ink);border-bottom:.5pt solid var(--line2);background:#FCFBF8}
+.tw-sky-head{display:flex;align-items:baseline;justify-content:space-between;gap:3mm;padding:0 2mm 2.4mm}
+.tw-sky-head b{font-family:var(--serif);font-size:11.6pt;font-weight:700;color:var(--ink);letter-spacing:.08em}
+.tw-sky-head span{font-size:6.4pt;color:var(--muted);letter-spacing:.06em}
+.tw-sky-band{position:relative;margin:0 2mm}
+.tw-zsigns{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:.5pt solid var(--line);border-bottom:.5pt solid var(--line)}
+.tw-zsign{display:flex;flex-direction:column;align-items:center;gap:.3mm;padding:1.8mm 0 1.4mm;border-right:.5pt dotted var(--line2)}
+.tw-zsign:last-child{border-right:0}
+.tw-zsign b{font-family:var(--serif);font-size:7.8pt;font-weight:700;color:var(--ink2);white-space:nowrap}
+.tw-zsign em{font-style:normal;font-family:var(--num);font-size:5.6pt;color:var(--faint)}
+.tw-sky-track{position:relative;height:48mm;margin-top:0;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(8.3333% - .5pt),var(--line) calc(8.3333% - .5pt) 8.3333%)}
+.tw-mk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.4mm;transform:translateX(-50%);text-align:center}
+.tw-mk::after{content:"";position:absolute;top:2.6mm;width:.5pt;height:10mm;background:var(--line2)}
+.tw-mk.l0{top:2mm}
+.tw-mk.l1{top:17mm}
+.tw-mk.l2{top:32mm}
+.tw-mk i{position:relative;z-index:1;display:block;width:3mm;height:3mm;border:1pt solid var(--fox-deep);background:#fff;transform:rotate(45deg)}
+.tw-mk b{position:relative;z-index:1;margin-top:.4mm;padding:.2mm 1.4mm;border:.5pt solid var(--line2);background:#fff;font-family:var(--serif);font-size:7.8pt;font-weight:700;color:var(--ink);white-space:nowrap;line-height:1.4}
+.tw-mk em{font-style:normal;font-family:var(--num);font-size:5.8pt;color:var(--muted);white-space:nowrap}
+.tw-rems{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.tw-says{grid-template-columns:repeat(2,minmax(0,1fr));gap:5.6mm 7mm}
+.tw-prow,.tw-phead{grid-template-columns:22mm 38mm 40mm 18mm minmax(0,1fr);gap:0 4mm;padding:3mm 0}
+
+/* —— 20 其他：六爻盘面卡两栏 —— */
+.qt-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm 7mm}
+.qt-tile{padding:3.2mm 0 2.8mm}
+.qt-tile i{font-size:6.6pt}
+.qt-tile b{font-size:11.4pt;margin:1mm 0 .6mm}
+.qt-tile p{font-size:8.2pt;line-height:1.7}
+}
+"""
+
+
+def _lux_font_delta(v):
+    """非紫微术法的信息图字号整体抬一档，避免小字密排的压缩感。"""
+    if v <= 6.4:
+        return 0.6
+    if v <= 7.9:
+        return 0.9
+    if v <= 9.5:
+        return 0.8
+    if v <= 11.5:
+        return 0.6
+    if v <= 15.0:
+        return 0.4
+    return 0.0
+
+
+_LUX_FS_RE = re.compile(r"font-size:(\d+(?:\.\d+)?)pt")
+
+
+def _lux_scale_css(text):
+    def _sub(m):
+        v = float(m.group(1))
+        nv = round(v + _lux_font_delta(v), 1)
+        return f"font-size:{('%g' % nv)}pt"
+    return _LUX_FS_RE.sub(_sub, text)
+
 
 def soften_ink(text):
     """把 >1px 的深墨色上/下边线降为 0.5pt 浅发丝线。
@@ -1797,13 +2044,16 @@ def soften_ink(text):
     return _INK_HEAVY_RE.sub(_sub, text)
 
 
-def _inject_css(html):
+def _inject_css(html, lux=True):
     if "<!-- atlas-css-start -->" in html:
         return html
+    method = "\n".join((METHOD_CSS, METHOD2_CSS, METHOD3_CSS, METHOD4_CSS, METHOD5_CSS))
+    tail = ""
+    if lux:
+        method = _lux_scale_css(method)
+        tail = "\n" + LUX_CSS
     css = ("<!-- atlas-css-start -->\n" + ATLAS_CSS + "\n" + GEN_CSS
-           + "\n" + METHOD_CSS + "\n" + METHOD2_CSS + "\n" + METHOD3_CSS
-           + "\n" + METHOD4_CSS + "\n" + METHOD5_CSS
-           + "\n" + BASE_DELINE_CSS + "\n<!-- atlas-css-end -->")
+           + "\n" + method + "\n" + BASE_DELINE_CSS + tail + "\n<!-- atlas-css-end -->")
     css = soften_ink(css)
     return html.replace("</style>", "\n" + css + "\n</style>", 1)
 
@@ -1834,7 +2084,7 @@ def apply(html, shufa=""):
             fn(soup)
         except Exception:
             continue
-    return _inject_css(str(soup))
+    return _inject_css(str(soup), lux=(shufa != _ZIWEI_SLUG))
 
 
 METHOD_CSS = r"""
@@ -2466,6 +2716,66 @@ def _render_stages(el, stages):
 
 # ---------------- 01 六爻 ----------------
 
+_LY_TRI = {"乾": [1, 1, 1], "兑": [0, 1, 1], "离": [1, 0, 1], "震": [0, 0, 1],
+           "巽": [1, 1, 0], "坎": [0, 1, 0], "艮": [1, 0, 0], "坤": [0, 0, 0]}
+_LY_SYM = {"天": "乾", "泽": "兑", "澤": "兑", "火": "离", "離": "离", "雷": "震",
+           "风": "巽", "風": "巽", "水": "坎", "山": "艮", "地": "坤"}
+
+
+def _ly_hex_bits(name):
+    """由卦名（如「水雷屯」「震为雷」）取六爻阴阳，顺序自上而下。"""
+    nm = re.sub(r"[（(].*?[）)]", "", strip_tags(name or "")).strip()
+    nm = re.split(r"[\s·/，,]", nm)[0] if nm else ""
+    if "为" in nm:
+        t = nm.split("为")[0]
+        t = _LY_SYM.get(t, t)
+        bits = _LY_TRI.get(t, [1, 1, 1])
+        return bits + bits
+    if len(nm) >= 2 and nm[0] in _LY_SYM and nm[1] in _LY_SYM:
+        return _LY_TRI[_LY_SYM[nm[0]]] + _LY_TRI[_LY_SYM[nm[1]]]
+    return [1, 1, 1, 1, 1, 1]
+
+
+def _ly_moving(text):
+    """从「动爻「二、四」」取动爻集合，返回自下而上的爻位序号（初=0）。"""
+    m = re.search(r"动爻[「「\"']?([^」」\"'，,。]*)", text or "")
+    if not m:
+        return set()
+    seg = m.group(1)
+    if not seg or "无" in seg or "静" in seg:
+        return set()
+    idx = {"初": 0, "一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "上": 5}
+    out = set()
+    for ch in seg:
+        if ch in idx:
+            out.add(idx[ch])
+        elif ch.isdigit() and 1 <= int(ch) <= 6:
+            out.add(int(ch) - 1)
+    return out
+
+
+def _ly_hero_html(left, right, moving_text):
+    bits1 = _ly_hex_bits(left)
+    bits2 = _ly_hex_bits(right or left)
+    mov = _ly_moving(moving_text)
+    sub_left = "动爻：" + (re.sub(r"^.*?[「「]", "", moving_text).strip("」」\"' ") or "无") if moving_text else "六爻皆静"
+
+    def panel(name, bits, side, label, sub):
+        yao = []
+        for i, b in enumerate(bits):
+            cls = "ly-hex-yao" + ("" if b else " yin")
+            if side == "left" and (5 - i) in mov:
+                cls += " moving"
+            yao.append(f'<i class="{cls}"></i>')
+        return (f'<div class="ly-hex-panel {side}"><div class="ly-hex-glyph">{"".join(yao)}</div>'
+                f'<div class="ly-hex-meta"><i>{esc(label)}</i><b>{esc(name)}</b>'
+                f'<span>{esc(sub)}</span></div></div>')
+
+    return (f'<div class="ly-hero">{panel(left, bits1, "left", "本卦", sub_left)}'
+            f'<div class="ly-hex-arrow">→</div>'
+            f'{panel(right or left, bits2, "right", "变卦", "变卦所归")}</div>')
+
+
 def _liuyao(soup):
     _run_terms(soup)
     # 1.2 本卦 → 变卦对照表 → 六爻卦谱
@@ -2528,6 +2838,12 @@ def _liuyao(soup):
         for lab, val, _n in items[1:]:
             fh.append(f'<div class="ly-sf"><i>{esc(strip_tags(lab))}</i><span>{val}</span></div>')
         replace(el, f'<div class="ly-sum">{lead}<div class="ly-sum-grid">{"".join(fh)}</div></div>')
+        lines_el = soup.select_one(".ly-lines")
+        if lines_el is not None and left.strip():
+            hero = BeautifulSoup(_ly_hero_html(left.strip(), right_main.strip() or left.strip(),
+                                               right_sub.strip()), "html.parser").find()
+            if hero is not None:
+                lines_el.insert_before(hero)
     # 1.3 五神定位
     el = _sec(soup, "1.3", "fc-grid")
     items = _fc_items(el)
@@ -8227,6 +8543,7 @@ def _tianwen(soup):
     if recs:
         rows = ['<div class="tw-phead"><span>星曜</span><span>黄经（回归 / 恒星）</span>'
                 '<span>黄道宫 · 地支 · 宿</span><span>庙旺</span><span>古义</span></div>']
+        sky_marks = []
         for key, fields in recs:
             name = strip_tags(key).strip()
             fm = [(strip_tags(k), v) for k, v in fields]
@@ -8239,6 +8556,9 @@ def _tianwen(soup):
             wx = strip_tags(_fget(fm, "五行")).strip()
             gu = _fget(fm, "古义")
             lv_cls = "miao" if miao == "庙" else ("wang" if miao == "旺" else ("xian" if miao == "陷" else ""))
+            md = re.search(r"\d+(?:\.\d+)?", reg)
+            if md:
+                sky_marks.append((float(md.group(0)) % 360.0, name, md.group(0)))
             rows.append(
                 f'<article class="tw-prow">'
                 f'<div class="tw-pname"><b>{esc(name)}</b><em>五行 · {esc(wx)}</em></div>'
@@ -8248,7 +8568,22 @@ def _tianwen(soup):
                 f'<span>{esc(branch)} · {esc(xiu)}</span></div>'
                 f'<em class="tw-lv {lv_cls}">{esc(miao)}</em>'
                 f'<div class="tw-meaning"><i>古义</i>{gu}</div></article>')
-        replace(el, f'<div class="tw-plate">{"".join(rows)}</div>')
+        sky_html = ""
+        if sky_marks:
+            signs = ("白羊", "金牛", "双子", "巨蟹", "狮子", "处女",
+                     "天秤", "天蝎", "人马", "摩羯", "宝瓶", "双鱼")
+            zcells = "".join(f'<span class="tw-zsign"><b>{s}</b><em>{i * 30}°</em></span>'
+                             for i, s in enumerate(signs))
+            marks = "".join(
+                f'<span class="tw-mk l{i % 3}" style="left:{deg / 360.0 * 100:.2f}%">'
+                f'<i></i><b>{esc(name)}</b><em>{esc(deg_s)}°</em></span>'
+                for i, (deg, name, deg_s) in enumerate(sorted(sky_marks)))
+            sky_html = (
+                '<div class="tw-sky"><div class="tw-sky-head"><b>黄道星位图</b>'
+                '<span>回归黄经 0°–360° · 七政落点</span></div>'
+                f'<div class="tw-sky-band"><div class="tw-zsigns">{zcells}</div>'
+                f'<div class="tw-sky-track">{marks}</div></div></div>')
+        replace(el, f'<div class="tw-wrap">{sky_html}<div class="tw-plate">{"".join(rows)}</div></div>')
     # 1.2 四余
     el = _sec(soup, "1.2", "tb-rcs")
     recs = _rc_items(el)
