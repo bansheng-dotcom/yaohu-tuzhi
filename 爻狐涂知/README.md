@@ -1,6 +1,6 @@
-# 爻狐涂知技能（yaohu-tuzhi）
+﻿# 爻狐涂知技能（yaohu-tuzhi）
 
-> 当前版本：**v1.0.1**（2026-12-15）。更新日志见仓库根 `CHANGELOG.md`；版本号以 `VERSION` 为准。
+> 当前版本：**v1.5.1**（2026-12-15）。更新日志见仓库根 `CHANGELOG.md`；版本号以 `VERSION` 为准。
 > 这是**技能本体**。仓库根目录还有 README / LICENSE / CHANGELOG / 安装脚本，那些属项目层，不随技能分发。
 
 ## 这是什么
@@ -180,3 +180,5 @@ python tests/pan_manifest_test.py          # 盘面清单产线验收
   样本不足 30 条时统计会明确写「不给结论」。
 
 完整说明与许可见仓库根目录 `README.md` / `LICENSE`。
+
+

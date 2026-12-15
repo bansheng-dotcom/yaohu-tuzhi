@@ -124,6 +124,14 @@ _LEAK_PATTERNS = [
     (re.compile(r"[（(]\s*宽\s*[≤<]?\s*[\d ]+[）)]"), ""),
     (re.compile(r"[（(]\s*(?:八列|七列|八\s*列)[^）)]*[）)]"), ""),
     # 4) 起盘脚本用语 → 读者可读的盘面说法（先长后短，最后兜底）
+    (re.compile(r"脚本\s*bug\s*/\s*另一法", re.I), "排盘差异 / 另一法"),
+    (re.compile(r"脚本\s*bug", re.I), "排盘差异"),
+    (re.compile(r"源码自注"), "排盘口径说明"),
+    (re.compile(r"源码"), "排盘口径"),
+    (re.compile(r"引擎"), "排盘"),
+    (re.compile(r"代码输出"), "排盘输出"),
+    (re.compile(r"不改代码"), "不改排盘"),
+    (re.compile(r"返回空"), "为空"),
     (re.compile(r"脚本原始输出|脚本原始"), "原始排盘"),
     (re.compile(r"脚本内部分段|脚本分段推理"), "分段参考"),
     (re.compile(r"脚本内部|脚本两套口径"), "排盘口径"),
@@ -150,6 +158,9 @@ _LEAK_PATTERNS = [
     (re.compile(r"python\s+scripts[^\s）)，。<]*"), ""),
     (re.compile(r"scripts/libs[^\s）)，。<]*"), ""),
     # 5) 脚本实跑回显（命令、参数、schema、种子、源码定位）：读者不需要看这些
+    (re.compile(r"[（(]\s*(?:\[[^\]]{1,10}\])?\s*(?:txt[\\/]?\s*)?原文(?:\s*原文)?(?:\s*[、，,]\s*[^）)]*)?\s*[）)]"), ""),
+    (re.compile(r"\[[^\]]{1,10}\]\s*原文(?:\s*原文)?"), "原文"),
+    (re.compile(r"txt[\\/]?\s*原文(?:\s*原文)?"), "原文"),
     (re.compile(r"[（(][^）)]*(?:实跑|--json|schema=|seed=|paifa=|\.py|\.json)[^）)]*[）)]"), ""),
     (re.compile(r"实跑输出[「“][^」”]*[」”]"), ""),
     (re.compile(r"另跑\s*(?:<code>\s*</code>)?\s*(?:的\s*)?(?:<code>[^<]*</code>)?[^，。；）]*[）)]?"), ""),
@@ -171,6 +182,8 @@ _LEAK_PATTERNS = [
     (re.compile(r"[（(][^）)]*(?:落段|通道)[^）)]*[）)]"), ""),
     (re.compile(r"[（(]\s*(?:依|见|按|据)\s*[）)]"), ""),
     (re.compile(r"--(?:multi|window|seed|time|days)\b(?:\s+\S+)?"), "起盘参数"),
+    (re.compile(r"起盘参数"), "起盘条件"),
+    (re.compile(r"重跑正确参数后"), "按正确条件重排后"),
     (re.compile(r"字符画盘图"), "盘图"),
     (re.compile(r"字符画"), "盘图"),
     # 8) 书名后紧跟的原文行号（《烟波钓叟歌句解》197–199）是考据定位，读者不需要
@@ -2614,7 +2627,7 @@ def _source_blocks_html(blocks, ctx=""):
             # 表 → 图：能识别的表型先画成可视组件，识别不了再走下面的表/卡片分支
             _tb = _tables()
             if _tb is not None:
-                _heads = [re.sub(r"<[^>]+>", "", str(x)).strip() for x in head]
+                _heads = [_public(re.sub(r"<[^>]+>", "", str(x))).strip() for x in head]
                 _vis = _tb.render(_CUR.get("name"), _heads, body, cell, cap_text)
                 if _vis:
                     out.append(_vis)
@@ -5743,7 +5756,7 @@ h2{position:relative!important;display:grid!important;grid-template-columns:minm
 grid-template-rows:auto auto auto!important;align-items:end!important;column-gap:6mm!important;
 min-height:26mm;margin:14mm 0 7mm!important;padding:6mm 0 4mm!important;
 border-top:4px solid var(--ink)!important;border-bottom:1px solid var(--ink)!important;overflow:visible!important}
-h2::before{grid-column:1!important;grid-row:1!important;content:"第 " counter(sec,cjk-ideographic) " 章  /  CHAPTER"!important;
+h2::before{grid-column:1!important;grid-row:1!important;content:"第 " counter(sec,cjk-ideographic) " 章"!important;
 display:block!important;margin:0 0 2mm!important;padding:0!important;font-family:var(--sans)!important;
 font-size:6.4pt!important;font-weight:900!important;letter-spacing:.32em!important;color:var(--fox-deep)!important;line-height:1!important}
 h2::after{content:counter(sec,decimal-leading-zero)!important;position:static!important;right:auto!important;top:auto!important;

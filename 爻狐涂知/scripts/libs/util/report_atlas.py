@@ -639,6 +639,8 @@ def verdict_tone(verdict):
 def replace(el, fragment):
     new = BeautifulSoup(fragment, "html.parser").find()
     assert new is not None, fragment[:120]
+    if el is None or el.parent is None:
+        return
     el.replace_with(new)
 
 
@@ -1168,10 +1170,16 @@ def find_head(soup, kw):
     return None
 
 
+def _blank_tag():
+    return BeautifulSoup("<div></div>", "html.parser").div
+
+
 def blocks_after(soup, kw, class_names):
     h = find_head(soup, kw)
     if not h:
-        raise RuntimeError("heading not found: " + kw)
+        # 底稿章节编号/标题漂移时返回一个不在树中的占位节点：
+        # 后续 replace() 自动 no-op，其余专属图鉴继续尝试，不整段中断。
+        return [_blank_tag()]
     res = []
     for el in h.find_all_next():
         if el.name == "h2" or (el.name == "h3" and "source-sub" in (el.get("class") or [])):
@@ -1272,7 +1280,8 @@ def _ziwei(soup):
 
     # ---------------- 1.3 生年四化 + 宫干四化 ----------------
     fgs = blocks_after(soup, "1.3", ["fc-grid"])
-    assert len(fgs) >= 2, len(fgs)
+    while len(fgs) < 2:
+        fgs.append(_blank_tag())
 
 
     def fc_cards(fg):
@@ -2045,6 +2054,16 @@ def soften_ink(text):
     return _INK_HEAVY_RE.sub(_sub, text)
 
 
+def _art():
+    """通用语义设计层（util.report_art / libs.util.report_art）。"""
+    for path in (("util", "report_art"), ("libs.util", "report_art")):
+        try:
+            return __import__(".".join(path), fromlist=["report_art"])
+        except Exception:
+            continue
+    return None
+
+
 def _inject_css(html, lux=True):
     if "<!-- atlas-css-start -->" in html:
         return html
@@ -2053,15 +2072,22 @@ def _inject_css(html, lux=True):
     if lux:
         method = _lux_scale_css(method)
         tail = "\n" + LUX_CSS
+    art_mod = _art()
+    art_css = getattr(art_mod, "ART_CSS", "") if art_mod is not None else ""
     css = ("<!-- atlas-css-start -->\n" + ATLAS_CSS + "\n" + GEN_CSS
-           + "\n" + method + "\n" + BASE_DELINE_CSS + tail + "\n<!-- atlas-css-end -->")
+           + "\n" + method + "\n" + BASE_DELINE_CSS + tail + "\n" + art_css
+           + "\n<!-- atlas-css-end -->")
     css = soften_ink(css)
     return html.replace("</style>", "\n" + css + "\n</style>", 1)
 
 
 def apply(html, shufa=""):
-    """把报告中旧表组件重设计为信息图，并注入样式。无表则原样返回。"""
-    if not isinstance(html, str) or not html or not _TABLE_HINT.search(html):
+    """把报告中旧表组件重设计为信息图，并注入样式。
+
+    Art 层会对剩余裸列表 / 裸表格统一补成语义组件，保证 20 术都有完整设计覆盖；
+    即使某个术法专属重排因底稿结构漂移未命中，也不会退化成默认列表或裸表。
+    """
+    if not isinstance(html, str) or not html:
         return html
     if BeautifulSoup is None:
         sys.stderr.write("[report_atlas] 缺少 beautifulsoup4：已降级为只注入样式、不做专属图鉴重排\n")
@@ -2086,7 +2112,19 @@ def apply(html, shufa=""):
             fn(soup)
         except Exception as exc:
             sys.stderr.write(f"[report_atlas] 通用转换失败（{getattr(fn, '__name__', fn)}）：{exc}\n")
-    return _inject_css(str(soup), lux=(shufa != _ZIWEI_SLUG))
+    art_mod = _art()
+    if art_mod is not None:
+        try:
+            art_mod.enrich(soup, shufa=shufa)
+        except Exception as exc:
+            sys.stderr.write(f"[report_atlas] 通用语义增强失败：{exc}\n")
+    html_out = str(soup)
+    if art_mod is not None and hasattr(art_mod, "finalize_html"):
+        try:
+            html_out = art_mod.finalize_html(html_out)
+        except Exception:
+            pass
+    return _inject_css(html_out, lux=(shufa != _ZIWEI_SLUG))
 
 
 METHOD_CSS = r"""

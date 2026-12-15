@@ -97,7 +97,7 @@ def main():
     mdq, htmq = report.to_md(dq), report.to_html(dq)
     ck("md 含原句", "六宫轮转推演" in mdq)
     ck("md 含出处书名", "《小六壬》" in mdq)
-    ck("html 含 blockquote", 'class="quote"' in htmq and "六宫轮转推演" in htmq)
+    ck("html 含 blockquote", 'class="quote' in htmq and "六宫轮转推演" in htmq)
     ck("边界段已渲染", "边界" in mdq and "不得由宫名推断" in mdq)
     ck("有原文时仍六段齐全", not report.check_sections(mdq, htmq))
 

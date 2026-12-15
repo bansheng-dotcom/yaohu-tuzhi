@@ -22,6 +22,10 @@ Thumbs.db
 .venv-liuyao/
 *.whl
 
+# 运行产物（Workplace 目录，不入库）
+workplace/
+爻狐涂知/workplace/
+
 # 派生数据（可重建，不入库）
 爻狐涂知/data/fts.db
 爻狐涂知/data/fts.db-journal
