@@ -43,6 +43,8 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
 
   报告产出:
   --report-from <文件>  不重跑术法, 读一份按 docs 写好的厚解读底稿(Markdown)出报告(需与 --out 同用, 首参写术法名)
+                        默认先过交付门: 内容门 fcfv --strict(五率) + 形制门(盘图/评分条/附录结构断言),
+                        不过即拒绝出报告; --no-gate 显式放行(仅调试用)
   --manifest <文件.md>  跑一遍术法, 从盘面 JSON 生成「盘面骨架」(盘图 + 八列总表 + 附录五件)
   注: 报告只从厚解读底稿生成; 术法终端输出仅供人工阅读, 不再直出报告。
   产物路径: 相对 --out 写入当前工作区 workplace/report/, 相对 --manifest 写入
@@ -940,12 +942,20 @@ def _take_opt(argv, name):
     return argv[:i] + argv[i + 2:], argv[i + 1]
 
 
-def _report_from_source(cmd, src, out):
-    """只读一份按 docs 写好的厚解读底稿，装配报告（不重跑术法）。"""
+def _report_from_source(cmd, src, out, gate=True):
+    """只读一份按 docs 写好的厚解读底稿，装配报告（不重跑术法）。
+
+    默认先过交付门：内容门 `fcfv --strict`（五率）+ 形制门（盘图/评分条/附录结构断言），
+    不过即拒绝、不写任何文件；`--no-gate` 显式放行。
+    """
     from util import report_adapter
 
     shufa = report_adapter.shufa_of(cmd)
-    md_p, html_p = report_adapter.emit_from_source(shufa, src, out)
+    try:
+        md_p, html_p = report_adapter.emit_from_source(shufa, src, out, gate=gate)
+    except report_adapter.ReportGateError as e:
+        print(f"【拒绝出报告】{shufa}：\n{e}")
+        raise SystemExit(1)
     print(f"【报告】已由文案装配（{shufa}·未重跑术法）：\n  {src}\n  {md_p}\n  {html_p}")
 
 
@@ -980,7 +990,7 @@ if __name__ == "__main__":
         if not _src or not _out or _cmd.endswith((".md", ".txt")):
             print("用法：cast.py <术法> --report-from <文案文件> --out <报告前缀>")
             raise SystemExit(2)
-        _report_from_source(_cmd, _src, _out)
+        _report_from_source(_cmd, _src, _out, gate="--no-gate" not in _argv)
         raise SystemExit(0)
     if _cmd != "touzi" and "--out" in _argv:
         print("报告只从厚解读底稿生成，不再接受脚本终端输出直出。")

@@ -356,11 +356,20 @@ def main():
 
     _rrp = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "cast.py"),
                            "xiaoliuren", "--report-from", _src,
-                           "--out", os.path.join(tmp, "cli_rpt")],
+                           "--out", os.path.join(tmp, "cli_rpt"), "--no-gate"],
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", env=env, cwd=ROOT)
-    ck("--report-from 只读文案出报告",
+    ck("--report-from --no-gate 放行（接线测试）",
        _rrp.returncode == 0 and os.path.exists(os.path.join(tmp, "cli_rpt.md")))
+
+    # 默认交付门：没有 F01 总表/五率的底稿必须被打回，且不落任何文件
+    _rgate = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "cast.py"),
+                             "xiaoliuren", "--report-from", _src,
+                             "--out", os.path.join(tmp, "cli_rpt_gate")],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", env=env, cwd=ROOT)
+    ck("默认交付门拒绝不合格底稿",
+       _rgate.returncode == 1 and not os.path.exists(os.path.join(tmp, "cli_rpt_gate.html")))
 
     print("[strict] 质检不过拒绝出报告")
     bad_payload = payload(claims=[{"text": "大吉", "evidence": [], "confidence": "高"}])

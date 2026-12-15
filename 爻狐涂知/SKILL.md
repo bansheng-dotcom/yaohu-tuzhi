@@ -23,7 +23,13 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
    不提供典籍原文引用与逐句白话；原文、白话、断事、应期、趋避必须按 docs 补齐后才算交付。
 3. **原文不得编造**：能 `grep` 到的一律写「书名:行号」；检不到就明标「典籍未收录，据通行断法」，不补引、不杜撰。
 4. **命理三术**第 8 段「时间节奏」必须含前事反推（事实用 `--qianshi` 取），缺前事即不合格。
-5. **交付路径（本地与云端一致）**：按 docs 写好的文案 → `cast.py <术> --report-from <底稿路径> --out <前缀>` 出报告；不另设格式层、不另立骨架。
+5. **交付路径（本地与云端一致）**：**三步有硬顺序，不得合并**——
+   ① `cast.py <术> ... --manifest <骨架.md>` 出盘面骨架（盘图 + F 编号八列总表 + 附录五件）；
+   ② 写作者按 `docs/<术>.md`「输出格式」把骨架填成厚解读底稿（`workplace/drafts/`，长期保留）；
+   ③ `cast.py <术> --report-from <底稿路径> --out <前缀>` 渲染报告。
+   盘图必须照抄骨架的四列字符画（宽 ≤64，带 `读法` 行）——自己另画（尤其加左侧标签列的五列写法）会退化成残表，并被形制门打回。
+   - **默认证过交付门**：③ 出文件前先跑内容门 `fcfv_test --strict`（五率 + 盘图 + 被否分支 + 可证伪）与形制门（评分条不得落兜底分支、正文不得出现附录章、八字盘图必须是结构化四柱卡）；任一条红即**退出 1 且不写任何文件**。只有调试才用 `--no-gate` 显式放行。
+   - **底稿与产物不得同名**：`--out` 前缀会同时写 `.md` 与 `.html`，与底稿同名会互相覆盖（回写稿顶掉底稿）；底稿放 `workplace/drafts/`，报告落 `workplace/report/`，同名会被直接拒绝。
    - **技能自行决定的运行产物一律写入当前工作区的 Workplace，不得写入技能安装目录**；云端必须把 `YAOHU_WORKPLACE` 指向当前工作区可写的 Workplace 精确目录（不是其父目录）。
    - 未设置该变量时自动定位已有 `workplace` / `Workplace`；在非技能目录启动且无既有目录时，使用 `当前目录/workplace`。本地与云端都不依赖 `d:/卜算01` 等机器路径。
    - 默认布局：厚解读底稿 `workplace/drafts/`；报告与单独 HTML 盘图 `workplace/report/`；盘面骨架 `workplace/manifest/`；新案例、错因、反馈、trace、后验 `workplace/cases/`；评测 `workplace/bench/`；知识图谱重建产物 `workplace/data/`。
@@ -373,7 +379,7 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
 
 | 开关 | 作用 |
 |---|---|
-| `--report-from <文件>` | 读一份按 `docs/<术>.md`「输出格式」写好的厚解读底稿（Markdown），直接出报告（需配 `--out`，首参写术法名） |
+| `--report-from <文件>` | 读一份按 `docs/<术>.md`「输出格式」写好的厚解读底稿（Markdown），直接出报告（需配 `--out`，首参写术法名）；**默认先过内容门 + 形制门，不过拒绝且不落盘**，`--no-gate` 仅调试用 |
 
 ```bash
 python scripts/cast.py touzi 018734 --market etf --multi --with-data --out touzi_018734   # → workplace/report/touzi_018734.{md,html}

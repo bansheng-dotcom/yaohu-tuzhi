@@ -1688,21 +1688,17 @@ def _art_bazi(pan):
     if not cols:
         return None
     cw = 13
-    lw = 6
-    top = "┌" + "─" * lw + "┬" + "┬".join("─" * cw for _ in cols) + "┐"
-    mid = "├" + "─" * lw + "┼" + "┼".join("─" * cw for _ in cols) + "┤"
-    bot = "└" + "─" * lw + "┴" + "┴".join("─" * cw for _ in cols) + "┘"
+    top = "┌" + "┬".join("─" * cw for _ in cols) + "┐"
+    mid = "├" + "┼".join("─" * cw for _ in cols) + "┤"
+    bot = "└" + "┴".join("─" * cw for _ in cols) + "┘"
 
-    def line(label, cells):
-        return ("│" + _pad(label, lw) + "│"
-                + "│".join(_pad(_clip(c, cw - 1), cw) for c in cells) + "│")
+    def line(cells):
+        return "│" + "│".join(_pad(_clip(c, cw - 1), cw) for c in cells) + "│"
 
-    out = [top, line("", ["%s柱" % p for p in cols]), mid]
-    for label, key in (("干支", "干支"), ("十神", "十神"), ("藏干", "藏干"),
-                       ("五行", "五行"), ("纳音", "纳音"), ("地势", "地势"),
-                       ("空亡", "空亡")):
+    out = [top, line(["%s柱" % p for p in cols]), mid]
+    for key in ("干支", "十神", "藏干", "地势", "纳音", "空亡"):
         cells = [fmt_value((zhu[p] or {}).get(key)) for p in cols]
-        out.append(line(label, cells))
+        out.append(line(cells))
     out.append(bot)
     qi = pan.get("起运") or {}
     if qi:
@@ -1717,6 +1713,8 @@ def _art_bazi(pan):
             out.append("  ▲当前：%s（%s岁起，%s年入）" % (
                 _s(cur.get("干支", "")), _s(cur.get("起始岁", "")),
                 _s(cur.get("起始年", ""))))
+    # 读法行同时是渲染器的行标签契约：缺了它，盘会把「五行/地势」按默认序错位。
+    out.append("读法：1 干支 2 十神 3 藏干 4 地势 5 纳音 6 空亡")
     out.append("图例：四柱横读＝年→时；大运条数字＝该步起始虚岁")
     return "\n".join(_clamp(out))
 

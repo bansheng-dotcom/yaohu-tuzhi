@@ -25,7 +25,10 @@
 """
 import datetime as _dt
 import html
+import os
 import re
+import subprocess
+import sys
 
 # cast.py 子命令 → 术法名
 CLI_SHUAFA = {
@@ -113,11 +116,68 @@ def find_terms(text, facts=None):
     return (withv + nov)[:6]
 
 
-def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=None):
-    """只读一份厚解读底稿（按 docs 写好的 Markdown）→ duan-v1 payload → 文档模型 → md/html。"""
+class ReportGateError(RuntimeError):
+    """底稿没过交付门：内容（fcfv 五率）或形制（盘图／评分条／附录）不达标，拒绝出报告。"""
+
+
+_TESTS_DIR = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests"))
+
+
+def _guard_no_overwrite(src_path, out_prefix):
+    """底稿与产物同名会互相覆盖（回写稿顶掉底稿），这里先拦下来。"""
+    from util import workplace
+
+    md_out = os.path.abspath(workplace.output_path(out_prefix, "report") + ".md")
+    if md_out == os.path.abspath(src_path):
+        raise ReportGateError(
+            "输出会覆盖底稿本身：%s\n"
+            "  底稿请放 workplace/厚解读/，报告落 workplace/report/，用不同的 --out 前缀。"
+            % md_out)
+
+
+def _gate_content(shufa, src_path):
+    """内容门：fcfv_test --strict（五率 + 盘图 + 被否分支 + 可证伪）。"""
+    script = os.path.join(_TESTS_DIR, "fcfv_test.py")
+    if not os.path.isfile(script):
+        raise ReportGateError("找不到内容门脚本：%s（不降级放行）" % script)
+    p = subprocess.run([sys.executable, script, src_path, "--strict"],
+                       capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        tail = "\n".join((p.stdout or "").strip().splitlines()[-14:])
+        raise ReportGateError("内容门未过（fcfv --strict 退出 %d）：\n%s" % (p.returncode, tail))
+
+
+def _gate_structure(shufa, md_text, html_text):
+    """形制门：版面必须是结构化组件，不许静默降级成兜底外观。"""
+    fails = []
+    if "sb-row total" in html_text:
+        fails.append("层次精讲评分条落入兜底分支（判分写 `25/40`；写 `25 分·XX` 不会有进度条）")
+    if re.search(r'<span class="h2-t">[^<]*附录', html_text) or \
+            re.search(r"(?m)^##\s*[^#\n]*附录", md_text):
+        fails.append("正文出现附录章（骨架的「附录（五件）」应被剥离，内部字段不进读者版）")
+    if shufa == "八字" and 'class="sz-grid"' not in html_text:
+        fails.append("八字盘图未渲染为四柱卡（盘图须照抄骨架的四列字符画；"
+                     "带左侧标签列的五列写法会退化成残表）")
+    if fails:
+        raise ReportGateError("形制门未过：\n  · " + "\n  · ".join(fails))
+
+
+def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=None, gate=False):
+    """只读一份厚解读底稿（按 docs 写好的 Markdown）→ duan-v1 payload → 文档模型 → md/html。
+
+    `gate=True`（cast.py 入口默认开启）：出报告前先过交付门——内容门 fcfv --strict +
+    形制门结构断言，不过即抛 `ReportGateError`、不落任何文件；`cast.py --no-gate` 显式放行。
+    库内默认 False，避免测试与内部装配被迫走外部质检。
+    """
     with open(src_path, encoding="utf-8") as f:
         text = f.read()
-    return emit(shufa, text, out_prefix, question=question, moment=moment, title=title)
+    if gate:
+        _guard_no_overwrite(src_path, out_prefix)
+        _gate_content(shufa, src_path)
+    return emit(shufa, text, out_prefix, question=question, moment=moment, title=title,
+                gate=gate)
 
 
 # 内部质检附录 + 采信声明：写作者与校验器自检用，不面向读者，整段不进报告。
@@ -126,7 +186,7 @@ _DROP_SECTION_RE = re.compile(
     r"信号簇检查表|被否分支|复核三问|检索留痕|五率自评|字段矩阵|采信声明|读盘声明"
     r"|引用落实表|六条通道|通道与六档|字段落实|字段总表|脚本\s*(?:bug|问题)"
     r"|源码校准|引擎修正|起盘指纹|合规声明|评分计算过程|内部交付|交付备注"
-    r"|交付自检|写作自检|起盘命令|实跑记录", re.I)
+    r"|交付自检|写作自检|起盘命令|实跑记录|附录", re.I)
 
 # 段落、列表项或表格行若只是在交代代码与校验过程，整条不进入读者版。
 # 不在全局替换里笼统删除「评分/校验」，以免误伤前事校验、评级解释等有效内容。
@@ -163,7 +223,8 @@ def _source_role(title):
     t = title or ""
     if t == "盘面事实" or "盘面事实" in t or "装卦" in t:
         return "facts"
-    if "一眼摘要" in t or "结论摘要" in t or "一句话" in t or re.search(r"(?<!确)定性", t):
+    if "一眼摘要" in t or "结论摘要" in t or "一句话" in t or "命主概要" in t \
+            or re.search(r"(?<!确)定性", t):
         return "summary"
     if "趋吉避凶" in t or "行动建议" in t or "行动清单" in t or "怎么用这份报告" in t:
         return "actions"
@@ -1390,12 +1451,13 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
     }
 
 
-def emit(shufa, text, out_prefix, question="", moment="", title=None):
+def emit(shufa, text, out_prefix, question="", moment="", title=None, gate=False):
     """厚解读底稿 → duan-v1 payload → 文档模型 → md/html。返回 (md 路径, html 路径)。"""
     from util import report
     payload = payload_from_text(shufa, text, question=question, moment=moment, title=title)
     doc = report.build(payload)
-    return report.write(doc, out_prefix)
+    cb = (lambda md_t, html_t: _gate_structure(shufa, md_t, html_t)) if gate else None
+    return report.write(doc, out_prefix, gate=cb)
 
 
 def manifest_doc(shufa, text, out_md, question="", moment="", title=None):

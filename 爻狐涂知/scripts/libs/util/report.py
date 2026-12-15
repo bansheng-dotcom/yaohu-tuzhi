@@ -2185,8 +2185,10 @@ def _score_bars_html(hnames, body, cell, cap=""):
         why = cell(r[2]) if len(r) > 2 else ""
         m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", score)
         if not m:
-            rows.append(f'<div class="sb-row total"><span class="sb-name">{name}</span>'
-                        f'<span class="sb-num">{_e(score)}</span><p>{why}</p></div>')
+            # 「24 分·中等偏上」这类只给得分、不给满分的写法：仍走「名／分／说明」四段，
+            # 不落 sb-row.total 的窄格兜底——那一支会把长说明挤进 18mm 列，压字并撑破版面。
+            rows.append(f'<div class="sb-row"><div class="sb-top"><span class="sb-name">{name}</span>'
+                        f'<span class="sb-num">{_e(score)}</span></div><p>{why}</p></div>')
             continue
         val, full = float(m.group(1)), float(m.group(2)) or 1.0
         pct = max(0.0, min(100.0, val / full * 100))
@@ -7381,12 +7383,18 @@ def check_sections(md, html=None):
     return miss
 
 
-def write(doc, out_prefix):
-    """写出 md + html，返回 (md_path, html_path)。缺段直接拒绝（不产出残缺报告）。"""
+def write(doc, out_prefix, gate=None):
+    """写出 md + html，返回 (md_path, html_path)。缺段直接拒绝（不产出残缺报告）。
+
+    `gate(md_text, html_text)`：交付门。给定时先对渲染结果跑校验，不过就抛异常、**不落盘**，
+    避免「先写坏文件再发现不合格」。
+    """
     from util import workplace
 
     out_prefix = workplace.output_path(out_prefix, "report")
     md_text, html_text = to_md(doc), to_html(doc)
+    if gate is not None:
+        gate(md_text, html_text)
     miss = check_sections(md_text, html_text)
     if miss:
         raise ValueError("报告缺段，拒绝产出：" + "、".join(miss))
