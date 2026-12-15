@@ -5179,7 +5179,6 @@ font-size:7pt;font-weight:700;letter-spacing:.34em;color:var(--fox-deep)}
 .be-kicker{font-size:7pt;font-weight:700;letter-spacing:.24em;color:var(--fox-deep)}
 .be-title{margin:2.4mm 0 0;font-family:var(--serif);font-size:16pt;font-weight:700;
 line-height:1.65;letter-spacing:.03em;color:var(--ink)}
-.be-note{max-width:105mm;margin:2.6mm 0 0;font-size:8.4pt;line-height:1.9;color:var(--muted)}
 .be-sign{display:flex;align-items:center;gap:2.4mm;margin-top:3.6mm;font-size:7.4pt;
 letter-spacing:.14em;color:var(--ink2)}
 .be-stamp{display:inline-flex;align-items:center;justify-content:center;width:6.4mm;height:6.4mm;
@@ -5669,7 +5668,6 @@ font-family:var(--sans);letter-spacing:.14em!important;color:var(--ink)!importan
 .be-art img{max-width:46mm!important}
 .be-kicker{font-family:var(--sans);font-weight:800;letter-spacing:.2em;color:var(--fox-deep)}
 .be-title{font-family:var(--serif);font-size:18pt;font-weight:900;line-height:1.55;letter-spacing:-.01em}
-.be-note{font-family:var(--serif);font-size:8.6pt;line-height:1.95;color:var(--ink2)}
 .be-sign{font-family:var(--sans);font-size:7pt;letter-spacing:.12em;color:var(--ink2)}
 .be-stamp{border:1px solid var(--ink);background:var(--cinnabar);box-shadow:2px 2px 0 var(--ink);font-size:8pt}
 footer{border-top:1px solid var(--ink)!important;font-family:var(--sans);font-size:7pt;letter-spacing:.03em}
@@ -7017,7 +7015,6 @@ margin:0;padding:0;border:0;page-break-inside:avoid;break-inside:avoid}
 .end-note .be-grid{grid-template-columns:minmax(0,1fr) 32mm;gap:4mm}
 .end-note .be-art img{max-width:32mm}
 .end-note .be-title{font-size:14pt}
-.end-note .be-note{font-size:8.4pt}
 }
 """
 
@@ -7310,12 +7307,12 @@ def to_html(doc):
     parts.append(
         '<section class="end-note">'
         + end_head
-        + f"<footer>{_e(doc['disclaimer'])}</footer>"
+        + "<footer>本册由爻狐涂知依据传统术数典籍与盘面事实推演生成。"
+        + f"{_e(doc['disclaimer'])}</footer>"
         + '<div class="be-grid">'
         f'<div class="be-art"><img src="data:image/jpeg;base64,{hero_b64}" alt="{hero_alt}"></div>'
         '<div class="be-copy"><div class="be-kicker">爻狐涂知 · 一爻知几</div>'
         '<p class="be-title">势在盘上，路在脚下。</p>'
-        '<p class="be-note">本册由爻狐涂知依据传统术数典籍与盘面事实推演生成，仅供自我观察与决策参考。</p>'
         '<div class="be-sign"><span class="be-stamp">爻</span><span>涂青玉 · 敬呈</span></div></div>'
         '</div></section>')
 
