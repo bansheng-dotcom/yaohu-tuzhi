@@ -1194,9 +1194,22 @@ _RENDER = {
 }
 
 
+def _render_fn(shufa, typ):
+    """术法名容错：方法名可能是「紫微斗数」「八字命理」这类全称，
+    精确键未命中时按包含关系回落到专属盘渲染器（否则会退回通用字符画）。"""
+    sn = str(shufa or "")
+    fn = _RENDER.get((sn, typ))
+    if fn:
+        return fn
+    for (key, t), cand in _RENDER.items():
+        if t == typ and key and (key in sn or (sn and sn in key)):
+            return cand
+    return None
+
+
 def render(shufa, block):
     """按术法挑专属盘；没有对应形态时返回 None，让上层退回通用渲染器。"""
-    fn = _RENDER.get((str(shufa or ""), str(block.get("type") or "")))
+    fn = _render_fn(shufa, str(block.get("type") or ""))
     if not fn:
         return None
     try:

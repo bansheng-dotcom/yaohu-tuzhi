@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "天文占",
+  "slug": "tianwen",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/天文占.md"
+  ],
+  "sample": "examples/厚解读/19_天文占_厚解读.md",
+  "golds": [
+    "examples/html/19_天文占.html"
+  ],
+  "dedicatedSignatures": [
+    "tw-sky",
+    "tw-rems",
+    "tw-plate"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "天文占.md",
+      "heading": "输出格式（10 段契约 + 样例，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "起法/依据（盘面事实）"
+        },
+        {
+          "no": "2",
+          "title": "起法解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "真实星象表"
+    },
+    {
+      "no": "02",
+      "title": "天文占总览"
+    },
+    {
+      "no": "03",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "04",
+      "title": "分歧并列"
+    },
+    {
+      "no": "05",
+      "title": "多维五件套 + 术语解读 + 落到你 + 反例）"
+    },
+    {
+      "no": "06",
+      "title": "评级精讲"
+    },
+    {
+      "no": "07",
+      "title": "脚本 Bug 声明"
+    },
+    {
+      "no": "08",
+      "title": "结尾：怎么用这份报告"
+    },
+    {
+      "no": "09",
+      "title": "盘面影响总表"
+    },
+    {
+      "no": "10",
+      "title": "附一 · 盘面补注"
+    },
+    {
+      "no": "11",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "12",
+      "title": "附三 · 检索留痕"
+    },
+    {
+      "no": "13",
+      "title": "附四 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "pan-card",
+        "section-heading"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "天文占总览",
+      "sub": "这个星象在说什么",
+      "components": [
+        "art-quote",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "分歧并列",
+      "sub": "",
+      "components": [
+        "section-heading"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "多维五件套（每维：结论",
+      "sub": "依据（依某行/某 己） · 术语解读 · 落到你 · 反例）",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "评级精讲",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "盘面影响总表",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "imp-more",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "附一 · 盘面补注",
+      "sub": "盘图缺失声明",
+      "components": [
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "应期",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-12",
+      "title": "边界（不得往哪推断）",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-13",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-14",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "tianwen",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 7,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "七政（日月金木水火土）落位总表"
+    },
+    {
+      "no": "1.2",
+      "title": "四余（虚星，各派定义有分歧，脚本按通用算法给出）"
+    },
+    {
+      "no": "1.3",
+      "title": "相位（星与星之间的几何关系，脚本 v3.0.0 输出）"
+    },
+    {
+      "no": "1.4",
+      "title": "关键天象特征（一眼摘要）"
+    },
+    {
+      "no": "2.1",
+      "title": "七政分布解读（按《太白阴经》1315 行「五星者，昊天上帝之使也」）"
+    },
+    {
+      "no": "2.2",
+      "title": "相位组合解读"
+    },
+    {
+      "no": "2.3",
+      "title": "五星有没有聚在一起？——**没有**"
+    },
+    {
+      "no": "3.1",
+      "title": "《太白阴经》——五星的本性与告示（1315 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《唐开元占经》——荧惑守张的专条断语（1895 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《唐开元占经》——五星聚的大判断（1172–1173 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《唐开元占经》——二星合相犯的小判断（1183 行 + 1232 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《太白阴经》——五星的色变与吉凶（1317–1321 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《唐开元占经》——辰星犯日与日犯辰星（1233–1234 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《唐开元占经》——太白（金星）的失位与犯宿（2673–2689 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "「荧惑守张」的凶性等级分歧"
+    },
+    {
+      "no": "4.2",
+      "title": "「金星陷角」的吉凶判断分歧"
+    },
+    {
+      "no": "4.3",
+      "title": "「日水同宫」的断语分歧"
+    },
+    {
+      "no": "5.1",
+      "title": "总体气运"
+    },
+    {
+      "no": "5.2",
+      "title": "文书与沟通"
+    },
+    {
+      "no": "5.3",
+      "title": "财务与资源"
+    },
+    {
+      "no": "5.4",
+      "title": "家族与团队"
+    },
+    {
+      "no": "5.5",
+      "title": "执行与冲劲"
+    },
+    {
+      "no": "6.1",
+      "title": "本象综合评级：**中平偏下（52/100）**"
+    },
+    {
+      "no": "6.2",
+      "title": "评级与个人层面的关系"
+    },
+    {
+      "no": "7.1",
+      "title": "`qizheng --birth` 不适用本术"
+    },
+    {
+      "no": "7.2",
+      "title": "四余流年恒为占位值"
+    },
+    {
+      "no": "7.3",
+      "title": "四余定义分歧"
+    },
+    {
+      "no": "7.4",
+      "title": "星象光色未输出"
+    },
+    {
+      "no": "7.5",
+      "title": "相位算法口径"
+    },
+    {
+      "no": "7.6",
+      "title": "回归黄道 vs 恒星黄道"
+    }
+  ]
+}

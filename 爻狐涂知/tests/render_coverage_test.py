@@ -296,6 +296,22 @@ def main():
             miss = [k for k, token in contract.items() if token not in css and token not in rendered[shufa]]
             ck(f"{shufa} 设计契约齐全", not miss, str(miss))
             ck(f"{shufa} 注入 Art 设计层", "--ochre:" in rendered[shufa])
+
+        # —— 紫微报告最低标准（以后紫微产出不得低于 examples/html/07_紫微.html、07_紫薇02样例.html）——
+        zw_html = rendered.get("紫微", "")
+        zw_body = zw_html[zw_html.find("</style>"):] if "</style>" in zw_html else zw_html
+        zw_need = ("pn-ziwei", "zw-gloss", "zw-palaces", "zw-huaflow", "zw-flying",
+                   "zw-geju", "zw-daxian", "zw-impact", "zw-scores", "zw-six",
+                   "zw-skeleton", "zw-gates", "zw-actions", "zw-years", "zw-retro",
+                   "zw-future", "zw-board", "art-diverge", "bh-summary",
+                   "art-quote", "art-note-line")
+        zw_miss = [c for c in zw_need
+                   if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', zw_body)]
+        zw_bad = [c for c in ("at-mosaic", "at-dossiers", "art-ledger--conditions",
+                              "chart-cols", "ch-grid", "art-fallback")
+                  if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', zw_body)]
+        ck("紫微 金标最低标准（专属图鉴齐全 + 零通用兜底）", not zw_miss and not zw_bad,
+           f"缺 {zw_miss} / 兜底 {zw_bad}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

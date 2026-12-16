@@ -1,0 +1,589 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-16",
+  "sourceDocs": [
+    "docs/解读层标准.md",
+    "docs/厚解读结构统计.md",
+    "docs/_段落增补规范.md",
+    "docs/RULE_SPEC_盘面覆盖.md",
+    "docs/报告视觉设计规范.md"
+  ],
+  "sharedHardRules": {
+    "layers": {
+      "L1": "事实层：盘面字段、F 编号、字符画（可复算）",
+      "L2": "解读层：原文五步、术语解释、分歧并列（每条原文走完五步）",
+      "L3": "落地层：白话、落到你、反例、行动（第二人称、连续成段）"
+    },
+    "originalCountMinimumByCategory": {
+      "life": {
+        "arts": [
+          "八字",
+          "紫微",
+          "七政四余"
+        ],
+        "min": 6
+      },
+      "divination": {
+        "arts": [
+          "六爻",
+          "大六壬",
+          "奇门",
+          "梅花",
+          "小六壬",
+          "金口诀"
+        ],
+        "min": 4
+      },
+      "nochart": {
+        "arts": [
+          "测字",
+          "相术",
+          "天文占",
+          "其他"
+        ],
+        "min": 5
+      }
+    },
+    "plainParagraphMinChars": 80,
+    "forbiddenWords": [
+      "注定",
+      "必然",
+      "绝对",
+      "大凶"
+    ],
+    "noDeletion": "不得以篇幅为由删字段、删原文、删白话、删反例、删附录",
+    "referenceLengthLines": {
+      "life": 500,
+      "divination": 300,
+      "nochart": 350
+    },
+    "panInfluenceTable": {
+      "columnsFixed": [
+        "F编号",
+        "盘面要素",
+        "事实",
+        "影响方向",
+        "量级",
+        "落在哪一步",
+        "可证伪条件",
+        "备注"
+      ],
+      "altOrder": [
+        "编号",
+        "字段",
+        "盘面值",
+        "簇",
+        "通道",
+        "程度",
+        "落段",
+        "说明"
+      ],
+      "sixDegrees": [
+        "决定",
+        "修正",
+        "刻度",
+        "取象",
+        "无影响",
+        "不适用"
+      ],
+      "sixChannels": [
+        "①直接定用",
+        "②制化",
+        "③旺衰传导",
+        "④应期刻度",
+        "⑤取象补充",
+        "⑥反向排除"
+      ],
+      "forbidBlank": [
+        "",
+        "—",
+        "无",
+        "与本次无关"
+      ]
+    },
+    "panDiagramFoot": [
+      "读法",
+      "符号",
+      "F 编号对照"
+    ],
+    "tableTiers": {
+      "narrow": {
+        "maxCols": 4,
+        "render": "def-list / keys-values"
+      },
+      "medium": {
+        "cols": "5-6",
+        "render": "source-table / may shrink or wrap"
+      },
+      "dense": {
+        "minCols": 7,
+        "render": "matrix fixed layout + percentage columns"
+      }
+    },
+    "appendixSix": [
+      "信号簇检查表",
+      "被否分支",
+      "复核三问",
+      "检索留痕",
+      "五率自评",
+      "结论×字段矩阵"
+    ]
+  },
+  "blockTypes": [
+    {
+      "id": "header-meta",
+      "name": "文档头元信息",
+      "source": "厚解读结构统计 §2.1",
+      "requiredFields": [
+        "占时",
+        "问事",
+        "口径",
+        "边界声明"
+      ],
+      "semanticKeys": [],
+      "mapsTo": [
+        "brand-cover",
+        "meta-strip"
+      ],
+      "renderRule": "标题四段式（术·事项（问题）——盘面）；头部引用块固定 3–4 行；对外呈现为标签-值定义行，不用表格边框。"
+    },
+    {
+      "id": "pan-facts",
+      "name": "盘面事实（L1）",
+      "source": "解读层标准 §一 + RULE_SPEC_盘面覆盖 + 厚解读结构统计 §2.2/§6",
+      "requiredFields": [
+        "盘图字符画(宽<=64)",
+        "图后三行：读法/符号/F编号对照",
+        "盘面影响总表"
+      ],
+      "semanticKeys": [
+        "F编号",
+        "通道",
+        "程度",
+        "落段"
+      ],
+      "mapsTo": [
+        "pan-card-ziwei",
+        "zw-anchors",
+        "zw-palaces",
+        "zw-huaflow",
+        "zw-huain",
+        "zw-flying",
+        "zw-geju",
+        "zw-gejupu",
+        "zw-impact",
+        "zw-daxian",
+        "zw-xiaoxian",
+        "table",
+        "imp-more"
+      ],
+      "renderRule": "双轨制：形制图 + 全量表；值域型字段一行全枚举，命中✓未中✗，末尾「余 N 项未中」。"
+    },
+    {
+      "id": "interpretation",
+      "name": "盘面解读（象 → 白话）",
+      "source": "厚解读结构统计 §2.2 ②",
+      "requiredFields": [
+        "象名",
+        "一句白话",
+        "对应盘面依据"
+      ],
+      "semanticKeys": [
+        "术语解读",
+        "白话",
+        "落到你身上",
+        "依据",
+        "反例"
+      ],
+      "mapsTo": [
+        "verdict-card",
+        "source-p",
+        "lead-p"
+      ],
+      "renderRule": "每张判断卡一个判断；标题写成「象名——'一句白话'」，正文用语义标签行。"
+    },
+    {
+      "id": "original-five-step",
+      "name": "原文五步链（L2 核心）",
+      "source": "解读层标准 §二 + 厚解读结构统计 §3.2",
+      "requiredFields": [
+        "原文全句照录",
+        "出处 书名:行号",
+        "逐句白话",
+        "套到本盘/本卦/本课/本相/本象",
+        "落到你身上",
+        "什么时候算我错(可证伪)"
+      ],
+      "semanticKeys": [
+        "原文",
+        "逐句白话",
+        "套到本盘",
+        "套到本卦",
+        "套到本课",
+        "套到本相",
+        "套到本象",
+        "落到你身上",
+        "什么时候算我错"
+      ],
+      "mapsTo": [
+        "art-quote",
+        "gloss",
+        "verdict-card",
+        "source-p"
+      ],
+      "renderRule": "原文墙与精读条分离：整段照录可折叠，进入五步链的精读条必须五行一组纵向成条。查询不到须标「典籍未收录，据通行断法」并列出已查书目。"
+    },
+    {
+      "id": "plain-three-part",
+      "name": "白话三段式（L3 核心）",
+      "source": "解读层标准 §三",
+      "requiredFields": [
+        "术语解读",
+        "白话长段(>=80字、第二人称)",
+        "行动指向"
+      ],
+      "semanticKeys": [
+        "术语解读",
+        "白话",
+        "行动指向"
+      ],
+      "mapsTo": [
+        "source-p.point",
+        "verdict-card",
+        "step-line"
+      ],
+      "renderRule": "顺序固定：术语解释 → 白话长段 → 可执行动作；禁止把白话写成 13 字标签。"
+    },
+    {
+      "id": "divergence",
+      "name": "分歧并列",
+      "source": "解读层标准 §四",
+      "requiredFields": [
+        "A 法判什么",
+        "B 法判什么",
+        "本报告取谁+可检验理由",
+        "另一说留作什么"
+      ],
+      "semanticKeys": [
+        "各判什么",
+        "取谁",
+        "另一说用途"
+      ],
+      "mapsTo": [
+        "art-diverge",
+        "zw-cross",
+        "source-p"
+      ],
+      "renderRule": "禁止择一不提另一；三派/两派并列，朱印裁决牌 + 旁批 + 校验条。"
+    },
+    {
+      "id": "dimension-five-piece",
+      "name": "多维断事五件套",
+      "source": "解读层标准 §五 + 厚解读结构统计 §3.1",
+      "requiredFields": [
+        "结论",
+        "依据(依F## / 依书名:行号)",
+        "术语解读",
+        "落到你身上",
+        "反例"
+      ],
+      "semanticKeys": [
+        "结论",
+        "依据",
+        "术语解读",
+        "落到你身上",
+        "反例"
+      ],
+      "mapsTo": [
+        "verdict-card",
+        "source-p.point"
+      ],
+      "renderRule": "每维五件齐；缺反例即不合格；第二人称具体场景。"
+    },
+    {
+      "id": "rating",
+      "name": "七级评级与层次精讲",
+      "source": "解读层标准 §六",
+      "requiredFields": [
+        "逐项打分",
+        "为什么不是上一档",
+        "为什么不是下一档"
+      ],
+      "semanticKeys": [
+        "逐项打分",
+        "为什么不是上一档",
+        "为什么不是下一档"
+      ],
+      "mapsTo": [
+        "zw-scores",
+        "zw-six",
+        "why",
+        "verdict-card"
+      ],
+      "renderRule": "七级：上上/上吉/中上/中平/中下/下平/下下；分数必须带分母；上下档比较写入 why 段。"
+    },
+    {
+      "id": "certainty",
+      "name": "确定性标注",
+      "source": "解读层标准 + 各术输出格式",
+      "requiredFields": [
+        "确定(可复算)",
+        "不确定(流派/口径)",
+        "矛盾(信号冲突)"
+      ],
+      "semanticKeys": [
+        "确定",
+        "不确定",
+        "矛盾"
+      ],
+      "mapsTo": [
+        "zw-cross",
+        "st-list",
+        "at-cert",
+        "art-cross"
+      ],
+      "renderRule": "三类都点到，无矛盾则明说「无」；交叉验证写主路径/交叉验证/原文校验。"
+    },
+    {
+      "id": "timeline",
+      "name": "时间节奏 / 应期",
+      "source": "各术输出格式 + 厚解读结构统计",
+      "requiredFields": [
+        "大限/运程",
+        "流年观察点",
+        "前事反推(命理类强制)",
+        "后事观察刻度"
+      ],
+      "semanticKeys": [
+        "大限",
+        "流年",
+        "前事反推",
+        "观察刻度"
+      ],
+      "mapsTo": [
+        "zw-acts",
+        "zw-actions",
+        "zw-years",
+        "zw-retro",
+        "zw-future",
+        "zw-daxian",
+        "zw-xiaoxian",
+        "art-ledger"
+      ],
+      "renderRule": "观察点不是承诺日期；前事反推保留供用户校验；应期三法并列时写清取法。"
+    },
+    {
+      "id": "action-plan",
+      "name": "行动建议",
+      "source": "各术输出格式 + 厚解读结构统计 §2.2 ⑧",
+      "requiredFields": [
+        "趋吉",
+        "避凶",
+        "今日可行的一小步",
+        "白话总结"
+      ],
+      "semanticKeys": [
+        "趋吉",
+        "避凶",
+        "今日一小步",
+        "白话总结"
+      ],
+      "mapsTo": [
+        "zw-luopan",
+        "zw-board",
+        "zw-actions",
+        "bh-summary",
+        "step-line",
+        "art-actions"
+      ],
+      "renderRule": "行动必须落到具体动作；投资类禁止买卖动作，只写看什么/别做什么。"
+    },
+    {
+      "id": "risk-boundary",
+      "name": "风险边界",
+      "source": "解读层标准 + 厚解读结构统计 §2.2 ⑨⑩",
+      "requiredFields": [
+        "limitation",
+        "判断停在哪",
+        "不能往哪推断"
+      ],
+      "semanticKeys": [
+        "边界",
+        "不能推断"
+      ],
+      "mapsTo": [
+        "def-list.bound",
+        "art-note-line",
+        "source-p"
+      ],
+      "renderRule": "朱砂标签 + 按语；独立成章或并入末尾，但不可缺。"
+    },
+    {
+      "id": "plain-summary",
+      "name": "白话总结 / 结论总结",
+      "source": "docs/报告视觉设计规范.md + 各术输出格式",
+      "requiredFields": [
+        "一句大白话",
+        "分条展开",
+        "覆盖全文维度",
+        "末尾一句总结"
+      ],
+      "semanticKeys": [
+        "白话总结",
+        "结论总结"
+      ],
+      "mapsTo": [
+        "bh-summary",
+        "final-verdict"
+      ],
+      "renderRule": "白话总结说人话；final-verdict 复述问事 + 一句总判 + 分栏展开；必须覆盖全文而非截取。"
+    },
+    {
+      "id": "appendix-trust",
+      "name": "六附录（可信度区）",
+      "source": "厚解读结构统计 §2.3/§9 + 各术文档",
+      "requiredFields": [
+        "信号簇检查表",
+        "被否分支",
+        "复核三问",
+        "检索留痕",
+        "五率自评",
+        "结论×字段矩阵"
+      ],
+      "semanticKeys": [
+        "若采用会怎样",
+        "否掉理由",
+        "保留价值",
+        "未检得",
+        "五率"
+      ],
+      "mapsTo": [
+        "gloss",
+        "table",
+        "imp-more",
+        "st-list",
+        "art-ledger",
+        "source-p"
+      ],
+      "renderRule": "六附录是可信度区，不得静默删除；可用 fold/附注样式降密度，不建议完全隐藏。当前紫微金标 13 章未单列附录，属待迁移差异（见 drift map）。"
+    }
+  ],
+  "semanticPointKeys": {
+    "default": [
+      "判断",
+      "结论",
+      "综合",
+      ""
+    ],
+    "plain": [
+      "白话",
+      "释义",
+      "通俗",
+      "翻译",
+      "一句话定性",
+      "说白了",
+      "一句话",
+      "总断",
+      "七级评级",
+      "评级"
+    ],
+    "landing": [
+      "套到",
+      "落到",
+      "本盘",
+      "本卦",
+      "本命",
+      "你身上",
+      "转折",
+      "对你而言",
+      "放回本盘",
+      "放回本卦",
+      "放回本课",
+      "限运落点",
+      "行动指向",
+      "这一维怎么用",
+      "这一段的用处",
+      "这一面要收着用"
+    ],
+    "counter": [
+      "反例",
+      "分歧",
+      "错",
+      "边界",
+      "注意",
+      "提醒",
+      "风险",
+      "存疑",
+      "禁忌",
+      "何时算错",
+      "证伪条件",
+      "什么时候算我错",
+      "本报告取谁",
+      "另一说留作",
+      "各判什么",
+      "取谁",
+      "降级理由",
+      "本报告取法",
+      "三说并列",
+      "冲突并列",
+      "对撞",
+      "为什么打架",
+      "托底",
+      "反面"
+    ],
+    "evidence": [
+      "原文",
+      "证据",
+      "依据",
+      "读法",
+      "出处",
+      "凭据",
+      "校验说明",
+      "校勘",
+      "未给部位声明",
+      "容许度声明",
+      "三法取谁的说明",
+      "检索键",
+      "对应条目位置",
+      "这一张表怎么读",
+      "这张表怎么用"
+    ]
+  },
+  "paragraphPolicy": {
+    "classes": [
+      "KEEP",
+      "IN",
+      "NEW"
+    ],
+    "rules": [
+      "现有段一个不删，段名不改，相对顺序不变",
+      "可在现段内加子项/表/判据/对照（IN）",
+      "可新增 N1/N2.. 段，写明插在第几段后，删掉不影响主报告完整性"
+    ]
+  },
+  "semanticKeyStyles": {
+    "plain": {
+      "fg": "--jade-deep",
+      "bg": "--jade-wash"
+    },
+    "landing": {
+      "fg": "--ochre",
+      "bg": "--ochre-soft"
+    },
+    "counter": {
+      "fg": "--cinnabar",
+      "bg": "--cin-wash"
+    },
+    "evidence": {
+      "fg": "--ink2",
+      "bg": "--ink-wash"
+    },
+    "default": {
+      "fg": "--fox-deep",
+      "bg": "--fox-wash"
+    }
+  },
+  "explicitKeySyntax": "标签后可加显式语义键：**说白了{plain}**：……；不带键时由 semanticPointKeys 映射。"
+}

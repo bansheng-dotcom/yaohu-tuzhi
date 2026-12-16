@@ -113,6 +113,10 @@ def t_journey(heads, rows, cell, cap):
     i_age = _col(heads, "年龄", "年龄段")
     i_year = _col(heads, "起始年", "年份", "年")
     i_tone = _col(heads, "吉凶", "评价", "判读")
+    if 0 <= i_tone < len(heads):
+        _th = _plain(heads[i_tone])
+        if len(_th) > 6 or "观察" in _th or "不预设" in _th:
+            i_tone = -1
     if i_name < 0:
         return None
     if i_year == i_age:
@@ -133,7 +137,10 @@ def t_journey(heads, rows, cell, cap):
         tone = _tone(r[i_tone]) if 0 <= i_tone < len(r) else "zhong"
         extras = []
         for i, h in enumerate(heads):
-            if i in (i_name, i_age, i_year, i_tone):
+            if i in (i_name, i_age, i_year):
+                continue
+            _hh = _plain(h)
+            if i == i_tone and not ("判读" in _hh or "评" in _hh):
                 continue
             if i < len(r) and _plain(r[i]):
                 extras.append(f'<span><i>{_e(h)}</i>{cell(r[i])}</span>')
@@ -334,6 +341,10 @@ def render(shufa, heads, rows, cell, cap=""):
             return t_kv(heads, rows, cell, cap)
         if len(heads) == 3 and len(rows) >= 4:
             return t_kv(heads, rows, cell, cap)
+        # 四化矩阵（宫（干）｜禄｜权｜科｜忌）：整盘十二宫也要逐宫成卡、叠成飞星矩阵，
+        # 不落成通用记录堆——交给报告层按小表逐行卡处理。
+        if len(heads) == 5 and all(k in sig for k in ("禄", "权", "科", "忌")):
+            return None
         if len(heads) >= 6 or (len(heads) >= 4 and len(rows) >= 7):
             return t_records(heads, rows, cell, cap)
     except Exception:

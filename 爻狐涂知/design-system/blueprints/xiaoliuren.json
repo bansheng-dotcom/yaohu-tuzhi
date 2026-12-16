@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "小六壬",
+  "slug": "xiaoliuren",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/小六壬.md"
+  ],
+  "sample": "examples/厚解读/03_小六壬_厚解读.md",
+  "golds": [
+    "examples/html/03_小六壬.html"
+  ],
+  "dedicatedSignatures": [
+    "xl-orbit",
+    "xl-cards",
+    "xl-steps"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "小六壬.md",
+      "heading": "输出格式（确定性骨架 + 盘面解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "盘面解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "排盘"
+    },
+    {
+      "no": "02",
+      "title": "盘面解读"
+    },
+    {
+      "no": "03",
+      "title": "原文"
+    },
+    {
+      "no": "04",
+      "title": "原文解读"
+    },
+    {
+      "no": "05",
+      "title": "结论摘要"
+    },
+    {
+      "no": "06",
+      "title": "分步解读"
+    },
+    {
+      "no": "07",
+      "title": "确定性标注"
+    },
+    {
+      "no": "08",
+      "title": "时间节奏"
+    },
+    {
+      "no": "09",
+      "title": "行动建议"
+    },
+    {
+      "no": "10",
+      "title": "风险边界"
+    },
+    {
+      "no": "11",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "12",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "13",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "14",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "16",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "imp-more",
+        "lead-p",
+        "pan-card",
+        "section-heading",
+        "source-p",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面解读",
+      "sub": "这个盘在说什么",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "分步解读",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "确定性标注",
+      "sub": "确定 / 不确定 / 矛盾",
+      "components": [
+        "at-cert",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "at-cert",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "xiaoliuren",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 2,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "盘图（字符画，宽 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "三步掐指（逐句写全，缺一步读者无法复核）"
+    },
+    {
+      "no": "1.3",
+      "title": "六宫全表（本盘落宫标出，其余五宫只作对照）"
+    },
+    {
+      "no": "1.4",
+      "title": "盘面影响总表（F01–F22，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "月宫小吉——「开头就是能商量的」"
+    },
+    {
+      "no": "2.2",
+      "title": "日宫留连——「中间必有一遍磨」"
+    },
+    {
+      "no": "2.3",
+      "title": "时宫小吉——「收尾又回到和合」"
+    },
+    {
+      "no": "2.4",
+      "title": "五行木与快慢缓——「往生处走，但快不了」"
+    },
+    {
+      "no": "2.5",
+      "title": "六合配神——「成法是谈，不是压」"
+    },
+    {
+      "no": "2.6",
+      "title": "三宫时序——「吉、滞、吉」这道拱形"
+    },
+    {
+      "no": "3.1",
+      "title": "《小六壬》——六宫轮转与月日时三层（5–7 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《小六壬》——六宫定位与顺时针轮转（12–17、19–20 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《小六壬》——三步起课与「最终所落之宫即为断课」（23–25 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《小六壬》——古人举例：十月二十四申时（30–32 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《小六壬》——小吉全条与口诀（56–59 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《小六壬》——留连全条与口诀（41–44 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《小六壬》——空亡全条（61–64 行，本盘未落，作反例用）"
+    },
+    {
+      "no": "3.8",
+      "title": "《小六壬》——异文说明（67–71 行）"
+    },
+    {
+      "no": "5.1",
+      "title": "一句话总断"
+    },
+    {
+      "no": "5.2",
+      "title": "七级评级：**中上（72/100）**"
+    },
+    {
+      "no": "5.3",
+      "title": "白话总断"
+    },
+    {
+      "no": "6.1",
+      "title": "谋事成不成"
+    },
+    {
+      "no": "6.2",
+      "title": "时间快慢与应期"
+    },
+    {
+      "no": "6.3",
+      "title": "方位（四定二不定，本维必须写到「不许硬指」）"
+    },
+    {
+      "no": "6.4",
+      "title": "人际与口舌"
+    },
+    {
+      "no": "6.5",
+      "title": "财与交易"
+    },
+    {
+      "no": "6.6",
+      "title": "心态与做法"
+    },
+    {
+      "no": "6.7",
+      "title": "分歧并列：六宫口诀异文（本盘取哪一本）"
+    },
+    {
+      "no": "8.1",
+      "title": "应期刻度"
+    },
+    {
+      "no": "8.2",
+      "title": "四定二不定（本术的硬边界，必须写全）"
+    },
+    {
+      "no": "8.3",
+      "title": "三段：已发生 / 现在 / 将发生"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（对应时宫小吉「凡事皆和合」，依 F06、依 F09、依 F12）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶（对应日宫留连「拖、不明、防口舌」，依 F05）"
+    },
+    {
+      "no": "9.3",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "9.4",
+      "title": "今日可行的一小步"
+    }
+  ]
+}

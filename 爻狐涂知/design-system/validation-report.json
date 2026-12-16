@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "fails": [],
+  "warnings": [],
+  "components": 88,
+  "blueprints": 20,
+  "blockTypes": 14,
+  "goldClassCoverage": {
+    "07_紫微.html": {
+      "classes": 328,
+      "uncovered": []
+    },
+    "07_紫薇02样例.html": {
+      "classes": 386,
+      "uncovered": []
+    }
+  },
+  "tokens": 99
+}

@@ -1,0 +1,3902 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-16",
+  "notes": "组件契约注册表：渲染器输出的每个根组件必须在此注册；requiredParts 必须在组件内出现。family=core 为 20 术共用；family=ziwei 为紫微专属；family=art-fallback 为通用语义兜底层。",
+  "components": [
+    {
+      "id": "brand-cover",
+      "name": "品牌封面",
+      "family": "core",
+      "status": "frozen",
+      "role": "报头 + 主标题 + 一句话结论 + 三联 KPI + 主视觉 + 落款栏",
+      "selector": "section.cover.brand-cover",
+      "rootClass": "brand-cover",
+      "requiredParts": [
+        "bc-masthead",
+        "bc-layout",
+        "bc-logo",
+        "kpi-row",
+        "bc-colophon"
+      ],
+      "optionalParts": [
+        "cover-verdict",
+        "cv-l",
+        "cv-v",
+        "bc-art",
+        "bc-seal",
+        "bc-imprint",
+        "ck",
+        "rule",
+        "sub",
+        "stand",
+        "bc-copy",
+        "logo",
+        "logo-mark",
+        "logo-seal",
+        "logo-word",
+        "bw",
+        "bs",
+        "kpi",
+        "kpis",
+        "l",
+        "s",
+        "v",
+        "cover"
+      ],
+      "variants": [],
+      "contentContract": [
+        "one-line verdict (cover-verdict)",
+        "technique / date / confidence (3 KPI)",
+        "masthead brand + seal"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--cinnabar",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "一页独占，page-break-after: always；标题 44pt serif 900；封面是第二视觉锚点。"
+    },
+    {
+      "id": "pan-essence",
+      "name": "盘眼",
+      "family": "core",
+      "status": "frozen",
+      "role": "全文最关键的 5 项盘面事实",
+      "selector": "section.pan-essence",
+      "rootClass": "pan-essence",
+      "requiredParts": [
+        "pe-title",
+        "pe-grid",
+        "pe-item"
+      ],
+      "optionalParts": [],
+      "variants": [
+        "first-item emphasized (inset fox bar)"
+      ],
+      "contentContract": [
+        "5 items label/value",
+        "first item primary"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "固定五项；末行弹性补齐不露灰洞。"
+    },
+    {
+      "id": "meta-strip",
+      "name": "要素条",
+      "family": "core",
+      "status": "frozen",
+      "role": "方法 / 占期 / 生成时间",
+      "selector": "div.meta-strip",
+      "rootClass": "meta-strip",
+      "requiredParts": [
+        "span",
+        "i"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "method",
+        "cast time",
+        "generated at"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink2",
+        "--faint",
+        "--line2"
+      ],
+      "notes": "无框小字，不得用表格承载。"
+    },
+    {
+      "id": "art-toc",
+      "name": "卷目",
+      "family": "core",
+      "status": "frozen",
+      "role": "长报告两栏目录与锚点导航",
+      "selector": "nav.art-toc",
+      "rootClass": "art-toc",
+      "requiredParts": [
+        "art-toc-h",
+        "art-toc-list",
+        "art-toc-item",
+        "art-toc-no",
+        "art-toc-t"
+      ],
+      "optionalParts": [
+        "art-toc-seal",
+        "art-toc-name"
+      ],
+      "variants": [],
+      "contentContract": [
+        ">=10 chapter entries",
+        "anchor hrefs must resolve"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--line2",
+        "--num"
+      ],
+      "notes": "题头含术法印记；两栏在 <=760px 变一栏。"
+    },
+    {
+      "id": "chapter-title",
+      "name": "书口式章题",
+      "family": "core",
+      "status": "frozen",
+      "role": "第 N 章 + 24pt 衬线题 + 22mm 狐橙方章 + 墨线",
+      "selector": "h2",
+      "rootClass": "h2",
+      "requiredParts": [
+        "h2-t"
+      ],
+      "optionalParts": [
+        "h2-sub"
+      ],
+      "variants": [
+        "counter: 第 N 章 (cjk-ideographic)",
+        "decimal-leading-zero plate"
+      ],
+      "contentContract": [
+        "chapter title",
+        "optional sub"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--cinnabar",
+        "--serif"
+      ],
+      "notes": "章序自动计数；底部 1px 墨线；方章 22mm + 4px 偏移墨影。"
+    },
+    {
+      "id": "section-heading",
+      "name": "索引式节题",
+      "family": "core",
+      "status": "frozen",
+      "role": "节序号 + 11.6pt 衬线题 + 可选副标 + 底线",
+      "selector": "h3.source-sub",
+      "rootClass": "source-sub",
+      "requiredParts": [
+        "h3-plate",
+        "h3-n",
+        "h3-t"
+      ],
+      "optionalParts": [
+        "h3-s",
+        "long",
+        "diverge-sub"
+      ],
+      "variants": [
+        "long title",
+        "divergence (cinnabar index)"
+      ],
+      "contentContract": [
+        "section number",
+        "section title"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--line2",
+        "--serif",
+        "--num"
+      ],
+      "notes": "必须使用 real h3，禁止用加粗段落或编号列表冒充。"
+    },
+    {
+      "id": "tbl-cap",
+      "name": "表题/图题",
+      "family": "core",
+      "status": "frozen",
+      "role": "图表小标题",
+      "selector": "p.tbl-cap",
+      "rootClass": "tbl-cap",
+      "requiredParts": [],
+      "optionalParts": [],
+      "variants": [
+        "figcaption.pan-cap (white + orange square)"
+      ],
+      "contentContract": [
+        "caption text"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--fox-deep"
+      ],
+      "notes": "左 2.4pt 狐橙竖线，不居中。"
+    },
+    {
+      "id": "grp-label",
+      "name": "分组小标",
+      "family": "core",
+      "status": "frozen",
+      "role": "小节分组题头",
+      "selector": "p.grp-label",
+      "rootClass": "grp-label",
+      "requiredParts": [],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "group label"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--line2"
+      ],
+      "notes": "6mm 短横 + 7.8pt 疏排 + 通栏发丝线。"
+    },
+    {
+      "id": "lead-p",
+      "name": "导语块",
+      "family": "core",
+      "status": "frozen",
+      "role": "章节/段落引入",
+      "selector": "p.lead-p",
+      "rootClass": "lead-p",
+      "requiredParts": [
+        "b"
+      ],
+      "optionalParts": [
+        "span"
+      ],
+      "variants": [],
+      "contentContract": [
+        "lead keyword + 1-3 sentence introduction"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox-deep",
+        "--line2",
+        "--paper-warm"
+      ],
+      "notes": "左侧 1.8pt 深狐橙竖线 + 暖纸底 + 上下发丝线。"
+    },
+    {
+      "id": "source-p",
+      "name": "语义段落 / 导语标签行",
+      "family": "core",
+      "status": "frozen",
+      "role": "正文及带语义标签的判断行",
+      "selector": "p.source-p.point",
+      "rootClass": "source-p",
+      "requiredParts": [
+        "p-label"
+      ],
+      "optionalParts": [
+        "point"
+      ],
+      "variants": [
+        "default(fox)",
+        "plain(jade)",
+        "landing(ochre)",
+        "counter(cinnabar)",
+        "evidence(ink)"
+      ],
+      "contentContract": [
+        "semantic key + text"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--lpc",
+        "--lps",
+        "--fox-deep",
+        "--jade-deep",
+        "--cinnabar",
+        "--ochre",
+        "--ink2"
+      ],
+      "notes": "语义配色由 data-k 枚举决定（见 block-types.json / tokens.pointLabels），禁止自创颜色。"
+    },
+    {
+      "id": "def-list",
+      "name": "定义清单",
+      "family": "core",
+      "status": "frozen",
+      "role": "连续档案行：标签小方章 + 值",
+      "selector": "div.def-list",
+      "rootClass": "def-list",
+      "requiredParts": [
+        "def-row",
+        "def-k",
+        "def-v"
+      ],
+      "optionalParts": [
+        "def-k.dot",
+        "bound",
+        "def-head"
+      ],
+      "variants": [
+        "bound (cinnabar risk boundary)"
+      ],
+      "contentContract": [
+        "key-value rows"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--cinnabar",
+        "--line",
+        "--paper-warm"
+      ],
+      "notes": "斑马底 + 行底发丝线；风险边界用 .bound 整套转朱砂。"
+    },
+    {
+      "id": "art-quote",
+      "name": "经引",
+      "family": "core",
+      "status": "frozen",
+      "role": "古籍原文与出处复核",
+      "selector": "blockquote.quote.art-quote",
+      "rootClass": "art-quote",
+      "requiredParts": [
+        "quote",
+        "art-quote"
+      ],
+      "optionalParts": [
+        "md-quote",
+        "cite"
+      ],
+      "variants": [],
+      "contentContract": [
+        "source text",
+        "book + line reference"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "透明纸底 + 顶部 1pt 墨线 + 左缘实心「引」章；禁止彩色底块。"
+    },
+    {
+      "id": "art-note-line",
+      "name": "边注/按语",
+      "family": "core",
+      "status": "frozen",
+      "role": "旁批、边界提醒、阅读按语",
+      "selector": "blockquote.quote.art-note-line",
+      "rootClass": "art-note-line",
+      "requiredParts": [
+        "quote",
+        "art-note-line"
+      ],
+      "optionalParts": [
+        "md-quote",
+        "aside"
+      ],
+      "variants": [],
+      "contentContract": [
+        "note text"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink2",
+        "--fox-deep",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "书页天头批注式：竖排「批注」栏 + 发丝线 + 衬线注文。"
+    },
+    {
+      "id": "gloss",
+      "name": "逐句白话对照",
+      "family": "core",
+      "status": "frozen",
+      "role": "原文一句 / 白话一句左右成对",
+      "selector": "div.gloss",
+      "rootClass": "gloss",
+      "requiredParts": [
+        "gl-row"
+      ],
+      "optionalParts": [
+        "gl-q",
+        "gl-a",
+        "no-quote"
+      ],
+      "variants": [
+        "no-quote (single column)"
+      ],
+      "contentContract": [
+        "original sentence",
+        "plain translation"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--jade-deep",
+        "--fox-deep",
+        "--line",
+        "--serif"
+      ],
+      "notes": "左原文右白话，按句成对；不可打散为普通段落。"
+    },
+    {
+      "id": "verdict-card",
+      "name": "判断卡",
+      "family": "core",
+      "status": "frozen",
+      "role": "单条判断 + 语义证据行",
+      "selector": "article.verdict-card",
+      "rootClass": "verdict-card",
+      "requiredParts": [
+        "vc-head",
+        "vc-conclusion",
+        "vc-body"
+      ],
+      "optionalParts": [
+        "art-vc-plain",
+        "source-p.point",
+        "art-vc-head-mini"
+      ],
+      "variants": [
+        "default",
+        "art-vc-plain (plain explanation)"
+      ],
+      "contentContract": [
+        "one verdict conclusion",
+        "2-3 semantic point rows (术语/白话/落到你身上/依据/反例)"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--fox-soft",
+        "--paper-warm",
+        "--serif"
+      ],
+      "notes": "一卡一判断；左 4px 狐橙条 + 顶部墨线；必有语义标签行。"
+    },
+    {
+      "id": "art-diverge",
+      "name": "分歧天平",
+      "family": "core",
+      "status": "frozen",
+      "role": "两派/三派结论并列并裁决",
+      "selector": "div.art-diverge",
+      "rootClass": "art-diverge",
+      "requiredParts": [
+        "dv-sides",
+        "dv-side",
+        "dv-axis",
+        "dv-verdict"
+      ],
+      "optionalParts": [
+        "cols-2",
+        "cols-3",
+        "dv-tag",
+        "dv-school",
+        "dv-judge",
+        "dv-seal",
+        "dv-vtext",
+        "dv-notes",
+        "dv-note",
+        "dv-check",
+        "consensus",
+        "dv-cb",
+        "dv-ck",
+        "dv-nk",
+        "dv-vhead"
+      ],
+      "variants": [
+        "cols-2",
+        "cols-3"
+      ],
+      "contentContract": [
+        "2-3 schools",
+        "what each judges",
+        "verdict + reason",
+        "notes",
+        "verification bar"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--cinnabar",
+        "--ochre",
+        "--blue",
+        "--fox"
+      ],
+      "notes": "禁止择一隐藏；必须给出裁决与另一说用途（解读层标准 §四）。"
+    },
+    {
+      "id": "st-list",
+      "name": "状态清单",
+      "family": "core",
+      "status": "frozen",
+      "role": "确定/不确定/矛盾类状态条目",
+      "selector": "div.st-list",
+      "rootClass": "st-list",
+      "requiredParts": [
+        "st-row",
+        "st-i"
+      ],
+      "optionalParts": [
+        "warn",
+        "ok",
+        "risk"
+      ],
+      "variants": [
+        "ok",
+        "warn",
+        "risk"
+      ],
+      "contentContract": [
+        "status type",
+        "semantic statement"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--cinnabar",
+        "--line2"
+      ],
+      "notes": "手绘圆标替代 emoji。"
+    },
+    {
+      "id": "step-line",
+      "name": "行动步骤块",
+      "family": "core",
+      "status": "frozen",
+      "role": "今日可行的一小步",
+      "selector": "div.step-line",
+      "rootClass": "step-line",
+      "requiredParts": [],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "single concrete action"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--fox-soft",
+        "--ink2"
+      ],
+      "notes": "左 2.6mm 狐橙粗条 + 浅底细线框。"
+    },
+    {
+      "id": "why",
+      "name": "设问段",
+      "family": "core",
+      "status": "frozen",
+      "role": "为什么不是上吉/中平",
+      "selector": "div.why",
+      "rootClass": "why",
+      "requiredParts": [
+        "b"
+      ],
+      "optionalParts": [
+        "p"
+      ],
+      "variants": [],
+      "contentContract": [
+        "question",
+        "explanation"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--line2"
+      ],
+      "notes": "左发丝线缩进。"
+    },
+    {
+      "id": "table",
+      "name": "表格体系",
+      "family": "core",
+      "status": "frozen",
+      "role": "窄表/中表/密表三档",
+      "selector": "div.table-wrap > table",
+      "rootClass": "table-wrap",
+      "requiredParts": [
+        "source-table"
+      ],
+      "optionalParts": [
+        "kv",
+        "grid",
+        "dense",
+        "matrix",
+        "matrix-m"
+      ],
+      "variants": [
+        "kv (<=4 cols)",
+        "grid (5-6 cols)",
+        "dense (>=7 cols)",
+        "matrix (fixed 5 cols + mobile two-line list)"
+      ],
+      "contentContract": [
+        "header row",
+        "body rows",
+        "narrow=>def rows; wide=>wrap scroll or mobile list"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--line",
+        "--line2",
+        "--paper-deep",
+        "--fox"
+      ],
+      "notes": "密表固定布局+百分比列宽；八列盘面影响总表列语义固定。"
+    },
+    {
+      "id": "imp-more",
+      "name": "折叠明细",
+      "family": "core",
+      "status": "frozen",
+      "role": "大量细节的折叠区",
+      "selector": "details.imp-more",
+      "rootClass": "imp-more",
+      "requiredParts": [
+        "summary"
+      ],
+      "optionalParts": [
+        "zw-impact"
+      ],
+      "variants": [],
+      "contentContract": [
+        "summary describes hidden count/kind",
+        "detail content"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--line2",
+        "--muted"
+      ],
+      "notes": "只折叠不删除；summary 必须写清再看 N 项。"
+    },
+    {
+      "id": "tag",
+      "name": "判定胶囊",
+      "family": "core",
+      "status": "frozen",
+      "role": "吉/凶/中/状态短词",
+      "selector": "span.tag",
+      "rootClass": "tag",
+      "requiredParts": [],
+      "optionalParts": [
+        "ji",
+        "xiong",
+        "zhong"
+      ],
+      "variants": [
+        "ji(jade)",
+        "xiong(cinnabar)",
+        "zhong(muted)"
+      ],
+      "contentContract": [
+        "short verdict word"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--cinnabar",
+        "--muted"
+      ],
+      "notes": "仅用于状态词，不做整块装饰。"
+    },
+    {
+      "id": "bh-summary",
+      "name": "白话总结",
+      "family": "core",
+      "status": "frozen",
+      "role": "说人话总结：导语 + 其一/其二分条",
+      "selector": "section.bh-summary",
+      "rootClass": "bh-summary",
+      "requiredParts": [
+        "bh-head",
+        "bh-title",
+        "bh-lead",
+        "bh-list",
+        "bh-item",
+        "bh-no",
+        "bh-v"
+      ],
+      "optionalParts": [
+        "bh-kicker",
+        "bh-sub",
+        "bh-num"
+      ],
+      "variants": [],
+      "contentContract": [
+        "kicker/title/sub/num",
+        "one plain-language lead",
+        "multi-point items covering report conclusions"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "双线版框 + 外挂朱橙方印「话」；结论必须覆盖全文。"
+    },
+    {
+      "id": "final-verdict",
+      "name": "判词图版",
+      "family": "core",
+      "status": "frozen",
+      "role": "结论总结：复述问事 + 一句总判 + 分栏展开",
+      "selector": "div.final-verdict",
+      "rootClass": "final-verdict",
+      "requiredParts": [
+        "fv-ask",
+        "fv-main",
+        "fv-part",
+        "fv-h",
+        "fv-t"
+      ],
+      "optionalParts": [
+        "fv-ul"
+      ],
+      "variants": [],
+      "contentContract": [
+        "question restated",
+        "one-sentence verdict",
+        "paragraphs/lists covering all dimensions"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--cinnabar",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "双线版框 + 朱印「判」；总判必须覆盖全文所有维度而非截取。"
+    },
+    {
+      "id": "end-note",
+      "name": "卷末落款",
+      "family": "core",
+      "status": "frozen",
+      "role": "免责声明 + 赠言 + 灵狐主标 + 朱印",
+      "selector": "section.end-note",
+      "rootClass": "end-note",
+      "requiredParts": [
+        "footer",
+        "be-grid",
+        "be-copy",
+        "be-art",
+        "be-title",
+        "be-sign",
+        "be-stamp"
+      ],
+      "optionalParts": [
+        "be-kicker"
+      ],
+      "variants": [],
+      "contentContract": [
+        "disclaimer text",
+        "two-line closing motto",
+        "signature + seal"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--cinnabar",
+        "--line2",
+        "--serif"
+      ],
+      "notes": "与免责声明章合并；27pt 衬线双行赠言；打印不可分割。"
+    },
+    {
+      "id": "pan-card",
+      "name": "盘面卡",
+      "family": "core",
+      "status": "frozen",
+      "role": "结构化盘图通用外框（图题 + 图体 + 脚注）",
+      "selector": "figure.pan-card",
+      "rootClass": "pan-card",
+      "requiredParts": [
+        "pan-cap"
+      ],
+      "optionalParts": [
+        "pan-art",
+        "pan-foot"
+      ],
+      "variants": [
+        "pn-ziwei / pn-* per-art figure"
+      ],
+      "contentContract": [
+        "caption",
+        "diagram body",
+        "optional foot notes"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line",
+        "--line2",
+        "--paper"
+      ],
+      "notes": "各术专属盘图在 figure.pan-card 内实现，图后三行（读法/符号/F 编号对照）须保留。"
+    },
+    {
+      "id": "pan-card-ziwei",
+      "name": "紫微十二宫星图",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "4×4 十二宫星图 + 中央 2×2 中宫",
+      "selector": "figure.pan-card.pn-ziwei",
+      "rootClass": "pn-ziwei",
+      "requiredParts": [
+        "pan-cap",
+        "zw-grid",
+        "zw-cell",
+        "zw-head",
+        "zw-br",
+        "zw-pal",
+        "zw-stars"
+      ],
+      "optionalParts": [
+        "zw-star",
+        "zw-star.sub",
+        "zw-star.empty",
+        "zw-kong",
+        "zw-foot",
+        "zw-range",
+        "zw-cell.center",
+        "zw-cell.noble",
+        "zw-plaque",
+        "zw-c-cap",
+        "zw-c-name",
+        "zw-c-rule",
+        "zw-hua-grid",
+        "zw-hua",
+        "zw-h-lu",
+        "zw-h-quan",
+        "zw-h-ke",
+        "zw-h-ji",
+        "zw-shen"
+      ],
+      "variants": [
+        "center",
+        "noble (命/身宫)"
+      ],
+      "contentContract": [
+        "12 palaces with branch/palace/stars/limit",
+        "center board info"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--muted",
+        "--fox-deep",
+        "--line",
+        "--line2"
+      ],
+      "notes": "主星衬线加粗、辅星灰色、空宫 zw-kong 方标。"
+    },
+    {
+      "id": "zw-gloss",
+      "name": "术语索引",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "术语 → 白话 → 本盘落点",
+      "selector": "div.zw-gloss",
+      "rootClass": "zw-gloss",
+      "requiredParts": [
+        "zw-g-item"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "term",
+        "plain meaning",
+        "landing on this chart"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--muted",
+        "--fox-deep",
+        "--line"
+      ],
+      "notes": "三栏细线网格。"
+    },
+    {
+      "id": "zw-palaces",
+      "name": "十二宫图鉴",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "十二宫逐宫档案",
+      "selector": "div.zw-palaces",
+      "rootClass": "zw-palaces",
+      "requiredParts": [
+        "zw-palace",
+        "zwp-head",
+        "zwp-name",
+        "zwp-main",
+        "zwp-foot"
+      ],
+      "optionalParts": [
+        "zwp-idx",
+        "zwp-ganzhi",
+        "zwp-branch",
+        "zwp-star",
+        "zwp-br",
+        "zwp-aux",
+        "zwp-limit",
+        "zwp-tags",
+        "noble",
+        "zwp-h",
+        "zwp-void",
+        "zw-shen",
+        "h-lu",
+        "h-quan",
+        "h-ke",
+        "h-ji"
+      ],
+      "variants": [
+        "noble (命/身宫)"
+      ],
+      "contentContract": [
+        "12 palaces × name/ganzhi/branch/main stars/brightness/aux/limit/tags"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--jade-deep",
+        "--cinnabar",
+        "--line",
+        "--line2"
+      ],
+      "notes": "四栏连续表格，不是卡片堆叠；亮度符号固定。"
+    },
+    {
+      "id": "zw-anchors",
+      "name": "盘体锚点铭牌",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "命造/盘体/运限三段档案",
+      "selector": "div.zw-anchors",
+      "rootClass": "zw-anchors",
+      "requiredParts": [
+        "zan-band",
+        "zan-cat",
+        "zan-grid",
+        "zan-cell"
+      ],
+      "optionalParts": [
+        "zan-pillars",
+        "zan-has-pillars",
+        "zan-hualist",
+        "zan-hua",
+        "cur",
+        "day"
+      ],
+      "variants": [
+        "cur (current limit)"
+      ],
+      "contentContract": [
+        "命造 facts",
+        "盘体 facts",
+        "运限 facts"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--muted",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 07_紫薇02样例.html 的紫微编辑层；四柱分色、当前高亮。"
+    },
+    {
+      "id": "zw-huaflow",
+      "name": "四化流转",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "生年禄权科忌 → 星 → 落宫 → 一句含义",
+      "selector": "div.zw-huaflow",
+      "rootClass": "zw-huaflow",
+      "requiredParts": [
+        "zhf-row",
+        "zhf-stamp",
+        "zhf-route",
+        "zhf-star",
+        "zhf-palace",
+        "zhf-note"
+      ],
+      "optionalParts": [
+        "h-lu",
+        "h-quan",
+        "h-ke",
+        "h-ji",
+        "zhf-line",
+        "zhf-role"
+      ],
+      "variants": [
+        "四行：禄/权/科/忌"
+      ],
+      "contentContract": [
+        "4 rows × stamp/star/arrow/palace/role/meaning"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--h-lu",
+        "--h-quan",
+        "--h-ke",
+        "--h-ji",
+        "--fox",
+        "--ink"
+      ],
+      "notes": "四化四色；每行带落宫与一句人话。"
+    },
+    {
+      "id": "zw-huain",
+      "name": "四化飞入谱",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "四化四联卡：星/落宫/飞入方向/变好变坏",
+      "selector": "div.zw-huain",
+      "rootClass": "zw-huain",
+      "requiredParts": [
+        "zhi-col",
+        "zhi-top",
+        "zhi-stamp",
+        "zhi-star",
+        "zhi-meta",
+        "zhi-effect"
+      ],
+      "optionalParts": [
+        "h-lu",
+        "h-quan",
+        "h-ke",
+        "h-ji",
+        "zhi-no",
+        "zhi-verdict",
+        "cond",
+        "ji",
+        "xiong"
+      ],
+      "variants": [
+        "四栏：禄/权/科/忌"
+      ],
+      "contentContract": [
+        "4 cards × stamp/star/palace/direction/effect verdict"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--h-lu",
+        "--h-quan",
+        "--h-ke",
+        "--h-ji",
+        "--jade-deep",
+        "--cinnabar"
+      ],
+      "notes": "来自 02 样例；四栏并置，判定徽章必带条件时标「带条件」。"
+    },
+    {
+      "id": "zw-flying",
+      "name": "飞星矩阵",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "宫(干) × 禄权科忌 飞星到宫",
+      "selector": "div.zw-flying",
+      "rootClass": "zw-flying",
+      "requiredParts": [
+        "zwf-head",
+        "zwf-row",
+        "zwf-src",
+        "zwf-cell"
+      ],
+      "optionalParts": [
+        "h-lu",
+        "h-quan",
+        "h-ke",
+        "h-ji"
+      ],
+      "variants": [],
+      "contentContract": [
+        "header: 宫(干)/禄/权/科/忌",
+        "rows per source palace × 4 cells"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--h-lu",
+        "--h-quan",
+        "--h-ke",
+        "--h-ji",
+        "--line"
+      ],
+      "notes": "细线矩阵，不是小卡。"
+    },
+    {
+      "id": "zw-fxmap",
+      "name": "飞星全景 / 忌象流图",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "多发忌象路线：起点宫 → 化忌星 → 目标宫 → 冲/循环/自化",
+      "selector": "div.zw-fxmap",
+      "rootClass": "zw-fxmap",
+      "requiredParts": [
+        "fx-item",
+        "fx-side",
+        "fx-title",
+        "fx-body",
+        "fx-routes",
+        "fx-route",
+        "fx-node",
+        "fx-link",
+        "fx-arrow",
+        "fx-mark"
+      ],
+      "optionalParts": [
+        "xiong",
+        "fx-no",
+        "self",
+        "fx-note",
+        "to",
+        "fx-sub"
+      ],
+      "variants": [
+        "xiong (adverse route)",
+        "self (self-transformation)"
+      ],
+      "contentContract": [
+        "route source palace + stem",
+        "transformation star",
+        "target palace",
+        "mark (冲/循环/自化)",
+        "plain reading"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--fox",
+        "--fox-deep",
+        "--cinnabar",
+        "--line",
+        "--serif"
+      ],
+      "notes": "左题右图；实心箭头；坏项朱砂；zjx-card 为精简案卷。"
+    },
+    {
+      "id": "zjx-card",
+      "name": "忌象案卷",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "精简版忌象卡（编号 + 名 + 流图 + 读法）",
+      "selector": "article.zjx-card",
+      "rootClass": "zjx-card",
+      "requiredParts": [
+        "zjx-h",
+        "zjx-no",
+        "zjx-name",
+        "zjx-flow",
+        "zjx-read"
+      ],
+      "optionalParts": [
+        "zjx-seal",
+        "fx-route",
+        "zw-jixiang"
+      ],
+      "variants": [],
+      "contentContract": [
+        "index",
+        "name",
+        "route",
+        "reading"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--cinnabar",
+        "--fox",
+        "--line"
+      ],
+      "notes": "用于 5.x 四化派读法；小限/忌冲/循环忌/自化忌。"
+    },
+    {
+      "id": "zw-geju",
+      "name": "格局鉴定",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "成格/半格/破格 + 成格条件 + 本盘实况 + 吉凶",
+      "selector": "div.zw-geju",
+      "rootClass": "zw-geju",
+      "requiredParts": [
+        "zg-item",
+        "zg-seal",
+        "zg-body",
+        "zg-top",
+        "zg-cond",
+        "zg-real"
+      ],
+      "optionalParts": [
+        "zg-loc",
+        "zg-tone",
+        "ji",
+        "zhong",
+        "xiong"
+      ],
+      "variants": [
+        "ji(成格)",
+        "zhong(半格)",
+        "xiong(破格)"
+      ],
+      "contentContract": [
+        "grid item × seal/status + name + location + tone + condition + actual state"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--ochre",
+        "--cinnabar",
+        "--ink",
+        "--line"
+      ],
+      "notes": "成格条件引用全书原文；本盘实况必须逐项勾选成立/不成立。"
+    },
+    {
+      "id": "zw-gejupu",
+      "name": "格局成色谱",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "定级牌 + 成色刻度 + 格局评断",
+      "selector": "div.zw-gejupu",
+      "rootClass": "zw-gejupu",
+      "requiredParts": [
+        "gj-item",
+        "gj-plate",
+        "gj-seal",
+        "gj-meter",
+        "gj-main",
+        "gj-title",
+        "gj-body"
+      ],
+      "optionalParts": [
+        "gj-no",
+        "gj-meter-cap"
+      ],
+      "variants": [
+        "ji",
+        "zhong",
+        "xiong"
+      ],
+      "contentContract": [
+        "grade seal",
+        "meter 0-100",
+        "title",
+        "assessment covering conditions/breaking/rescue"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--ochre",
+        "--cinnabar",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 02 样例；成色刻度 gj-meter 带 10% 刻度遮罩。"
+    },
+    {
+      "id": "zw-daxian",
+      "name": "大限刻度",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "12 步大限：岁数/宫位/星/一句注",
+      "selector": "div.zw-daxian",
+      "rootClass": "zw-daxian",
+      "requiredParts": [
+        "zd-step",
+        "zd-top",
+        "zd-no",
+        "zd-age",
+        "zd-palace",
+        "zd-star",
+        "zd-note"
+      ],
+      "optionalParts": [
+        "current",
+        "zd-now"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "12 steps × age/palace/star/note"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--muted",
+        "--line"
+      ],
+      "notes": "细线格阵；当前大限 .current 狐橙顶条。"
+    },
+    {
+      "id": "zw-xiaoxian",
+      "name": "小限十二岁环",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "12 岁小限宫位环（6×2），当前高亮",
+      "selector": "div.zw-xiaoxian",
+      "rootClass": "zw-xiaoxian",
+      "requiredParts": [
+        "xx-grid",
+        "xx-cell",
+        "xx-age",
+        "xx-pal"
+      ],
+      "optionalParts": [
+        "xx-head",
+        "xx-now",
+        "xx-tag",
+        "cur",
+        "xx-note"
+      ],
+      "variants": [
+        "cur"
+      ],
+      "contentContract": [
+        "12 cells × age/palace",
+        "current marker",
+        "note"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--fox",
+        "--fox-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "来自 02 样例；当前 .cur 浅橙底 + 顶线。"
+    },
+    {
+      "id": "zw-impact",
+      "name": "影响权重图谱",
+      "family": "core",
+      "status": "frozen",
+      "role": "按决定级/修正级/取象级/刻度级分层的影响总表",
+      "selector": "div.zw-impact",
+      "rootClass": "zw-impact",
+      "requiredParts": [
+        "zwi-spectrum",
+        "zwi-bar",
+        "zwi-legend",
+        "zwi-group",
+        "zwi-grid",
+        "zwi-card"
+      ],
+      "optionalParts": [
+        "zwi-spec-top",
+        "zwi-group-h",
+        "zwi-no",
+        "zwi-tag",
+        "zwi-val",
+        "zwi-desc"
+      ],
+      "variants": [
+        "foxt",
+        "jade",
+        "blue",
+        "mute"
+      ],
+      "contentContract": [
+        "tier distribution",
+        "cards with index/tier/name/value/desc"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--jade-deep",
+        "--blue",
+        "--muted",
+        "--line"
+      ],
+      "notes": "决定级 9 项 + 修正级等；详细另入 details.imp-more。（类名虽为 zw- 前缀，实际已跨术复用，按通用组件维护）"
+    },
+    {
+      "id": "zw-scores",
+      "name": "评分刻度",
+      "family": "core",
+      "status": "frozen",
+      "role": "多维度得分 + 刻度条 + 扣分说明",
+      "selector": "div.zw-scores",
+      "rootClass": "zw-scores",
+      "requiredParts": [
+        "zs-row",
+        "zs-top",
+        "zs-num",
+        "zs-track",
+        "zs-note"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "dimension label + one-line role",
+        "score / max",
+        "progress bar",
+        "itemized reasoning"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line",
+        "--muted"
+      ],
+      "notes": "分数必须写分母；note 必须给出加减分项。（类名虽为 zw- 前缀，实际已跨术复用，按通用组件维护）"
+    },
+    {
+      "id": "zw-six",
+      "name": "六维画像",
+      "family": "core",
+      "status": "frozen",
+      "role": "性格/事业/财运/感情/… 一句话 + 依据",
+      "selector": "div.zw-six",
+      "rootClass": "zw-six",
+      "requiredParts": [
+        "zsx-card",
+        "zsx-no",
+        "zsx-dim",
+        "zsx-main",
+        "zsx-evi"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "each dimension = main sentence + evidence half-sentence"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "六格，序号水印 + 维度名 + 主句 + 依据小字。（类名虽为 zw- 前缀，实际已跨术复用，按通用组件维护）"
+    },
+    {
+      "id": "zw-skeleton",
+      "name": "三方四正十字",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "命/迁/官/财 四宫 + 中宫核心",
+      "selector": "div.zw-skeleton",
+      "rootClass": "zw-skeleton",
+      "requiredParts": [
+        "zsk-grid",
+        "zsk-card",
+        "zsk-name",
+        "zsk-stars",
+        "zsk-role",
+        "zsk-core"
+      ],
+      "optionalParts": [
+        "pos-top",
+        "pos-right",
+        "pos-bottom",
+        "pos-left"
+      ],
+      "variants": [],
+      "contentContract": [
+        "4 directions × palace/stars/role",
+        "core board label"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line2"
+      ],
+      "notes": "十字方位格；中宫 .zsk-core。"
+    },
+    {
+      "id": "zw-gates",
+      "name": "三关通关",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "每关：成格条件 / 破格检查 / 救应 / 结果刻度",
+      "selector": "div.zw-gates",
+      "rootClass": "zw-gates",
+      "requiredParts": [
+        "zgg",
+        "zgg-head",
+        "zgg-no",
+        "zgg-body",
+        "zgg-result",
+        "zgg-badge",
+        "zgg-meter"
+      ],
+      "optionalParts": [
+        "ji",
+        "zhong",
+        "xiong"
+      ],
+      "variants": [
+        "ji",
+        "zhong",
+        "xiong"
+      ],
+      "contentContract": [
+        "3 gates × condition/break check/rescue + badge + meter"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--ochre",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "未成格也要保留破格检查与救应。"
+    },
+    {
+      "id": "zw-cross",
+      "name": "交叉验证",
+      "family": "core",
+      "status": "frozen",
+      "role": "每条结论的主路径/交叉验证/原文校验三泳道 + 裁决",
+      "selector": "div.zw-cross",
+      "rootClass": "zw-cross",
+      "requiredParts": [
+        "zwc",
+        "zwc-head",
+        "zwc-no",
+        "zwc-verdict",
+        "zwc-note",
+        "zwc-lanes"
+      ],
+      "optionalParts": [
+        "warn"
+      ],
+      "variants": [
+        "warn (contradiction)"
+      ],
+      "contentContract": [
+        "dimension + verdict",
+        "note",
+        "3 lanes: 主路径 / 交叉验证 / 原文校验"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "矛盾项 .warn 朱砂；必须写出裁决。（类名虽为 zw- 前缀，实际已跨术复用，按通用组件维护）"
+    },
+    {
+      "id": "zw-acts",
+      "name": "四幕人生",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "一生四段：限/年龄/主题/宫位",
+      "selector": "div.zw-acts",
+      "rootClass": "zw-acts",
+      "requiredParts": [
+        "zwa",
+        "zwa-no",
+        "zwa-age",
+        "zwa-stage",
+        "zwa-palace"
+      ],
+      "optionalParts": [
+        "zwa-now",
+        "current"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "4 stages × limit/age/theme/palace"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "当前 .current 狐橙标。"
+    },
+    {
+      "id": "zw-actions",
+      "name": "三着力点",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "当前大限三件事：依据 / 做什么 / 不要做什么",
+      "selector": "div.zw-actions",
+      "rootClass": "zw-actions",
+      "requiredParts": [
+        "za-card",
+        "za-top",
+        "za-no",
+        "za-f"
+      ],
+      "optionalParts": [
+        "dodont"
+      ],
+      "variants": [],
+      "contentContract": [
+        "3 cards × index/title/依据/具体做什么/不要做什么"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "每卡三行；dodont 朱砂。"
+    },
+    {
+      "id": "zw-years",
+      "name": "流年编年",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "年份/干支/流年命宫/四化/档位/观察点",
+      "selector": "div.zw-years",
+      "rootClass": "zw-years",
+      "requiredParts": [
+        "zwy",
+        "zwy-top",
+        "zwy-y",
+        "zwy-gz",
+        "zwy-meta",
+        "zwy-tier",
+        "zwy-note"
+      ],
+      "optionalParts": [
+        "current",
+        "zwy-hua",
+        "h-lu",
+        "h-quan",
+        "h-ke",
+        "h-ji"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "year + ganzhi",
+        "annual palace + transformations",
+        "tier",
+        "observation note"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--h-lu",
+        "--h-quan",
+        "--h-ke",
+        "--h-ji",
+        "--line"
+      ],
+      "notes": "三栏编年；当前 .current 高亮。"
+    },
+    {
+      "id": "zw-retro",
+      "name": "前事反推",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "年份/年龄 → 节点 → 信号 → 注",
+      "selector": "div.zw-retro",
+      "rootClass": "zw-retro",
+      "requiredParts": [
+        "zwr",
+        "zwr-when",
+        "zwr-dot",
+        "zwr-what",
+        "zwr-signal",
+        "zwr-note"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "year + age",
+        "signal",
+        "note (for user verification)"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "必须保留；供读者自行校验历史信号。"
+    },
+    {
+      "id": "zw-future",
+      "name": "观察刻度尺",
+      "family": "core",
+      "status": "frozen",
+      "role": "未来 5 年逐年观察点，只看「有没有」",
+      "selector": "div.zw-future",
+      "rootClass": "zw-future",
+      "requiredParts": [
+        "zwf-grid",
+        "zwf-col",
+        "zwf-year",
+        "zwf-palace"
+      ],
+      "optionalParts": [],
+      "variants": [
+        "3/4/5 列均分铺满"
+      ],
+      "contentContract": [
+        "each year = year + ganzhi + palace + observation sentence"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--line"
+      ],
+      "notes": "使用 display:flex/flex:1 1 0，均分整行不左挤。（类名虽为 zw- 前缀，实际已跨术复用，按通用组件维护）"
+    },
+    {
+      "id": "zw-board",
+      "name": "双翼行动盘",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "左翼 2 格 + 中心印盘 + 右翼 2 格 + 可选余项宽格",
+      "selector": "div.zw-board",
+      "rootClass": "zw-board",
+      "requiredParts": [
+        "zwb-rail",
+        "zwb-col",
+        "zwb-tile",
+        "zwb-hub",
+        "zwb-seal"
+      ],
+      "optionalParts": [
+        "zwb-extra",
+        "count-1",
+        "count-2",
+        "zwb-head",
+        "zwb-no",
+        "zwb-title",
+        "zwb-body",
+        "zwb-note",
+        "zw-board--ji",
+        "zw-board--bi"
+      ],
+      "variants": [
+        "--ji (fox)",
+        "--bi (cinnabar + 忌 watermark)"
+      ],
+      "contentContract": [
+        "left/right wings tiles + hub seal + optional extra"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--fox",
+        "--cinnabar",
+        "--ink",
+        "--line"
+      ],
+      "notes": "趋吉用 --ji，避凶用 --bi。"
+    },
+    {
+      "id": "zw-luopan",
+      "name": "行动罗盘",
+      "family": "ziwei",
+      "status": "frozen",
+      "role": "趋吉七件套：3×3 九宫环阵 + 中心印盘 + 取象总诀",
+      "selector": "div.zw-path.zw-luopan",
+      "rootClass": "zw-luopan",
+      "requiredParts": [
+        "zwp-tile",
+        "zt-head",
+        "zt-no",
+        "zt-k",
+        "zt-body",
+        "zt-note",
+        "zwp-hub",
+        "hub-seal",
+        "zwp-relay"
+      ],
+      "optionalParts": [
+        "zw-path"
+      ],
+      "variants": [
+        "3×3 grid; hub at 2/2; relay at 2/1"
+      ],
+      "contentContract": [
+        "7 tiles × direction/industry/ability/people/money/body-relation + evidence note",
+        "hub label",
+        "取象总诀"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--fox",
+        "--fox-deep",
+        "--cinnabar",
+        "--ink",
+        "--line"
+      ],
+      "notes": "来自 02 样例；窄屏中宫提前、单列堆叠。"
+    },
+    {
+      "id": "art-ledger",
+      "name": "条文卷宗",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "多条并列的规则/条目/依据",
+      "selector": "div.art-ledger",
+      "rootClass": "art-ledger",
+      "requiredParts": [
+        "art-li",
+        "art-li-no"
+      ],
+      "optionalParts": [
+        "art-block"
+      ],
+      "variants": [],
+      "contentContract": [
+        "numbered items with text"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--line"
+      ],
+      "notes": "通用高档兜底；禁止退化成裸 ul。"
+    },
+    {
+      "id": "at-dossiers",
+      "name": "档案卡",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "一字段一档案，去框连续账册",
+      "selector": "div.at-dossiers",
+      "rootClass": "at-dossiers",
+      "requiredParts": [
+        "at-dossier"
+      ],
+      "optionalParts": [
+        "at-fields"
+      ],
+      "variants": [],
+      "contentContract": [
+        "field/value pairs"
+      ],
+      "usedBy": [
+        "all-but-ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--line"
+      ],
+      "notes": "紫微金标禁止 at-dossiers（render_coverage_test 断言）。"
+    },
+    {
+      "id": "at-mosaic",
+      "name": "锚点铭牌阵",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "标签在上、取值在下的铭牌阵列",
+      "selector": "div.at-mosaic",
+      "rootClass": "at-mosaic",
+      "requiredParts": [
+        "at-tile"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "label/value tiles"
+      ],
+      "usedBy": [
+        "all-but-ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--line"
+      ],
+      "notes": "紫微金标禁止 at-mosaic。"
+    },
+    {
+      "id": "art-actions",
+      "name": "行动清单",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "趋/避两组动作",
+      "selector": "div.art-actions",
+      "rootClass": "art-actions",
+      "requiredParts": [
+        "ata-item"
+      ],
+      "optionalParts": [
+        "qu",
+        "bi"
+      ],
+      "variants": [
+        "qu (fox)",
+        "bi (cinnabar)"
+      ],
+      "contentContract": [
+        "action items grouped by tone"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "左侧语义色条。"
+    },
+    {
+      "id": "at-cert",
+      "name": "确定性证书",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "置信/确定性细线分栏卡",
+      "selector": "div.at-cert",
+      "rootClass": "at-cert",
+      "requiredParts": [
+        "art-cert"
+      ],
+      "optionalParts": [
+        "art-cert-3"
+      ],
+      "variants": [],
+      "contentContract": [
+        "certain/uncertain/contradiction items"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--jade-deep",
+        "--cinnabar",
+        "--muted",
+        "--line"
+      ],
+      "notes": "三类信号各成一色块，但保持细线档案。"
+    },
+    {
+      "id": "art-compare",
+      "name": "对照表/比选",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "两案/三案并列",
+      "selector": "div.art-compare",
+      "rootClass": "art-compare",
+      "requiredParts": [
+        "art-cmp"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "2-3 options with criteria"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--line"
+      ],
+      "notes": "并列对比；不隐藏方案。"
+    },
+    {
+      "id": "art-counter",
+      "name": "条码式计数器",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "大号数字 + 说明",
+      "selector": "div.art-counter",
+      "rootClass": "art-counter",
+      "requiredParts": [
+        "art-counter-seal",
+        "art-counter-main"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "number + explanation"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "评分/命中数等简短计数。"
+    },
+    {
+      "id": "art-callout",
+      "name": "单条提示",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "提示、按语、条件判读",
+      "selector": "div.art-callout",
+      "rootClass": "art-callout",
+      "requiredParts": [],
+      "optionalParts": [
+        "art-block"
+      ],
+      "variants": [],
+      "contentContract": [
+        "single tip / conditional reading"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--fox",
+        "--line",
+        "--ink2"
+      ],
+      "notes": "不替代 art-note-line 的书页批注版式。"
+    },
+    {
+      "id": "art-cross",
+      "name": "通用交叉验证",
+      "family": "art-fallback",
+      "status": "frozen",
+      "role": "多术互参表自动转换",
+      "selector": "div.art-cross",
+      "rootClass": "art-cross",
+      "requiredParts": [],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "multi-art cross-reference table"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--ink",
+        "--line",
+        "--muted"
+      ],
+      "notes": "由 do_cross_ref 自动转换。"
+    },
+    {
+      "id": "page-frame",
+      "name": "纸页外框",
+      "family": "core",
+      "status": "frozen",
+      "role": "A4 纸页与页外环境",
+      "selector": ".page",
+      "rootClass": "page",
+      "requiredParts": [],
+      "optionalParts": [
+        "wm"
+      ],
+      "variants": [],
+      "contentContract": [
+        "single report page container"
+      ],
+      "usedBy": [
+        "all"
+      ],
+      "tokens": [
+        "--paper",
+        "--line2"
+      ],
+      "notes": "纸页 210×297mm；页面外背景 #ECEEEA；打印隐藏 .wm。"
+    },
+    {
+      "id": "dispute-card",
+      "name": "争议说明卡",
+      "family": "core",
+      "status": "frozen",
+      "role": "确定性标注中的矛盾/口径申辩卡（ac-*）",
+      "selector": "article.ac-item",
+      "rootClass": "ac-item",
+      "requiredParts": [
+        "ac-h",
+        "ac-b",
+        "ac-list"
+      ],
+      "optionalParts": [
+        "ac-stamp",
+        "pending",
+        "on"
+      ],
+      "variants": [
+        "pending",
+        "on"
+      ],
+      "contentContract": [
+        "heading + stamp",
+        "plain explanation",
+        "bulleted reasons"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 02 样例；用于解释看似矛盾的两套判语为何同时成立。"
+    },
+    {
+      "id": "art-grade",
+      "name": "七级评级阶梯",
+      "family": "core",
+      "status": "frozen",
+      "role": "七级评级展示（上上…下下）+ 当前档高亮",
+      "selector": "div.grade",
+      "rootClass": "grade",
+      "requiredParts": [
+        "grade-h",
+        "grade-bar"
+      ],
+      "optionalParts": [
+        "on"
+      ],
+      "variants": [
+        "on"
+      ],
+      "contentContract": [
+        "current grade + score /100",
+        "7-grade ladder"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 02 样例；评级必须配层次精讲。"
+    },
+    {
+      "id": "bazi-sizhu-pan",
+      "name": "八字四柱盘",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "四柱分色卡 + 五行色 + 盘脚",
+      "selector": "figure.pan-card.pn-sizhu",
+      "rootClass": "pn-sizhu",
+      "requiredParts": [
+        "pan-cap",
+        "sz-grid",
+        "sz-pillar",
+        "sz-k",
+        "sz-ss",
+        "sz-gz"
+      ],
+      "optionalParts": [
+        "sz-line",
+        "sz-cang",
+        "pan-foot",
+        "sz-pillar.day",
+        "wx-mu",
+        "wx-huo",
+        "wx-tu",
+        "wx-jin",
+        "wx-shui"
+      ],
+      "variants": [
+        "pan-card variant"
+      ],
+      "contentContract": [
+        "四柱分色卡 + 五行色 + 盘脚"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--ochre",
+        "--line"
+      ],
+      "notes": "来自 01/02 双金标；四柱分色卡，干支大字 + 五行色 + 细线字段；盘脚保留读法/符号说明。"
+    },
+    {
+      "id": "bazi-quanbiao-qp",
+      "name": "八字四柱全盘账表",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "四柱全盘四栏并置（年/月/日/时）",
+      "selector": ".bz-qp",
+      "rootClass": "bz-qp",
+      "requiredParts": [
+        "bz-qp-col",
+        "bz-qp-no",
+        "bz-qp-hero",
+        "bz-qp-rows",
+        "bz-qp-r"
+      ],
+      "optionalParts": [
+        "bz-qp-ss",
+        "bz-gz-c",
+        "wx-mu",
+        "wx-huo",
+        "wx-tu",
+        "wx-jin",
+        "wx-shui"
+      ],
+      "variants": [
+        "4 columns"
+      ],
+      "contentContract": [
+        "四柱全盘四栏并置（年/月/日/时）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 02 样例（坤造盘）；每柱含序号/十神/干支/藏干/纳音/地势/空亡。"
+    },
+    {
+      "id": "bazi-yuanju",
+      "name": "八字元局与判断层",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "元局字段 + 判断层档案",
+      "selector": ".bz-yj",
+      "rootClass": "bz-yj",
+      "requiredParts": [
+        "bz-yj-hero",
+        "bz-yj-grid",
+        "bz-yj-id",
+        "bz-yj-gj"
+      ],
+      "optionalParts": [
+        "bz-yj-master",
+        "bz-yj-score",
+        "bz-yj-tiles",
+        "bz-yj-tile",
+        "bz-yj-wsrow",
+        "bz-yj-xjrow",
+        "bz-yj-qi"
+      ],
+      "variants": [
+        "field groups"
+      ],
+      "contentContract": [
+        "元局字段 + 判断层档案"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--muted",
+        "--line"
+      ],
+      "notes": "v6 元局档案：hero 收敛字号 + 2×2 四象限共享边框留白，时地档案/旺衰三算/喜忌两说/调候起运。"
+    },
+    {
+      "id": "bazi-dayun9",
+      "name": "八字大运九步",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "大运九步对齐账表（步/干支/岁/年/十神/地势/判）",
+      "selector": ".bz-dy9",
+      "rootClass": "bz-dy9",
+      "requiredParts": [
+        "bz-dy9-bar",
+        "bz-dy9-grid",
+        "bz-dy9-card",
+        "bz-dy9-gz"
+      ],
+      "optionalParts": [
+        "bz-dy9-no",
+        "bz-dy9-period",
+        "bz-dy9-j",
+        "bz-dy9-ten",
+        "bz-dy9-stage"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "大运九步对齐账表（步/干支/岁/年/十神/地势/判）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "v7 统一版式：1.2 表丙与 1.8 大运八步共用同一 bz-dy9 卡片网格（步/岁年/干支/十神/地势/判定）。"
+    },
+    {
+      "id": "bazi-dayun",
+      "name": "八字大运八步阶梯",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "大运八步阶梯卡（岁/干支/十神/注）",
+      "selector": ".bz-dayun",
+      "rootClass": "bz-dayun",
+      "requiredParts": [
+        "bz-dy",
+        "bz-dy-top",
+        "bz-dy-no",
+        "bz-dy-age",
+        "bz-dy-name",
+        "bz-dy-year",
+        "bz-dy-meta"
+      ],
+      "optionalParts": [
+        "bz-dy-now",
+        "bz-dy-stage",
+        "current"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "大运八步阶梯卡（岁/干支/十神/注）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "v6 大运八步：紫微 zw-daxian 同构 4 列共享边框，18pt 干支、14pt 年龄段、7.3pt 十神/地势。"
+    },
+    {
+      "id": "bazi-facts",
+      "name": "八字盘面事实阵",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "键值事实卡（日主/月令/旺衰/评分等）",
+      "selector": ".bz-facts",
+      "rootClass": "bz-facts",
+      "requiredParts": [
+        "bz-fact",
+        "bz-fact-b",
+        "bz-fact-v"
+      ],
+      "optionalParts": [
+        "bz-fact.score",
+        "bz-score-hero",
+        "bz-score-stack",
+        "bz-score-keys",
+        "bz-score-note"
+      ],
+      "variants": [
+        "score"
+      ],
+      "contentContract": [
+        "键值事实卡（日主/月令/旺衰/评分等）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--muted",
+        "--line"
+      ],
+      "notes": "v4 综合评分拆成 hero 数字 + 堆叠构成条 + 三项刻度 + 注；其余为三列处方卡。"
+    },
+    {
+      "id": "bazi-relations",
+      "name": "八字刑冲合害卡",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "刑冲合害关系卡（位置 + 说明）",
+      "selector": ".bz-rel",
+      "rootClass": "bz-rel",
+      "requiredParts": [
+        "bz-rcard",
+        "bz-rcard-pos"
+      ],
+      "optionalParts": [
+        "rest"
+      ],
+      "variants": [],
+      "contentContract": [
+        "刑冲合害关系卡（位置 + 说明）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 01 样例；每关系一卡，位置徽标。"
+    },
+    {
+      "id": "bazi-wangshuai",
+      "name": "八字旺衰两法",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "旺衰算法卡（两法并列 + 得分）",
+      "selector": ".bz-ws",
+      "rootClass": "bz-ws",
+      "requiredParts": [
+        "bz-wm",
+        "bz-wm-algo",
+        "bz-wm-score"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "旺衰算法卡（两法并列 + 得分）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "来自 01 样例；两法并列，不择一冒充定论。"
+    },
+    {
+      "id": "bazi-geju",
+      "name": "八字格局三说",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "格局三说卡（lead + 依据）",
+      "selector": ".bz-geju",
+      "rootClass": "bz-geju",
+      "requiredParts": [
+        "bz-gj",
+        "bz-gj-lead",
+        "bz-gj-why"
+      ],
+      "optionalParts": [
+        "take"
+      ],
+      "variants": [
+        "take"
+      ],
+      "contentContract": [
+        "格局三说卡（lead + 依据）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "来自 01/02 样例；格局三说并列。"
+    },
+    {
+      "id": "bazi-gates",
+      "name": "八字格局三关",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "格局三关卡（成格/破格/救应 + 印章）",
+      "selector": ".bz-gates",
+      "rootClass": "bz-gates",
+      "requiredParts": [
+        "bz-gate",
+        "bz-gate-stamp"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "格局三关卡（成格/破格/救应 + 印章）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "来自 01 样例；三关通关，印章标记。"
+    },
+    {
+      "id": "bazi-combos",
+      "name": "八字十神组合",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "六大十神组合卡",
+      "selector": ".bz-combos",
+      "rootClass": "bz-combos",
+      "requiredParts": [
+        "bz-cb",
+        "bz-cb-stamp"
+      ],
+      "optionalParts": [
+        "mid",
+        "ji",
+        "off"
+      ],
+      "variants": [
+        "mid",
+        "ji",
+        "off"
+      ],
+      "contentContract": [
+        "六大十神组合卡"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--muted",
+        "--line"
+      ],
+      "notes": "来自 01 样例；十神组合群。"
+    },
+    {
+      "id": "bazi-xiji",
+      "name": "八字喜忌调候",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "喜忌/调候对照（成对卡片 + 中点）",
+      "selector": ".bz-xiji",
+      "rootClass": "bz-xiji",
+      "requiredParts": [
+        "bz-xiji-pair",
+        "bz-xj",
+        "bz-xj-chips",
+        "bz-xj-chip"
+      ],
+      "optionalParts": [
+        "bz-xiji-mid",
+        "alt",
+        "fav",
+        "bad"
+      ],
+      "variants": [
+        "alt"
+      ],
+      "contentContract": [
+        "喜忌/调候对照（成对卡片 + 中点）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "来自 01/02 样例；喜忌成对对照。"
+    },
+    {
+      "id": "bazi-fasi",
+      "name": "八字用神四法",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "用神四法并算卡（主法 + 结果）",
+      "selector": ".bz-fasi",
+      "rootClass": "bz-fasi",
+      "requiredParts": [
+        "bz-fsi-head",
+        "bz-fs",
+        "bz-fs-no",
+        "bz-fs-name",
+        "bz-fs-gauge",
+        "bz-fs-body",
+        "bz-fs-main",
+        "bz-fs-res"
+      ],
+      "optionalParts": [
+        "bz-fs-force",
+        "bz-fs-meter"
+      ],
+      "variants": [],
+      "contentContract": [
+        "用神四法并算卡（主法 + 结果）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "v6 用神各法：单框行表（序/法/力度条/推导与取神），5 行对齐，不再挤成窄卡。"
+    },
+    {
+      "id": "bazi-fives",
+      "name": "八字五神",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "五神（用/喜/忌/仇/闲）卡",
+      "selector": ".bz-fives",
+      "rootClass": "bz-fives",
+      "requiredParts": [
+        "bz-five",
+        "bz-five-wx",
+        "bz-five-gz"
+      ],
+      "optionalParts": [
+        "use",
+        "fav",
+        "bad",
+        "chou"
+      ],
+      "variants": [
+        "use",
+        "fav",
+        "bad",
+        "chou"
+      ],
+      "contentContract": [
+        "五神（用/喜/忌/仇/闲）卡"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "来自 01 样例；五神分色。"
+    },
+    {
+      "id": "bazi-years",
+      "name": "八字流年编年",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "关键流年三档卡（年/标签/关系/注）",
+      "selector": ".bz-years",
+      "rootClass": "bz-years",
+      "requiredParts": [
+        "bz-year-row",
+        "bz-yr-side",
+        "bz-yr-year",
+        "bz-yr-gz",
+        "bz-yr-main",
+        "bz-year-rel",
+        "bz-year-tags"
+      ],
+      "optionalParts": [
+        "bz-year-no"
+      ],
+      "variants": [
+        "current"
+      ],
+      "contentContract": [
+        "关键流年三档卡（年/标签/关系/注）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "v5 流年：竖排编年列表（左年份/干支/档位，右关系与正文），当前年狐橙左线高亮。"
+    },
+    {
+      "id": "bazi-retro",
+      "name": "八字前事反推",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "前事时间轴（年份/评分/方向/注）",
+      "selector": ".bz-retro",
+      "rootClass": "bz-retro",
+      "requiredParts": [
+        "zwr",
+        "zwr-when",
+        "zwr-dot",
+        "zwr-what"
+      ],
+      "optionalParts": [
+        "zwr-signal",
+        "zwr-note"
+      ],
+      "variants": [],
+      "contentContract": [
+        "前事时间轴（年份/评分/方向/注）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "v5 前事反推：直接采用紫微金标 zw-retro 版式（年份轴/节点/短题/异动分/领域复述）。"
+    },
+    {
+      "id": "bazi-legend",
+      "name": "八字盘图读法图例",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "读法/符号图例（k-v 图例卡）",
+      "selector": ".bz-legend",
+      "rootClass": "bz-legend",
+      "requiredParts": [
+        "bz-lg",
+        "bz-lg-k",
+        "bz-lg-v"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "读法/符号图例（k-v 图例卡）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "1.1 盘图下方读法/符号改为图例卡，替代 def-list。"
+    },
+    {
+      "id": "bazi-wuxing",
+      "name": "八字五行力量图",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "五行计数 + 力量量化条形图",
+      "selector": ".bz-wuxing",
+      "rootClass": "bz-wuxing",
+      "requiredParts": [
+        "bz-wx-lead",
+        "bz-wx-board",
+        "bz-wx-item",
+        "bz-wx-track",
+        "bz-wx-val"
+      ],
+      "optionalParts": [
+        "bz-wx-el",
+        "data-el=木火土金水"
+      ],
+      "variants": [],
+      "contentContract": [
+        "五行计数 + 力量量化条形图"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "1.2 盘面全量表下方五行计数/力量量化改为五柱条形图。"
+    },
+    {
+      "id": "bazi-ws-basis",
+      "name": "八字旺衰四维依据",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "旺衰四维依据卡（得令/得地/得势/得生）",
+      "selector": ".bz-ws-basis",
+      "rootClass": "bz-ws-basis",
+      "requiredParts": [
+        "bz-bs"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "旺衰四维依据卡（得令/得地/得势/得生）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "1.5 旺衰两法后的 def-list 改为四维依据卡。"
+    },
+    {
+      "id": "bazi-bingyao",
+      "name": "八字病药评级",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "病/药双翼三步图鉴",
+      "selector": ".bz-bingyao",
+      "rootClass": "bz-bingyao",
+      "requiredParts": [
+        "bz-by-wing",
+        "bz-by-seal",
+        "bz-by-steps",
+        "bz-by-step",
+        "bz-by-no"
+      ],
+      "optionalParts": [
+        "bz-by-h",
+        "bz-by-txt"
+      ],
+      "variants": [],
+      "contentContract": [
+        "病/药双翼三步图鉴"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "5.3 找病三步 + 药力三看改为双翼病药图。"
+    },
+    {
+      "id": "bazi-future",
+      "name": "八字后事观察刻度",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "后事五年观察刻度尺",
+      "selector": ".bz-future",
+      "rootClass": "bz-future",
+      "requiredParts": [
+        "zwf-grid",
+        "zwf-col",
+        "zwf-year",
+        "zwf-palace",
+        "zwf-m"
+      ],
+      "optionalParts": [
+        "switch"
+      ],
+      "variants": [],
+      "contentContract": [
+        "后事五年观察刻度尺"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--muted",
+        "--line"
+      ],
+      "notes": "v5 后事刻度：直接采用紫微金标 zw-future 观察刻度版式（13pt 年份/时间线/观察点）。"
+    },
+    {
+      "id": "bazi-lucky",
+      "name": "八字趋吉七件套",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "趋吉七件套图鉴卡",
+      "selector": ".bz-lucky",
+      "rootClass": "bz-lucky",
+      "requiredParts": [
+        "bz-lk",
+        "bz-lk-head",
+        "bz-lk-k",
+        "bz-lk-main",
+        "bz-lk-hub",
+        "bz-lk-relay"
+      ],
+      "optionalParts": [
+        "bz-lk-no",
+        "bz-lk-why",
+        "bz-lk-seal"
+      ],
+      "variants": [],
+      "contentContract": [
+        "趋吉七件套图鉴卡"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--muted",
+        "--line"
+      ],
+      "notes": "v4 趋吉行动图版：3×3 九宫蛇形布局（7 件套 + 中宫趋印 + 取象原则），对齐紫微 luopan 视觉密度。"
+    },
+    {
+      "id": "bazi-avoid",
+      "name": "八字避凶红线",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "避凶四条红线卡",
+      "selector": ".bz-avoid",
+      "rootClass": "bz-avoid",
+      "requiredParts": [
+        "bz-av-rail",
+        "bz-av-col",
+        "bz-av-hub",
+        "bz-av",
+        "bz-av-head",
+        "bz-av-title",
+        "bz-av-b"
+      ],
+      "optionalParts": [
+        "bz-av-no",
+        "bz-av-seal"
+      ],
+      "variants": [],
+      "contentContract": [
+        "避凶四条红线卡"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "v4 避凶双翼：中轴避印 + 左右红线卡，内置忌字水印，对齐紫微 zw-board--bi。"
+    },
+    {
+      "id": "bazi-year-break",
+      "name": "八字流年细读",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "流年分面细读卡（如 2026 三条）",
+      "selector": ".bz-year-break",
+      "rootClass": "bz-year-break",
+      "requiredParts": [
+        "bz-yb",
+        "bz-yb-no"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "流年分面细读卡（如 2026 三条）"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "8.2 流年细读 def-list 改为分面卡。"
+    },
+    {
+      "id": "bazi-six",
+      "name": "八字六维命谱",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "六维白话概括（性格/事业/财运/感情/身心/阶段）",
+      "selector": ".bz-six",
+      "rootClass": "bz-six",
+      "requiredParts": [
+        "bz-sx",
+        "bz-sx-side",
+        "bz-sx-dim",
+        "bz-sx-main"
+      ],
+      "optionalParts": [
+        "bz-sx-no",
+        "bz-sx-evi"
+      ],
+      "variants": [],
+      "contentContract": [
+        "六维一句话概括"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--muted",
+        "--line"
+      ],
+      "notes": "v3 六维命谱：左侧竖排维度大字 + 右侧结论与依据半句。"
+    },
+    {
+      "id": "bazi-clash",
+      "name": "八字用神对撞",
+      "family": "bazi",
+      "status": "draft-pending-migration",
+      "role": "两说冲突并列",
+      "selector": ".bz-clash",
+      "rootClass": "bz-clash",
+      "requiredParts": [
+        "bz-clash-head",
+        "bz-clash-grid",
+        "bz-clash-item"
+      ],
+      "optionalParts": [
+        "bz-clash-stamp",
+        "bz-clash-body"
+      ],
+      "variants": [],
+      "contentContract": [
+        "冲突并列不择一"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--line"
+      ],
+      "notes": "v3 用神分歧：冲突两说并列对撞，标取/说印章。"
+    },
+    {
+      "id": "bazi-votes",
+      "name": "八字两票并置",
+      "family": "bazi",
+      "status": "draft-pending-migration",
+      "role": "两种判断票并列",
+      "selector": ".bz-votes",
+      "rootClass": "bz-votes",
+      "requiredParts": [
+        "bz-vote",
+        "bz-vote-seal",
+        "bz-vote-body"
+      ],
+      "optionalParts": [
+        "bz-vote-no"
+      ],
+      "variants": [],
+      "contentContract": [
+        "两票并列说明"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "v3 旺衰争票：两张票卡并置。"
+    },
+    {
+      "id": "bazi-grade",
+      "name": "八字层次精讲三卡",
+      "family": "bazi",
+      "status": "frozen",
+      "role": "调候/格局/日主平衡分项解释",
+      "selector": ".bz-sb-grid",
+      "rootClass": "bz-sb-grid",
+      "requiredParts": [
+        "bz-sb",
+        "bz-sb-name",
+        "bz-sb-num",
+        "bz-sb-track"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "分项评分与解释"
+      ],
+      "usedBy": [
+        "bazi"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "v6 层次精讲：紫微 zw-scores 同构行卡（11.2pt 维度、17pt 分值、1.8mm 条、8.6pt 衬线说明）。"
+    },
+    {
+      "id": "liuyao-hero",
+      "name": "六爻本卦变卦卦象眼",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "本卦→变卦双卦象牌（卦画/卦名/卦宫）",
+      "selector": ".ly-hero",
+      "rootClass": "ly-hero",
+      "requiredParts": [
+        "ly-hex-panel",
+        "ly-hex-arrow",
+        "ly-hex-glyph",
+        "ly-hex-meta"
+      ],
+      "optionalParts": [
+        "ly-hex-yao"
+      ],
+      "variants": [
+        "left/right"
+      ],
+      "contentContract": [
+        "本卦→变卦双卦象牌（卦画/卦名/卦宫）"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--line"
+      ],
+      "notes": "1.2 本卦→变卦对照表头部：左右双卦牌 + 中间变卦箭头；待按紫微/八字标准重设计视觉。"
+    },
+    {
+      "id": "liuyao-lines",
+      "name": "六爻六爻线位表",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "六神/爻位/六亲干支/动变/世应标记",
+      "selector": ".ly-lines",
+      "rootClass": "ly-lines",
+      "requiredParts": [
+        "ly-lrow",
+        "ly-ls",
+        "ly-pos",
+        "ly-main"
+      ],
+      "optionalParts": [
+        "ly-chg",
+        "ly-tags",
+        "ly-tag",
+        "ly-img",
+        "ly-line-glyph",
+        "ly-lines-cap"
+      ],
+      "variants": [
+        "head"
+      ],
+      "contentContract": [
+        "六神/爻位/六亲干支/动变/世应标记"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--cinnabar",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "1.2 本卦变卦对照行表：六行爻位对照；待重设计为六爻牌谱。"
+    },
+    {
+      "id": "liuyao-fives",
+      "name": "六爻五神定位",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "用神/原神/忌神/仇神/世爻五神图",
+      "selector": ".ly-fives",
+      "rootClass": "ly-fives",
+      "requiredParts": [
+        "ly-five",
+        "ly-five-main",
+        "ly-five-tags"
+      ],
+      "optionalParts": [],
+      "variants": [
+        "use/yuan/ji/chou"
+      ],
+      "contentContract": [
+        "用神/原神/忌神/仇神/世爻五神图"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "1.3 五神定位：五张神位卡；待强化主视觉与取用关系。"
+    },
+    {
+      "id": "liuyao-strength",
+      "name": "六爻旺衰七查",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "用神/原神/忌神/仇神/世爻逐爻旺衰七查",
+      "selector": ".ly-strength",
+      "rootClass": "ly-strength",
+      "requiredParts": [
+        "ly-str",
+        "ly-str-row",
+        "ly-str-sum"
+      ],
+      "optionalParts": [
+        "ly-str-cap"
+      ],
+      "variants": [],
+      "contentContract": [
+        "用神/原神/忌神/仇神/世爻逐爻旺衰七查"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "1.4 旺衰七查：每爻一卡 + 七查行 + 汇总；待重设计为七查图谱。"
+    },
+    {
+      "id": "liuyao-shijue",
+      "name": "六爻十字诀",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "十字诀十句逐句套本卦（on/off）",
+      "selector": ".ly-shijue",
+      "rootClass": "ly-shijue",
+      "requiredParts": [
+        "ly-sj",
+        "ly-sj-h",
+        "ly-sj-extra",
+        "ly-sj-stamp"
+      ],
+      "optionalParts": [
+        "ly-sj-extra",
+        "ly-sj-stamp",
+        "ly-sj-group",
+        "ly-sj-grid"
+      ],
+      "variants": [
+        "on/off"
+      ],
+      "contentContract": [
+        "十字诀十句逐句套本卦（on/off）"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--jade-deep",
+        "--muted",
+        "--line"
+      ],
+      "notes": "7.2 十字诀：按成立/不成立分组，双列诀卡 + 顶栏计数；成立青玉印，不成立灰印。"
+    },
+    {
+      "id": "liuyao-days",
+      "name": "六爻应期刻度",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "应期窗口与关键日刻度",
+      "selector": ".ly-days",
+      "rootClass": "ly-days",
+      "requiredParts": [
+        "ly-day",
+        "ly-day-h",
+        "ly-df"
+      ],
+      "optionalParts": [
+        "ly-day-axis",
+        "ly-day-body",
+        "key"
+      ],
+      "variants": [
+        "key"
+      ],
+      "contentContract": [
+        "应期窗口与关键日刻度"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--line"
+      ],
+      "notes": "7.3 应期窗口：对齐紫微 zw-retro 的竖向时间刻度（日期轴/节点/关系与观察点）。"
+    },
+    {
+      "id": "liuyao-sum",
+      "name": "六爻盘眼摘要",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "一句话盘眼 + 盘眼要素格",
+      "selector": ".ly-sum",
+      "rootClass": "ly-sum",
+      "requiredParts": [
+        "ly-sum-lead",
+        "ly-sum-grid",
+        "ly-sf"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "一句话盘眼 + 盘眼要素格"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--muted",
+        "--line"
+      ],
+      "notes": "1.2 盘眼摘要：一句话定性 + 四格要素；待重设计为牌头式摘要。"
+    },
+    {
+      "id": "liuyao-legend",
+      "name": "六爻盘图读法图例",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "盘图读法/符号图例",
+      "selector": ".ly-legend",
+      "rootClass": "ly-legend",
+      "requiredParts": [
+        "ly-lg",
+        "ly-lg-k",
+        "ly-lg-v"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "读法/符号说明"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox",
+        "--line"
+      ],
+      "notes": "1.1 盘图下方读法/符号改为狐橙左线图例卡。"
+    },
+    {
+      "id": "liuyao-matrix",
+      "name": "六爻吉凶判断矩阵",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "三查→初判→修正→综合落档",
+      "selector": ".ly-matrix",
+      "rootClass": "ly-matrix",
+      "requiredParts": [
+        "ly-mx-cap",
+        "ly-mx-base",
+        "ly-mx-card"
+      ],
+      "optionalParts": [
+        "ly-mx-band",
+        "ly-mx-mods",
+        "ly-mx-mod"
+      ],
+      "variants": [
+        "initial",
+        "final",
+        "mods"
+      ],
+      "contentContract": [
+        "断事维度/事实/判定/修正/综合"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--jade-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "4.1 吉凶矩阵：三查卡阵 → 初判带 → 修正双卡 → 综合落档带。"
+    },
+    {
+      "id": "liuyao-grade",
+      "name": "六爻七级评级",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "七级评级与总分",
+      "selector": ".ly-grade",
+      "rootClass": "ly-grade",
+      "requiredParts": [
+        "ly-grade-h",
+        "ly-grade-bar"
+      ],
+      "optionalParts": [
+        "on"
+      ],
+      "variants": [],
+      "contentContract": [
+        "评级/分数/七级所在档"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--fox-deep",
+        "--muted",
+        "--line"
+      ],
+      "notes": "4.2 七级评级：18pt 档位 + 17pt 分数 + 七格分档条，当前档狐橙填充。"
+    },
+    {
+      "id": "liuyao-scores",
+      "name": "六爻分项评分卡",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "五项分项分数与依据说明",
+      "selector": ".ly-scores",
+      "rootClass": "ly-scores",
+      "requiredParts": [
+        "ly-scores-cap",
+        "zs-row",
+        "zs-top",
+        "zs-num",
+        "zs-track",
+        "zs-note"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "分项名称/分值/进度条/说明"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "4.2 分项评分：紫微 zw-scores 同构行卡（11.2pt 项名 / 17pt 分值 / 1.8mm 条 / 8.6pt 说明）。"
+    },
+    {
+      "id": "liuyao-why",
+      "name": "六爻档位说明",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "为什么不是上一档/下一档",
+      "selector": ".ly-why-grid",
+      "rootClass": "ly-why-grid",
+      "requiredParts": [
+        "ly-why",
+        "ly-why-mark",
+        "ly-why-body"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "档位边界解释"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "4.2 档位说明：双栏说明卡，朱砂「档」印 + 衬线标题/解释。"
+    },
+    {
+      "id": "liuyao-bingyao",
+      "name": "六爻病药定位",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "病/药双翼对治图",
+      "selector": ".ly-bingyao",
+      "rootClass": "ly-bingyao",
+      "requiredParts": [
+        "ly-by-wing",
+        "ly-by-seal",
+        "ly-by-list",
+        "ly-by-mark"
+      ],
+      "optionalParts": [
+        "bing",
+        "yao"
+      ],
+      "variants": [
+        "bing",
+        "yao"
+      ],
+      "contentContract": [
+        "病灶/对治步骤"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--jade-deep",
+        "--line"
+      ],
+      "notes": "7.1 病药定位：左「病」右「药」双翼，印章 + 编号条目，按 ①②③ 自动拆步。"
+    },
+    {
+      "id": "liuyao-lucky",
+      "name": "六爻趋吉行动图版",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "趋吉五条行动图版（3×2 含中宫）",
+      "selector": ".ly-lucky",
+      "rootClass": "ly-lucky",
+      "requiredParts": [
+        "ly-lk",
+        "ly-lk-head",
+        "ly-lk-k",
+        "ly-lk-main"
+      ],
+      "optionalParts": [
+        "ly-lk-why",
+        "ly-lk-hub",
+        "ly-lk-seal"
+      ],
+      "variants": [
+        "five"
+      ],
+      "contentContract": [
+        "行动/依据"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--fox-deep",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "8.1 趋吉：3×2 行动图版，五条行动卡环绕中宫「趋」印，附据要点。"
+    },
+    {
+      "id": "liuyao-avoid",
+      "name": "六爻避凶双翼盘",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "避凶四条双翼印盘",
+      "selector": ".ly-avoid",
+      "rootClass": "ly-avoid",
+      "requiredParts": [
+        "ly-av-rail",
+        "ly-av-col",
+        "ly-av-hub",
+        "ly-av",
+        "ly-av-head",
+        "ly-av-title",
+        "ly-av-b"
+      ],
+      "optionalParts": [
+        "ly-av-no",
+        "ly-av-seal"
+      ],
+      "variants": [],
+      "contentContract": [
+        "避忌/结构依据"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "8.2 避凶：对齐紫微 zw-board--bi 的双翼印盘，42mm 朱砂避印中轴 + 左右红线卡。"
+    },
+    {
+      "id": "liuyao-gaps",
+      "name": "六爻缺项与降级声明",
+      "family": "liuyao",
+      "status": "frozen",
+      "role": "本盘缺项/降级/不默认齐全声明",
+      "selector": ".ly-gaps",
+      "rootClass": "ly-gaps",
+      "requiredParts": [
+        "ly-gaps-cap",
+        "ly-gap",
+        "ly-gap-mark"
+      ],
+      "optionalParts": [],
+      "variants": [],
+      "contentContract": [
+        "缺项/降级/边界声明"
+      ],
+      "usedBy": [
+        "liuyao"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--cinnabar",
+        "--line"
+      ],
+      "notes": "1.6 缺项声明：朱砂「缺」印 + 衬线标题/说明清单，替代 def-list。"
+    }
+  ],
+  "forbiddenForZiwei": [
+    "at-mosaic",
+    "at-dossiers",
+    "art-ledger--conditions",
+    "chart-cols",
+    "ch-grid",
+    "art-fallback"
+  ],
+  "ziweiRequired": [
+    "pn-ziwei",
+    "zw-gloss",
+    "zw-palaces",
+    "zw-huaflow",
+    "zw-flying",
+    "zw-geju",
+    "zw-daxian",
+    "zw-impact",
+    "zw-scores",
+    "zw-six",
+    "zw-skeleton",
+    "zw-gates",
+    "zw-actions",
+    "zw-years",
+    "zw-retro",
+    "zw-future",
+    "zw-board-or-zw-luopan",
+    "art-diverge",
+    "bh-summary",
+    "art-quote",
+    "art-note-line"
+  ],
+  "globalModifiers": [
+    "art-derived",
+    "art-long",
+    "art-vc-head-mini",
+    "bad",
+    "good",
+    "foxt",
+    "jade",
+    "blue",
+    "mute",
+    "on",
+    "pending",
+    "cur",
+    "current",
+    "warn",
+    "ok",
+    "risk",
+    "long",
+    "no-quote",
+    "self",
+    "to",
+    "ji",
+    "zhong",
+    "xiong",
+    "cond",
+    "diverge-sub",
+    "cols-2",
+    "cols-3",
+    "count-1",
+    "count-2",
+    "dot",
+    "bound",
+    "day",
+    "key",
+    "hd",
+    "bd"
+  ]
+}

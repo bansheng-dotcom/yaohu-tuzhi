@@ -1,0 +1,78 @@
+/* ==========================================================================
+   爻狐涂知 · 术数报告设计系统 · Design Tokens v1.0.0
+   Source: frozen from examples/html/07_紫微.html + 07_紫薇02样例.html
+   Authority: 两份紫微金标最终生效级联 + docs/报告视觉设计规范.md
+   Rule: renderer / components MUST consume var(--token); no hardcoded colors.
+   ========================================================================== */
+
+:root {
+  /* legacy neutral fallback (kept for non-report contexts) */
+  --ink: #1F2A37; --ink2: #3A4753; --muted: #6B7885; --faint: #9AA3AC;
+  --line: #E6DFD0; --line2: #D3C9B6;
+  --fox: #E8833A; --fox-deep: #C9641E; --fox-soft: #FBEBDD;
+  --jade: #9DD3BE; --jade-deep: #2F7F6B; --jade-soft: #EEF7F2;
+  --cinnabar: #C0392B;
+  --paper: #FDFBF6; --paper-deep: #F7F2E7; --card: #FFFFFF; --drop: #EFE6D6;
+  --good: #2F7F6B; --bad: #C0392B;
+  --serif: "Source Han Serif SC","Noto Serif SC","Songti SC","STSong",SimSun,serif;
+  --sans: "Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --num: "JetBrains Mono","SF Mono",ui-monospace,Consolas,monospace;
+}
+
+/* Authoritative report palette — every report MUST set <body data-shufa="..."> */
+body[data-shufa] {
+  --ink: #1C1916;        --ink2: #3F3B36;      --muted: #7A7670;    --faint: #AAA59D;
+  --line: #E3E5E1;       --line2: #C9CEC8;
+  --fox: #EE7B3A;        --fox-deep: #C2531B;  --fox-soft: #FFF0E6; --fox-wash: #FBEEE1;
+  --jade: #9FDCC6;       --jade-deep: #24765F; --jade-soft: #EAF7F2;--jade-wash: #EAF5EF;
+  --cinnabar: #D5432F;   --cin-wash: #FBEDE9;
+  --paper: #FFFFFF;      --paper-deep: #F5F6F4; --card: #FFFFFF;   --drop: #E3E5E1;
+  --ink-wash: #F3EFE6;
+  --good: #24765F;       --bad: #C83228;
+  --ochre: #8E6220;      --ochre-soft: #F8F0DF;
+  --blue: #2F5F9E;       --blue-soft: #EAF1FB;
+  /* semantic point-label pair (overridden per data-k by the renderer) */
+  --lpc: var(--fox-deep); --lps: var(--fox-wash);
+
+  /* portable aliases for tooling / component contracts */
+  --color-ink: var(--ink); --color-ink-2: var(--ink2); --color-muted: var(--muted);
+  --color-faint: var(--faint); --color-line: var(--line); --color-line-2: var(--line2);
+  --color-fox: var(--fox); --color-fox-deep: var(--fox-deep); --color-fox-soft: var(--fox-soft);
+  --color-jade: var(--jade); --color-jade-deep: var(--jade-deep); --color-jade-soft: var(--jade-soft);
+  --color-cinnabar: var(--cinnabar); --color-paper: var(--paper); --color-paper-deep: var(--paper-deep);
+  --color-good: var(--good); --color-bad: var(--bad);
+  --color-ochre: var(--ochre); --color-blue: var(--blue);
+
+  --type-serif: var(--serif); --type-sans: var(--sans); --type-num: var(--num);
+
+  --radius-none: 0; --radius-all: 0px;
+  --border-hairline: 0.5pt; --border-line: 1pt; --border-accent: 1.4pt;
+  --space-page-top: 18mm; --space-page-x: 17mm; --space-page-bottom: 20mm;
+  --page-width: 210mm; --page-height: 297mm; --content-width: 176mm;
+}
+
+body {
+  background: #ECEEEA;
+  color: var(--ink);
+  font: 10pt/1.9 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "pnum" 1;
+}
+
+/* ---- four-hua (禄权科忌) ---- */
+:root {
+  --h-lu: #3E7A68; --h-quan: #B0483A; --h-ke: #8A7436; --h-ji: #3A4753;
+  /* ---- wuxing (五行) ---- */
+  --wx-mu-c: #2F7A45; --wx-mu-s: #EAF4EC; --wx-mu-b: #B7DAC2;
+  --wx-huo-c: #C0392B; --wx-huo-s: #FBEAE7; --wx-huo-b: #EBC0B8;
+  --wx-tu-c: #A66428; --wx-tu-s: #F9EFE2; --wx-tu-b: #E3CBAE;
+  --wx-jin-c: #9A7416; --wx-jin-s: #FBF3DB; --wx-jin-b: #E4D3A2;
+  --wx-shui-c: #2F5F9E; --wx-shui-s: #EAF1FB; --wx-shui-b: #C2D4EC;
+  /* ---- raw values used by legacy selectors ---- */
+  --seal: #B23A2A; --paper-warm: #FCFBF8; --card-wash: #FAFAF8;
+  /* ---- spacing rhythm / shape ---- */
+  --space-1: 1.6mm; --space-2: 2mm; --space-3: 3mm; --space-4: 4mm;
+  --space-5: 5mm; --space-7: 7mm; --space-9: 9mm; --space-14: 14mm;
+  --breakpoint-tablet: 900px; --breakpoint-mobile: 760px;
+  --breakpoint-compact: 640px; --breakpoint-tiny: 360px;
+}

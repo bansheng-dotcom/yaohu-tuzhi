@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "失物寻人",
+  "slug": "shiwu",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/六爻纳甲.md"
+  ],
+  "sample": "examples/厚解读/16_失物寻人_厚解读.md",
+  "golds": [
+    "examples/html/16_失物寻人.html"
+  ],
+  "dedicatedSignatures": [
+    "sw-rail",
+    "sw-four",
+    "sw-tiles"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "六爻纳甲.md",
+      "heading": "输出格式（按功能模块，覆盖六爻全部功能，强制）",
+      "segments": [
+        {
+          "no": "A",
+          "title": "核心断卦"
+        },
+        {
+          "no": "B",
+          "title": "射覆/测物"
+        },
+        {
+          "no": "C",
+          "title": "失物/寻人/寻宠"
+        },
+        {
+          "no": "D",
+          "title": "分类占断"
+        },
+        {
+          "no": "E",
+          "title": "应期"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "三术盘面总览"
+    },
+    {
+      "no": "02",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "03",
+      "title": "分歧并列"
+    },
+    {
+      "no": "04",
+      "title": "多维五件套"
+    },
+    {
+      "no": "05",
+      "title": "评级精讲"
+    },
+    {
+      "no": "06",
+      "title": "脚本 bug 声明"
+    },
+    {
+      "no": "07",
+      "title": "小结与行动清单"
+    },
+    {
+      "no": "08",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "09",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "10",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "source-p",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "分歧并列",
+      "sub": "三术结论打架处，本报告各判什么、取谁、为什么、另一说留作校验",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "多维五件套",
+      "sub": "六维，每维五件齐：结论／依据／术语／落到你／反例",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "评级精讲",
+      "sub": "失物寻人专项评分，七级制",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "应期",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-09",
+      "title": "边界（不得往哪推断）",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-10",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "shiwu",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 1,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "notes": "（基线渲染未观测到 def-list，已在 2026-12-16 迁移校准中移出必需组件；如后续模板补齐可恢复）",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "小六壬 · 月日时三宫顺数 → 落宫**小吉**"
+    },
+    {
+      "no": "1.2",
+      "title": "六爻 · 震为雷 静卦（无动爻）"
+    },
+    {
+      "no": "1.3",
+      "title": "金口诀 · 四位三阴一阳，贼动鬼动方克将"
+    },
+    {
+      "no": "1.4",
+      "title": "盘面影响总表（F01–F29，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "《小六壬》六宫口诀 —— 小吉失物断语（58 行）"
+    },
+    {
+      "no": "2.2",
+      "title": "《黄金策》 —— 占失脱专段：财爻安静持世＝物未散、必易寻（3515–3516 行）"
+    },
+    {
+      "no": "2.3",
+      "title": "《增删卜易》 —— 兄弟爻是劫财之神：占财物宜兄弟克多生少（453–454 行）"
+    },
+    {
+      "no": "2.4",
+      "title": "《六壬神课金口诀古本》 —— 贼动歌：贼动内贼生，谋望必无成（437–445 行）"
+    },
+    {
+      "no": "2.5",
+      "title": "《六壬神课金口诀古本》 —— 鬼动歌与方克将断（457–465 行、486 行）"
+    },
+    {
+      "no": "2.6",
+      "title": "《黄金策》 —— 鬼爻安静、游魂卦多是忘记，非贼偷（3551–3552 行）"
+    },
+    {
+      "no": "3.1",
+      "title": "核心分歧一：三术对「能否寻回」的判断"
+    },
+    {
+      "no": "3.2",
+      "title": "核心分歧二：被盗与否"
+    },
+    {
+      "no": "3.3",
+      "title": "核心分歧三：方位"
+    },
+    {
+      "no": "3.4",
+      "title": "脚本内部矛盾：六爻盘自己打架"
+    },
+    {
+      "no": "4.1",
+      "title": "方位"
+    },
+    {
+      "no": "4.2",
+      "title": "远近"
+    },
+    {
+      "no": "4.3",
+      "title": "能否寻回"
+    },
+    {
+      "no": "4.4",
+      "title": "是否被盗"
+    },
+    {
+      "no": "4.5",
+      "title": "状态（东西现在是什么样）"
+    },
+    {
+      "no": "4.6",
+      "title": "应期（什么时候能找到）"
+    },
+    {
+      "no": "5.1",
+      "title": "一句话评级"
+    },
+    {
+      "no": "5.2",
+      "title": "逐项打分"
+    },
+    {
+      "no": "5.3",
+      "title": "为什么不是中上（65+）"
+    },
+    {
+      "no": "5.4",
+      "title": "为什么不是下平（30–40）"
+    },
+    {
+      "no": "5.5",
+      "title": "七级定位"
+    },
+    {
+      "no": "7.1",
+      "title": "一句话总断"
+    },
+    {
+      "no": "7.2",
+      "title": "按优先级排序的行动清单"
+    },
+    {
+      "no": "7.3",
+      "title": "绝对别做的事"
+    }
+  ]
+}

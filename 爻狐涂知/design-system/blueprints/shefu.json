@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "射覆",
+  "slug": "shefu",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/六爻纳甲.md",
+    "docs/金口诀.md"
+  ],
+  "sample": "examples/厚解读/15_射覆_厚解读.md",
+  "golds": [
+    "examples/html/15_射覆.html"
+  ],
+  "dedicatedSignatures": [
+    "sf-cands",
+    "sf-cand"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "六爻纳甲.md",
+      "heading": "输出格式（按功能模块，覆盖六爻全部功能，强制）",
+      "segments": [
+        {
+          "no": "A",
+          "title": "核心断卦"
+        },
+        {
+          "no": "B",
+          "title": "射覆/测物"
+        },
+        {
+          "no": "C",
+          "title": "失物/寻人/寻宠"
+        },
+        {
+          "no": "D",
+          "title": "分类占断"
+        },
+        {
+          "no": "E",
+          "title": "应期"
+        }
+      ]
+    },
+    {
+      "doc": "金口诀.md",
+      "heading": "输出格式（确定性骨架 + 四位五动解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "四位解读"
+        },
+        {
+          "no": "3",
+          "title": "五动三动解读"
+        },
+        {
+          "no": "4",
+          "title": "原文 + 原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议 + 风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "排盘"
+    },
+    {
+      "no": "02",
+      "title": "画像解读"
+    },
+    {
+      "no": "03",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "04",
+      "title": "结论摘要"
+    },
+    {
+      "no": "05",
+      "title": "候选清单"
+    },
+    {
+      "no": "06",
+      "title": "分歧并列与盲区"
+    },
+    {
+      "no": "07",
+      "title": "确定性标注"
+    },
+    {
+      "no": "08",
+      "title": "时间节奏+ 交互三阶段"
+    },
+    {
+      "no": "09",
+      "title": "行动建议 + 风险边界"
+    },
+    {
+      "no": "10",
+      "title": "风险边界"
+    },
+    {
+      "no": "11",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "12",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "13",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "14",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "16",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "source-p",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "画像解读",
+      "sub": "这份画像在说什么",
+      "components": [
+        "lead-p",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "verdict-card",
+        "zw-six"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "候选清单",
+      "sub": "每个候选的多面取象 · 命中概率分层 · 不能确定的边界",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "分歧并列与盲区",
+      "sub": "每处：各判什么 → 取谁 → 为什么 → 另一说留作什么校验",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "确定性标注",
+      "sub": "四层交叉验证",
+      "components": [
+        "at-cert"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p",
+        "tbl-cap"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "at-cert",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "tbl-cap",
+    "verdict-card",
+    "zw-impact",
+    "zw-six"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "shefu",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 3,
+    "art_kinds": [
+      "cert",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "盘图（字符画，宽 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "三传天将表（脚本原值）"
+    },
+    {
+      "no": "1.3",
+      "title": "六维画像表（脚本原值，含置信与权重）"
+    },
+    {
+      "no": "1.4",
+      "title": "盲区（脚本原值：缺≠非，必须显式写出）"
+    },
+    {
+      "no": "1.5",
+      "title": "盘面影响总表（F01–F22，八列）"
+    },
+    {
+      "no": "1.6",
+      "title": "起例条件核对（这一步决定「本盘能说什么、不能说什么」）"
+    },
+    {
+      "no": "2.1",
+      "title": "五行木——「这一象最硬，但它有三张脸」"
+    },
+    {
+      "no": "2.2",
+      "title": "功能财喜/喜庆/升迁——「贵气之物，不是日用之器」"
+    },
+    {
+      "no": "2.3",
+      "title": "材质玉/珍宝/草木——「最实的一层，但仍是三选一」"
+    },
+    {
+      "no": "2.4",
+      "title": "颜色青绿 vs 黄白——「两说并存，本报告不裁」"
+    },
+    {
+      "no": "2.5",
+      "title": "性质柔和/恩泽/妇女——「天后的那一面，权重不高但不能删」"
+    },
+    {
+      "no": "2.6",
+      "title": "形态与四空维——「画像到此为止」"
+    },
+    {
+      "no": "3.1",
+      "title": "《六壬苗公射覆鬼撮脚》——射覆起例：刚日看干上神、柔日看支上神、只用初传（66 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《六壬苗公射覆鬼撮脚》——青龙贵神诀：「虚悬堪食」与「缯帛钱财黄白色」（144 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《六壬苗公射覆鬼撮脚》——天后贵神诀：「须经女人手」与「蚌壳水类」（150 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《六壬苗公射覆鬼撮脚》——青龙临日辰与「临十二辰」细目（184–185 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《六壬苗公射覆鬼撮脚》——天后临日辰与「临十二辰」细目（197–198 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《六壬苗公射覆鬼撮脚》——课体定物性：单双、远近、全缺（223 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《六壬苗公射覆鬼撮脚》——十干物色与「死气刚硬、休气小尖」（131、133 行）"
+    },
+    {
+      "no": "3.8",
+      "title": "《六壬神课金口诀古本》——「论物多翻正」与「下旁或有缺」（424–425 行）"
+    },
+    {
+      "no": "3.9",
+      "title": "《梅花易数》——「占器物不喜见兑」：兑＝毁折／缺器的一面（786 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "一句话总断 + 白话"
+    },
+    {
+      "no": "4.2",
+      "title": "七级评级：中下（画像分辨率 42/100）"
+    },
+    {
+      "no": "4.3",
+      "title": "六维一句话（每句＝结论 + 半句依据）"
+    },
+    {
+      "no": "5.1",
+      "title": "候选 A：草木／木器类（小件木作、竹作、核雕、文房木器）"
+    },
+    {
+      "no": "5.2",
+      "title": "候选 B：玉／珍宝／贵重小件（玉坠、珠、摆件、收藏小物）"
+    },
+    {
+      "no": "5.3",
+      "title": "候选 C：可食／果品／茶酒类（果、茶、点心、酒、粮）"
+    },
+    {
+      "no": "5.4",
+      "title": "候选 D：女用／织物／饰品（首饰、绣品、香囊、化妆用具）"
+    },
+    {
+      "no": "5.5",
+      "title": "候选 E：有孔／有缺／中空／可翻正类（容器、带孔器、有盖物）"
+    },
+    {
+      "no": "5.6",
+      "title": "候选 F：金属／刀剪／利器类（**落在盲区，本盘无分辨力**）"
+    },
+    {
+      "no": "5.7",
+      "title": "命中概率分层总表（不求和、不数票）"
+    },
+    {
+      "no": "5.8",
+      "title": "不能确定的边界（本报告到此为止的五条）"
+    },
+    {
+      "no": "6.1",
+      "title": "颜色：青赤 vs 黄白 vs 白如银 vs 黑蓝（四说并存）"
+    },
+    {
+      "no": "6.2",
+      "title": "三传计数：3/3 还是 2/2（青龙重复出现算一票还是两票）"
+    },
+    {
+      "no": "6.3",
+      "title": "起例：原文只许用初传 vs 本报告用了三传"
+    },
+    {
+      "no": "6.4",
+      "title": "盲区：缺金≠非金（本盘最容易犯的错）"
+    },
+    {
+      "no": "6.5",
+      "title": "用神：初传为用 vs 日辰上神为用"
+    },
+    {
+      "no": "8.1",
+      "title": "射覆的「应期」：即验，无应期"
+    },
+    {
+      "no": "8.2",
+      "title": "交互三阶段（按置信度决定下一步）"
+    },
+    {
+      "no": "8.3",
+      "title": "应期断不出时怎么说"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（四条，都对着盘面来的）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶（四条）"
+    },
+    {
+      "no": "9.3",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "9.4",
+      "title": "今天能做的一小步"
+    }
+  ]
+}

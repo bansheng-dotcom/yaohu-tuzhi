@@ -31,9 +31,18 @@
 - 拿不准的结论、存在流派分歧的口径、自己没核实的事实，**明说「不确定 / 未核实」**，不假装确定。
 - 需要用户拍板的方向分歧（如文档跟代码走 vs 代码退回），列出来让用户选，不闷头自作主张。
 
+## 5.5 紫微报告最低标准（2026-12-16 用户定稿）
+
+- **`examples/html/07_紫微.html` 与 `examples/html/07_紫薇02样例.html` 是以后紫微术法产出的最低标准，产出标准不得低于这两份金标。**
+- 最低标准硬指标（由 `tests/render_coverage_test.py` 的「紫微 金标最低标准」断言守护，红灯即不得交付）：
+  - 必需专属图鉴/版式：`pn-ziwei` 十二宫环盘、`zw-gloss`、`zw-palaces`、`zw-huaflow`、`zw-flying`、`zw-geju`、`zw-daxian`、`zw-impact`、`zw-scores`、`zw-six`、`zw-skeleton`、`zw-gates`、`zw-actions`、`zw-years`、`zw-retro`、`zw-future`、`zw-board`/`zw-luopan`、`art-diverge`、`bh-summary`、`art-quote` / `art-note-line`。
+  - 严禁通用兜底外观：`at-mosaic`、`at-dossiers`、`art-ledger--conditions`、`chart-cols`/`ch-grid`、`art-fallback` 不得出现在正文。
+- 新增紫微模块需要重设计为「图」而非「表」时，先跑标准产线 `cast.py ziwei --report-from <底稿> --out <前缀>`，确认 `fcfv --strict` 与 `render_coverage_test` 全绿后再更新金标样例。
+- **兜底零容忍（交付门硬拒）**：`report_adapter._gate_structure` 已加入 Art 覆盖审计硬门——出现 `art-fallback` 兜底框、未覆盖顶层块、裸列表、裸表、代码残留即抛 `ReportGateError` 拒绝出报告（不落盘）；紫微报告额外禁止 `at-mosaic` / `at-dossiers` / `art-ledger` / `chart-cols` / `ch-grid` / `art-fallback` 且强制校验核心专属图鉴（`pn-ziwei`、`zw-gloss`、`zw-palaces`、`zw-huaflow`、`zw-flying`、`zw-geju`、`zw-daxian`、`zw-impact`）齐全。
+
 ## 6. 版本号与更新日志（每次更新必做）
 
-- 当前版本为 **v1.5.2**（2026-12-16，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
+- 当前版本为 **v1.5.9**（2026-12-16，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
 - 版本号语义（SemVer）：`MAJOR` 不兼容变更 / `MINOR` 新增功能 / `PATCH` 修复与样式微调。
 - 版本号同步点（缺一不可）：`pyproject.toml` `version`、`CITATION.cff` `version` + `date-released`、`爻狐涂知/VERSION`、`爻狐涂知/scripts/mcp_server.py` `SERVER_INFO`、`爻狐涂知/scripts/api_server.py` `FastAPI(version=...)`。
 - 更新日志写在仓库根 `CHANGELOG.md` 顶部：新版本一节置于最上，含日期与「新增 / 变更 / 修复」分类；已发布版本不删改。

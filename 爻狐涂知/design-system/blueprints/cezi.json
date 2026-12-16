@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "测字",
+  "slug": "cezi",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/测字.md"
+  ],
+  "sample": "examples/厚解读/17_测字_厚解读.md",
+  "golds": [
+    "examples/html/17_测字.html"
+  ],
+  "dedicatedSignatures": [
+    "cz-sum",
+    "cz-char",
+    "cz-sects"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "测字.md",
+      "heading": "输出格式（10 段契约 + 样例，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "起法/依据（盘面事实）"
+        },
+        {
+          "no": "2",
+          "title": "起法解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "起法/依据"
+    },
+    {
+      "no": "02",
+      "title": "起法解读"
+    },
+    {
+      "no": "03",
+      "title": "原文"
+    },
+    {
+      "no": "04",
+      "title": "原文解读"
+    },
+    {
+      "no": "05",
+      "title": "结论摘要"
+    },
+    {
+      "no": "06",
+      "title": "分步解读"
+    },
+    {
+      "no": "07",
+      "title": "分歧并列"
+    },
+    {
+      "no": "08",
+      "title": "时间节奏"
+    },
+    {
+      "no": "09",
+      "title": "行动建议"
+    },
+    {
+      "no": "10",
+      "title": "风险边界"
+    },
+    {
+      "no": "11",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "12",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "13",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "14",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "16",
+      "title": "附六 · 结论 × 字段矩阵"
+    },
+    {
+      "no": "17",
+      "title": "附七 · 示例声明"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "白话解读",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "grp-label",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "分步解读",
+      "sub": "",
+      "components": [
+        "section-heading"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "分歧并列",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "def-list",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "附七",
+      "sub": "示例声明",
+      "components": [
+        "art-note-line"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "cezi",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 11,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "字卡字符画（宽 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "测字总览"
+    },
+    {
+      "no": "1.3",
+      "title": "盘面影响总表（F01–F15，无盘类字段组）"
+    },
+    {
+      "no": "2.1",
+      "title": "十法拆形（卜字命中的两法）"
+    },
+    {
+      "no": "2.2",
+      "title": "六法取义（卜字命中的三法）"
+    },
+    {
+      "no": "2.3",
+      "title": "取格大法（定吉凶的最后一步）"
+    },
+    {
+      "no": "5.1",
+      "title": "一句话定性"
+    },
+    {
+      "no": "5.2",
+      "title": "七级评级"
+    },
+    {
+      "no": "5.3",
+      "title": "白话版（落到你身上）"
+    },
+    {
+      "no": "8.1",
+      "title": "应期"
+    },
+    {
+      "no": "8.2",
+      "title": "前后事（三段式）"
+    },
+    {
+      "no": "8.3",
+      "title": "白话版"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（可乘之机 + 行动）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶（风险 + 规避）"
+    },
+    {
+      "no": "9.3",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "9.4",
+      "title": "今日可行的一小步"
+    },
+    {
+      "no": "10.1",
+      "title": "limitation"
+    },
+    {
+      "no": "10.2",
+      "title": "判断停在哪"
+    },
+    {
+      "no": "10.3",
+      "title": "已知分歧（不掩饰）"
+    },
+    {
+      "no": "10.4",
+      "title": "已知风险"
+    }
+  ]
+}

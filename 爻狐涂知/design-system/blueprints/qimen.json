@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "奇门",
+  "slug": "qimen",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/奇门遁甲.md"
+  ],
+  "sample": "examples/厚解读/05_奇门_厚解读.md",
+  "golds": [
+    "examples/html/05_奇门.html"
+  ],
+  "dedicatedSignatures": [
+    "qm-palaces",
+    "qm-pal"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "奇门遁甲.md",
+      "heading": "输出格式（确定性骨架 + 用神落宫七层解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "盘外格局"
+        },
+        {
+          "no": "3",
+          "title": "大环境"
+        },
+        {
+          "no": "4",
+          "title": "值符值使"
+        },
+        {
+          "no": "5",
+          "title": "竖看用神落宫（七层）"
+        },
+        {
+          "no": "6",
+          "title": "横看生克"
+        },
+        {
+          "no": "7",
+          "title": "原文 + 原文解读"
+        },
+        {
+          "no": "8",
+          "title": "综合判断 + 确定性标注"
+        },
+        {
+          "no": "9",
+          "title": "行动建议 + 风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "一句话定性"
+    },
+    {
+      "no": "02",
+      "title": "排盘"
+    },
+    {
+      "no": "03",
+      "title": "盘外格局"
+    },
+    {
+      "no": "04",
+      "title": "大环境"
+    },
+    {
+      "no": "05",
+      "title": "值符值使"
+    },
+    {
+      "no": "06",
+      "title": "竖看用神落宫"
+    },
+    {
+      "no": "07",
+      "title": "横看生克"
+    },
+    {
+      "no": "08",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "09",
+      "title": "综合判断 ＋ 七级评级 ＋ 确定性标注"
+    },
+    {
+      "no": "10",
+      "title": "事态进度＋ 应期"
+    },
+    {
+      "no": "11",
+      "title": "行动建议"
+    },
+    {
+      "no": "12",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "13",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "14",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "15",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "16",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "17",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "tbl-cap",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "盘外格局",
+      "sub": "",
+      "components": [
+        "art-compare",
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "大环境",
+      "sub": "月令旺衰 · 反吟 · 内外盘",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "值符值使",
+      "sub": "大势与执行，两端分开判",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "竖看用神落宫",
+      "sub": "七层，主用神＝兑7 生门",
+      "components": [
+        "lead-p",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "横看生克",
+      "sub": "日干宫 与 时干宫 与 用神宫",
+      "components": [
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-compare",
+        "art-ledger",
+        "art-note-line",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "综合判断",
+      "sub": "七级评级 · 确定性标注",
+      "components": [
+        "at-cert",
+        "section-heading",
+        "source-p",
+        "why",
+        "zw-scores"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "step-line",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-14",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-compare",
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "at-cert",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "tbl-cap",
+    "verdict-card",
+    "why",
+    "zw-impact",
+    "zw-scores"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "qimen",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 10,
+    "art_kinds": [
+      "cert",
+      "compare",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "九宫字符画（宽 22 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "九宫全量表（门／星／神／天盘干／地盘干／暗干／四害）"
+    },
+    {
+      "no": "1.3",
+      "title": "局体与四路用神"
+    },
+    {
+      "no": "1.4",
+      "title": "盘面影响总表（F01–F35，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "四类逐项判定"
+    },
+    {
+      "no": "2.2",
+      "title": "伏吟／反吟（本盘最重的一条结构，脚本散文未报）"
+    },
+    {
+      "no": "2.3",
+      "title": "空亡（四宫全空，且恰好压在关键位上）"
+    },
+    {
+      "no": "2.4",
+      "title": "日时关系"
+    },
+    {
+      "no": "2.5",
+      "title": "定局法三说并列（置闰 vs 拆补 vs 茅山）"
+    },
+    {
+      "no": "3.1",
+      "title": "月令旺衰"
+    },
+    {
+      "no": "3.2",
+      "title": "内外盘（近快／远慢）"
+    },
+    {
+      "no": "3.3",
+      "title": "反吟对节奏的影响"
+    },
+    {
+      "no": "4.1",
+      "title": "值符：天任落坤2 —— 大势「稳而空」"
+    },
+    {
+      "no": "4.2",
+      "title": "值使：生门落兑7 —— 执行「有门、有力、有出口」"
+    },
+    {
+      "no": "4.3",
+      "title": "值符与值使的关系：一虚一实，方向相反"
+    },
+    {
+      "no": "7.1",
+      "title": "《烟波钓叟歌句解》——门迫：宫制门不迫，门制宫是迫（354–355 行）"
+    },
+    {
+      "no": "7.2",
+      "title": "《烟波钓叟歌句解》——九星反吟（178–181 行）"
+    },
+    {
+      "no": "7.3",
+      "title": "《烟波钓叟歌句解》——六仪击刑（182–186 行）"
+    },
+    {
+      "no": "7.4",
+      "title": "《烟波钓叟歌句解》——三奇入墓（184–187 行）"
+    },
+    {
+      "no": "7.5",
+      "title": "《烟波钓叟歌句解》——五不遇时（197–200 行）"
+    },
+    {
+      "no": "7.6",
+      "title": "《奇门遁甲统宗》——八门所主／九星所主（290–292、301–302 行）"
+    },
+    {
+      "no": "7.7",
+      "title": "《奇门遁甲统宗》——三胜地（396–402 行）"
+    },
+    {
+      "no": "7.8",
+      "title": "《奇门法窍》——空亡两说（919–921、1944–1946 行）"
+    },
+    {
+      "no": "7.9",
+      "title": "《奇门法窍》——直符落旬空，以出旬断之（1968–1970 行）"
+    },
+    {
+      "no": "7.10",
+      "title": "《奇门遁甲秘笈大全》——出行谋干，看日干落宫（1854 行）"
+    },
+    {
+      "no": "8.1",
+      "title": "吉凶因素汇总（两栏对撞）"
+    },
+    {
+      "no": "8.2",
+      "title": "七级评级与层次精讲"
+    },
+    {
+      "no": "8.3",
+      "title": "确定性标注"
+    },
+    {
+      "no": "9.1",
+      "title": "三段"
+    },
+    {
+      "no": "9.2",
+      "title": "应期（只到「日」与「时辰」，不到分秒）"
+    },
+    {
+      "no": "10.1",
+      "title": "八方逐宫五件套（结论／依据／术语／落到你／反例）"
+    },
+    {
+      "no": "10.2",
+      "title": "方位倾向（明确给结论，并标性质）"
+    },
+    {
+      "no": "10.3",
+      "title": "时段倾向（逐条推演，可复核）"
+    },
+    {
+      "no": "10.4",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "10.5",
+      "title": "今日可行的一小步"
+    },
+    {
+      "no": "10.6",
+      "title": "风险边界（limitation）"
+    }
+  ]
+}

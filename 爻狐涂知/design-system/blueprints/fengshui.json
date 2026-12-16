@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "风水",
+  "slug": "fengshui",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/风水堪舆.md"
+  ],
+  "sample": "examples/厚解读/11_风水_厚解读.md",
+  "golds": [
+    "examples/html/11_风水.html"
+  ],
+  "dedicatedSignatures": [
+    "fs-you",
+    "fs-fly",
+    "fs-ycell"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "风水堪舆.md",
+      "heading": "输出格式（确定性骨架 + 盘面解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "盘面解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "采信声明"
+    },
+    {
+      "no": "02",
+      "title": "排盘"
+    },
+    {
+      "no": "03",
+      "title": "盘面解读"
+    },
+    {
+      "no": "04",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "05",
+      "title": "结论摘要"
+    },
+    {
+      "no": "06",
+      "title": "原文五步法汇总"
+    },
+    {
+      "no": "07",
+      "title": "专项断事"
+    },
+    {
+      "no": "08",
+      "title": "确定性标注"
+    },
+    {
+      "no": "09",
+      "title": "时间节奏"
+    },
+    {
+      "no": "10",
+      "title": "行动建议"
+    },
+    {
+      "no": "11",
+      "title": "风险边界"
+    },
+    {
+      "no": "12",
+      "title": "附录 A：脚本 bug / 盘面分歧"
+    },
+    {
+      "no": "13",
+      "title": "附录 B：结论 × 字段矩阵"
+    },
+    {
+      "no": "14",
+      "title": "附录 C：检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附录 D：被否分支"
+    },
+    {
+      "no": "16",
+      "title": "附录 E：五率自评"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面解读",
+      "sub": "这个盘在说什么",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "grp-label",
+        "lead-p",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "专项断事",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "确定性标注",
+      "sub": "确定 / 不确定 / 矛盾",
+      "components": []
+    },
+    {
+      "id": "art-sec-08",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "fengshui",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 2,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "核心参数（手动补排，取代脚本 bug 输出）"
+    },
+    {
+      "no": "1.2",
+      "title": "盘图（字符画，宽 ≤64，游年 + 流年双层）"
+    },
+    {
+      "no": "1.3",
+      "title": "游年九星全量（坎宅静态盘，八方位）"
+    },
+    {
+      "no": "1.4",
+      "title": "流年飞星全量（2026 丙午年，九方）"
+    },
+    {
+      "no": "1.5",
+      "title": "煞气全量（形煞未勘，理煞按年）"
+    },
+    {
+      "no": "1.6",
+      "title": "盘面影响总表（F01–F20，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "命卦坎（东四命）——「你属于东边那一组」"
+    },
+    {
+      "no": "2.2",
+      "title": "宅型坎宅（东四宅）、宅命相配——「房子和你，配对了」"
+    },
+    {
+      "no": "2.3",
+      "title": "游年九星（坎宅静态盘）——「房子天生的八个方位吉凶」"
+    },
+    {
+      "no": "2.4",
+      "title": "流年飞星（2026 年动态盘）——「今年这一年的方位吉凶」"
+    },
+    {
+      "no": "2.5",
+      "title": "煞气——「今年几个必须小心的方位」"
+    },
+    {
+      "no": "3.1",
+      "title": "《天玉经》——游年九星惟贪巨武辅四星最吉（126 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《黄帝宅经》——生气到其位则修令清洁阔厚则一家获安荣华富贵；更犯五鬼绝命尤不利（8 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《阳宅指南》——第一要诀看宅命，命从来处天然定；第三要诀看生向，坎离震兑针尖上（3 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《天玉经》——挨星从向家推九星以定水神吉凶（160 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《天玉经》——阴阳二字看零正，坐向须知病（81 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《八宅明镜》——坎宅配巽为生气，震为天医，离为延年；乾则六煞，坤则绝命，艮五鬼，兑祸害（790 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《黄帝宅经》——先修刑祸，后修福德，即吉；先修福德，后修刑祸，即凶（10 行）"
+    },
+    {
+      "no": "3.8",
+      "title": "《天玉经》——二十四龙中是八龙管三卦，三八二十四也（39 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "一句话定性"
+    },
+    {
+      "no": "4.2",
+      "title": "方位吉凶总断"
+    },
+    {
+      "no": "4.3",
+      "title": "七级评级：**中上**"
+    },
+    {
+      "no": "5.1",
+      "title": "八宅派 vs 玄空派（两派并行，不强行归一）"
+    },
+    {
+      "no": "5.2",
+      "title": "流年飞星起法（脚本 vs 另一派）"
+    },
+    {
+      "no": "6.1",
+      "title": "事业"
+    },
+    {
+      "no": "6.2",
+      "title": "财运"
+    },
+    {
+      "no": "6.3",
+      "title": "健康"
+    },
+    {
+      "no": "6.4",
+      "title": "婚姻与感情"
+    },
+    {
+      "no": "6.5",
+      "title": "学业与考试"
+    },
+    {
+      "no": "6.6",
+      "title": "家运与整体"
+    },
+    {
+      "no": "8.1",
+      "title": "已发生 / 现在 / 将发生"
+    },
+    {
+      "no": "8.2",
+      "title": "应期精度"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（2026 年全年）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶（2026 年全年）"
+    },
+    {
+      "no": "9.3",
+      "title": "今日可行的一小步"
+    }
+  ]
+}

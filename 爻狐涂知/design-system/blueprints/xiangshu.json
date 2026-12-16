@@ -1,0 +1,454 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "相术",
+  "slug": "xiangshu",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/相术.md"
+  ],
+  "sample": "examples/厚解读/18_相术_厚解读.md",
+  "golds": [
+    "examples/html/18_相术.html"
+  ],
+  "dedicatedSignatures": [
+    "xs-organs",
+    "xs-palaces",
+    "xs-facts"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "相术.md",
+      "heading": "输出格式（10 段契约 + 样例，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "起法/依据（盘面事实）"
+        },
+        {
+          "no": "2",
+          "title": "起法解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "〇、结构化事实表"
+    },
+    {
+      "no": "02",
+      "title": "盘面事实"
+    },
+    {
+      "no": "03",
+      "title": "相术总览"
+    },
+    {
+      "no": "04",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "05",
+      "title": "流派分歧并列"
+    },
+    {
+      "no": "06",
+      "title": "结论×字段矩阵"
+    },
+    {
+      "no": "07",
+      "title": "多维五件套"
+    },
+    {
+      "no": "08",
+      "title": "七级评级精讲"
+    },
+    {
+      "no": "09",
+      "title": "确定性标注"
+    },
+    {
+      "no": "10",
+      "title": "时间节奏"
+    },
+    {
+      "no": "11",
+      "title": "风险边界 + 被否分支 + 附录"
+    },
+    {
+      "no": "12",
+      "title": "免责声明"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "〇、结构化事实表",
+      "sub": "示例输入 · 非真实求测者",
+      "components": [
+        "lead-p",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "相术总览",
+      "sub": "形神骨架 · 三停 · 五行 · 十二宫",
+      "components": [
+        "art-quote",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "流派分歧并列",
+      "sub": "3 处分歧，各判什么 · 本报告取谁 · 另一说留作什么",
+      "components": [
+        "art-quote",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "多维五件套",
+      "sub": "按相术已给维度，每维五件齐",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "七级评级精讲",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "zw-six"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "确定性标注",
+      "sub": "四维交叉验证",
+      "components": [
+        "st-list",
+        "zw-cross"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "def-list",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "风险边界",
+      "sub": "被否分支 · 附录",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "why"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "免责声明",
+      "sub": "",
+      "components": [
+        "art-note-line"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-14",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "st-list",
+    "verdict-card",
+    "why",
+    "zw-cross",
+    "zw-impact",
+    "zw-six"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "xiangshu",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 4,
+    "art_kinds": [
+      "actions",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "面相分区字符画（宽 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "盘面影响总表（F01–F10，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "观相次第（按《神相全编》:4）"
+    },
+    {
+      "no": "2.2",
+      "title": "三停（上/中/下，已给两段，下段缺）"
+    },
+    {
+      "no": "2.3",
+      "title": "五行形相（依 F01、F10）"
+    },
+    {
+      "no": "2.4",
+      "title": "已给五官概览（F02/F03/F05/F07）"
+    },
+    {
+      "no": "2.5",
+      "title": "十二宫（已给对应部位）"
+    },
+    {
+      "no": "3.1",
+      "title": "《神相全编》——观人次第与总纲（第 4 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《神相全编》——三停与五官总纲（第 16 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《神相全编》——五官成器之纲（第 63–67 行连引）"
+    },
+    {
+      "no": "3.4",
+      "title": "《冰鉴》——神气与眉的判次（第 10 行、第 44 行连引）"
+    },
+    {
+      "no": "3.5",
+      "title": "《太清神鉴》——论眉部细解（第 157 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《太清神鉴》——形有余与相不独论（第 120 行 · 连第 27 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《神相全编》——气为先与五法总纲（第 43 行 · 取气为先）"
+    },
+    {
+      "no": "4.1",
+      "title": "眉尾下垂：《冰鉴》「最下」vs《太清神鉴》「性懦」"
+    },
+    {
+      "no": "4.2",
+      "title": "审辨官（鼻）成器标准：《神相全编》「丰隆耸直有肉」vs 本相「略圆」"
+    },
+    {
+      "no": "4.3",
+      "title": "观相次第：《神相全编》先骨格 vs 《冰鉴》先神气"
+    },
+    {
+      "no": "6.1",
+      "title": "眉（保寿官 · 兄弟宫）"
+    },
+    {
+      "no": "6.2",
+      "title": "眼（监察官 · 心性宫）"
+    },
+    {
+      "no": "6.3",
+      "title": "鼻（审辨官 · 财帛宫）"
+    },
+    {
+      "no": "6.4",
+      "title": "口（出纳官 · 食禄宫）"
+    },
+    {
+      "no": "6.5",
+      "title": "额（官禄宫 · 少年运）"
+    },
+    {
+      "no": "6.6",
+      "title": "未给部位与硬边界（依 F08）"
+    },
+    {
+      "no": "7.1",
+      "title": "逐项打分"
+    },
+    {
+      "no": "7.2",
+      "title": "为什么不是上一档（上上/上吉/中上？——中上是当前档，为什么不是上吉）"
+    },
+    {
+      "no": "7.3",
+      "title": "为什么不是下一档（中平/中下）"
+    },
+    {
+      "no": "7.4",
+      "title": "六维白话概括（每句＝结论＋依据半句）"
+    },
+    {
+      "no": "9.1",
+      "title": "相术能断到的「时间」"
+    },
+    {
+      "no": "9.2",
+      "title": "相术断不了的「时间」"
+    },
+    {
+      "no": "9.3",
+      "title": "行动建议（落到可执行）"
+    },
+    {
+      "no": "10.1",
+      "title": "风险边界（三条硬边界 + 判断停在哪）"
+    },
+    {
+      "no": "10.2",
+      "title": "被否分支（每条：若采用会怎样 / 否掉理由 / 保留价值）"
+    },
+    {
+      "no": "10.3",
+      "title": "检索留痕（Grep 相术典籍的过程记录）"
+    },
+    {
+      "no": "10.4",
+      "title": "典籍未收录清单"
+    }
+  ]
+}

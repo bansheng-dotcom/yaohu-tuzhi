@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "投资占验",
+  "slug": "touzi",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/投资占验.md"
+  ],
+  "sample": "examples/厚解读/12_投资占验_厚解读.md",
+  "golds": [
+    "examples/html/12_投资占验.html"
+  ],
+  "dedicatedSignatures": [
+    "tz-windows",
+    "tz-win",
+    "tz-six"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "投资占验.md",
+      "heading": "输出格式（14 段，白话层在前 + 考据层在后）",
+      "segments": [
+        {
+          "no": "0",
+          "title": "投资占卜（白话版）"
+        },
+        {
+          "no": "1",
+          "title": "盘面事实"
+        },
+        {
+          "no": "2",
+          "title": "时间窗矩阵"
+        },
+        {
+          "no": "3",
+          "title": "逐窗解读"
+        },
+        {
+          "no": "4",
+          "title": "时家五术"
+        },
+        {
+          "no": "5",
+          "title": "原文依据"
+        },
+        {
+          "no": "6",
+          "title": "分段推理"
+        },
+        {
+          "no": "7",
+          "title": "断语与依据"
+        },
+        {
+          "no": "8",
+          "title": "应期"
+        },
+        {
+          "no": "9",
+          "title": "该不该买（口径拆解）"
+        },
+        {
+          "no": "10",
+          "title": "趋吉避凶"
+        },
+        {
+          "no": "11",
+          "title": "白话解读"
+        },
+        {
+          "no": "12",
+          "title": "边界"
+        },
+        {
+          "no": "13",
+          "title": "今日可行的一小步"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "⓿ 投资占卜"
+    },
+    {
+      "no": "02",
+      "title": "盘面事实"
+    },
+    {
+      "no": "03",
+      "title": "时间窗矩阵"
+    },
+    {
+      "no": "04",
+      "title": "逐窗解读"
+    },
+    {
+      "no": "05",
+      "title": "六术并列：方向不一致时怎么读"
+    },
+    {
+      "no": "06",
+      "title": "原文依据"
+    },
+    {
+      "no": "07",
+      "title": "分段推理"
+    },
+    {
+      "no": "08",
+      "title": "断语与依据"
+    },
+    {
+      "no": "09",
+      "title": "应期"
+    },
+    {
+      "no": "10",
+      "title": "该不该动"
+    },
+    {
+      "no": "11",
+      "title": "趋吉避凶"
+    },
+    {
+      "no": "12",
+      "title": "白话解读"
+    },
+    {
+      "no": "13",
+      "title": "边界"
+    },
+    {
+      "no": "14",
+      "title": "今日可行的一小步 + 免责声明"
+    },
+    {
+      "no": "15",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "16",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "17",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "18",
+      "title": "附四 · 检索留痕 + 盘面分歧与脚本问题"
+    },
+    {
+      "no": "19",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "20",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "白话解读",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "时间窗矩阵",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "def-list",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "逐窗解读",
+      "sub": "术间分歧点 · 降级理由 · 反例",
+      "components": [
+        "def-list",
+        "grp-label",
+        "lead-p",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "六术并列：方向不一致时怎么读",
+      "sub": "各判什么 → 取谁 → 为什么 → 另一说留作什么",
+      "components": [
+        "art-compare",
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "lead-p",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "分段推理",
+      "sub": "推理链分段，便于核查",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "断语与依据",
+      "sub": "结论 · 依据 · 置信度",
+      "components": [
+        "art-note-line",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "该不该动",
+      "sub": "口径拆解：术数能答与不能答",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "白话解读",
+      "sub": "术语全部翻成人话",
+      "components": [
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-14",
+      "title": "边界",
+      "sub": "不能往哪推断",
+      "components": [
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-15",
+      "title": "今日可行的一小步",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "section-heading",
+        "step-line",
+        "why"
+      ]
+    },
+    {
+      "id": "art-sec-16",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-17",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-compare",
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "verdict-card",
+    "why",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "touzi",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 12,
+    "art_kinds": [
+      "compare",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "0.1",
+      "title": "先说清三件事"
+    },
+    {
+      "no": "0.2",
+      "title": "七术像什么（把术语翻成人话）"
+    },
+    {
+      "no": "0.3",
+      "title": "三步读法（你只需要记这三步）"
+    },
+    {
+      "no": "1.1",
+      "title": "盘图（字符画，宽 ≤64，标 F 号）"
+    },
+    {
+      "no": "1.2",
+      "title": "六爻全量表（震为雷 · 震宫木 · 静卦）"
+    },
+    {
+      "no": "1.3",
+      "title": "梅花全量表（巽为风 → 风山渐）"
+    },
+    {
+      "no": "1.4",
+      "title": "盘面影响总表（F01–F29，八列）"
+    },
+    {
+      "no": "1.5",
+      "title": "六条通道与六档程度的用法（不许写「无」「—」）"
+    },
+    {
+      "no": "1.6",
+      "title": "引用落实表（决定级＋修正级逐号落实）"
+    },
+    {
+      "no": "2.1",
+      "title": "五档矩阵（多窗实跑，与主判同一占时）"
+    },
+    {
+      "no": "2.2",
+      "title": "主判窗口（1w）的定案"
+    },
+    {
+      "no": "2.3",
+      "title": "两次实跑的盘面分歧（不藏，必须并列）"
+    },
+    {
+      "no": "2.4",
+      "title": "五分档互相矛盾时的读法（各判什么 → 取谁 → 为什么 → 另一说留作什么）"
+    },
+    {
+      "no": "3.1",
+      "title": "1w 档（主判）"
+    },
+    {
+      "no": "3.2",
+      "title": "3 日档"
+    },
+    {
+      "no": "3.3",
+      "title": "10 日（2 周）档"
+    },
+    {
+      "no": "3.4",
+      "title": "1 月档（⚠降级）"
+    },
+    {
+      "no": "3.5",
+      "title": "3 月档"
+    },
+    {
+      "no": "3.6",
+      "title": "失败条件（单术覆盖时怎么办）"
+    },
+    {
+      "no": "4.1",
+      "title": "六术各自的落点（实跑值）"
+    },
+    {
+      "no": "4.2",
+      "title": "分歧在哪"
+    },
+    {
+      "no": "4.3",
+      "title": "取谁"
+    },
+    {
+      "no": "4.4",
+      "title": "为什么"
+    },
+    {
+      "no": "4.5",
+      "title": "另一说留作什么校验"
+    },
+    {
+      "no": "5.1",
+      "title": "《增删卜易》——用神两现怎么取（1396 行）"
+    },
+    {
+      "no": "5.2",
+      "title": "《黄金策》——财临世是什么意思（2416 行）"
+    },
+    {
+      "no": "5.3",
+      "title": "《黄金策》——财旺福兴与财空福绝（2366 行）"
+    },
+    {
+      "no": "5.4",
+      "title": "《卜筮正宗》——六爻安静该看什么（341 行）"
+    },
+    {
+      "no": "5.5",
+      "title": "《卜筮正宗》——世应比和是什么（330 行）"
+    },
+    {
+      "no": "5.6",
+      "title": "《梅花易数》——占求财以体用看（624 行）"
+    },
+    {
+      "no": "5.7",
+      "title": "《梅花易数》——体用之间的吉凶次序（573 行）"
+    },
+    {
+      "no": "5.8",
+      "title": "《增删卜易》——六冲卦是哪十卦（422 行）"
+    },
+    {
+      "no": "6.1",
+      "title": "第一段：这个盘能不能用"
+    },
+    {
+      "no": "6.2",
+      "title": "第二段：财在哪、实不实"
+    },
+    {
+      "no": "6.3",
+      "title": "第三段：有没有「推力」"
+    },
+    {
+      "no": "6.4",
+      "title": "第四段：有没有「压制」"
+    },
+    {
+      "no": "6.5",
+      "title": "第五段：方向落点"
+    },
+    {
+      "no": "7.1",
+      "title": "方向断语"
+    },
+    {
+      "no": "7.2",
+      "title": "风险断语"
+    },
+    {
+      "no": "7.3",
+      "title": "数据交叉验证（本次无行情，必须写明）"
+    },
+    {
+      "no": "7.4",
+      "title": "降级档单独交代"
+    },
+    {
+      "no": "8.1",
+      "title": "五个观察节点"
+    },
+    {
+      "no": "8.2",
+      "title": "三个「看什么」的判断口径"
+    },
+    {
+      "no": "8.3",
+      "title": "应期的边界"
+    },
+    {
+      "no": "9.1",
+      "title": "术数能回答的三件事"
+    },
+    {
+      "no": "9.2",
+      "title": "术数不能回答的四件事"
+    },
+    {
+      "no": "9.3",
+      "title": "为什么这个拆解必须写在报告里"
+    },
+    {
+      "no": "10.1",
+      "title": "趋吉（看什么）"
+    },
+    {
+      "no": "10.2",
+      "title": "避凶（别做什么）"
+    },
+    {
+      "no": "10.3",
+      "title": "板块五行（只作倾向，且本盘归行本身有分歧）"
+    },
+    {
+      "no": "10.4",
+      "title": "一句白话"
+    },
+    {
+      "no": "11.1",
+      "title": "术语表"
+    },
+    {
+      "no": "11.2",
+      "title": "问事解读（一段话讲完）"
+    },
+    {
+      "no": "11.3",
+      "title": "一句话总结（结尾那句）"
+    },
+    {
+      "no": "13.1",
+      "title": "今日可行的一小步"
+    },
+    {
+      "no": "13.2",
+      "title": "免责声明"
+    },
+    {
+      "no": "4.1",
+      "title": "检索留痕（含未检得）"
+    },
+    {
+      "no": "4.2",
+      "title": "盘面分歧与脚本问题（如实登记）"
+    }
+  ]
+}

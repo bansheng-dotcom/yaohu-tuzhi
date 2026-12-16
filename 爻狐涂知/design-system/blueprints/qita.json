@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "其他",
+  "slug": "qita",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/其他.md"
+  ],
+  "sample": "examples/厚解读/20_其他_厚解读.md",
+  "golds": [
+    "examples/html/20_其他.html"
+  ],
+  "dedicatedSignatures": [
+    "qt-tiles",
+    "qt-tile"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "其他.md",
+      "heading": "输出格式（10 段契约 + 样例，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "起法/依据（盘面事实）"
+        },
+        {
+          "no": "2",
+          "title": "起法解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "⚠️ 声明"
+    },
+    {
+      "no": "02",
+      "title": "起始卦"
+    },
+    {
+      "no": "03",
+      "title": "原文逐条走五步法"
+    },
+    {
+      "no": "04",
+      "title": "分歧并列"
+    },
+    {
+      "no": "05",
+      "title": "多维五件套"
+    },
+    {
+      "no": "06",
+      "title": "评级精讲"
+    },
+    {
+      "no": "07",
+      "title": "确定性标注"
+    },
+    {
+      "no": "08",
+      "title": "⚠️ 重申"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "起始卦",
+      "sub": "六爻盘面 · 焦氏易林检索说明",
+      "components": [
+        "art-note-line",
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "source-p",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "lead-p",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "分歧并列",
+      "sub": "注家不同意见",
+      "components": [
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "多维五件套",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "评级精讲",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "确定性标注",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-09",
+      "title": "重申",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "应期",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-11",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-12",
+      "title": "边界（不得往哪推断）",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-13",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-14",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "lead-p",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "qita",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 8,
+    "art_kinds": [
+      "actions",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "六爻盘面字符画"
+    },
+    {
+      "no": "1.2",
+      "title": "盘面字段解读（取自 cast.py JSON 输出）"
+    },
+    {
+      "no": "1.3",
+      "title": "焦氏易林检索说明"
+    },
+    {
+      "no": "1.4",
+      "title": "盘面影响总表（F01–F25，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "主条目：焦氏易林·震之震（第 4423 行）"
+    },
+    {
+      "no": "2.2",
+      "title": "旁证条目：焦氏易林·震卦·震之剥（第 4446 行）"
+    },
+    {
+      "no": "2.3",
+      "title": "旁证条目：焦氏易林·震卦·震之归妹（第 4476 行）"
+    },
+    {
+      "no": "2.4",
+      "title": "易林取象方法论：焦氏易林注震卦象解（第 3085 行）"
+    },
+    {
+      "no": "2.5",
+      "title": "经传锚点：周易·震卦辞（第 1020 行）"
+    },
+    {
+      "no": "2.6",
+      "title": "经传锚点：周易·震卦彖传（第 1021 行）＋象传（第 1023 行）"
+    },
+    {
+      "no": "2.7",
+      "title": "经传锚点：周易·说卦传·震象（第 1359 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "性格维度"
+    },
+    {
+      "no": "4.2",
+      "title": "事业维度"
+    },
+    {
+      "no": "4.3",
+      "title": "财务维度"
+    },
+    {
+      "no": "4.4",
+      "title": "人际关系维度"
+    },
+    {
+      "no": "4.5",
+      "title": "情绪与健康维度"
+    },
+    {
+      "no": "4.6",
+      "title": "时机维度"
+    },
+    {
+      "no": "5.1",
+      "title": "吉凶评级"
+    },
+    {
+      "no": "5.2",
+      "title": "为什么是「中平偏吉」，不是「大吉」"
+    },
+    {
+      "no": "5.3",
+      "title": "和「大吉」的差距在哪"
+    },
+    {
+      "no": "5.4",
+      "title": "这个评级的操作意义"
+    }
+  ]
+}

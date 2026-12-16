@@ -56,6 +56,17 @@ def _shufa_slug(name):
     return "qita"
 
 
+def _ds():
+    """报告设计系统运行时模块（tokens / 语义键 / 蓝图审计）。"""
+    for path in (("util", "design_system"), ("libs.util", "design_system")):
+        try:
+            mod = __import__(".".join(path), fromlist=["design_system"])
+            return mod
+        except Exception:
+            continue
+    return None
+
+
 def _pans():
     """逐术盘图模块：既可作 util.report_pans，也可作 libs.util.report_pans 导入。"""
     for path in (("util", "report_pans"), ("libs.util", "report_pans")):
@@ -431,6 +442,7 @@ def build(payload, pan=None, chain=None, meta=None, diagram=None, include_raw=Tr
         "highlights": _highlights(payload.get("highlights")),
         "terms": _terms(payload.get("terms")),
         "source_sections": payload.get("source_sections") or [],
+        "content_ir": payload.get("content_ir") or {},
         # 新增段（N1–N9）结构化入口：after 指定插在哪一段之后，缺省放末尾
         "extra_sections": [x for x in (payload.get("extra_sections") or [])
                            if isinstance(x, dict) and x.get("title") and x.get("body")],
@@ -1770,7 +1782,7 @@ def _palace_rows_html(names, rows, cell):
     return f'<div class="palace-detail">{"".join(blocks)}</div>'
 
 
-_POINT_RE = re.compile(r'^\s*(?:<b>([^<>]{2,10})</b>|([^<>：:\n]{2,10}?))\s*[：:]\s*')
+_POINT_RE = re.compile(r'^\s*(?:<b>([^<>]{2,20})</b>|([^<>：:\n]{2,20}?))\s*[：:]\s*')
 _LONE_LABEL_RE = re.compile(r'^\s*<b>([^<>]{2,14})</b>\s*[：:]\s*$')
 _POINT_KEYS = ("结论", "定性", "判词", "综合判断", "术语解读", "术语", "白话",
                "落到你", "套到", "反例", "什么时候算我错", "依据", "证据", "原文",
@@ -1778,12 +1790,64 @@ _POINT_KEYS = ("结论", "定性", "判词", "综合判断", "术语解读", "�
 _POINT_HEAD_KEYS = ("结论", "定性", "判词", "综合判断", "一句话定性", "术语解读")
 
 
+def _is_point_label(label):
+    """标签是否属于可设计化的导语标签：旧关键词 或 设计系统已收录的语义键。"""
+    s = str(label or "").strip()
+    if not s:
+        return False
+    if any(k in s for k in _POINT_KEYS):
+        return True
+    try:
+        ds = _ds()
+        if ds is not None:
+            _, key = ds.normalize_label(s)
+            return key != "default"
+    except Exception:
+        pass
+    return False
+
+
+_DIVERGE_LABEL_WORDS = ("取谁", "另一说", "各判什么", "降级理由", "本报告取法", "三说并列",
+                        "冲突并列", "对撞", "为什么打架", "反面", "托底", "这一组断语")
+
+
+def _is_card_point_label(label):
+    """参与「列表→判断卡」收敛的标签：旧关键词或语义键，但排除分歧/对照专用标签
+    （它们必须保留给 art-diverge / art-compare 组件，不改变结构归属）。"""
+    s = str(label or "").strip()
+    if not s:
+        return False
+    if any(k in s for k in _POINT_KEYS):
+        return True
+    if any(w in s for w in _DIVERGE_LABEL_WORDS):
+        return False
+    try:
+        ds = _ds()
+        if ds is not None:
+            _, key = ds.normalize_label(s)
+            return key != "default"
+    except Exception:
+        pass
+    return False
+
+
+def _label_raw(text):
+    """匹配导语标签原文（尚未剥离显式 {key} 后缀）。"""
+    m = _POINT_RE.match(text or "")
+    if not m:
+        return "", "", 0
+    raw = (m.group(1) or m.group(2) or "").strip()
+    return raw, "", m.end()
+
+
 def _label_of(text):
     """正文导语 `<b>标签</b>：` → (标签, 正文)。非导语返回空标签。"""
     m = _POINT_RE.match(text or "")
     if not m:
         return "", text or ""
-    label = (m.group(1) or m.group(2)).strip()
+    raw = (m.group(1) or m.group(2)).strip()
+    ds = _ds()
+    label = ds.normalize_label(raw)[0] if ds is not None else raw
     if not (2 <= len(label) <= 10) or re.search(r"[。，、；：！？「」『』（）()]+", label):
         return "", text or ""
     if re.match(r"^[①-⑳]", label):
@@ -1811,9 +1875,15 @@ def _point_html(text):
     label, body = _label_of(text)
     if not label:
         return None
-    if not any(k in label for k in _POINT_KEYS) and len(label) > 8:
+    ds = _ds()
+    key = "default"
+    if ds is not None:
+        m = _POINT_RE.match(text or "")
+        raw = (m.group(1) or m.group(2) or label) if m else label
+        key = ds.normalize_label(raw)[1]
+    if not _is_point_label(label) and len(label) > 8:
         return None
-    return (f'<p class="source-p point" data-k="{_e(label)}">'
+    return (f'<p class="source-p point" data-k="{_e(label)}" data-key="{_e(key)}">'
             f'<span class="p-label">{_e(label)}</span>{body}</p>')
 
 
@@ -1829,8 +1899,12 @@ def _verdict_card_html(items):
     head = ""
     if head_i >= 0:
         m = _POINT_RE.match(texts[head_i])
-        head = (f'<div class="vc-head" data-k="{_e(m.group(1) or m.group(2))}">'
-                f'<span>{_e(m.group(1) or m.group(2))}</span>'
+        raw = m.group(1) or m.group(2)
+        ds = _ds()
+        label = ds.normalize_label(raw)[0] if ds is not None else raw
+        key = ds.normalize_label(raw)[1] if ds is not None else "default"
+        head = (f'<div class="vc-head" data-k="{_e(label)}" data-key="{_e(key)}">'
+                f'<span>{_e(label)}</span>'
                 f'<div class="vc-conclusion">{texts[head_i][m.end():]}</div></div>')
     body = []
     for i, text in enumerate(texts):
@@ -1856,7 +1930,7 @@ def _coalesce_verdict_blocks(blocks):
         if typ == "list" and b.get("md"):
             items = b.get("items") or []
             count = sum(1 for x in items
-                        if (l := _label_of(_public(x))[0]) and any(k in l for k in _POINT_KEYS))
+                        if (l := _label_of(_public(x))[0]) and _is_card_point_label(l))
             has_head = any((m := _POINT_RE.match(_public(x)))
                            and any(k in (m.group(1) or m.group(2)) for k in _POINT_HEAD_KEYS) for x in items)
             if len(items) >= 2 and (count >= 2 or has_head):
@@ -2295,6 +2369,11 @@ def _def_list_html(items, tone=""):
         return f'<div class="plain-list {tone}">{rows}</div>'
     rows = []
     for label, body in parsed:
+        body_plain = re.sub(r"<[^>]+>|&nbsp;|\s", "", str(body or ""))
+        if label and not body_plain:
+            # 只有标签、正文为空的条目（其后跟着子条目）：做成分组小标题，不留空值块、也不丢标签
+            rows.append(f'<div class="def-row def-head"><span class="def-k">{_e(label)}</span></div>')
+            continue
         if label:
             rows.append(f'<div class="def-row"><span class="def-k">{_e(label)}</span>'
                         f'<div class="def-v">{body}</div></div>')
@@ -2666,7 +2745,9 @@ def _source_blocks_html(blocks, ctx=""):
                 out.append(_verdict_grid_html(kv_head, body, cell, cap_text))
                 continue
             # ③ 3–5 列、不超过 6 行的小表：逐行卡片（如四路取用、三说并列）
-            if 3 <= width <= 5 and 2 <= len(body) <= 6 and \
+            #    四化矩阵（宫（干）/禄/权/科/忌）满盘 12 宫，同样走逐行卡片，不落成普通清单
+            _four = all(k in "".join(kv_head) for k in ("禄", "权", "科", "忌"))
+            if 3 <= width <= 5 and (2 <= len(body) <= 6 or (_four and len(body) <= 12)) and \
                     max(len(_cell_clean(x)) for r in body for x in r) <= 34:
                 out.append(_field_cards_html(kv_head, body, cell, cap_text))
                 continue
@@ -4005,26 +4086,7 @@ padding:2.2mm 2mm;border-radius:0;border-top:1pt dotted var(--line)}
 .yao-row{grid-template-columns:8mm 20mm minmax(0,1fr) auto auto;gap:1mm 1.6mm}
 .yao-shen{grid-column:4}
 }
-/* ===== 逐术主题：一术一色（只换强调色，朱砂/青玉的吉凶语义不动） ===== */
-body[data-shufa="liuyao"]{--fox:#B4432F;--fox-deep:#8E2F21;--fox-soft:#FBEAE4}
-body[data-shufa="meihua"]{--fox:#A8536B;--fox-deep:#83394F;--fox-soft:#F8EBEF}
-body[data-shufa="xiaoliuren"]{--fox:#A9743C;--fox-deep:#83562A;--fox-soft:#F8F0E4}
-body[data-shufa="daliuren"]{--fox:#2F5D7C;--fox-deep:#21455C;--fox-soft:#E8F0F5}
-body[data-shufa="qimen"]{--fox:#2C6E63;--fox-deep:#1F5148;--fox-soft:#E6F2EF}
-body[data-shufa="bazi"]{--fox:#A2562E;--fox-deep:#7C3F20;--fox-soft:#F8ECE3}
-body[data-shufa="ziwei"]{--fox:#6B4A8E;--fox-deep:#513470;--fox-soft:#F1ECF7}
-body[data-shufa="qizheng"]{--fox:#3B5A8C;--fox-deep:#2A4269;--fox-soft:#EAEFF7}
-body[data-shufa="jinkoujue"]{--fox:#96762C;--fox-deep:#6F561D;--fox-soft:#F7F1E2}
-body[data-shufa="zeri"]{--fox:#9C7521;--fox-deep:#755612;--fox-soft:#F8F2E1}
-body[data-shufa="fengshui"]{--fox:#3F6B4A;--fox-deep:#2C4E36;--fox-soft:#EAF2EC}
-body[data-shufa="touzi"]{--fox:#3D5566;--fox-deep:#2A3C49;--fox-soft:#EBF0F3}
-body[data-shufa="taiyi"]{--fox:#4A4238;--fox-deep:#322C24;--fox-soft:#F3F0EA}
-body[data-shufa="hehun"]{--fox:#A8455E;--fox-deep:#813246;--fox-soft:#F9EAEE}
-body[data-shufa="shefu"]{--fox:#55605A;--fox-deep:#3A443F;--fox-soft:#EFF2F0}
-body[data-shufa="shiwu"]{--fox:#4C6B63;--fox-deep:#35504A;--fox-soft:#EAF1EF}
-body[data-shufa="cezi"]{--fox:#3A3A44;--fox-deep:#24242C;--fox-soft:#EEEEF2}
-body[data-shufa="xiangshu"]{--fox:#A6705E;--fox-deep:#7F5242;--fox-soft:#F7EDE9}
-body[data-shufa="tianwen"]{--fox:#2B3F6B;--fox-deep:#1D2C4F;--fox-soft:#E9EDF6}
+/* ===== 逐术主题：已统一并入品牌最新视觉（全部 20 术同一套狐橙 / 青玉 / 朱砂，不再逐术换色） ===== */
 /* ===== 逐术盘图 ===== */
 .pan-card{position:relative}
 .pn-yao{display:grid;gap:1.1mm;width:22mm;margin:2mm auto 1.6mm}
@@ -7329,7 +7391,7 @@ def to_html(doc):
         + '<div class="be-grid">'
         f'<div class="be-art"><img src="data:image/jpeg;base64,{hero_b64}" alt="{hero_alt}"></div>'
         '<div class="be-copy"><div class="be-kicker">爻狐涂知 · 一爻知几</div>'
-        '<p class="be-title">势在盘上，路在脚下。</p>'
+        '<p class="be-title"><span>势在盘上，</span><span>路在脚下。</span></p>'
         '<div class="be-sign"><span class="be-stamp">爻</span><span>涂青玉 · 敬呈</span></div></div>'
         '</div></section>')
 
@@ -7363,6 +7425,18 @@ def to_html(doc):
         out = _atlas_mod.apply(out, shufa=_CUR["slug"])
         if hasattr(_atlas_mod, "soften_ink"):
             out = _atlas_mod.soften_ink(out)
+    _ds_mod = _ds()
+    if _ds_mod is not None:
+        out = _ds_mod.inject_contract(out, _CUR["name"] or _CUR["slug"])
+        cir = (doc.get("content_ir") or {}).get("summary") or {}
+        if cir and 'name="ir-schema"' not in out:
+            metas = ('<meta name="ir-schema" content="%s">\n'
+                     '<meta name="ir-sections" content="%s">\n'
+                     '<meta name="ir-semantic-coverage" content="%s">\n'
+                     % (_e(cir.get("schema", "content-ir-v1")),
+                        _e(cir.get("section_count", 0)),
+                        _e(cir.get("semantic_coverage", 1.0))))
+            out = out.replace("</head>", metas + "</head>", 1)
     return _strip_emoji_output(out)
 
 

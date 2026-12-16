@@ -743,11 +743,478 @@ body .zwf-m b{color:var(--ink)!important;font-weight:700!important}
  body .zwf-col:last-child{border-bottom:0!important}
  body .zwf-col:nth-child(even){background:transparent!important}
 }
+
+/* ================================================================
+   终层版式（覆盖全部术法通用组件）：把「定义清单 / 条文卷宗 / 档案卡 /
+   锚点阵列 / 流年编年」统一到纸本档案体系——标签不占空栏、正文整行、
+   卡片有边有底有呼吸。以下规则置于 ART_CSS 末位，后写胜出。
+   ================================================================ */
+
+/* —— ① 定义清单（.def-list / .def-row）：行内小签 + 连续注记，零空栏 —— */
+body .def-list{display:flex!important;flex-direction:column!important;gap:0!important;margin:3mm 0 5.4mm!important;
+ padding:0!important;border:0!important;border-top:.5pt solid var(--line2)!important;
+ border-bottom:.5pt solid var(--line2)!important;background:#fff!important;overflow:visible!important;border-radius:0!important}
+body .def-list.bound{border-top-color:var(--line2)!important}
+body .def-row,body .def-list.bound .def-row{display:block!important;margin:0!important;padding:3mm 4mm 2.9mm!important;
+ border:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important;
+ border-radius:0!important;box-shadow:none!important}
+body .def-row:last-child,body .def-list.bound .def-row:last-child{border-bottom:0!important}
+body .def-row:nth-child(even),body .def-list.bound .def-row:nth-child(even){background:#FCFBF8!important}
+body .def-row .def-k,body .def-list.bound .def-k{display:inline-flex!important;align-items:center!important;
+ gap:1.4mm!important;margin:0 2.4mm 0 0!important;padding:.4mm 1.8mm .4mm 1.6mm!important;border:0!important;
+ border-left:2px solid var(--fox-deep)!important;background:#FAF7F1!important;color:var(--fox-deep)!important;
+ font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:700!important;
+ letter-spacing:.08em!important;line-height:1.7!important;vertical-align:.12em!important;white-space:nowrap!important}
+body .def-list.bound .def-row .def-k,body .def-list.bound .def-k{border-left-color:var(--cinnabar)!important;
+ background:#FDF4F1!important;color:var(--cinnabar)!important}
+body .def-row .def-k::before{display:none!important}
+body .def-row .def-v{display:inline!important;padding:0!important;margin:0!important;
+ font-size:9.2pt!important;line-height:1.95!important;color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .def-row .def-v b{color:var(--ink)!important;font-weight:700!important}
+/* 分组小标题行（只有标签）：整行题签条，不留空列 */
+body .def-row.def-head{display:block!important;padding:2.6mm 4mm 1.4mm!important;
+ background:#FAF7F1!important;border-bottom:0!important}
+body .def-row.def-head .def-k{display:inline-flex!important;align-items:center!important;gap:1.8mm!important;
+ margin:0!important;padding:0!important;border:0!important;background:none!important;
+ font-family:var(--serif)!important;font-size:9.4pt!important;font-weight:800!important;
+ letter-spacing:.08em!important;color:var(--ink)!important}
+body .def-row.def-head .def-k::before{content:""!important;display:inline-block!important;
+ width:1.6mm!important;height:1.6mm!important;background:var(--fox-deep)!important}
+body .def-list.bound .def-row.def-head .def-k{color:var(--cinnabar)!important}
+body .def-list.bound .def-row.def-head .def-k::before{background:var(--cinnabar)!important}
+/* 续行（·）：挂在分组题签下，浅色菱点 + 细字，不另开标签栏 */
+body .def-row:has(.def-k.dot){display:grid!important;grid-template-columns:4.4mm minmax(0,1fr)!important;
+ gap:0 2mm!important;padding:2mm 4mm 2mm 4.4mm!important;background:#fff!important;
+ border-bottom:.5pt dotted var(--line2)!important}
+body .def-row:has(.def-k.dot) .def-k{display:flex!important;justify-content:center!important;align-items:flex-start!important;
+ margin:0!important;padding:0!important;border:0!important;background:none!important;
+ color:transparent!important;font-size:0!important;line-height:0!important}
+body .def-row:has(.def-k.dot) .def-k::before{display:block!important;content:""!important;
+ width:1.3mm!important;height:1.3mm!important;margin-top:2.5mm!important;background:var(--fox)!important}
+body .def-row:has(.def-k.dot) .def-v{display:block!important;font-size:8.7pt!important;
+ line-height:1.9!important;color:var(--ink2)!important}
+
+/* —— ② 条文卷宗（.art-ledger / .art-li）：方章编号 + 衬线条文 + 纸面账册 —— */
+body .art-ledger{display:flex!important;flex-direction:column!important;gap:0!important;margin:3mm 0 5.6mm!important;
+ padding:0!important;border:0!important;border-top:.5pt solid var(--line2)!important;
+ border-bottom:.5pt solid var(--line2)!important;background:#fff!important}
+body .art-li{display:grid!important;grid-template-columns:10.4mm minmax(0,1fr)!important;gap:0 4.2mm!important;
+ align-items:start!important;padding:3.6mm 4mm 3.4mm!important;margin:0!important;border:0!important;
+ border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body .art-li:last-child{border-bottom:0!important}
+body .art-li:nth-of-type(even){background:#FCFBF8!important}
+body .art-li-no{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:8.6mm!important;height:8.6mm!important;margin-top:.3mm!important;border:.6pt solid var(--line2)!important;
+ background:#fff!important;font-family:var(--num)!important;font-size:7.4pt!important;font-weight:700!important;
+ letter-spacing:.02em!important;line-height:1!important;color:var(--ink2)!important;text-align:center!important}
+body .art-li-no::before{display:none!important}
+body .art-li.ji .art-li-no{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important;background:var(--jade-soft)!important}
+body .art-li.xiong .art-li-no{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important;background:#FDF4F1!important}
+body .art-li.fox .art-li-no{border-color:var(--fox-deep)!important;color:var(--fox-deep)!important;background:var(--fox-soft)!important}
+body .art-li-main{padding:0 2mm 0 0!important;border:0!important;min-width:0!important}
+body .art-li-k{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:.8mm 2mm!important;
+ margin:0 0 1.3mm!important;font-family:var(--serif)!important;font-size:11.4pt!important;
+ font-weight:800!important;line-height:1.55!important;letter-spacing:.02em!important;color:var(--ink)!important}
+body .art-li-v{font-size:9pt!important;line-height:1.92!important;color:var(--ink2)!important;
+ text-align:justify;text-justify:inter-ideograph}
+/* 条件卷宗（避凶）：说明标签收成小方章 */
+body .art-ledger--conditions .art-li-k .art-tag{font-size:6pt!important;letter-spacing:.14em!important;
+ padding:.3mm 1.6mm!important;border:.5pt solid var(--fox)!important;color:var(--fox-deep)!important;
+ background:#fff!important;font-weight:800!important}
+
+/* —— ③ 档案条目（.at-dossiers / .at-dossier）：去框连续账册 + 横向字段阵 —— */
+body .at-dossiers{display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:3mm 0 5.6mm!important;padding:0!important;border-top:.5pt solid var(--line2)!important;
+ border-bottom:.5pt solid var(--line2)!important;background:#fff!important}
+body .at-dossier{position:relative!important;display:flex!important;flex-direction:column!important;
+ gap:0!important;min-width:0!important;padding:3.6mm 4mm 3.4mm!important;margin:0!important;
+ border:0!important;border-bottom:.5pt solid var(--line)!important;
+ background:#fff!important;box-shadow:none!important}
+body .at-dossier:last-child{border-bottom:0!important}
+body .at-dossier:nth-of-type(even){background:#FCFBF8!important}
+body .at-dossier.ji{box-shadow:inset 2px 0 0 var(--jade-deep)!important}
+body .at-dossier.xiong{box-shadow:inset 2px 0 0 var(--cinnabar)!important}
+body .at-dossier.zhong{box-shadow:inset 2px 0 0 var(--fox-deep)!important}
+body .at-dossier header{display:flex!important;align-items:baseline!important;gap:2.8mm!important;
+ padding:0 0 1.8mm!important;margin:0 0 1.6mm!important;border-bottom:.5pt solid var(--line)!important}
+body .at-dossier header .at-d-no,body .at-dossier header span{font-family:var(--serif)!important;
+ font-size:11pt!important;font-weight:900!important;font-style:normal!important;
+ color:var(--fox-deep)!important;letter-spacing:.02em!important;line-height:1!important}
+body .at-dossier header b{font-family:var(--serif)!important;font-size:11.6pt!important;
+ font-weight:800!important;line-height:1.45!important;letter-spacing:.02em!important;color:var(--ink)!important}
+body .at-dossier header b::before{content:"";display:inline-block;width:1.4mm;height:1.4mm;margin-right:2mm;
+ background:var(--fox-deep);vertical-align:.15mm}
+body .at-dossier.ji header b::before{background:var(--jade-deep)}
+body .at-dossier.xiong header b::before{background:var(--cinnabar)}
+body .at-dossier.zhong header b::before{background:var(--fox-deep)}
+body .at-dossier .at-fields{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(42mm,1fr))!important;
+ gap:0 6mm!important;min-width:0!important}
+body .at-dossier .at-f{display:block!important;min-width:0!important;padding:1.6mm 0 1.5mm!important;
+ border:0!important;border-bottom:.5pt dotted var(--line2)!important;background:transparent!important;
+ font-size:8.6pt!important;line-height:1.78!important;color:var(--ink2)!important}
+body .at-dossier .at-f i{display:block!important;margin:0 0 .6mm!important;font-size:6pt!important;
+ font-weight:700!important;letter-spacing:.14em!important;line-height:1.55!important;color:var(--muted)!important}
+body .at-dossier .at-f span{display:block!important;overflow-wrap:anywhere!important}
+body .at-dossier .at-f.warn i{color:var(--cinnabar)!important}
+body .at-dossier .at-f.warn span{color:var(--cinnabar)!important}
+body .at-dossier .at-f.warn{border-left:0!important;background:transparent!important}
+body .at-dossier .at-f.warn{border-bottom-color:#E5C2BB!important}
+
+/* —— ④ 锚点阵列（.at-mosaic / .at-tile）：细线铭牌阵，标签在上、值在下 —— */
+body .at-mosaic{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:1px!important;margin:3mm 0 5.6mm!important;padding:0!important;border:0!important;
+ border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line2)!important;
+ background:transparent!important;counter-reset:amt}
+body .at-tile{position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;gap:1mm!important;min-width:0!important;
+ padding:3.2mm 3.6mm 3.4mm!important;border:0!important;
+ box-shadow:0 0 0 .5pt var(--line)!important;background:#fff!important;counter-increment:amt}
+body .at-tile::after{content:counter(amt,decimal-leading-zero);position:absolute;right:3.2mm;top:2.8mm;
+ font-family:var(--num);font-size:6.2pt;font-weight:600;color:var(--faint);letter-spacing:.04em}
+body .at-tile>i{display:inline-flex!important;align-items:center!important;gap:1.6mm!important;
+ font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:800!important;
+ letter-spacing:.16em!important;line-height:1.7!important;color:var(--fox-deep)!important;
+ text-align:left!important;white-space:normal!important}
+body .at-tile>i::before{content:"";display:inline-block;width:1.3mm;height:1.3mm;flex:0 0 auto;
+ background:var(--fox-deep)}
+body .at-tile>b{padding-right:4mm!important;font-family:var(--serif)!important;font-size:9.8pt!important;
+ font-weight:700!important;line-height:1.68!important;color:var(--ink)!important;overflow-wrap:anywhere!important}
+body .at-tile .at-note{margin:0!important;padding:0!important;border:0!important;
+ font-size:6.8pt!important;line-height:1.6!important;color:var(--muted)!important}
+
+/* —— ⑤ 流年编年（.zw-years / .zwy）：一年一行三栏，不再四列挤出孤儿卡 —— */
+body .zw-years{display:flex!important;flex-direction:column!important;gap:0!important;
+ border:.5pt solid var(--line)!important;border-top:1.4pt solid var(--ink)!important;
+ background:#fff!important;overflow:hidden!important}
+body .zwy{position:relative!important;display:grid!important;
+ grid-template-columns:28mm 46mm minmax(0,1fr)!important;gap:0 5mm!important;align-items:start!important;
+ min-width:0!important;padding:4.2mm 4.6mm 4mm!important;border:0!important;
+ border-right:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body .zwy:last-child{border-bottom:0!important}
+body .zwy:nth-child(even){background:#FCFBF7!important}
+body .zwy.current{background:#FDF8F2!important;box-shadow:inset 2.4pt 0 0 var(--fox-deep)!important}
+body .zwy.current::before{display:none!important}
+body .zwy-top{grid-column:1!important;grid-row:1 / span 2!important;display:flex!important;
+ flex-direction:column!important;align-items:flex-start!important;gap:1mm!important;
+ padding:0!important;border:0!important}
+body .zwy-y{font-family:var(--serif)!important;font-size:19pt!important;font-weight:700!important;
+ line-height:1!important;letter-spacing:.01em!important;color:var(--ink)!important}
+body .zwy.current .zwy-y{color:var(--fox-deep)!important}
+body .zwy-gz{margin-left:0!important;display:inline-block!important;padding:.2mm 1.8mm!important;
+ border:.5pt solid var(--line2)!important;font-family:var(--serif)!important;font-size:7.6pt!important;
+ font-weight:700!important;letter-spacing:.16em!important;line-height:1.7!important;color:var(--muted)!important}
+body .zwy-meta{grid-column:2!important;grid-row:1 / span 2!important;padding-top:.6mm!important;
+ font-size:8.4pt!important;line-height:1.7!important;color:var(--ink2)!important}
+body .zwy-meta i{display:block!important;margin-bottom:.5mm!important;font-size:5.9pt!important;
+ font-weight:700!important;letter-spacing:.14em!important;line-height:1.9!important;color:var(--faint)!important}
+body .zwy-hua{display:grid!important;grid-template-columns:1fr 1fr!important;gap:1.4mm 2.4mm!important;
+ margin-top:1.8mm!important}
+body .zwy-hua span{display:inline-flex!important;align-items:center!important;gap:1.2mm!important;
+ font-family:var(--serif)!important;font-size:8.2pt!important;color:var(--ink)!important;white-space:nowrap!important}
+body .zwy-hua i{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:3.8mm!important;height:3.8mm!important;font-size:5.2pt!important;line-height:1!important}
+body .zwy-tier{grid-column:3!important;grid-row:1!important;justify-self:start!important;align-self:start!important;
+ margin:0 0 1.6mm!important;padding:.5mm 2.2mm!important;border:.5pt solid var(--fox)!important;
+ background:#fff!important;color:var(--fox-deep)!important;font-size:6.4pt!important;
+ font-weight:800!important;letter-spacing:.14em!important;line-height:1.7!important}
+body .zwy.current .zwy-tier{border-color:var(--fox-deep)!important;background:var(--fox-deep)!important;color:#fff!important}
+body .zwy-note{grid-column:3!important;grid-row:2!important;margin:0!important;padding:0!important;
+ border:0!important;font-size:8.8pt!important;line-height:1.86!important;color:var(--ink2)!important}
+body .zwy-note b{color:var(--ink)!important;font-weight:700!important}
+/* —— 边注 / 按语（.art-note-line）：书页天头批注——竖排「批注」栏 + 细发丝线 + 衬线注文 —— */
+body blockquote.quote.art-note-line,body aside.art-note-line{position:relative!important;display:block!important;
+ margin:3.2mm 0 5.2mm!important;padding:3.4mm 4mm 3.4mm 17mm!important;
+ border:0!important;border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line2)!important;
+ background:transparent!important;box-shadow:none!important;border-radius:0!important;
+ font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:400!important;
+ line-height:2!important;color:var(--ink2)!important;text-align:justify;text-justify:inter-ideograph}
+body blockquote.quote.art-note-line::before,body aside.art-note-line::before{
+ content:"批注"!important;position:absolute!important;left:4.6mm!important;top:3.6mm!important;
+ width:auto!important;height:auto!important;border:0!important;background:none!important;
+ writing-mode:vertical-rl;text-orientation:upright;
+ font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:800!important;
+ letter-spacing:.32em!important;line-height:1!important;color:var(--fox-deep)!important}
+body blockquote.quote.art-note-line::after,body aside.art-note-line::after{
+ content:""!important;position:absolute!important;left:13.8mm!important;top:3.4mm!important;bottom:3.4mm!important;
+ width:.5pt!important;background:var(--line2)!important}
+body blockquote.quote.art-note-line b,body aside.art-note-line b{color:var(--ink)!important;font-weight:700!important}
+
+/* —— 趋吉路线（9.1 趋吉七件套）：行动坐标版——衬线大序号 + 狐橙题签 + 行动/依据分层 —— */
+body .zw-path{display:flex!important;flex-direction:column!important;margin:3mm 0 5.6mm!important;
+ padding:0!important;border:.5pt solid var(--line2)!important;background:#fff!important;overflow:hidden!important}
+body .zwp-row{position:relative!important;display:grid!important;grid-template-columns:16mm 22mm minmax(0,1fr)!important;
+ gap:0 5mm!important;align-items:start!important;margin:0!important;padding:3.8mm 4.6mm 3.6mm!important;
+ border:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body .zwp-row:last-child{border-bottom:0!important}
+body .zwp-row:nth-of-type(even){background:#FCFBF8!important}
+body .zwp-row::before{content:""!important;position:absolute!important;left:23.1mm!important;top:0!important;
+ bottom:0!important;width:.5pt!important;background:var(--line)!important}
+body .zwp-node{position:relative!important;z-index:1!important;display:flex!important;align-items:flex-start!important;
+ justify-content:flex-start!important;padding-top:.2mm!important}
+body .zwp-node span{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;height:auto!important;border:0!important;background:#fff!important;
+ font-family:var(--serif)!important;font-size:17pt!important;font-weight:900!important;
+ letter-spacing:-.02em!important;line-height:1!important;color:var(--fox)!important}
+body .zwp-k{position:relative!important;padding-top:4.4mm!important;font-family:var(--serif)!important;
+ font-size:11.4pt!important;font-weight:800!important;letter-spacing:.16em!important;
+ line-height:1.3!important;color:var(--fox-deep)!important}
+body .zwp-k::before{content:""!important;position:absolute!important;left:0!important;top:0!important;
+ width:4.2mm!important;height:1.4pt!important;background:var(--fox)!important}
+body .zwp-body{min-width:0!important}
+body .zwp-body b{display:block!important;font-family:var(--serif)!important;font-size:11.2pt!important;
+ font-weight:700!important;line-height:1.72!important;color:var(--ink)!important}
+body .zwp-body b b{display:inline!important;font:inherit!important;color:inherit!important}
+body .zwp-body span{display:block!important;margin-top:1.4mm!important;padding-top:1.4mm!important;
+ border-top:.5pt dotted var(--line2)!important;font-size:8.3pt!important;line-height:1.78!important;color:var(--muted)!important}
+
+/* —— 卷末落款（.end-note）：声明细线带 + 落款版（衬线大字 + 朱印 + 淡墨爻字水印） —— */
+body .end-note{position:relative;margin:9mm 0 4mm!important;padding:0!important;border:0!important;background:transparent!important}
+body .end-note footer{display:block!important;margin:0 0 7mm!important;padding:3.2mm 0 3.4mm!important;
+ border:0!important;border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line2)!important;
+ font-family:var(--sans)!important;font-size:8.6pt!important;line-height:1.95!important;
+ letter-spacing:.02em!important;color:var(--muted)!important;max-width:none!important}
+body .end-note .be-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 48mm;gap:10mm;
+ align-items:center;margin:0;padding:5mm 0 2mm;border:0;page-break-inside:avoid;break-inside:avoid}
+body .end-note .be-grid::after{content:"爻";position:absolute;right:56mm;top:-6mm;z-index:0;
+ font-family:var(--serif);font-size:84pt;font-weight:900;line-height:1;color:rgba(28,25,22,.045);pointer-events:none}
+body .end-note .be-copy{position:relative;z-index:1;min-width:0;order:1}
+body .end-note .be-kicker{display:inline-flex;align-items:center;gap:1.8mm;font-family:var(--sans);
+ font-size:6.6pt;font-weight:800;letter-spacing:.24em;color:var(--fox-deep)}
+body .end-note .be-kicker::before{content:"";width:1.4mm;height:1.4mm;background:var(--fox)}
+body .end-note .be-title{margin:2.8mm 0 0;font-family:var(--serif);font-size:22pt;font-weight:900;
+ letter-spacing:.06em;line-height:1.42;color:var(--ink)}
+body .end-note .be-sign{display:inline-flex;align-items:center;gap:2.4mm;margin-top:4.4mm;
+ font-family:var(--serif);font-size:8.8pt;font-weight:700;letter-spacing:.16em;color:var(--ink2)}
+body .end-note .be-stamp{display:inline-flex;align-items:center;justify-content:center;width:6.8mm;height:6.8mm;
+ border:1px solid var(--ink);background:var(--cinnabar);color:#fff;box-shadow:2px 2px 0 var(--ink);
+ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
+body .end-note .be-art{position:relative;z-index:1;order:2;display:flex;align-items:center;justify-content:flex-end;padding:0}
+body .end-note .be-art img{display:block;width:100%;max-width:46mm!important;height:auto;mix-blend-mode:multiply}
+
+/* —— 趋吉七件套 · 行动罗盘（.zw-luopan）：九宫环阵（中心印盘 + 顺时针七格 + 取象总诀） —— */
+body .zw-path.zw-luopan{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-rows:repeat(3,auto)!important;gap:1px!important;padding:1px!important;margin:3mm 0 5.6mm!important;
+ background:var(--line)!important;border:.5pt solid var(--line2)!important;overflow:hidden!important}
+body .zw-path.zw-luopan .zwp-tile{position:relative;display:flex;flex-direction:column;min-width:0;
+ padding:3.4mm 3.8mm 3.2mm;background:#fff}
+body .zw-luopan .zt-head{display:flex;align-items:baseline;gap:2mm;padding-bottom:1.5mm;margin-bottom:1.8mm;
+ border-bottom:.5pt solid var(--line)}
+body .zw-luopan .zt-no{font-family:var(--serif);font-size:13pt;font-weight:900;line-height:1;color:var(--fox);letter-spacing:-.02em}
+body .zw-luopan .zt-k{font-family:var(--serif);font-size:11.8pt;font-weight:800;letter-spacing:.14em;
+ color:var(--ink);line-height:1.3}
+body .zw-luopan .zt-body{font-family:var(--serif);font-size:9.4pt;font-weight:700;line-height:1.72;
+ letter-spacing:.01em;color:var(--ink);text-align:justify;text-justify:inter-ideograph}
+body .zw-luopan .zt-body b{font:inherit!important;color:inherit!important}
+body .zw-luopan .zt-note{display:flex;align-items:flex-start;gap:1.6mm;margin-top:auto;padding-top:2mm;
+ font-family:var(--sans);font-size:7.5pt;line-height:1.7;color:var(--muted)}
+body .zw-luopan .zt-note::before{content:"";flex:0 0 auto;width:1.3mm;height:1.3mm;margin-top:1.2mm;background:var(--fox-deep)}
+body .zw-luopan .zwp-hub{grid-area:2/2;position:relative;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:1.6mm;padding:4mm 3mm;background:#FAF8F2;text-align:center}
+body .zw-luopan .zwp-hub::before{content:"";position:absolute;inset:1.4mm;border:.5pt solid var(--line2);pointer-events:none}
+body .zw-luopan .hub-seal{display:inline-flex;align-items:center;justify-content:center;width:8.6mm;height:8.6mm;
+ background:var(--cinnabar);color:#fff;font-family:var(--serif);font-size:11pt;font-weight:700;line-height:1;
+ transform:rotate(-3deg)}
+body .zw-luopan .zwp-hub b{font-family:var(--serif);font-size:13.4pt;font-weight:900;letter-spacing:.14em;
+ color:var(--ink);line-height:1.42}
+body .zw-luopan .zwp-hub em{font-style:normal;font-family:var(--sans);font-size:6.6pt;font-weight:800;
+ letter-spacing:.24em;color:var(--fox-deep)}
+body .zw-luopan .zwp-relay{grid-area:2/1;display:flex;flex-direction:column;justify-content:center;gap:1.6mm;
+ padding:3.6mm 3.8mm;background:#FCFBF8}
+body .zw-luopan .zwp-relay span{display:inline-flex;align-items:center;gap:1.4mm;font-family:var(--sans);
+ font-size:6.2pt;font-weight:800;letter-spacing:.2em;color:var(--fox-deep)}
+body .zw-luopan .zwp-relay span::before{content:"";width:1.3mm;height:1.3mm;background:var(--fox)}
+body .zw-luopan .zwp-relay p{margin:0;font-family:var(--serif);font-size:9.2pt;font-weight:700;
+ line-height:1.8;color:var(--ink2)}
+
+/* —— 双翼行动盘（.zw-board）：左翼 2 格 + 中心印盘 + 右翼 2 格 + 余项宽格（趋吉 / 避凶通用） —— */
+body .zw-board{margin:3mm 0 5.6mm}
+body .zw-board .zwb-rail{display:grid;grid-template-columns:minmax(0,1fr) 42mm minmax(0,1fr);
+ gap:3mm;align-items:stretch}
+body .zw-board .zwb-col{display:flex;flex-direction:column;gap:3mm;min-width:0}
+body .zw-board .zwb-tile{--tc:var(--fox);position:relative;flex:1 1 auto;display:flex;flex-direction:column;
+ min-width:0;padding:3.4mm 3.8mm 3.2mm;background:#fff;border:.5pt solid var(--line2);
+ border-top:2px solid var(--tc);overflow:hidden}
+body .zw-board--bi .zwb-tile{--tc:var(--cinnabar)}
+body .zw-board--bi .zwb-tile::after{content:"忌";position:absolute;right:2.6mm;bottom:.6mm;z-index:0;
+ font-family:var(--serif);font-size:28pt;font-weight:900;line-height:1;color:rgba(192,57,43,.055);pointer-events:none}
+body .zw-board .zwb-head{position:relative;z-index:1;display:flex;align-items:baseline;gap:2mm;
+ padding-bottom:1.5mm;margin-bottom:1.8mm;border-bottom:.5pt solid var(--line)}
+body .zw-board .zwb-no{font-family:var(--serif);font-size:13pt;font-weight:900;line-height:1;
+ color:var(--tc);letter-spacing:-.02em;flex:0 0 auto}
+body .zw-board .zwb-title{margin:0;font-family:var(--serif);font-size:11.4pt;font-weight:800;
+ line-height:1.42;letter-spacing:.04em;color:var(--ink)}
+body .zw-board .zwb-body{position:relative;z-index:1;font-family:var(--serif);font-size:9.4pt;
+ font-weight:700;line-height:1.72;letter-spacing:.01em;color:var(--ink);
+ text-align:justify;text-justify:inter-ideograph}
+body .zw-board .zwb-body b{font:inherit!important;color:inherit!important}
+body .zw-board--bi .zwb-body{font-family:var(--sans);font-size:8.6pt;font-weight:400;line-height:1.86;
+ color:var(--ink2)}
+body .zw-board--bi .zwb-body b{font-weight:700!important;color:var(--ink)!important}
+body .zw-board .zwb-note{position:relative;z-index:1;display:flex;align-items:flex-start;gap:1.6mm;
+ margin-top:auto;padding-top:2mm;font-family:var(--sans);font-size:7.5pt;line-height:1.7;color:var(--muted)}
+body .zw-board .zwb-note::before{content:"";flex:0 0 auto;width:1.3mm;height:1.3mm;margin-top:1.2mm;background:var(--fox-deep)}
+body .zw-board--bi .zwb-note::before{background:var(--cinnabar)}
+body .zw-board .zwb-hub{position:relative;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:1.6mm;padding:4mm 3mm;background:#FAF8F2;border:.5pt solid var(--line2);text-align:center}
+body .zw-board--bi .zwb-hub{background:#FCF6F4}
+body .zw-board .zwb-hub::before{content:"";position:absolute;inset:1.4mm;border:.5pt solid var(--line2);pointer-events:none}
+body .zw-board .zwb-seal{display:inline-flex;align-items:center;justify-content:center;width:8.6mm;height:8.6mm;
+ background:var(--cinnabar);color:#fff;font-family:var(--serif);font-size:11pt;font-weight:700;line-height:1;
+ transform:rotate(-3deg)}
+body .zw-board .zwb-hub b{font-family:var(--serif);font-size:13.4pt;font-weight:900;letter-spacing:.14em;
+ color:var(--ink);line-height:1.42}
+body .zw-board .zwb-hub em{font-style:normal;font-family:var(--sans);font-size:6.6pt;font-weight:800;
+ letter-spacing:.06em;line-height:1.7;color:var(--fox-deep);max-width:100%}
+body .zw-board--bi .zwb-hub em{color:var(--cinnabar)}
+body .zw-board .zwb-extra{display:grid;gap:3mm;margin-top:3mm}
+body .zw-board .zwb-extra.count-1{grid-template-columns:minmax(0,1fr)}
+body .zw-board .zwb-extra.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* —— 分歧天平图（.art-diverge）：甲/乙立牌 → 汇流轴 → 朱印裁决牌 → 旁批 → 校验条 —— */
+body .art-diverge{margin:3mm 0 5.8mm;padding:0}
+body .art-diverge .dv-sides{display:grid;gap:0 6mm;align-items:stretch}
+body .art-diverge .dv-sides.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body .art-diverge .dv-sides.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5mm}
+body .art-diverge .dv-side{--sc:var(--jade-deep);display:flex;flex-direction:column;min-width:0;
+ padding:3.4mm 4mm 3.6mm;background:#fff;border:.5pt solid var(--line2);border-top:2px solid var(--sc)}
+body .art-diverge .dv-side:nth-child(2){--sc:var(--cinnabar)}
+body .art-diverge .dv-side:nth-child(3){--sc:#8A6A1F}
+body .art-diverge .dv-side:nth-child(4){--sc:#2F5F9E}
+body .art-diverge .dv-side header{display:flex;align-items:center;gap:2.4mm;padding-bottom:2mm;
+ margin-bottom:2mm;border-bottom:.5pt solid var(--line)}
+body .art-diverge .dv-tag{display:inline-flex;align-items:center;justify-content:center;width:7.4mm;height:7.4mm;
+ flex:0 0 auto;border:.7pt solid var(--sc);color:var(--sc);font-family:var(--serif);font-size:9.6pt;
+ font-weight:800;line-height:1}
+body .art-diverge .dv-school{min-width:0}
+body .art-diverge .dv-school b{display:block;font-family:var(--serif);font-size:10.8pt;font-weight:800;
+ line-height:1.4;color:var(--ink)}
+body .art-diverge .dv-school em{display:block;margin-top:.5mm;font-style:normal;font-family:var(--sans);
+ font-size:6.4pt;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+body .art-diverge .dv-judge{font-size:8.7pt;line-height:1.88;color:var(--ink2);
+ text-align:justify;text-justify:inter-ideograph}
+body .art-diverge .dv-judge b{color:var(--ink);font-weight:700}
+body .art-diverge .dv-axis{position:relative;height:7mm}
+body .art-diverge .dv-axis::before{content:"";position:absolute;left:50%;top:0;bottom:2.6mm;
+ width:.5pt;background:var(--line2)}
+body .art-diverge .dv-axis::after{content:"";position:absolute;left:calc(50% - 1.1mm);bottom:0;
+ width:2.2mm;height:2.2mm;background:var(--cinnabar);transform:rotate(45deg)}
+body .art-diverge .dv-verdict{display:grid;grid-template-columns:27mm minmax(0,1fr);gap:0 5mm;
+ align-items:start;padding:4mm 4.6mm 4mm;background:#FAF8F2;border:.5pt solid var(--line2)}
+body .art-diverge .dv-vhead{display:flex;flex-direction:column;align-items:flex-start;gap:1.4mm}
+body .art-diverge .dv-seal{display:inline-flex;align-items:center;justify-content:center;width:9mm;height:9mm;
+ background:var(--cinnabar);color:#fff;font-family:var(--serif);font-size:11.5pt;font-weight:700;line-height:1;
+ transform:rotate(-2.5deg)}
+body .art-diverge .dv-vhead b{font-family:var(--serif);font-size:10.8pt;font-weight:800;color:var(--ink);
+ letter-spacing:.1em}
+body .art-diverge .dv-vhead em{font-style:normal;font-family:var(--sans);font-size:6.2pt;font-weight:800;
+ letter-spacing:.22em;color:var(--fox-deep)}
+body .art-diverge .dv-vtext{font-size:9.2pt;line-height:1.95;color:var(--ink2);
+ text-align:justify;text-justify:inter-ideograph}
+body .art-diverge .dv-vtext b{color:var(--ink);font-weight:700}
+body .art-diverge .dv-notes{display:flex;flex-direction:column;border-top:.5pt solid var(--line2)}
+body .art-diverge .dv-note{padding:2.8mm 4.4mm;border-bottom:.5pt solid var(--line)}
+body .art-diverge .dv-nk{display:flex;align-items:center;gap:1.8mm;margin-bottom:1.1mm;
+ font-family:var(--serif);font-size:8.8pt;font-weight:800;letter-spacing:.06em;color:var(--fox-deep)}
+body .art-diverge .dv-nk::before{content:"";width:3.6mm;height:1.2pt;background:var(--fox);flex:0 0 auto}
+body .art-diverge .dv-note p{margin:0;font-size:8.7pt;line-height:1.9;color:var(--ink2);
+ text-align:justify;text-justify:inter-ideograph}
+body .art-diverge .dv-note p b{color:var(--ink);font-weight:700}
+body .art-diverge .dv-check{display:flex;align-items:flex-start;gap:3.4mm;padding:3.2mm 4.4mm;
+ background:#FCFBF8;border-top:.5pt dashed var(--line2)}
+body .art-diverge .dv-ck{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ width:7.2mm;height:7.2mm;border:.7pt solid var(--fox-deep);color:var(--fox-deep);
+ font-family:var(--serif);font-size:9.2pt;font-weight:800;line-height:1}
+body .art-diverge .dv-cb{min-width:0}
+body .art-diverge .dv-cb>b{display:block;margin-bottom:.7mm;font-family:var(--sans);font-size:6.4pt;
+ font-weight:800;letter-spacing:.16em;color:var(--fox-deep)}
+body .art-diverge .dv-cb p{margin:0;font-size:8.6pt;line-height:1.88;color:var(--ink2)}
+body .art-diverge .dv-cb p b{color:var(--ink);font-weight:700}
+body h3.diverge-sub .h3-plate{border-bottom-color:var(--line2)!important}
+body h3.diverge-sub .h3-n{color:var(--cinnabar)!important}
+body h3.diverge-sub .h3-t{letter-spacing:.04em!important}
+
+/* —— 卷末落款标题：衬线大字双行（第二行狐橙） —— */
+body .end-note .be-title{margin:3mm 0 0;font-family:var(--serif);font-size:27pt;font-weight:900;
+ letter-spacing:.08em;line-height:1.42;color:var(--ink)}
+body .end-note .be-title span{display:block}
+body .end-note .be-title span:last-child{color:var(--fox-deep)}
+
+/* —— ⑥ 白话总结（.bh-summary）：判词图版同族——双线版框 + 狐印「话」+ 导语 + 左标右文条目 —— */
+body .bh-summary{position:relative;margin:2mm 0 6mm;padding:7.4mm 7mm 5.6mm;
+ background:var(--paper);border:.5pt solid var(--line2);border-radius:0;box-shadow:none}
+body .bh-summary::before{content:"";position:absolute;inset:1.6mm;border:.5pt solid var(--line2);pointer-events:none}
+body .bh-summary::after{content:"话";position:absolute;right:6.6mm;top:-4.2mm;width:11mm;height:11mm;
+ display:flex;align-items:center;justify-content:center;background:var(--fox);color:#fff;
+ font-family:var(--serif);font-size:11.5pt;font-weight:700;line-height:1;transform:rotate(-3deg)}
+body .bh-summary .bh-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:1.4mm 3mm;
+ margin:0 0 4.4mm;padding:0 0 3.4mm;border-bottom:.5pt dashed var(--line2)}
+body .bh-summary .bh-kicker{flex:1 1 100%;display:inline-flex;align-items:center;gap:1.6mm;
+ font-family:var(--sans);font-size:6.6pt;font-weight:800;letter-spacing:.24em;color:var(--fox-deep)}
+body .bh-summary .bh-kicker::before{content:"";width:1.4mm;height:1.4mm;background:var(--fox);flex:0 0 auto}
+body .bh-summary .bh-title{font-family:var(--serif);font-size:15pt;font-weight:900;
+ letter-spacing:.1em;line-height:1.3;color:var(--ink)}
+body .bh-summary .bh-sub{font-family:var(--sans);font-size:7.6pt;color:var(--muted);letter-spacing:.04em}
+body .bh-summary .bh-num{margin-left:auto;font-family:var(--num);font-size:7pt;font-weight:700;
+ letter-spacing:.04em;color:var(--faint)}
+body .bh-summary .bh-lead{position:relative;margin:0 0 5mm;padding:.4mm 0 .4mm 6.4mm;
+ font-family:var(--serif);font-size:13.2pt;font-weight:700;line-height:1.95;letter-spacing:.01em;color:var(--ink)}
+body .bh-summary .bh-lead::before{content:"";position:absolute;left:0;top:1.2mm;bottom:1.2mm;
+ width:2.4mm;background:var(--fox)}
+body .bh-summary .bh-lead b{font-weight:900;color:var(--ink)}
+body .bh-summary .bh-list{display:flex;flex-direction:column}
+body .bh-summary .bh-item{display:grid;grid-template-columns:17mm minmax(0,1fr);gap:0 4mm;
+ align-items:start;margin:0;padding:3.8mm 0;border-top:.6pt solid var(--line)}
+body .bh-summary .bh-item:first-child{border-top:0;padding-top:1.2mm}
+body .bh-summary .bh-no{position:relative;padding-top:2.2mm;font-family:var(--serif);
+ font-size:9.8pt;font-weight:800;letter-spacing:.12em;line-height:1.4;color:var(--fox-deep);white-space:nowrap}
+body .bh-summary .bh-no::before{content:"";position:absolute;left:0;top:0;width:4.2mm;height:1.4pt;
+ background:var(--fox)}
+body .bh-summary .bh-v{min-width:0;font-size:9.5pt;line-height:2;color:var(--ink2);
+ text-align:justify;text-justify:inter-ideograph}
+body .bh-summary .bh-v b{color:var(--ink);font-weight:700}
+body .bh-summary .bh-item.key .bh-v>b:first-child{display:block;margin-bottom:1.2mm;
+ font-family:var(--serif);font-size:11.4pt;font-weight:800;line-height:1.55;letter-spacing:.02em;color:var(--ink)}
+@media screen and (max-width:640px){
+ body .zw-board .zwb-rail{grid-template-columns:1fr;gap:3mm}
+ body .zw-board .zwb-hub{order:-1}
+ body .zw-board .zwb-extra.count-2{grid-template-columns:1fr}
+ body .art-diverge .dv-sides.cols-2,body .art-diverge .dv-sides.cols-3{grid-template-columns:1fr;gap:2.6mm 0}
+ body .art-diverge .dv-verdict{grid-template-columns:1fr;gap:2mm}
+ body .art-diverge .dv-vhead{flex-direction:row;align-items:center;gap:2mm}
+ body blockquote.quote.art-note-line,body aside.art-note-line{padding:3mm 3.4mm 3mm 13mm}
+ body blockquote.quote.art-note-line::before,body aside.art-note-line::before{left:3mm;font-size:7.4pt}
+ body blockquote.quote.art-note-line::after,body aside.art-note-line::after{left:10.4mm}
+ body .zwp-row{grid-template-columns:12mm 18mm minmax(0,1fr)!important;gap:0 3mm!important;padding:3.2mm 3.4mm!important}
+ body .zwp-row::before{left:17.2mm!important}
+ body .zwp-node span{font-size:14pt!important}
+ body .zwp-k{font-size:10pt!important}
+ body .end-note .be-grid{grid-template-columns:minmax(0,1fr) 30mm;gap:5mm;padding-top:4mm}
+ body .end-note .be-grid::after{font-size:56pt;right:34mm}
+ body .end-note .be-title{font-size:19pt}
+ body .end-note .be-art img{max-width:30mm!important}
+ body .zw-path.zw-luopan{display:flex!important;flex-direction:column!important}
+ body .zw-path.zw-luopan .zwp-tile{grid-area:auto!important}
+ body .zw-luopan .zwp-hub{order:-1;grid-area:auto!important}
+ body .zw-luopan .zwp-relay{grid-area:auto!important}
+ body .bh-summary{padding:6mm 4.6mm 4.4mm}
+ body .bh-summary::after{right:4.6mm;width:9mm;height:9mm;font-size:9.5pt}
+ body .bh-summary .bh-item{grid-template-columns:14mm minmax(0,1fr);gap:0 2.6mm;padding:3mm 0}
+ body .bh-summary .bh-lead{font-size:11.4pt;padding-left:4.6mm}
+ body .bh-summary .bh-lead::before{width:1.8mm}
+ body .at-mosaic{grid-template-columns:1fr!important}
+ body .zwy{grid-template-columns:1fr!important;gap:2.2mm!important;padding:3.4mm 3.6mm!important}
+ body .zwy-top,body .zwy-meta,body .zwy-tier,body .zwy-note{grid-column:1!important;grid-row:auto!important}
+ body .zwy-top{flex-direction:row!important;align-items:baseline!important;gap:2.4mm!important}
+ body .art-li{grid-template-columns:12mm minmax(0,1fr)!important;gap:0 3mm!important;padding:3.2mm 3mm!important}
+ body .art-li-no{font-size:15pt!important}
+ body .at-dossier .at-fields{grid-template-columns:1fr!important}
+ body .at-dossier{padding:3mm 3mm 2.8mm!important}
+}
 """
 
 # 底稿各节由术法专属重排负责；Art 层只处理这些容器之外的裸露结构。
 _KEEP_EXACT = {
-    "notice", "feature-group", "reasoning-panel", "summary-grid", "score-grid",
+    "notice", "bh-", "feature-group", "reasoning-panel", "summary-grid", "score-grid",
     "meta-grid", "natal-chart", "luck-block", "chain-flow", "extra-sec",
     "vc-body", "card", "win", "step", "final-verdict", "hl", "buy-ok",
     "intro", "trace", "source-data", "tbl-cap", "art-block", "art-compare",
@@ -926,7 +1393,7 @@ def _list_kind(ctx, rows):
     if ("趋吉" in ctx and "避凶" in ctx) or (
             any(t.startswith("趋吉") for t in texts) and any(t.startswith("避凶") for t in texts)):
         return "actions"
-    if "确定性" in ctx or sum(1 for t in texts if _CERT_LEAD_RE.match(t)) >= 2:
+    if "确定性" in ctx or "可信度" in ctx or sum(1 for t in texts if _CERT_LEAD_RE.match(t)) >= 2:
         return "cert"
     if any(("反例" in t or "什么时候算我错" in t) for t in texts):
         return "counter"
@@ -1263,8 +1730,10 @@ def _latin_cleanup(t):
     t = re.sub(r"(?<![A-Za-z])A股", "内地股票", t)
     t = re.sub(r"(?<![A-Za-z])C位", "中心位", t)
     t = re.sub(r"(?<![A-Za-z])XX(?![A-Za-z])", "某物", t)
+    # 孤立拉丁字母 → 干支代字（编号/选项一律汉化）：仅「°E」这类经纬单位是数据本身，
+    # 换成「戊」会把经度写错，这里放过紧贴度分秒符号的字母。
     letter_map = {"A": "甲", "B": "乙", "C": "丙", "D": "丁", "E": "戊", "F": "己", "X": "某", "Y": "某"}
-    t = re.sub(r"(?<![A-Za-z])([A-FXY])(?![A-Za-z])",
+    t = re.sub(r"(?<![A-Za-z°])([A-FXY])(?![A-Za-z])",
                lambda m: letter_map.get(m.group(1), m.group(1)), t)
     return t
 
@@ -1388,11 +1857,12 @@ def _normalize_blockquotes(soup):
         # 取最近标题作为语义上下文
         near = bq.find_previous(["h3", "h2", "h4"])
         ctx = near.get_text(" ", strip=True) if near is not None else ""
-        starts_quote = txt.startswith(("「", "『", "《", "“"))
+        starts_quote = txt.startswith(("「", "『", "《", "“", "原文", "典籍原文", "经文"))
         has_book = "《" in txt
         is_note = any(w in ctx for w in note_ctx_words) or txt.startswith(
             ("本节", "每条", "与", "十句", "以上", "本报告", "此节", "说明"))
-        if (starts_quote or (has_book and len(txt) < 220)) and not is_note:
+        is_orig = txt.startswith(("原文", "典籍原文", "经文"))
+        if ((starts_quote or (has_book and len(txt) < 220)) and (not is_note or is_orig)):
             if "art-quote" not in cls:
                 bq["class"] = cls + ["art-quote"]
         else:
@@ -1418,8 +1888,13 @@ def _normalize_structures(soup):
             span.unwrap()
         body = p.decode_contents().strip()
         safe = _esc(head).replace('"', "&quot;")
+        try:
+            from util import design_system as _ds
+            _key = _ds.semantic_key_for(head)
+        except Exception:
+            _key = "default"
         new = BeautifulSoup(
-            f'<p class="source-p point" data-k="{safe}">'
+            f'<p class="source-p point" data-k="{safe}" data-key="{_key}">'
             f'<span class="p-label">{safe}</span>{body}</p>', "html.parser").find()
         if new is not None:
             p.replace_with(new)
@@ -1528,7 +2003,8 @@ def audit_leaks(html_text):
         (r"\*\*|`", "Markdown 残留", text),
         (r"\[(?:代码|映照|原文推演|逻辑|规则推演)\]", "层标签", text),
         (r"原文原文", "原文重复残留", text),
-        (r"[A-Za-z]", "英文字母残留", latin_text),
+        # 只拦截“英文词组/代码残留”；表格里合法的单字母列头（A–H）与「A股」等不计
+        (r"[A-Za-z]{2,}", "英文字母残留", latin_text),
     ):
         ms = list(re.finditer(pat, tgt, flags=re.I))
         if ms:
@@ -1575,12 +2051,191 @@ def _insert_toc(soup, shufa=""):
         page.insert(0, nav)
 
 
+def _enhance_baihua(soup):
+    """白话总结（h3 + 紧随的若干 source-p）→ 编辑设计版块：
+    独立题头（说人话 PLAIN TALK）+ 衬线导语 + 编号白话条目，避免整段白纸堆叠。"""
+    if soup is None:
+        return
+    for h3 in list(soup.select("h3.source-sub")):
+        title_el = h3.select_one(".h3-t")
+        title = (title_el.get_text(" ", strip=True) if title_el is not None
+                 else h3.get_text(" ", strip=True))
+        if not re.search(r"白话总结|白话解读|说人话", title):
+            continue
+        if h3.find_parent(class_="bh-summary") is not None:
+            continue
+        sub_el = h3.select_one(".h3-s")
+        sub = sub_el.get_text(" ", strip=True) if sub_el is not None else ""
+        no_el = h3.select_one(".h3-n")
+        num = no_el.get_text(" ", strip=True) if no_el is not None else ""
+        ps = []
+        nxt = h3.find_next_sibling()
+        while nxt is not None:
+            cls = _cls(nxt)
+            if nxt.name in ("h2", "h3"):
+                break
+            if nxt.name == "p" and (("source-p" in cls and not (set(cls) - {"source-p"}))
+                                    or "plain-talk" in cls):
+                ps.append(nxt)
+            else:
+                break
+            nxt = nxt.find_next_sibling()
+        if len(ps) < 2:
+            continue
+        items = []
+        cn = "一二三四五六七八九十"
+        for i, p in enumerate(ps[1:], 1):
+            body = "".join(str(c) for c in p.contents)
+            first = p.contents[0] if p.contents else None
+            key = bool(first is not None and getattr(first, "name", None) == "b")
+            mark = f"其{cn[i - 1]}" if i <= len(cn) else str(i)
+            items.append(f'<article class="bh-item{" key" if key else ""}">'
+                         f'<span class="bh-no">{mark}</span>'
+                         f'<div class="bh-v">{body}</div></article>')
+        lead = "".join(str(c) for c in ps[0].contents)
+        sub_html = f'<em class="bh-sub">{_esc(sub)}</em>' if sub else ""
+        num_html = f'<span class="bh-num">{_esc(num)}</span>' if num else ""
+        sec = BeautifulSoup(
+            '<section class="bh-summary art-derived" data-art="baihua">'
+            '<header class="bh-head">'
+            '<span class="bh-kicker">白话 · 说人话</span>'
+            f'<b class="bh-title">{_esc(title)}</b>'
+            f'{sub_html}{num_html}'
+            '</header>'
+            f'<p class="bh-lead">{lead}</p>'
+            f'<div class="bh-list">{"".join(items)}</div>'
+            '</section>', "html.parser").find("section")
+        if sec is None:
+            continue
+        h3.replace_with(sec)
+        for p in ps:
+            if p.parent is not None:
+                p.decompose()
+
+
+def _enhance_diverge(soup):
+    """分歧并列（各判什么 / 取谁 / 校验）定义清单 → 天平裁决图：
+    甲/乙（/丙）观点立牌 → 汇流轴 → 朱印「取」裁决牌 → 旁批 → 「验」校验条。"""
+    if soup is None:
+        return
+
+    def _k_text(row):
+        k = row.find("span", class_="def-k")
+        return k.get_text(" ", strip=True) if k is not None else ""
+
+    for dl in list(soup.select("div.def-list")):
+        cls = _cls(dl)
+        if "bound" in cls:
+            continue
+        rows = dl.find_all("div", class_="def-row", recursive=False)
+        if len(rows) < 3:
+            continue
+        if not any(re.search(r"各判|各家|诸家", _k_text(r)) for r in rows[:3]):
+            continue
+        vi = next((i for i, r in enumerate(rows)
+                   if ("取谁" in _k_text(r) or "本报告取" in _k_text(r))), None)
+        if vi is None:
+            continue
+        sides, notes, verdict, check = [], [], None, None
+        for ri, r in enumerate(rows):
+            k_el = r.find("span", class_="def-k")
+            v_el = r.find("div", class_="def-v")
+            if v_el is None:
+                continue
+            k = k_el.get_text(" ", strip=True) if k_el is not None else ""
+            body = (v_el.decode_contents() or "").strip()
+            if not body:
+                continue
+            kcls = _cls(k_el) if k_el is not None else []
+            if ri < vi:
+                # 「取谁」之前、除去「各判什么」题头，都是并列观点
+                if re.search(r"各判|各家|诸家", k):
+                    continue
+                school, sub, rest = "", "", body
+                is_dot = "dot" in kcls or k.strip() in ("·", "•", "-")
+                if is_dot:
+                    plain0 = re.sub(r"<[^>]+>", "", body).strip()
+                    first_b = v_el.find("b")
+                    if first_b is not None:
+                        bn = first_b.get_text(" ", strip=True)
+                        if bn and plain0.startswith(bn):
+                            school = bn
+                            idx = body.find("</b>")
+                            rest = body[idx + 4:].strip() if idx >= 0 else ""
+                            rest = re.sub(r"^\s*[：:]\s*", "", rest)
+                    if not school:
+                        mm = re.match(r"^([^：:（(]{1,14})[：:]\s*(.+)$", plain0)
+                        if mm:
+                            school = mm.group(1).strip()
+                            cm = re.search(r"[：:]", body)
+                            rest = body[cm.end():].strip() if cm else body
+                else:
+                    school = k.strip()
+                if not school:
+                    continue
+                mm = re.match(r"^([^（(]+?)\s*[（(]([^）)]+)[）)]\s*$", school)
+                if mm:
+                    school, sub = mm.group(1).strip(), mm.group(2).strip()
+                if rest.startswith(("（", "(")):
+                    m3 = re.match(r"^[（(]([^）)]{1,18})[）)]\s*(?:判)?\s*[：:]?\s*(.*)$",
+                                  re.sub(r"<[^>]+>", "", rest), re.S)
+                    if m3:
+                        sub = (sub + " · " if sub else "") + m3.group(1).strip()
+                        rest = re.sub(r"^\s*[（(][^）)]{1,18}[）)]\s*(?:判)?\s*[：:]?\s*",
+                                      "", rest, count=1)
+                sides.append((school, sub, rest))
+            elif ri == vi:
+                verdict = (k, body)
+            elif "校验" in k:
+                check = (k, body)
+            else:
+                notes.append((k, body))
+        if len(sides) < 2 or verdict is None:
+            continue
+        side_html = []
+        for i, (school, sub, judge) in enumerate(sides):
+            tag = "甲乙丙丁"[i] if i < 4 else str(i + 1)
+            sub_html = f"<em>{_esc(sub)}</em>" if sub else ""
+            side_html.append(
+                f'<article class="dv-side"><header><span class="dv-tag">{tag}</span>'
+                f'<div class="dv-school"><b>{_esc(school)}</b>{sub_html}</div></header>'
+                f'<div class="dv-judge">{judge}</div></article>')
+        notes_html = "".join(
+            f'<div class="dv-note"><span class="dv-nk">{_esc(k)}</span><p>{body}</p></div>'
+            for k, body in notes)
+        vk, vbody = verdict
+        check_html = ""
+        if check:
+            ck, cbody = check
+            check_html = (f'<div class="dv-check"><span class="dv-ck">验</span>'
+                          f'<div class="dv-cb"><b>{_esc(ck)}</b><p>{cbody}</p></div></div>')
+        cols = min(len(sides), 3)
+        html_text = (
+            '<div class="art-diverge art-derived" data-art="diverge">'
+            f'<div class="dv-sides cols-{cols}">{"".join(side_html)}</div>'
+            '<div class="dv-axis"></div>'
+            '<div class="dv-verdict"><div class="dv-vhead"><span class="dv-seal">取</span>'
+            f'<b>{_esc(vk)}</b><em>裁断</em></div>'
+            f'<div class="dv-vtext">{vbody}</div></div>'
+            + (f'<div class="dv-notes">{notes_html}</div>' if notes_html else "")
+            + check_html + '</div>')
+        new = BeautifulSoup(html_text, "html.parser").find("div")
+        if new is None:
+            continue
+        h3 = dl.find_previous_sibling("h3")
+        if h3 is not None and "diverge-sub" not in _cls(h3):
+            h3["class"] = _cls(h3) + ["diverge-sub"]
+        dl.replace_with(new)
+
+
 def enrich(soup, shufa=""):
     """在 apply() 的同一棵 BeautifulSoup 上执行通用语义增强。"""
     if soup is None or BeautifulSoup is None:
         return soup
     _convert_lists(soup)
     _convert_plain_lists(soup)
+    _enhance_diverge(soup)
+    _enhance_baihua(soup)
     _convert_tables(soup)
     _enhance_score_lists(soup)
     _normalize_structures(soup)
@@ -1674,7 +2329,7 @@ _DESIGN_EXACT = {
     "page", "cover", "brand-cover", "pan-essence", "meta-strip", "source-sub",
     "source-sub2", "source-p", "lead-p", "grp-label", "gloss", "def-list",
     "plain-list", "plain-talk", "verdict-card", "cert", "grade", "why",
-    "step-row", "step-line", "quote", "end-note", "final-verdict", "wm",
+    "step-row", "step-line", "quote", "end-note", "final-verdict", "wm", "bh-summary",
     "notice", "feature-group", "reasoning-panel", "summary-grid", "score-grid",
     "chain-flow", "luck-block", "meta-grid", "natal-chart", "meter-block",
     "extra-sec", "source-pre", "source-data", "card", "seg", "hl", "warn",

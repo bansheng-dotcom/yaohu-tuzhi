@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "合婚",
+  "slug": "hehun",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/六爻纳甲.md",
+    "docs/八字命理.md"
+  ],
+  "sample": "examples/厚解读/14_合婚_厚解读.md",
+  "golds": [
+    "examples/html/14_合婚.html"
+  ],
+  "dedicatedSignatures": [
+    "hh-dims",
+    "hh-compare",
+    "hh-years"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "六爻纳甲.md",
+      "heading": "输出格式（按功能模块，覆盖六爻全部功能，强制）",
+      "segments": [
+        {
+          "no": "A",
+          "title": "核心断卦"
+        },
+        {
+          "no": "B",
+          "title": "射覆/测物"
+        },
+        {
+          "no": "C",
+          "title": "失物/寻人/寻宠"
+        },
+        {
+          "no": "D",
+          "title": "分类占断"
+        },
+        {
+          "no": "E",
+          "title": "应期"
+        }
+      ]
+    },
+    {
+      "doc": "八字命理.md",
+      "heading": "输出格式（确定性骨架 + 盘面解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "盘面解读"
+        },
+        {
+          "no": "3",
+          "title": "原文 + 原文解读"
+        },
+        {
+          "no": "4",
+          "title": "命主概要"
+        },
+        {
+          "no": "5",
+          "title": "用神体系"
+        },
+        {
+          "no": "6",
+          "title": "专项断事"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "排盘"
+    },
+    {
+      "no": "02",
+      "title": "盘面解读"
+    },
+    {
+      "no": "03",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "04",
+      "title": "结论摘要"
+    },
+    {
+      "no": "05",
+      "title": "分歧并列"
+    },
+    {
+      "no": "06",
+      "title": "专项断事"
+    },
+    {
+      "no": "07",
+      "title": "确定性标注"
+    },
+    {
+      "no": "08",
+      "title": "时间节奏"
+    },
+    {
+      "no": "09",
+      "title": "行动建议 + 风险边界"
+    },
+    {
+      "no": "10",
+      "title": "风险边界"
+    },
+    {
+      "no": "11",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "12",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "13",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "14",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "16",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "def-list",
+        "grp-label",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面解读",
+      "sub": "这张双盘在说什么",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "art-quote",
+        "def-list",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "verdict-card",
+        "zw-six"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "分歧并列",
+      "sub": "四处，每处：各判什么 → 取谁 → 为什么 → 另一说留作什么校验",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card",
+        "why"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "专项断事",
+      "sub": "",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "确定性标注",
+      "sub": "四维交叉验证",
+      "components": [
+        "st-list",
+        "zw-cross"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "art-note-line",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "st-list",
+    "step-line",
+    "verdict-card",
+    "why",
+    "zw-cross",
+    "zw-impact",
+    "zw-six"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "hehun",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 5,
+    "art_kinds": [
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "盘图（字符画，宽 ≤64）"
+    },
+    {
+      "no": "1.2",
+      "title": "双方四柱全量表"
+    },
+    {
+      "no": "1.3",
+      "title": "六维得分表（脚本原值，一分不改）"
+    },
+    {
+      "no": "1.4",
+      "title": "四柱逐柱比对（脚本明细，含关系列表）"
+    },
+    {
+      "no": "1.5",
+      "title": "盘面影响总表（F01–F26，八列）"
+    },
+    {
+      "no": "1.6",
+      "title": "盘面内部的口径冲突（先摊开，后面 ⑤ 逐条处理）"
+    },
+    {
+      "no": "2.1",
+      "title": "两张盘各自的底子——「一把粗铁」对「一块厚土」"
+    },
+    {
+      "no": "2.2",
+      "title": "男方身弱、女方中和——「一个接不住，一个担得起」"
+    },
+    {
+      "no": "2.3",
+      "title": "生肖午与申——「这两个字本来就没关系」"
+    },
+    {
+      "no": "2.4",
+      "title": "夫妻宫辰与辰——「同一个格子，撞了两次」"
+    },
+    {
+      "no": "2.5",
+      "title": "纳音路旁土与剑锋金——「土生金，但这层最薄」"
+    },
+    {
+      "no": "2.6",
+      "title": "用神互补——「她补你，你耗她」"
+    },
+    {
+      "no": "3.1",
+      "title": "《三命通会》——天干之合：「二阳相竞」则不成合（367 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《三命通会》——支元六合：合的成色分红黑（449–450 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《三命通会》——支元三刑：刑要看「得入不得入」（473 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《三命通会》——妻宫就是日支：得位、不逢刑冲才是良配（5630 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《三命通会》——用财为妻：身弱财轻，主「逐财劳苦」（5574 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《渊海子平》——正财是「我妻之财」，身不振则「目视而不得用」（229 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《珞琭子三命消息赋注》——「妻灾课以夫年」：看配偶要拿对方的年来核（116 行）"
+    },
+    {
+      "no": "3.8",
+      "title": "《三命通会》——女命「安静守分」的四个条件（2208 行）"
+    },
+    {
+      "no": "3.9",
+      "title": "《渊海子平》——「男多阳刃必重婚，女犯伤官须再嫁」（1518–1519 行）"
+    },
+    {
+      "no": "3.10",
+      "title": "《三命通会》——「论地支属相」只列属相，不立合婚断语（280–281 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "吉凶总断（一句话 + 白话）"
+    },
+    {
+      "no": "4.2",
+      "title": "七级评级：下平（2/12 记分位）"
+    },
+    {
+      "no": "4.3",
+      "title": "六维一句话（每句＝结论 + 半句依据）"
+    },
+    {
+      "no": "5.1",
+      "title": "三法并列：生肖法 vs 日主法 vs 四柱全盘法（**三者结论不一致**）"
+    },
+    {
+      "no": "5.2",
+      "title": "日主法内部分裂：「相生 +2」与「相忌 −2」是同一件事"
+    },
+    {
+      "no": "5.3",
+      "title": "同一个「辰辰」：夫妻宫判 0，四柱全盘判 −2"
+    },
+    {
+      "no": "5.4",
+      "title": "时柱：JSON 里有，比对里没有"
+    },
+    {
+      "no": "6.1",
+      "title": "生肖维"
+    },
+    {
+      "no": "6.2",
+      "title": "日主维"
+    },
+    {
+      "no": "6.3",
+      "title": "夫妻宫维"
+    },
+    {
+      "no": "6.4",
+      "title": "纳音维"
+    },
+    {
+      "no": "6.5",
+      "title": "四柱全盘维"
+    },
+    {
+      "no": "6.6",
+      "title": "用神互补维"
+    },
+    {
+      "no": "8.1",
+      "title": "婚事窗口（按双方喜忌取）"
+    },
+    {
+      "no": "8.2",
+      "title": "摩擦的观察点（按夫妻宫自刑取）"
+    },
+    {
+      "no": "8.3",
+      "title": "应期断不出时怎么说"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（五条，都对着盘面来的）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶（四条）"
+    },
+    {
+      "no": "9.3",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "9.4",
+      "title": "今天能做的一小步"
+    }
+  ]
+}

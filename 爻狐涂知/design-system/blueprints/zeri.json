@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "择日",
+  "slug": "zeri",
+  "status": "draft-pending-migration",
+  "docFiles": [
+    "docs/择日.md"
+  ],
+  "sample": "examples/厚解读/10_择日_厚解读.md",
+  "golds": [
+    "examples/html/10_择日.html"
+  ],
+  "dedicatedSignatures": [
+    "zr-hours",
+    "zr-hc",
+    "zr-head"
+  ],
+  "docOutputFormats": [
+    {
+      "doc": "择日.md",
+      "heading": "输出格式（确定性骨架 + 盘面解读 + 全段白话，强制）",
+      "segments": [
+        {
+          "no": "1",
+          "title": "排盘"
+        },
+        {
+          "no": "2",
+          "title": "盘面解读"
+        },
+        {
+          "no": "3",
+          "title": "原文"
+        },
+        {
+          "no": "4",
+          "title": "原文解读"
+        },
+        {
+          "no": "5",
+          "title": "结论摘要"
+        },
+        {
+          "no": "6",
+          "title": "分步解读"
+        },
+        {
+          "no": "7",
+          "title": "确定性标注"
+        },
+        {
+          "no": "8",
+          "title": "时间节奏"
+        },
+        {
+          "no": "9",
+          "title": "行动建议"
+        },
+        {
+          "no": "10",
+          "title": "风险边界"
+        }
+      ]
+    }
+  ],
+  "sourceSections": [
+    {
+      "no": "01",
+      "title": "排盘"
+    },
+    {
+      "no": "02",
+      "title": "盘面解读"
+    },
+    {
+      "no": "03",
+      "title": "原文 + 原文解读"
+    },
+    {
+      "no": "04",
+      "title": "结论摘要"
+    },
+    {
+      "no": "05",
+      "title": "分步解读"
+    },
+    {
+      "no": "06",
+      "title": "分歧并列"
+    },
+    {
+      "no": "07",
+      "title": "确定性标注"
+    },
+    {
+      "no": "08",
+      "title": "时间节奏"
+    },
+    {
+      "no": "09",
+      "title": "行动建议"
+    },
+    {
+      "no": "10",
+      "title": "风险边界"
+    },
+    {
+      "no": "11",
+      "title": "附一 · 信号簇检查表"
+    },
+    {
+      "no": "12",
+      "title": "附二 · 被否分支"
+    },
+    {
+      "no": "13",
+      "title": "附三 · 复核三问"
+    },
+    {
+      "no": "14",
+      "title": "附四 · 检索留痕"
+    },
+    {
+      "no": "15",
+      "title": "附五 · 五率自评"
+    },
+    {
+      "no": "16",
+      "title": "附六 · 结论 × 字段矩阵"
+    }
+  ],
+  "renderOutline": [
+    {
+      "id": "art-sec-01",
+      "title": "术语小抄",
+      "sub": "",
+      "components": []
+    },
+    {
+      "id": "art-sec-02",
+      "title": "盘面事实",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "def-list",
+        "imp-more",
+        "pan-card",
+        "section-heading",
+        "source-p",
+        "zw-impact"
+      ]
+    },
+    {
+      "id": "art-sec-03",
+      "title": "盘面解读",
+      "sub": "这个盘在说什么",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-04",
+      "title": "原文依据",
+      "sub": "",
+      "components": [
+        "art-quote",
+        "gloss",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-05",
+      "title": "一眼摘要",
+      "sub": "",
+      "components": [
+        "def-list",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-06",
+      "title": "分步解读",
+      "sub": "每条 结论 · 依据 · 置信度",
+      "components": [
+        "section-heading",
+        "source-p",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-07",
+      "title": "分歧并列",
+      "sub": "四处，每处：各判什么 → 取谁 → 为什么 → 另一说留作什么",
+      "components": [
+        "art-compare",
+        "art-ledger",
+        "def-list",
+        "grp-label",
+        "section-heading",
+        "source-p",
+        "tbl-cap",
+        "verdict-card"
+      ]
+    },
+    {
+      "id": "art-sec-08",
+      "title": "确定性标注",
+      "sub": "确定 / 不确定 / 矛盾",
+      "components": [
+        "at-cert"
+      ]
+    },
+    {
+      "id": "art-sec-09",
+      "title": "应期",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "section-heading",
+        "source-p"
+      ]
+    },
+    {
+      "id": "art-sec-10",
+      "title": "趋吉避凶",
+      "sub": "",
+      "components": [
+        "art-ledger",
+        "bh-summary",
+        "section-heading",
+        "source-p",
+        "step-line"
+      ]
+    },
+    {
+      "id": "art-sec-11",
+      "title": "风险边界",
+      "sub": "",
+      "components": [
+        "art-note-line",
+        "def-list"
+      ]
+    },
+    {
+      "id": "art-sec-12",
+      "title": "结论总结",
+      "sub": "",
+      "components": [
+        "end-note",
+        "final-verdict"
+      ]
+    },
+    {
+      "id": "art-sec-13",
+      "title": "免责声明",
+      "sub": "",
+      "components": []
+    }
+  ],
+  "observedComponents": [
+    "art-compare",
+    "art-ledger",
+    "art-note-line",
+    "art-quote",
+    "art-toc",
+    "at-cert",
+    "bh-summary",
+    "brand-cover",
+    "chapter-title",
+    "def-list",
+    "end-note",
+    "final-verdict",
+    "gloss",
+    "grp-label",
+    "imp-more",
+    "meta-strip",
+    "pan-card",
+    "pan-essence",
+    "section-heading",
+    "source-p",
+    "step-line",
+    "tbl-cap",
+    "verdict-card",
+    "zw-impact"
+  ],
+  "requiredComponents": [
+    "brand-cover",
+    "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
+    "section-heading",
+    "pan-card",
+    "verdict-card",
+    "art-quote",
+    "art-note-line",
+    "def-list"
+  ],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderAudit": {
+    "shufa": "zeri",
+    "plain_lists": [],
+    "bare_tables": [],
+    "art_blocks": 11,
+    "art_kinds": [
+      "baihua",
+      "cert",
+      "compare",
+      "ledger"
+    ],
+    "leaks": [],
+    "uncovered_blocks": [],
+    "fallback_blocks": 0,
+    "inconsistent_blocks": [],
+    "css_has_art": true,
+    "ok": true
+  },
+  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "sectionIndex": [
+    {
+      "no": "1.1",
+      "title": "盘图（字符画，宽 ≤64，标 F 号）"
+    },
+    {
+      "no": "1.2",
+      "title": "日课全量（脚本直出，Det）"
+    },
+    {
+      "no": "1.3",
+      "title": "吉神、凶煞逐条（含出处指针）"
+    },
+    {
+      "no": "1.4",
+      "title": "时空四件（彭祖、吉神方位、胎神、冲煞）"
+    },
+    {
+      "no": "1.5",
+      "title": "口径校准（脚本口径 vs 原文口径，必须并列）"
+    },
+    {
+      "no": "1.6",
+      "title": "宜忌（协纪宜忌表，逐条照抄）"
+    },
+    {
+      "no": "1.7",
+      "title": "十二时辰吉凶（逐时列，F17）"
+    },
+    {
+      "no": "1.8",
+      "title": "综合评分 15 分的分项构成（必须与总分对得上）"
+    },
+    {
+      "no": "1.9",
+      "title": "盘面影响总表（F01–F26，八列）"
+    },
+    {
+      "no": "2.1",
+      "title": "庚申日——「庚」管手、「申」管床"
+    },
+    {
+      "no": "2.2",
+      "title": "建除「危/成」——先定基调的那一格，恰好是争议最大的一格"
+    },
+    {
+      "no": "2.3",
+      "title": "黄道「天牢/青龙」与值神「青龙」——同一层里两个答案"
+    },
+    {
+      "no": "2.4",
+      "title": "吉神九位、凶煞六位——吉神多不等于吉"
+    },
+    {
+      "no": "2.5",
+      "title": "冲煞与胎神——「谁避」和「哪方避」"
+    },
+    {
+      "no": "2.6",
+      "title": "十二时辰无一吉——「退到吉时」这条后路也没了"
+    },
+    {
+      "no": "2.7",
+      "title": "综合评分 15 分——被两头算错之后挤出来的数字"
+    },
+    {
+      "no": "3.1",
+      "title": "《御定星历考原》——建除怎么起（2385–2391 行）"
+    },
+    {
+      "no": "3.2",
+      "title": "《御定星历考原》——危是不是吉（2397–2403 行）"
+    },
+    {
+      "no": "3.3",
+      "title": "《御定星历考原》——黄黑二道怎么起（2416–2423 行）"
+    },
+    {
+      "no": "3.4",
+      "title": "《钦定协纪辨方书》——嫁娶的宜与忌（5253–5254 行）"
+    },
+    {
+      "no": "3.5",
+      "title": "《钦定协纪辨方书》——八专日是哪几天（2709 行）"
+    },
+    {
+      "no": "3.6",
+      "title": "《钦定协纪辨方书》——五离日为什么忌结婚姻（2743 行）"
+    },
+    {
+      "no": "3.7",
+      "title": "《钦定协纪辨方书》——凶煞遇上德神，还挺不挺（4959 行）"
+    },
+    {
+      "no": "3.8",
+      "title": "《钦定协纪辨方书》——月德到底落在哪一干（2379 行）"
+    },
+    {
+      "no": "3.9",
+      "title": "《钦定协纪辨方书》——月破与三煞的宽严两说（2055、4015 行）"
+    },
+    {
+      "no": "4.1",
+      "title": "一句话结论"
+    },
+    {
+      "no": "4.2",
+      "title": "宜忌总断（逐条）"
+    },
+    {
+      "no": "4.3",
+      "title": "七级评级：**下平**"
+    },
+    {
+      "no": "4.4",
+      "title": "白话总断"
+    },
+    {
+      "no": "5.1",
+      "title": "日课四柱各一句"
+    },
+    {
+      "no": "5.2",
+      "title": "神煞逐条给来源（不许只罗列名字）"
+    },
+    {
+      "no": "5.3",
+      "title": "claim / evidence / confidence（婚嫁专项）"
+    },
+    {
+      "no": "6.1",
+      "title": "建除 vs 黄道 vs 神煞，三套口径打架时怎么取"
+    },
+    {
+      "no": "6.2",
+      "title": "月破与三煞的宽严两说"
+    },
+    {
+      "no": "6.3",
+      "title": "「危」日吉凶：脚本判凶 vs 典籍判吉"
+    },
+    {
+      "no": "6.4",
+      "title": "官修历书 vs 民俗通书：三娘煞、杨公忌该不该算"
+    },
+    {
+      "no": "8.1",
+      "title": "当日时辰（逐时，只取与本问相关者）"
+    },
+    {
+      "no": "8.2",
+      "title": "三档候选日（本报告的核心交付）"
+    },
+    {
+      "no": "8.3",
+      "title": "应期（所选之日本身，不往后推）"
+    },
+    {
+      "no": "9.1",
+      "title": "趋吉（按三档落地）"
+    },
+    {
+      "no": "9.2",
+      "title": "避凶"
+    },
+    {
+      "no": "9.3",
+      "title": "白话总结（给你自己看的一段）"
+    },
+    {
+      "no": "9.4",
+      "title": "今天可行的一小步"
+    }
+  ]
+}

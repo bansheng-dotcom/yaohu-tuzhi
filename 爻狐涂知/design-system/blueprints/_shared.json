@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "frozenAt": "2026-12-16",
+  "id": "_shared",
+  "name": "20 术共享骨架与硬契约",
+  "authorityDocs": [
+    "docs/报告视觉设计规范.md",
+    "docs/解读层标准.md",
+    "docs/厚解读结构统计.md",
+    "docs/_段落增补规范.md",
+    "docs/RULE_SPEC_盘面覆盖.md"
+  ],
+  "contentSkeleton": {
+    "note": "厚解读底稿的通用槽位与金标渲染后的章节对应；每术蓝图 docOutputFormats / sourceSections / renderOutline 记录具体差异。",
+    "thickInterpretationSlots": [
+      { "slot": "①", "name": "排盘（盘面事实）", "covers": ["盘图字符画", "读法/符号/F编号对照", "全量表", "盘面影响总表（八列）", "缺项与降级声明"] },
+      { "slot": "②", "name": "盘面解读", "covers": ["命中的象", "象名——一句白话", "术语解读/问事解读"] },
+      { "slot": "③", "name": "原文 + 原文解读", "covers": ["原文全引", "逐句白话", "套到本盘/本卦/本课", "落到你身上", "什么时候算我错"] },
+      { "slot": "④", "name": "结论摘要", "covers": ["一句话定性", "七级评级", "层次精讲", "六维白话概括"] },
+      { "slot": "⑤", "name": "专项/分步解读", "covers": ["多维断事五件套", "分歧并列", "术法专属段（如命局骨架/用神体系/体用生克）"] },
+      { "slot": "⑥", "name": "确定性标注", "covers": ["确定/不确定/矛盾三类"] },
+      { "slot": "⑦", "name": "时间节奏/应期", "covers": ["大限/运程", "流年", "前事反推", "后事观察刻度"] },
+      { "slot": "⑧", "name": "行动建议", "covers": ["趋吉", "避凶", "今日一小步", "白话总结"] },
+      { "slot": "⑨⑩", "name": "风险边界", "covers": ["limitation", "判断停在哪"] }
+    ],
+    "appendixSix": [
+      { "id": "appendix-1", "name": "信号簇检查表", "render": "table / art-ledger" },
+      { "id": "appendix-2", "name": "被否分支（若采用会怎样 / 否掉理由 / 保留价值）", "render": "table / art-ledger / imp-more" },
+      { "id": "appendix-3", "name": "复核三问（决定级字段）", "render": "def-list / table" },
+      { "id": "appendix-4", "name": "检索留痕（含未检得）", "render": "table / art-ledger" },
+      { "id": "appendix-5", "name": "五率自评", "render": "table / zw-scores" },
+      { "id": "appendix-6", "name": "结论 × 字段矩阵", "render": "table (dense) / matrix" }
+    ],
+    "goldRenderedChapters": [
+      "术语小抄", "盘面事实", "盘面解读", "原文依据", "一眼摘要",
+      "命局骨架与分歧", "专项断事", "确定性标注", "应期",
+      "趋吉避凶", "风险边界", "结论总结", "免责声明（含卷末落款）"
+    ]
+  },
+  "blockToComponent": {
+    "header-meta": ["brand-cover", "meta-strip"],
+    "pan-facts": ["pan-card", "pan-card-ziwei", "zw-anchors", "zw-palaces", "zw-huaflow", "zw-huain", "zw-flying", "zw-geju", "zw-gejupu", "zw-impact", "zw-daxian", "zw-xiaoxian", "table", "imp-more"],
+    "interpretation": ["verdict-card", "source-p", "lead-p"],
+    "original-five-step": ["art-quote", "gloss", "verdict-card", "source-p"],
+    "plain-three-part": ["source-p.point", "verdict-card", "step-line"],
+    "divergence": ["art-diverge", "zw-cross"],
+    "dimension-five-piece": ["verdict-card", "source-p.point"],
+    "rating": ["zw-scores", "zw-six", "why"],
+    "certainty": ["zw-cross", "st-list", "at-cert", "art-cross"],
+    "timeline": ["zw-acts", "zw-actions", "zw-years", "zw-retro", "zw-future", "zw-daxian", "zw-xiaoxian", "art-ledger"],
+    "action-plan": ["zw-luopan", "zw-board", "zw-actions", "bh-summary", "step-line", "art-actions"],
+    "risk-boundary": ["def-list", "art-note-line"],
+    "plain-summary": ["bh-summary", "final-verdict"],
+    "appendix-trust": ["table", "imp-more", "art-ledger", "def-list"]
+  },
+  "hardContracts": {
+    "layerOrder": "L1 事实层 → L2 解读层 → L3 落地层",
+    "originalFiveSteps": ["原文", "逐句白话", "套到本盘/本卦/本课/本相/本象", "落到你身上", "什么时候算我错"],
+    "plainThreeParts": ["术语解读", "白话长段(>=80字, 第二人称)", "行动指向"],
+    "dimensionFivePieces": ["结论", "依据", "术语解读", "落到你身上", "反例"],
+    "divergenceThreePrinciples": ["各判什么", "本报告取谁+可检验理由", "另一说留作什么"],
+    "ratingRequirements": ["逐项打分", "为什么不是上一档", "为什么不是下一档"],
+    "originalCountMin": { "life": 6, "divination": 4, "nochart": 5 },
+    "panInfluenceTableColumns": ["F编号", "盘面要素", "事实", "影响方向", "量级", "落在哪一步", "可证伪条件", "备注"],
+    "sixDegrees": ["决定", "修正", "刻度", "取象", "无影响", "不适用"],
+    "sixChannels": ["①直接定用", "②制化", "③旺衰传导", "④应期刻度", "⑤取象补充", "⑥反向排除"],
+    "noDeletion": ["字段", "原文", "白话", "反例", "附录"],
+    "forbiddenWords": ["注定", "必然", "绝对", "大凶"],
+    "paragraphPolicy": ["KEEP 原样保留", "IN 段内增", "NEW N1/N2 可插可拔"]
+  },
+  "globalForbidden": ["emoji/pictograph", "internal-layer-tags [代码]/[映照]/[原文推演]/[逻辑]", "art-fallback", "bare ul/ol", "hardcoded colors outside tokens"],
+  "ziweiRequiredClasses": ["pn-ziwei", "zw-gloss", "zw-palaces", "zw-huaflow", "zw-flying", "zw-geju", "zw-daxian", "zw-impact", "zw-scores", "zw-six", "zw-skeleton", "zw-gates", "zw-actions", "zw-years", "zw-retro", "zw-future", "zw-board 或 zw-luopan", "art-diverge", "bh-summary", "art-quote", "art-note-line"],
+  "ziweiForbiddenClasses": ["at-mosaic", "at-dossiers", "art-ledger--conditions", "chart-cols", "ch-grid", "art-fallback"]
+}

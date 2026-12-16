@@ -160,6 +160,83 @@ def _gate_structure(shufa, md_text, html_text):
     if shufa == "八字" and 'class="sz-grid"' not in html_text:
         fails.append("八字盘图未渲染为四柱卡（盘图须照抄骨架的四列字符画；"
                      "带左侧标签列的五列写法会退化成残表）")
+    # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
+    try:
+        from util import report_art as _art
+    except Exception:
+        try:
+            from libs.util import report_art as _art
+        except Exception:
+            _art = None
+    if _art is not None:
+        try:
+            rep = _art.audit(html_text)
+        except Exception as exc:  # pragma: no cover
+            rep = None
+            fails.append("Art 覆盖审计执行失败：%s" % exc)
+        if rep is not None:
+            if rep.get("fallback_blocks"):
+                fails.append("命中兜底框 art-fallback ×%d（存在未登记块型，拒绝降级出报告）"
+                             % rep["fallback_blocks"])
+            if rep.get("uncovered_blocks"):
+                fails.append("存在未覆盖顶层块 ×%d：%s" % (
+                    len(rep["uncovered_blocks"]), "；".join(map(str, rep["uncovered_blocks"][:3]))))
+            if rep.get("plain_lists"):
+                fails.append("存在裸列表 ×%d：%s" % (
+                    len(rep["plain_lists"]), "；".join(map(str, rep["plain_lists"][:3]))))
+            if rep.get("bare_tables"):
+                fails.append("存在裸表 ×%d：%s" % (
+                    len(rep["bare_tables"]), "；".join(map(str, rep["bare_tables"][:3]))))
+            if rep.get("leaks"):
+                fails.append("正文存在代码残留：%s" % str(rep["leaks"])[:140])
+    # 设计系统契约门：必需/禁止组件、令牌注入、语义键覆盖（组件级防漂移）
+    try:
+        from util import design_system as _ds
+    except Exception:
+        try:
+            from libs.util import design_system as _ds
+        except Exception:
+            _ds = None
+    if _ds is not None:
+        try:
+            ds_rep = _ds.audit_html(html_text, shufa)
+        except Exception as exc:  # pragma: no cover
+            ds_rep = {"ok": False, "fails": ["设计系统审计执行失败：%s" % exc]}
+        if not ds_rep.get("ok", True):
+            for f in ds_rep.get("fails") or []:
+                fails.append("设计系统契约：%s" % f)
+    # 内容契约门：厚解读 → typed blocks 的硬错误（缺章节 / 结构无法解析）
+    try:
+        from util import report_ir as _ir
+    except Exception:
+        try:
+            from libs.util import report_ir as _ir
+        except Exception:
+            _ir = None
+    if _ir is not None:
+        try:
+            ir_sum = _ir.audit_text(shufa, md_text)
+            for e in ir_sum.get("errors") or []:
+                fails.append("内容契约：%s" % e)
+        except Exception as exc:  # pragma: no cover
+            fails.append("内容契约校验失败：%s" % exc)
+    body = html_text[html_text.find("</style>"):] if "</style>" in html_text else html_text
+    if "紫微" in str(shufa):
+        forbidden = []
+        for c in ("at-mosaic", "at-dossiers", "art-ledger", "chart-cols",
+                  "ch-grid", "art-fallback"):
+            if re.search(r'class="[^"]*\b' + re.escape(c) + r'(?=[\s")])', body):
+                forbidden.append(c)
+        if forbidden:
+            fails.append("紫微报告出现通用兜底外观：%s（最低标准为 07_紫微.html / 07_紫薇02样例.html）"
+                         % "、".join(forbidden))
+        core = ("pn-ziwei", "zw-gloss", "zw-palaces", "zw-huaflow", "zw-flying",
+                "zw-geju", "zw-daxian", "zw-impact")
+        miss = [c for c in core
+                if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', body)]
+        if miss:
+            fails.append("紫微必需专属图鉴缺失：%s（最低标准为 07_紫微.html / 07_紫薇02样例.html）"
+                         % "、".join(miss))
     if fails:
         raise ReportGateError("形制门未过：\n  · " + "\n  · ".join(fails))
 
@@ -240,7 +317,7 @@ def _source_role(title):
 def _drop_section(title):
     """只丢独立的内部质检章，保留「风险边界＋被否分支」这类混合章的有效部分。"""
     t = title or ""
-    if re.search(r"风险边界|行动建议|行动清单|怎么用这份报告", t):
+    if re.search(r"风险边界|边界说明|行动建议|行动清单|怎么用这份报告|确定性标注|可信度说明|可信度", t):
         return False
     return bool(_DROP_SECTION_RE.search(t))
 
@@ -1293,6 +1370,11 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
     parsed_sections = source_sections(raw, shufa)
     if not parsed_sections:
         raise ValueError(f"{shufa}：底稿未解析出任何 `##` 大段，请检查标题格式（如「## ① 排盘（盘面事实）」）。")
+    try:
+        from util import report_ir
+        content_ir = report_ir.compile_content_ir(shufa, raw, parsed_sections)
+    except Exception:
+        content_ir = {}
 
     def _plain(t):
         return re.sub(r"</?(?:b|i|code|a|strong|em)\b[^>]*>", "", t or "").strip()
@@ -1436,6 +1518,7 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
         "terms": term_items,
         "segments": [],
         "source_sections": parsed_sections,
+        "content_ir": content_ir,
         "facts": facts,
         "claims": claims,
         "timing": {
