@@ -9,8 +9,38 @@
     "docs/相术.md"
   ],
   "sample": "examples/厚解读/18_相术_厚解读.md",
-  "golds": [
+  "golds": [],
+  "samples": [
     "examples/html/18_相术.html"
+  ],
+  "dedicatedComponents": [
+    "xiangshu-pan",
+    "xiangshu-legend",
+    "xiangshu-impact",
+    "xiangshu-terms",
+    "xiangshu-facts",
+    "xiangshu-order",
+    "xiangshu-santing",
+    "xiangshu-wuxing",
+    "xiangshu-organs",
+    "xiangshu-palaces",
+    "xiangshu-canon",
+    "xiangshu-gloss",
+    "xiangshu-sects",
+    "xiangshu-pick",
+    "xiangshu-five",
+    "xiangshu-grade",
+    "xiangshu-scores",
+    "xiangshu-why",
+    "xiangshu-six",
+    "xiangshu-cross",
+    "xiangshu-certs",
+    "xiangshu-times",
+    "xiangshu-cannot",
+    "xiangshu-actions",
+    "xiangshu-bound",
+    "xiangshu-miss",
+    "xiangshu-advice"
   ],
   "dedicatedSignatures": [
     "xs-organs",
@@ -120,7 +150,9 @@
       "id": "art-sec-01",
       "title": "术语小抄",
       "sub": "",
-      "components": []
+      "components": [
+        "xiangshu-terms"
+      ]
     },
     {
       "id": "art-sec-02",
@@ -128,7 +160,8 @@
       "sub": "示例输入 · 非真实求测者",
       "components": [
         "lead-p",
-        "source-p"
+        "source-p",
+        "xiangshu-facts"
       ]
     },
     {
@@ -136,11 +169,14 @@
       "title": "盘面事实",
       "sub": "",
       "components": [
-        "def-list",
         "imp-more",
         "pan-card",
         "section-heading",
-        "zw-impact"
+        "source-p",
+        "xiangshu-facts",
+        "xiangshu-impact",
+        "xiangshu-legend",
+        "xiangshu-pan"
       ]
     },
     {
@@ -150,7 +186,13 @@
       "components": [
         "art-quote",
         "section-heading",
-        "source-p"
+        "source-p",
+        "verdict-card",
+        "xiangshu-organs",
+        "xiangshu-order",
+        "xiangshu-palaces",
+        "xiangshu-santing",
+        "xiangshu-wuxing"
       ]
     },
     {
@@ -164,7 +206,9 @@
         "grp-label",
         "section-heading",
         "source-p",
-        "verdict-card"
+        "verdict-card",
+        "xiangshu-canon",
+        "xiangshu-gloss"
       ]
     },
     {
@@ -175,7 +219,9 @@
         "art-quote",
         "section-heading",
         "source-p",
-        "verdict-card"
+        "verdict-card",
+        "xiangshu-pick",
+        "xiangshu-sects"
       ]
     },
     {
@@ -186,7 +232,8 @@
         "art-note-line",
         "section-heading",
         "source-p",
-        "verdict-card"
+        "verdict-card",
+        "xiangshu-five"
       ]
     },
     {
@@ -194,10 +241,12 @@
       "title": "七级评级精讲",
       "sub": "",
       "components": [
-        "art-ledger",
         "section-heading",
         "source-p",
-        "zw-six"
+        "xiangshu-grade",
+        "xiangshu-scores",
+        "xiangshu-six",
+        "xiangshu-why"
       ]
     },
     {
@@ -205,8 +254,9 @@
       "title": "确定性标注",
       "sub": "四维交叉验证",
       "components": [
-        "st-list",
-        "zw-cross"
+        "section-heading",
+        "xiangshu-certs",
+        "xiangshu-cross"
       ]
     },
     {
@@ -214,9 +264,11 @@
       "title": "应期",
       "sub": "",
       "components": [
-        "def-list",
         "section-heading",
-        "source-p"
+        "source-p",
+        "xiangshu-actions",
+        "xiangshu-cannot",
+        "xiangshu-times"
       ]
     },
     {
@@ -224,10 +276,10 @@
       "title": "风险边界",
       "sub": "被否分支 · 附录",
       "components": [
-        "art-ledger",
         "section-heading",
         "source-p",
-        "why"
+        "xiangshu-bound",
+        "xiangshu-miss"
       ]
     },
     {
@@ -242,7 +294,9 @@
       "id": "art-sec-13",
       "title": "趋吉避凶",
       "sub": "",
-      "components": []
+      "components": [
+        "xiangshu-advice"
+      ]
     },
     {
       "id": "art-sec-14",
@@ -255,13 +309,11 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
     "art-note-line",
     "art-quote",
     "art-toc",
     "brand-cover",
     "chapter-title",
-    "def-list",
     "end-note",
     "final-verdict",
     "gloss",
@@ -273,12 +325,34 @@
     "pan-essence",
     "section-heading",
     "source-p",
-    "st-list",
     "verdict-card",
-    "why",
-    "zw-cross",
-    "zw-impact",
-    "zw-six"
+    "xiangshu-pan",
+    "xiangshu-legend",
+    "xiangshu-impact",
+    "xiangshu-terms",
+    "xiangshu-facts",
+    "xiangshu-order",
+    "xiangshu-santing",
+    "xiangshu-wuxing",
+    "xiangshu-organs",
+    "xiangshu-palaces",
+    "xiangshu-canon",
+    "xiangshu-gloss",
+    "xiangshu-sects",
+    "xiangshu-pick",
+    "xiangshu-five",
+    "xiangshu-grade",
+    "xiangshu-scores",
+    "xiangshu-why",
+    "xiangshu-six",
+    "xiangshu-cross",
+    "xiangshu-certs",
+    "xiangshu-times",
+    "xiangshu-cannot",
+    "xiangshu-actions",
+    "xiangshu-bound",
+    "xiangshu-miss",
+    "xiangshu-advice"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -291,7 +365,40 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "gloss",
+    "grp-label",
+    "source-p",
+    "lead-p",
+    "imp-more",
+    "final-verdict",
+    "end-note",
+    "xiangshu-pan",
+    "xiangshu-legend",
+    "xiangshu-impact",
+    "xiangshu-terms",
+    "xiangshu-facts",
+    "xiangshu-order",
+    "xiangshu-santing",
+    "xiangshu-wuxing",
+    "xiangshu-organs",
+    "xiangshu-palaces",
+    "xiangshu-canon",
+    "xiangshu-gloss",
+    "xiangshu-sects",
+    "xiangshu-pick",
+    "xiangshu-five",
+    "xiangshu-grade",
+    "xiangshu-scores",
+    "xiangshu-why",
+    "xiangshu-six",
+    "xiangshu-cross",
+    "xiangshu-certs",
+    "xiangshu-times",
+    "xiangshu-cannot",
+    "xiangshu-actions",
+    "xiangshu-bound",
+    "xiangshu-miss",
+    "xiangshu-advice"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -300,11 +407,6 @@
     "shufa": "xiangshu",
     "plain_lists": [],
     "bare_tables": [],
-    "art_blocks": 4,
-    "art_kinds": [
-      "actions",
-      "ledger"
-    ],
     "leaks": [],
     "uncovered_blocks": [],
     "fallback_blocks": 0,
@@ -312,7 +414,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：27 项 xs-* 专属组件接入 atlas_ext/xiangshu.py（仅相术注入 CSS_V2 并挂 polish），蓝图 requiredComponents 44 项（17 共享 + 27 专属），golds 清空、samples 指向 examples/html/18_相术.html，status 保持 draft-pending-migration。覆盖：术语小抄 / 结构化事实表 / 面相分区盘图 / 读法图例三行 / 盘面影响总表 / 观相次第 / 三停 / 五行 / 五官成器谱 / 十二宫 / 原文五步（含逐句白话）/ 分歧两说与取谁 / 多维五件套 / 七级评级 / 逐项打分 / 提降档 / 六维白话 / 四维交叉验证 / 确定性三态 / 能断与断不了的时间 / 行动建议 / 风险边界 / 典籍未收录 / 趋吉避凶；签名类 xs-organs / xs-palaces / xs-facts 保留；def-list / art-ledger（含 --conditions / --tiers）/ zw-impact / zw-six / zw-cross / fs-scores / st-list / at-actions / div.tb 全部清零。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",

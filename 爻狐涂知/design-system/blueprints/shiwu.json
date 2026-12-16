@@ -9,9 +9,7 @@
     "docs/六爻纳甲.md"
   ],
   "sample": "examples/厚解读/16_失物寻人_厚解读.md",
-  "golds": [
-    "examples/html/16_失物寻人.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "sw-rail",
     "sw-four",
@@ -188,7 +186,6 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
     "art-note-line",
     "art-quote",
     "art-toc",
@@ -205,7 +202,23 @@
     "section-heading",
     "source-p",
     "verdict-card",
-    "zw-impact"
+    "shiwu-pan",
+    "shiwu-orbit",
+    "shiwu-gua",
+    "shiwu-jk",
+    "shiwu-impact",
+    "shiwu-splits",
+    "shiwu-clash",
+    "shiwu-dim",
+    "shiwu-rating",
+    "shiwu-scores",
+    "shiwu-why-not",
+    "shiwu-ladder",
+    "shiwu-total",
+    "shiwu-actions",
+    "shiwu-avoid",
+    "shiwu-forecast",
+    "shiwu-bound"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -217,7 +230,24 @@
     "pan-card",
     "verdict-card",
     "art-quote",
-    "art-note-line"
+    "art-note-line",
+    "shiwu-pan",
+    "shiwu-orbit",
+    "shiwu-gua",
+    "shiwu-jk",
+    "shiwu-impact",
+    "shiwu-splits",
+    "shiwu-clash",
+    "shiwu-dim",
+    "shiwu-rating",
+    "shiwu-scores",
+    "shiwu-why-not",
+    "shiwu-ladder",
+    "shiwu-total",
+    "shiwu-actions",
+    "shiwu-avoid",
+    "shiwu-forecast",
+    "shiwu-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -237,8 +267,8 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
-  "notes": "（基线渲染未观测到 def-list，已在 2026-12-16 迁移校准中移出必需组件；如后续模板补齐可恢复）",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：17 项 sw-* 专用组件（sw-pan / sw-orbit / sw-gua / sw-jk / sw-impact / sw-splits / sw-clash / sw-dim / sw-rating / sw-scores / sw-why-not / sw-ladder / sw-total / sw-actions / sw-avoid / sw-forecast / sw-bound），覆盖三术盘图、小六壬三宫顺数盘、六爻占失脱六亲盘、金口诀四位五动盘、盘面影响总表、三术并列、盘内矛盾、多维五件套、一句话评级、逐项打分、上下档对照、七级定位、一句话总断、行动清单、避忌红线、应期刻度声明、风险边界；fs-scores / at-bands / at-actions / zw-impact / art-ledger / art-no-forecast / ev / div.tb 旧壳已清零，保留签名类 sw-rail / sw-four / sw-tiles。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
+  "notes": "（2026-12-16 v2 迁移：17 项 sw-* 专属组件接入 scripts/libs/util/atlas_ext/shiwu.py，CSS_V2 仅失物寻人注入；dedicatedSignatures 保留 sw-rail / sw-four / sw-tiles；所需组件 10 共享 + 17 专属 = 27 项）",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -352,5 +382,27 @@
       "no": "7.3",
       "title": "绝对别做的事"
     }
+  ],
+  "samples": [
+    "examples/html/16_失物寻人.html"
+  ],
+  "dedicatedComponents": [
+    "shiwu-pan",
+    "shiwu-orbit",
+    "shiwu-gua",
+    "shiwu-jk",
+    "shiwu-impact",
+    "shiwu-splits",
+    "shiwu-clash",
+    "shiwu-dim",
+    "shiwu-rating",
+    "shiwu-scores",
+    "shiwu-why-not",
+    "shiwu-ladder",
+    "shiwu-total",
+    "shiwu-actions",
+    "shiwu-avoid",
+    "shiwu-forecast",
+    "shiwu-bound"
   ]
 }

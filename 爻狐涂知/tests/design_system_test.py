@@ -17,7 +17,7 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-from util import design_system, report_ir, report, report_adapter, report_art  # noqa: E402
+from util import design_system, report_ir, report, report_adapter, report_art, css_clean  # noqa: E402
 
 FAILS = []
 
@@ -59,6 +59,13 @@ def main():
         out = open(h, encoding="utf-8").read()
         ck("注入设计系统样式标记", "design-system v1.0.0" in out)
         ck("body 带 data-ds-version", 'data-ds-version="1.0.0"' in out)
+        from bs4 import BeautifulSoup as _BS
+        _b = _BS(out, "html.parser").body
+        ck("真实 body 带 data-shufa", _b.get("data-shufa") == "ziwei", str(_b.get("data-shufa")))
+        ck("真实 body 带 data-ds-version/data-ds-art",
+           _b.get("data-ds-version") == design_system.DS_VERSION and _b.get("data-ds-art") == "ziwei",
+           str(dict(_b.attrs)))
+        ck("契约样式注释未被注入改写", 'data-ds-art="' not in out[:out.find("</style>")])
         ck("含 IR meta", 'name="ir-schema"' in out and 'name="ir-semantic-coverage"' in out)
         ck("语义点带 data-key", len(re.findall(r'data-key="(?:plain|landing|counter|evidence|default)"', out)) > 50)
         rep = design_system.audit_html(out, "紫微")
@@ -72,8 +79,29 @@ def main():
                                "失物寻人", "测字", "相术", "天文占", "其他")
                    if not design_system.blueprint_for(a)]
         ck("20 术蓝图齐全", not miss_bp, str(miss_bp))
+        css_out = "".join(re.findall(r"<style[^>]*>(.*?)</style>", out, re.S))
+        ck("渲染 CSS 无级联死声明", css_clean.scan(css_out)["dead_decls_total"] == 0,
+           str(css_clean.scan(css_out)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+    print("[6] CSS 级联清理")
+    sample = """
+/* keep-mark */
+.a{color:red}
+.a{color:blue}
+.pad{padding:0!important;margin:1mm}
+body .pad{padding:.4mm 2mm!important}
+.r{border-radius:2mm}
+*,*::before,*::after{border-radius:0!important}
+@media (max-width:760px){.a{color:navy}}
+"""
+    cleaned, st = css_clean.clean_css(sample)
+    ck("同选择器死声明已删", ".a{color:red}" not in cleaned and ".a{color:blue}" in cleaned, cleaned)
+    ck("body 前缀 important 覆盖已删", "padding:0!important" not in cleaned and "margin:1mm" in cleaned, cleaned)
+    ck("通配 important 覆盖已删", "border-radius:2mm" not in cleaned, cleaned)
+    ck("注释与 @media 保留", "/* keep-mark */" in cleaned and "color:navy" in cleaned, cleaned)
+    ck("清理后死声明为 0", css_clean.scan(cleaned)["dead_decls_total"] == 0, str(css_clean.scan(cleaned)))
 
     print("[5] 设计系统校验器")
     import subprocess

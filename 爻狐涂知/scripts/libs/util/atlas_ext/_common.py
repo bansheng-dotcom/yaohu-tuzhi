@@ -1,0 +1,223 @@
+# -*- coding: utf-8 -*-
+"""术法专属图鉴扩展公用辅助（DOM 读取 / 题头插入）。"""
+from bs4 import BeautifulSoup
+
+
+def txt(el):
+    return el.get_text("", strip=True) if el else ""
+
+
+def inner(el):
+    return "".join(str(c) for c in el.contents).strip() if el else ""
+
+
+def esc(s):
+    return (str(s or "").replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;"))
+
+
+def cap(el, title, sub, cls="xx-cap"):
+    """在组件元素顶部插入统一题头（已存在则跳过）。"""
+    if el is None:
+        return
+    for c in el.find_all(recursive=False):
+        if cls in (c.get("class") or []):
+            return
+    node = BeautifulSoup(
+        f'<div class="{cls}"><b>{esc(title)}</b><span>{esc(sub)}</span></div>',
+        "html.parser").find()
+    el.insert(0, node)
+
+
+def soup_of(html):
+    """字符串 → 节点（取第一个标签）。"""
+    return BeautifulSoup(html, "html.parser").find()
+
+
+def frag(html):
+    """字符串 → 节点列表（可含多个根）。"""
+    return list(BeautifulSoup(html, "html.parser").contents)
+
+
+# ==========================================================================
+# 金标同款「趋吉避凶 / 风险边界 / 白话总结」公用组件（2026-12-17）
+# 结构对齐四份金标：06_八字.html / 06_八字02样例.html / 07_紫微.html / 07_紫薇02样例.html
+# ==========================================================================
+
+GOLD_UI_CSS = r"""
+/* ===== 金标同款：双翼行动盘（趋吉 / 避凶）+ 七件套环阵，任何条数都不留空白格 ===== */
+body .art-board{display:block!important;margin:3mm 0 5.6mm;padding:0!important;border:0!important;background:none!important}
+body .art-board .artb-rail{display:grid;grid-template-columns:minmax(0,1fr) 42mm minmax(0,1fr);gap:3mm;align-items:stretch}
+body .art-board .artb-rail--solo{grid-template-columns:minmax(0,1fr) 42mm}
+body .art-board .artb-col{display:flex;flex-direction:column;gap:3mm;min-width:0}
+body .art-board .artb-tile{--tc:var(--fox);position:relative;flex:1 1 auto;display:flex!important;flex-direction:column;min-width:0;padding:3.4mm 3.8mm 3.2mm!important;background:#fff!important;border:.5pt solid var(--line2)!important;border-top:2px solid var(--tc)!important;overflow:hidden;gap:0!important}
+body .art-board--bi .artb-tile{--tc:var(--cinnabar)}
+body .art-board--bi .artb-tile::after{content:"忌";position:absolute;right:2.6mm;bottom:.6mm;z-index:0;font-family:var(--serif);font-size:28pt;font-weight:900;line-height:1;color:rgba(192,57,43,.055);pointer-events:none}
+body .art-board .artb-head{position:relative;z-index:1;display:flex!important;align-items:baseline!important;gap:2mm!important;padding:0 0 1.5mm!important;margin:0 0 1.8mm!important;border-bottom:.5pt solid var(--line)!important}
+body .art-board .artb-no{font-family:var(--serif)!important;font-size:13pt!important;font-weight:900!important;line-height:1!important;color:var(--tc)!important;letter-spacing:-.02em;flex:0 0 auto}
+body .art-board .artb-title{margin:0!important;font-family:var(--serif)!important;font-size:11.4pt!important;font-weight:800!important;line-height:1.42!important;letter-spacing:.04em;color:var(--ink)!important}
+body .art-board .artb-body{position:relative;z-index:1;flex:1 1 auto;font-family:var(--serif)!important;font-size:9.4pt!important;font-weight:700!important;line-height:1.72!important;letter-spacing:.01em;color:var(--ink)!important;text-align:justify;text-justify:inter-ideograph}
+body .art-board .artb-body b{font:inherit!important;color:inherit!important}
+body .art-board--bi .artb-body{font-family:var(--sans)!important;font-size:8.6pt!important;font-weight:400!important;line-height:1.86!important;color:var(--ink2)!important}
+body .art-board--bi .artb-body b{font-weight:700!important;color:var(--ink)!important}
+body .art-board .artb-note{position:relative;z-index:1;display:flex;align-items:flex-start;gap:1.6mm;margin:auto 0 0!important;padding:2mm 0 0!important;font-family:var(--sans)!important;font-size:7.5pt!important;line-height:1.7!important;color:var(--muted)!important}
+body .art-board .artb-note::before{content:"";flex:0 0 auto;width:1.3mm;height:1.3mm;margin-top:1.2mm;background:var(--fox-deep)}
+body .art-board--bi .artb-note::before{background:var(--cinnabar)}
+body .art-board .artb-hub{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1.6mm;padding:4mm 3mm!important;background:#FAF8F2!important;border:.5pt solid var(--line2)!important;text-align:center;min-height:0!important}
+body .art-board--bi .artb-hub{background:#FCF6F4!important}
+body .art-board .artb-hub::before{content:"";position:absolute;inset:1.4mm;border:.5pt solid var(--line2);pointer-events:none}
+body .art-board .artb-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:8.6mm!important;height:8.6mm!important;border:0!important;background:var(--cinnabar)!important;color:#fff!important;font-family:var(--serif)!important;font-size:11pt!important;font-weight:700!important;line-height:1!important;transform:rotate(-3deg)}
+body .art-board .artb-hub b{font-family:var(--serif)!important;font-size:13.4pt!important;font-weight:900!important;letter-spacing:.14em;color:var(--ink)!important;line-height:1.42}
+body .art-board .artb-hub em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.6pt!important;font-weight:800!important;letter-spacing:.06em!important;line-height:1.7!important;color:var(--fox-deep)!important;max-width:100%}
+body .art-board--bi .artb-hub em{color:var(--cinnabar)!important}
+body .art-board .artb-extra{display:flex!important;flex-wrap:wrap;gap:3mm;margin-top:3mm}
+body .art-board .artb-extra > .artb-tile{flex:1 1 100%;min-width:0}
+body .art-board .artb-extra.count-2 > .artb-tile{flex:1 1 calc(50% - 1.5mm);min-width:calc(50% - 1.5mm)}
+body .art-board .artb-extra.count-3 > .artb-tile{flex:1 1 calc(33.333% - 2mm);min-width:calc(33.333% - 2mm)}
+/* 环阵（七件套）：3×3 九格全填满（7 牌 + 中宫 + 原则格） */
+body .art-board--ring .artb-ring{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,auto)!important;gap:1px!important;padding:1px!important;background:var(--line)!important;border:.5pt solid var(--line2)!important;overflow:hidden}
+body .art-board--ring .artb-ring > .artb-tile{min-height:37mm!important;border:0!important;background:#fff!important}
+body .art-board--ring .artb-hub{grid-area:2/2;background:#FAF8F2!important;border:0!important}
+body .art-board--ring .artb-hub::before{display:none}
+body .art-board--ring .artb-relay{grid-area:2/1;display:flex;flex-direction:column;justify-content:center;gap:1.6mm;padding:3.6mm 3.8mm;background:#FCFBF8!important}
+body .art-board--ring .artb-relay span{font-family:var(--sans);font-size:6.8pt;font-weight:800;letter-spacing:.18em;color:var(--faint)}
+body .art-board--ring .artb-relay p{margin:0;font-family:var(--serif);font-size:9.4pt;font-weight:800;line-height:1.72;color:var(--ink2)}
+/* 责任盘：风险边界统一 verdict-card 直出（金标 06_八字 形态） */
+body .verdict-card.art-vc-plain .vc-body .source-p{font-family:var(--serif);font-size:9.3pt;line-height:1.95;color:var(--ink2)}
+body .verdict-card.art-vc-plain .vc-body .source-p.point{margin-top:2.4mm}
+@media (max-width:860px){
+  body .art-board .artb-rail,body .art-board .artb-rail--solo{grid-template-columns:1fr!important}
+  body .art-board .artb-hub{order:-1}
+  body .art-board .artb-extra.count-2 > .artb-tile,body .art-board .artb-extra.count-3 > .artb-tile{flex:1 1 100%;min-width:100%}
+  body .art-board--ring .artb-ring{grid-template-columns:1fr!important}
+  body .art-board--ring .artb-ring > .artb-tile,body .art-board--ring .artb-hub,body .art-board--ring .artb-relay{grid-area:auto!important}
+  body .art-board--ring .artb-ring > .artb-tile{min-height:0!important}
+}
+"""
+
+
+def _tile_html(idx, item):
+    title = item.get("title", "") or ""
+    body = item.get("body", "") or ""
+    note = item.get("note", "") or ""
+    no = "%02d" % (idx + 1)
+    style = item.get("style", "")
+    st = f' style="{style}"' if style else ""
+    note_html = f'<div class="artb-note">{note}</div>' if note else ""
+    return (f'<article class="artb-tile"{st}><div class="artb-head">'
+            f'<span class="artb-no">{no}</span><h5 class="artb-title">{title}</h5></div>'
+            f'<div class="artb-body">{body}</div>{note_html}</article>')
+
+
+def board_html(root_cls, kind, hub_title, hub_sub, items, relay="顺用神之势 · 落到可执行动作",
+               seal=None):
+    """金标同款趋吉/避凶行动盘。
+
+    root_cls: 保留的专属根类（如 "xl-actions"），与 .art-board 并列输出
+    kind    : "ji"（趋吉）/ "bi"（避凶）
+    items   : [{"title": HTML, "body": HTML, "note": HTML(可空)}, ...]
+    返回 HTML 字符串；不要给 items 传空。
+    """
+    items = [x for x in (items or []) if x]
+    if not items:
+        return ""
+    seal = seal or ("趋" if kind == "ji" else "避")
+    kind_cls = "art-board--ji" if kind == "ji" else "art-board--bi"
+    hub = (f'<div class="artb-hub"><span class="artb-seal">{esc(seal)}</span>'
+           f'<b>{esc(hub_title)}</b><em>{esc(hub_sub)}</em></div>')
+    n = len(items)
+    if kind == "ji" and n == 7:
+        areas = ["1/1", "1/2", "1/3", "2/3", "3/3", "3/2", "3/1"]
+        tiles = []
+        for i, it in enumerate(items):
+            d = dict(it)
+            d["style"] = f"grid-area:{areas[i]}"
+            tiles.append(_tile_html(i, d))
+        relay_html = (f'<div class="artb-relay"><span>取象原则</span>'
+                      f'<p>{relay}</p></div>')
+        return (f'<div class="{root_cls} art-board art-board--ring {kind_cls}">'
+                f'<div class="artb-ring">{"".join(tiles)}{relay_html}{hub}</div></div>')
+    if n >= 5:
+        lv = list(enumerate(items))[:2]
+        rv = list(enumerate(items))[2:4]
+        ev = list(enumerate(items))[4:]
+    elif n == 4:
+        lv = list(enumerate(items))[:2]
+        rv = list(enumerate(items))[2:4]
+        ev = []
+    elif n == 3:
+        lv = list(enumerate(items))[:2]
+        rv = list(enumerate(items))[2:]
+        ev = []
+    elif n == 2:
+        lv = list(enumerate(items))[:1]
+        rv = list(enumerate(items))[1:]
+        ev = []
+    else:
+        lv = list(enumerate(items))
+        rv = []
+        ev = []
+    left = "".join(_tile_html(i, it) for i, it in lv)
+    right = "".join(_tile_html(i, it) for i, it in rv)
+    if rv:
+        rail = (f'<div class="artb-rail"><div class="artb-col">{left}</div>'
+                f'{hub}<div class="artb-col">{right}</div></div>')
+    else:
+        rail = (f'<div class="artb-rail artb-rail--solo"><div class="artb-col">{left}</div>'
+                f'{hub}</div>')
+    extra = ""
+    if ev:
+        cnt = min(len(ev), 3) if len(ev) != 1 else 1
+        if len(ev) == 2:
+            cnt = 2
+        elif len(ev) >= 3:
+            cnt = 3
+        extra = (f'<div class="artb-extra count-{cnt}">'
+                 + "".join(_tile_html(i, it) for i, it in ev) + "</div>")
+    return f'<div class="{root_cls} art-board {kind_cls}">{rail}{extra}</div>'
+
+
+def summary_html(num, lead, items, title="白话总结", sub="给你自己看的一段",
+                 kicker="白话 · 说人话"):
+    """金标同款 bh-summary 白话总结组件（section.bh-summary.art-derived）。"""
+    nos = ["其一", "其二", "其三", "其四", "其五", "其六"]
+    items = [x for x in (items or []) if x]
+    lis = "".join(
+        f'<article class="bh-item"><span class="bh-no">{nos[i] if i < len(nos) else "其" + str(i + 1)}</span>'
+        f'<div class="bh-v">{v}</div></article>'
+        for i, v in enumerate(items))
+    list_html = f'<div class="bh-list">{lis}</div>' if lis else ""
+    num_html = f'<span class="bh-num">{esc(num)}</span>' if num else ""
+    return (f'<section class="bh-summary art-derived" data-art="baihua">'
+            f'<header class="bh-head"><span class="bh-kicker">{esc(kicker)}</span>'
+            f'<b class="bh-title">{esc(title)}</b><em class="bh-sub">{esc(sub)}</em>{num_html}</header>'
+            f'<p class="bh-lead">{lead}</p>{list_html}</section>')
+
+
+def risk_html(entries, root_cls="", disclaimer="", head="逐句落到本盘"):
+    """金标同款风险边界：article.verdict-card.art-vc-plain（可带 root_cls 保留旧根类）。
+
+    entries: [
+      {"label": "本盘边界", "text": HTML, "key": "landing"},   # 带 p-label 的点
+      {"text": HTML},                                          # 普通 source-p 段
+    ]
+    disclaimer: 原样传入的免责声明内层 HTML（输出为 blockquote.art-note-line），可空。
+    """
+    ps = []
+    for e in entries:
+        text = e.get("text", "") or ""
+        label = e.get("label", "") or ""
+        if label:
+            key = e.get("key", "default") or "default"
+            ps.append(
+                f'<p class="source-p point" data-k="{esc(label)}" data-key="{key}">'
+                f'<span class="p-label">{esc(label)}</span>{text}</p>')
+        else:
+            ps.append(f'<p class="source-p">{text}</p>')
+    cls = "verdict-card art-vc-plain" + ((" " + root_cls) if root_cls else "")
+    out = (f'<article class="{cls}">'
+           f'<div class="vc-head art-vc-head-mini" data-k="{esc(head)}"><span>{esc(head)}</span></div>'
+           f'<div class="vc-body">{"".join(ps)}</div></article>')
+    if disclaimer:
+        out += f'<blockquote class="quote md-quote art-note-line">{disclaimer}</blockquote>'
+    return out

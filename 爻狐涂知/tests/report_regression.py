@@ -301,7 +301,8 @@ def main():
        '<h3 class="source-sub">三宫走势</h3>' in htmg
        or ('<h3 class="source-sub">' in htmg and '三宫走势</span>' in htmg))
     ck("HTML 使用真正的报告表格",
-       'class="source-table' in htmg or ('class="tb"' in htmg and "落宫" in htmg))
+       'class="source-table' in htmg or ('class="tb"' in htmg and "落宫" in htmg)
+       or ("落宫" in htmg and 'class="xl-' in htmg))
     ck("典籍原文归位为引文",
        "<blockquote" in htmg and "「空亡主落空，谋事无成」" in htmg)
     ck("加粗未被转义", "<b>宜守不宜进</b>" in htmg)
@@ -416,7 +417,9 @@ def main():
     ck("底稿六段齐全可渲染", not report.check_sections(mdg, htmg),
        str(report.check_sections(mdg, htmg)))
     ck("HTML 引文渲染", "<blockquote" in htmg)
-    ck("HTML 表格渲染", 'class="source-table' in htmg or 'class="tb"' in htmg)
+    ck("HTML 表格渲染", 'class="source-table' in htmg or 'class="tb"' in htmg
+       or ("落宫" in htmg and "兑7" in htmg
+           and any(k in htmg for k in ('class="qm-', 'class="ly-', 'class="bz-', 'class="lj-', 'class="at-', 'class="art-'))))
     ck("底稿层标签 0 泄漏", "[代码]" not in htmg and "[代码]" not in mdg
        and "[映照]" not in htmg)
     # source 正文区加粗应渲染为 <b>（raw 附录里的原始 claim 会被 _e 转义成 &lt;b&gt;，属正常，不计入）

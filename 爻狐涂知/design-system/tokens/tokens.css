@@ -19,7 +19,7 @@
   --num: "JetBrains Mono","SF Mono",ui-monospace,Consolas,monospace;
 }
 
-/* Authoritative report palette — every report MUST set <body data-shufa="..."> */
+/* Authoritative report palette — every report MUST set body[data-shufa="..."] */
 body[data-shufa] {
   --ink: #1C1916;        --ink2: #3F3B36;      --muted: #7A7670;    --faint: #AAA59D;
   --line: #E3E5E1;       --line2: #C9CEC8;

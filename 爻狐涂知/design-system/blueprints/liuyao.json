@@ -4,15 +4,12 @@
   "version": "1.0.0",
   "art": "六爻",
   "slug": "liuyao",
-  "status": "frozen",
+  "status": "draft-pending-migration",
   "docFiles": [
     "docs/六爻纳甲.md"
   ],
   "sample": "examples/厚解读/01_六爻_厚解读.md",
-  "golds": [
-    "examples/html/01_六爻.html",
-    "examples/html/01_六爻02样例.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "ly-hero",
     "ly-lines",
@@ -284,7 +281,8 @@
     "liuyao-bingyao",
     "liuyao-lucky",
     "liuyao-avoid",
-    "liuyao-gaps"
+    "liuyao-gaps",
+    "liuyao-pan"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -305,7 +303,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "双金标：01_六爻.html（震为雷静卦求财）与 01_六爻02样例.html（水山蹇变坤为地求财，37 项盘面全量）；两份均为最低标准，不是上限。",
+  "goldNotes": "六爻两份产出（01_六爻.html / 01_六爻02样例.html）按 2026-12-16 用户口径归类为样例产出（非金标）；现有金标仅紫微双金标与八字双金标四份。六爻 v6 视觉精修 + v7 补齐（盘图 ly-pan、图后三行 F 编号对照、流派分歧 ly-diverge、清理 why 与 div.tb 残留；共 18 项 ly-* 专属组件）作为视觉最低标准守护，待用户验收并补第二真实案例后再定金标、冻结蓝图。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -504,7 +502,9 @@
     "liuyao-bingyao",
     "liuyao-lucky",
     "liuyao-avoid",
-    "liuyao-gaps"
+    "liuyao-gaps",
+    "liuyao-pan",
+    "liuyao-diverge"
   ],
   "goldGap": "",
   "designGaps": [
@@ -513,5 +513,9 @@
   "goldSources": [
     "examples/厚解读/01_六爻_厚解读.md",
     "examples/厚解读_variants/01_六爻_水山蹇样例_厚解读.md"
+  ],
+  "samples": [
+    "examples/html/01_六爻.html",
+    "examples/html/01_六爻02样例.html"
   ]
 }

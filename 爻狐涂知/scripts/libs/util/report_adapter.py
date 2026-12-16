@@ -149,6 +149,56 @@ def _gate_content(shufa, src_path):
         raise ReportGateError("内容门未过（fcfv --strict 退出 %d）：\n%s" % (p.returncode, tail))
 
 
+_H2_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)
+
+
+def _h2_region(body, keyword):
+    """返回正文中标题含 keyword 的 h2 之后、下一个 h2 之前的片段；找不到返回 None。"""
+    heads = list(_H2_RE.finditer(body))
+    for i, m in enumerate(heads):
+        title = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+        if keyword in title:
+            start = m.end()
+            end = heads[i + 1].start() if i + 1 < len(heads) else len(body)
+            return title, body[start:end]
+    return None
+
+
+def _gate_gold_layout(body):
+    """趋吉避凶 / 风险边界 的最低结构门（对齐 06_八字 / 07_紫微 四份金标）。
+
+    - H2「趋吉避凶」内必须有：趋吉行动盘 + 避凶行动盘 + 白话总结（bh-summary）+ 一小步（step-line）；
+    - H2「风险边界」必须是独立章，章内必须落到「判断卡（verdict-card 或旧金标 def-list bound）+ 免责经引 art-note-line」。
+    金标自身的旧写法（zw-board / bz-lucky / bz-avoid / def-list bound）放行，保证旧金标可复现。
+    """
+    fails = []
+    qj = _h2_region(body, "趋吉避凶")
+    if qj is None:
+        fails.append("缺少「趋吉避凶」章（金标最低标准：趋吉盘 + 避凶盘 + 白话总结 + 一小步）")
+    else:
+        title, seg = qj
+        ji_ok = bool(re.search(r'class="[^"]*\b(art-board--ji|zw-board--ji|bz-lucky|zw-path)\b', seg))
+        bi_ok = bool(re.search(r'class="[^"]*\b(art-board--bi|zw-board--bi|bz-avoid)\b', seg))
+        if not ji_ok:
+            fails.append("「趋吉避凶」章缺少趋吉行动盘（应含 art-board--ji，金标同款双翼/七件套盘）")
+        if not bi_ok:
+            fails.append("「趋吉避凶」章缺少避凶行动盘（应含 art-board--bi，朱砂顶线 + 忌水印）")
+        if "bh-summary" not in seg:
+            fails.append("「趋吉避凶」章缺少白话总结（section.bh-summary，金标同款判词图版）")
+        if "step-line" not in seg:
+            fails.append("「趋吉避凶」章缺少「今日可行的一小步」（div.step-line）")
+    fj = _h2_region(body, "风险边界")
+    if fj is None:
+        fails.append("缺少独立 H2「风险边界」章（金标最低标准）")
+    else:
+        title, seg = fj
+        if "verdict-card" not in seg and not re.search(r'class="[^"]*\bdef-list\s+bound\b', seg):
+            fails.append("「风险边界」章未落到判断卡（应含 article.verdict-card.art-vc-plain）")
+        if "art-note-line" not in seg:
+            fails.append("「风险边界」章缺少免责经引（blockquote.art-note-line）")
+    return fails
+
+
 def _gate_structure(shufa, md_text, html_text):
     """形制门：版面必须是结构化组件，不许静默降级成兜底外观。"""
     fails = []
@@ -221,6 +271,8 @@ def _gate_structure(shufa, md_text, html_text):
         except Exception as exc:  # pragma: no cover
             fails.append("内容契约校验失败：%s" % exc)
     body = html_text[html_text.find("</style>"):] if "</style>" in html_text else html_text
+    # 「趋吉避凶 / 风险边界」版式硬门（2026-12-17）：对齐四份金标的最低下限，防输出漂移
+    fails.extend(_gate_gold_layout(body))
     if "紫微" in str(shufa):
         forbidden = []
         for c in ("at-mosaic", "at-dossiers", "art-ledger", "chart-cols",

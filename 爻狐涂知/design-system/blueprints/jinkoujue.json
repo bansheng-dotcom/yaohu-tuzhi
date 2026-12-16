@@ -9,9 +9,7 @@
     "docs/金口诀.md"
   ],
   "sample": "examples/厚解读/09_金口诀_厚解读.md",
-  "golds": [
-    "examples/html/09_金口诀.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "jk-four",
     "jk-yong",
@@ -307,7 +305,35 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "jinkoujue-pan",
+    "jinkoujue-legend",
+    "jinkoujue-four",
+    "jinkoujue-tally",
+    "jinkoujue-dongs",
+    "jinkoujue-ke",
+    "jinkoujue-yong",
+    "jinkoujue-yongnote",
+    "jinkoujue-wx",
+    "jinkoujue-void",
+    "jinkoujue-proof",
+    "jinkoujue-impact",
+    "jinkoujue-pos",
+    "jinkoujue-classic",
+    "jinkoujue-hede",
+    "jinkoujue-rank",
+    "jinkoujue-scores",
+    "jinkoujue-tier",
+    "jinkoujue-six",
+    "jinkoujue-diverge",
+    "jinkoujue-branch",
+    "jinkoujue-verify",
+    "jinkoujue-ground",
+    "jinkoujue-cross",
+    "jinkoujue-cands",
+    "jinkoujue-tl",
+    "jinkoujue-actions",
+    "jinkoujue-avoid",
+    "jinkoujue-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -329,7 +355,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "金口诀 v2 专属图鉴（2026-12-16）：29 项 jk-* 组件统一题头 .jk-cap 与墨线框 .jk-panel，重设计四位盘图、读法图例三行、四位全量表、五行阴阳计数、五动三动、干神将方生克断、用爻取法（牌+三注）、旺相休囚、空亡三合六合聚管、盘面影响总表（权重图谱）、证据来源标签、逐位解读、经文卷宗、应期合德、七级评级/分项评分/提降档、六维一句话、四处分歧并列（两说各判/反向校验/取甲说依据）、四维交叉验证、应期四候选与时间轴、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / art-ledger--conditions / art-ledger--tiers / zw-impact / zw-scores / zw-six / zw-cross / at-options / at-actions / div.tb 残留。09_金口诀.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -503,5 +529,39 @@
       "no": "9.5",
       "title": "风险边界（limitation）"
     }
+  ],
+  "samples": [
+    "examples/html/09_金口诀.html"
+  ],
+  "dedicatedComponents": [
+    "jinkoujue-pan",
+    "jinkoujue-legend",
+    "jinkoujue-four",
+    "jinkoujue-tally",
+    "jinkoujue-dongs",
+    "jinkoujue-ke",
+    "jinkoujue-yong",
+    "jinkoujue-yongnote",
+    "jinkoujue-wx",
+    "jinkoujue-void",
+    "jinkoujue-proof",
+    "jinkoujue-impact",
+    "jinkoujue-pos",
+    "jinkoujue-classic",
+    "jinkoujue-hede",
+    "jinkoujue-rank",
+    "jinkoujue-scores",
+    "jinkoujue-tier",
+    "jinkoujue-six",
+    "jinkoujue-diverge",
+    "jinkoujue-branch",
+    "jinkoujue-verify",
+    "jinkoujue-ground",
+    "jinkoujue-cross",
+    "jinkoujue-cands",
+    "jinkoujue-tl",
+    "jinkoujue-actions",
+    "jinkoujue-avoid",
+    "jinkoujue-bound"
   ]
 }

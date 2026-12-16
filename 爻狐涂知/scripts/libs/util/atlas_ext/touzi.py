@@ -1,0 +1,1307 @@
+# -*- coding: utf-8 -*-
+"""投资占验 专属图鉴扩展（v2）。
+
+统一题头 .tz-cap + 墨线框 .tz-panel；重设计盘图题头、盘图读法图例三行、
+七术像什么、六爻全量表、梅花全量表、盘面影响总表（F 编号，六档程度五色）、
+六爻盘面要点、五档时间窗矩阵、主判定案、两次试排分歧、取谁三理由、
+逐术分述、六术落点、分歧各看哪一维、加权合成三步、为什么这样取、
+另一说校验点、两说并列、静卦三看、必须并列两点、一周三段节奏、
+方向断语、风险断语、数据交叉验证、应期观察节点、三个判断口径、应期边界、
+术数能答三件事、不能答四件事、趋吉看什么、避凶别做什么、板块五行、
+术语小抄/术语表、边界六条、今日一小步三行纸；
+清理 def-list / art-ledger（含 --conditions）/ art-compare / why / at-options /
+zw-impact / div.tb 残留。只断方向倾向、时间窗与风险信号，不出操作动作。
+"""
+import re
+from bs4 import BeautifulSoup
+from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
+                      txt, inner, esc, cap, soup_of, frag)
+
+CSS_V2 = GOLD_UI_CSS + r"""
+/* ===== 12 投资占验：v2 专属图鉴（仅投资占验注入） ===== */
+
+/* —— 统一题头（.tz-cap） —— */
+body .tz-cap{display:flex;align-items:baseline;justify-content:space-between;gap:3mm;
+ padding:2.2mm 4mm 1.6mm;background:#FCFBF8;border-bottom:.5pt solid var(--line);
+ text-align:left;margin:0}
+body .tz-cap b{display:inline-flex;align-items:center;gap:1.8mm;
+ font-family:var(--serif);font-size:9.6pt;font-weight:700;letter-spacing:.12em;
+ color:var(--ink);line-height:1.4}
+body .tz-cap b::before{content:"";flex:0 0 auto;width:1.6mm;height:1.6mm;background:var(--fox)}
+body .tz-cap span{font-family:var(--sans);font-size:5.8pt;font-weight:700;letter-spacing:.06em;
+ color:var(--faint);line-height:1.5;text-align:right}
+
+/* —— 统一图鉴框（.tz-panel） —— */
+body .tz-panel{margin:3mm 0 5.6mm;padding:0;background:#fff;
+ border:.5pt solid var(--line2);border-top:1pt solid var(--ink);border-bottom:1pt solid var(--ink);
+ overflow:hidden}
+body .tz-panel>.tz-cap{grid-column:1/-1}
+
+/* —— 0.1 盘图（figure.pan-card.tz-pan） —— */
+body .tz-pan{margin:3mm 0 4.4mm;padding:0;background:#fff;
+ border:.5pt solid var(--line2);border-top:1pt solid var(--ink);border-bottom:1pt solid var(--ink);
+ overflow:hidden}
+body .tz-pan .pan-cap.tz-cap{display:flex!important;align-items:baseline;justify-content:space-between;
+ gap:3mm;margin:0!important;padding:2.2mm 4mm 1.6mm!important;background:#FCFBF8!important;
+ border-top:0!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-pan .pan-cap.tz-cap::before{content:none;width:0;height:0}
+body .tz-pan .pan-cap.tz-cap b{display:inline-flex;align-items:center;gap:1.8mm;
+ font-family:var(--serif);font-size:9.6pt;font-weight:700;letter-spacing:.12em;color:var(--ink);line-height:1.4}
+body .tz-pan .pan-cap.tz-cap b::before{content:"";flex:0 0 auto;width:1.6mm;height:1.6mm;background:var(--fox)}
+body .tz-pan .pan-cap.tz-cap span{font-family:var(--sans);font-size:5.8pt;font-weight:700;
+ letter-spacing:.06em;color:var(--faint);line-height:1.5;text-align:right}
+
+/* —— 既有专属图鉴统一题头落位（原容器内容齐边，题头同步齐边不成色带） —— */
+body .tz-meta>.tz-cap,body .tz-windows>.tz-cap,body .tz-trials>.tz-cap,
+body .tz-six>.tz-cap,body .tz-says>.tz-cap,body .tz-risks>.tz-cap,
+body .tz-verify>.tz-cap,body .tz-nodes>.tz-cap,body .tz-qa>.tz-cap,
+body .tz-lines>.tz-cap,body .tz-meihua>.tz-cap,body .tz-sector>.tz-cap{
+ grid-column:1/-1;padding:2.2mm 0 1.6mm;background:transparent}
+body .tz-gloss>.tz-cap{grid-column:1/-1}
+body .tz-lines,body .tz-meihua,body .tz-sector{border-top:1pt solid var(--ink);
+ border-bottom:1pt solid var(--ink);border-left:.5pt solid var(--line2);border-right:.5pt solid var(--line2)}
+body .tz-mtc,body .tz-win,body .tz-tr,body .tz-sixc,body .tz-say,
+body .tz-risk,body .tz-vf,body .tz-node,body .tz-qac{border-top:1pt solid var(--ink)}
+body .tz-windows>.tz-win:last-child{grid-column:1/-1}
+body .tz-nodes>.tz-node:last-child{grid-column:1/-1}
+body .tz-gloss{padding:0;border-top:1pt solid var(--ink);border-bottom:1pt solid var(--ink);
+ border-left:.5pt solid var(--line2);border-right:.5pt solid var(--line2)}
+body .tz-gloss .tz-gl{padding:1.5mm 4mm}
+body .at-gloss{border-top:1pt solid var(--ink);border-bottom:1pt solid var(--ink);
+ border-left:.5pt solid var(--line2);border-right:.5pt solid var(--line2)}
+body .at-gloss .atg-item{padding:2.6mm 4mm}
+
+/* —— 1.1 盘图读法图例（.tz-legend） —— */
+body .tz-legend.tz-panel{display:flex;flex-direction:column}
+body .tz-lg{display:grid;grid-template-columns:24mm minmax(0,1fr);gap:3mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-lg:last-child{border-bottom:0}
+body .tz-lg-k{display:flex;align-items:center;gap:1.6mm;font-family:var(--serif);
+ font-size:10.2pt;font-weight:700;letter-spacing:.08em;color:var(--fox-deep);line-height:1.5}
+body .tz-lg-k::before{content:"";flex:0 0 auto;width:2mm;height:2mm;background:var(--fox)}
+body .tz-lg-v{margin:0;font-family:var(--serif);font-size:8.7pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-lg-v b{color:var(--ink)}
+
+/* —— 1.2 六爻盘面要点（.tz-facts） —— */
+body .tz-facts.tz-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tz-fact{display:flex;flex-direction:column;gap:.9mm;min-width:0;
+ padding:2.8mm 4mm;background:#fff}
+body .tz-fact.wide{grid-column:1/-1}
+body .tz-fact-k{font-family:var(--sans);font-size:6.2pt;font-weight:700;letter-spacing:.12em;
+ color:var(--fox-deep)}
+body .tz-fact-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.74;color:var(--ink2)}
+body .tz-fact-v b{color:var(--ink)}
+
+/* —— 1.4 盘面影响总表（.tz-impact） —— */
+body .tz-impact{display:flex;flex-direction:column}
+body details.imp-more>.tz-impact{margin:2mm 0 0;border-top:0}
+body .tzi-spectrum{padding:3mm 4mm 2.4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tzi-spec-top{display:flex;align-items:baseline;justify-content:space-between;gap:3mm;
+ flex-wrap:wrap;padding-bottom:1.8mm}
+body .tzi-spec-top b{font-family:var(--serif);font-size:10.2pt;font-weight:700;
+ letter-spacing:.06em;color:var(--ink);line-height:1.4}
+body .tzi-spec-top span{font-family:var(--sans);font-size:6.4pt;font-weight:700;
+ letter-spacing:.06em;color:var(--muted)}
+body .tzi-bar{display:flex;gap:1.2mm;height:2.6mm}
+body .tzi-bar>i{display:block;height:100%;min-width:1mm}
+body .tzi-bar>.tzi-dec{background:var(--fox-deep)}
+body .tzi-bar>.tzi-fix{background:var(--jade-deep)}
+body .tzi-bar>.tzi-img{background:var(--blue)}
+body .tzi-bar>.tzi-tick{background:var(--line2)}
+body .tzi-legend{display:flex;flex-wrap:wrap;gap:1.4mm 4.4mm;padding-top:1.8mm}
+body .tzi-legend>span{display:inline-flex;align-items:center;gap:1.2mm;font-family:var(--sans);
+ font-size:6.6pt;font-weight:700;letter-spacing:.04em;color:var(--muted);line-height:1.5}
+body .tzi-legend>span>i{display:inline-block;width:1.8mm;height:1.8mm;background:var(--line2)}
+body .tzi-legend>span.tzi-dec>i{background:var(--fox-deep)}
+body .tzi-legend>span.tzi-fix>i{background:var(--jade-deep)}
+body .tzi-legend>span.tzi-img>i{background:var(--blue)}
+body .tzi-legend>span.tzi-tick>i{background:var(--line2)}
+body .tzi-legend b{font-family:var(--num);font-size:6.8pt;color:var(--ink)}
+body .tzi-group{display:flex;flex-direction:column}
+body .tzi-group-h{display:flex;align-items:baseline;gap:1mm;padding:2mm 4mm 1.4mm;
+ background:#FCFBF8;border-top:.5pt solid var(--line2);border-bottom:.5pt solid var(--line)}
+body .tzi-spectrum+.tzi-group>.tzi-group-h{border-top:0}
+body .tzi-group-h b{font-family:var(--serif);font-size:8.8pt;font-weight:700;
+ letter-spacing:.08em;color:var(--ink);line-height:1.4}
+body .tzi-group-h span{font-family:var(--sans);font-size:6.4pt;font-weight:700;
+ letter-spacing:.04em;color:var(--muted)}
+body .tzi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tzi-card{background:#fff;min-width:0;padding:2.4mm 3.4mm 2.6mm;border-top:1pt solid var(--line2)}
+body .tzi-card.tzi-dec{border-top-color:var(--fox-deep)}
+body .tzi-card.tzi-fix{border-top-color:var(--jade-deep)}
+body .tzi-card.tzi-img{border-top-color:var(--blue)}
+body .tzi-card.tzi-tick{border-top-color:var(--line2)}
+body .tzi-card header{display:flex;align-items:baseline;justify-content:space-between;
+ gap:2mm;padding-bottom:1mm}
+body .tzi-no{font-family:var(--num);font-size:7pt;font-weight:700;letter-spacing:.04em;
+ color:var(--fox-deep);line-height:1.5}
+body .tzi-tag{font-family:var(--sans);font-size:5.8pt;font-weight:700;letter-spacing:.08em;
+ color:var(--muted);padding:.1mm 1.2mm;border:.5pt solid var(--line2);line-height:1.5;white-space:nowrap}
+body .tzi-card h5{margin:0 0 .8mm;font-family:var(--serif);font-size:10pt;font-weight:700;
+ line-height:1.42;color:var(--ink)}
+body .tzi-val{display:block;padding-bottom:1mm;border-bottom:.5pt dotted var(--line2);
+ font-size:7.2pt;font-weight:600;line-height:1.6;color:var(--ink2);overflow-wrap:anywhere}
+body .tzi-desc{margin:1mm 0 0;font-size:7.2pt;line-height:1.66;color:var(--muted)}
+
+/* —— 2.2 主判定案（.tz-rulings） —— */
+body .tz-rulings.tz-panel{display:flex;flex-direction:column}
+body .tz-rl{display:grid;grid-template-columns:11mm minmax(0,1fr);gap:0 2mm;align-items:baseline;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-rl:last-child{border-bottom:0}
+body .tz-rl-no{font-family:var(--num);font-size:7.2pt;font-weight:700;letter-spacing:.04em;
+ color:var(--fox-deep);line-height:1.9}
+body .tz-rl-v{font-family:var(--serif);font-size:8.6pt;font-weight:600;line-height:1.78;color:var(--ink2)}
+body .tz-rl-v b{color:var(--ink)}
+
+/* —— 2.4 取谁的三个理由（.tz-reasons） —— */
+body .tz-reasons.tz-panel{display:flex;flex-direction:column}
+body .tz-rs{display:grid;grid-template-columns:11mm minmax(0,1fr);gap:0 2mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-rs:last-child{border-bottom:0}
+body .tz-rs-no{font-family:var(--num);font-size:7.2pt;font-weight:700;letter-spacing:.04em;
+ color:var(--fox-deep);line-height:1.9}
+body .tz-rs-k{display:block;font-family:var(--serif);font-size:9.8pt;font-weight:700;
+ line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-rs-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-rs-v b{color:var(--ink)}
+
+/* —— 3.1 本档逐术分述（.tz-streams） —— */
+body .tz-streams.tz-panel{display:flex;flex-direction:column}
+body .tz-st{display:grid;grid-template-columns:28mm minmax(0,1fr);gap:0 3.4mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-st:last-child{border-bottom:0}
+body .tz-st header{display:flex;flex-direction:column;gap:.6mm}
+body .tz-st header i{font-style:normal;font-family:var(--num);font-size:6.4pt;font-weight:700;
+ letter-spacing:.04em;color:var(--fox-deep);line-height:1.5}
+body .tz-st header b{font-family:var(--serif);font-size:10.4pt;font-weight:700;
+ line-height:1.45;color:var(--ink)}
+body .tz-st p{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-st p b{color:var(--ink)}
+
+/* —— 4.2 六术各看哪一维（.tz-views） —— */
+body .tz-views.tz-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tz-vw{min-width:0;padding:2.8mm 4mm 3mm;background:#fff}
+body .tz-vw-h{display:flex;align-items:baseline;gap:2mm;padding-bottom:1.2mm;margin-bottom:1.2mm;
+ border-bottom:.5pt solid var(--line)}
+body .tz-vw-no{font-family:var(--num);font-size:6.8pt;font-weight:700;letter-spacing:.04em;
+ color:var(--fox-deep)}
+body .tz-vw-h b{font-family:var(--serif);font-size:9.6pt;font-weight:700;line-height:1.5;color:var(--ink)}
+body .tz-vw-v{margin:0;font-family:var(--serif);font-size:8.4pt;font-weight:600;
+ line-height:1.76;color:var(--ink2)}
+body .tz-vw-v b{color:var(--ink)}
+
+/* —— 4.3 / 4.4 加权合成与为什么（.tz-formula / .tz-rationale） —— */
+body .tz-formula.tz-panel,body .tz-rationale.tz-panel{display:flex;flex-direction:column}
+body .tz-fm,body .tz-ra{display:grid;grid-template-columns:12mm minmax(0,1fr);gap:0 3mm;
+ align-items:start;padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-fm:last-child,body .tz-ra:last-child{border-bottom:0}
+body .tz-fm-no,body .tz-ra-no{font-family:var(--num);font-size:7.2pt;font-weight:700;
+ color:var(--fox-deep);line-height:1.9}
+body .tz-fm-b,body .tz-ra-b{min-width:0}
+body .tz-fm-k,body .tz-ra-k{display:block;font-family:var(--serif);font-size:9.8pt;
+ font-weight:700;line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-fm-v,body .tz-ra-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-fm-v b,body .tz-ra-v b{color:var(--ink)}
+
+/* —— 4.5 另一说留作什么校验（.tz-checkpoints） —— */
+body .tz-checkpoints.tz-panel{display:flex;flex-direction:column}
+body .tz-cp{display:grid;grid-template-columns:9mm minmax(0,1fr);gap:0 3.4mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-cp:last-child{border-bottom:0}
+body .tz-cp-seal{display:inline-flex;align-items:center;justify-content:center;width:6.6mm;
+ height:6.6mm;margin-top:.4mm;border:1pt solid var(--jade-deep);color:var(--jade-deep);
+ font-family:var(--serif);font-size:9.6pt;font-weight:700;line-height:1}
+body .tz-cp-b{min-width:0}
+body .tz-cp-k{display:block;font-family:var(--serif);font-size:9.8pt;font-weight:700;
+ line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-cp-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-cp-v b{color:var(--ink)}
+
+/* —— 5.2 两说并列（.tz-two） —— */
+body .tz-two.tz-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tz-tw{min-width:0;padding:2.8mm 4mm 3mm;background:#fff}
+body .tz-tw-h{padding-bottom:1.1mm;margin-bottom:1.1mm;border-bottom:.5pt solid var(--line)}
+body .tz-tw-h b{font-family:var(--serif);font-size:10.4pt;font-weight:700;line-height:1.45;color:var(--fox-deep)}
+body .tz-tw+.tz-tw .tz-tw-h b{color:var(--ochre)}
+body .tz-tw-f{display:grid;grid-template-columns:20mm minmax(0,1fr);gap:2.4mm;align-items:baseline;
+ padding:1.3mm 0;border-bottom:.5pt dotted var(--line2);font-size:7.9pt;line-height:1.68;color:var(--ink2)}
+body .tz-tw-f:last-child{border-bottom:0}
+body .tz-tw-f i{font-style:normal;font-family:var(--sans);font-size:5.8pt;font-weight:700;
+ letter-spacing:.08em;color:var(--faint)}
+body .tz-tw-f span b{color:var(--ink)}
+
+/* —— 5.4 静卦三看（.tz-triad） —— */
+body .tz-triad.tz-panel{display:flex;flex-direction:column}
+body .tz-td{display:grid;grid-template-columns:20mm minmax(0,1fr);gap:3mm;align-items:baseline;
+ padding:2.6mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-td:last-child{border-bottom:0}
+body .tz-td-k{font-family:var(--serif);font-size:10pt;font-weight:700;letter-spacing:.06em;
+ color:var(--fox-deep);line-height:1.5}
+body .tz-td-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.76;color:var(--ink2)}
+body .tz-td-v b{color:var(--ink)}
+
+/* —— 5.6 必须并列的两点（.tz-caveats） —— */
+body .tz-caveats.tz-panel{display:flex;flex-direction:column}
+body .tz-cv{display:grid;grid-template-columns:11mm minmax(0,1fr);gap:0 2mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-cv:last-child{border-bottom:0}
+body .tz-cv-no{font-family:var(--num);font-size:7.2pt;font-weight:700;color:var(--fox-deep);line-height:1.9}
+body .tz-cv-k{display:block;font-family:var(--serif);font-size:9.8pt;font-weight:700;
+ line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-cv-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-cv-v b{color:var(--ink)}
+
+/* —— 5.7 一周的三段节奏（.tz-phases） —— */
+body .tz-phases.tz-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tz-ph{min-width:0;padding:2.8mm 4mm 3mm;background:#fff}
+body .tz-ph-no{display:block;font-family:var(--num);font-size:6.8pt;font-weight:700;
+ letter-spacing:.06em;color:var(--fox-deep);line-height:1.5}
+body .tz-ph-k{display:block;margin:1mm 0 1.2mm;padding-bottom:1.1mm;border-bottom:.5pt solid var(--line);
+ font-family:var(--serif);font-size:10.4pt;font-weight:700;line-height:1.42;color:var(--ink)}
+body .tz-ph-v{margin:0;font-family:var(--serif);font-size:8.4pt;font-weight:600;
+ line-height:1.76;color:var(--ink2)}
+body .tz-ph-v b{color:var(--ink)}
+
+/* —— 8.2 三个判断口径（.tz-rules） —— */
+body .tz-rules.tz-panel{display:flex;flex-direction:column}
+body .tz-ru{display:grid;grid-template-columns:10mm minmax(0,1fr);gap:0 2.4mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-ru:last-child{border-bottom:0}
+body .tz-ru-no{grid-column:1;grid-row:1/span 2;font-family:var(--num);font-size:7.2pt;
+ font-weight:700;color:var(--fox-deep);line-height:1.9}
+body .tz-ru-k{grid-column:2;font-family:var(--serif);font-size:9.8pt;font-weight:700;
+ line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-ru-v{grid-column:2;margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-ru-v b{color:var(--ink)}
+
+/* —— 8.3 应期的边界（.tz-limits） —— */
+body .tz-limits.tz-panel{display:flex;flex-direction:column}
+body .tz-lm{display:grid;grid-template-columns:11mm minmax(0,1fr);gap:0 2mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-lm:last-child{border-bottom:0}
+body .tz-lm-no{font-family:var(--num);font-size:7.2pt;font-weight:700;color:var(--ochre);line-height:1.9}
+body .tz-lm-k{display:block;font-family:var(--serif);font-size:9.8pt;font-weight:700;
+ line-height:1.5;color:var(--ink);margin-bottom:.8mm}
+body .tz-lm-v{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-lm-v b{color:var(--ink)}
+
+/* —— 9.2 术数不能回答的四件事（.tz-cant） —— */
+body .tz-cant.tz-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:1px;background:var(--line)}
+body .tz-can{min-width:0;padding:2.8mm 4mm 3mm;background:#fff}
+body .tz-can-h{display:flex;align-items:baseline;gap:2mm;padding-bottom:1.1mm;margin-bottom:1.1mm;
+ border-bottom:.5pt solid var(--line)}
+body .tz-can-no{font-family:var(--num);font-size:6.8pt;font-weight:700;letter-spacing:.04em;
+ color:var(--cinnabar)}
+body .tz-can-h b{font-family:var(--serif);font-size:10.2pt;font-weight:700;line-height:1.45;color:var(--ink)}
+body .tz-can p{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.76;color:var(--ink2)}
+body .tz-can p b{color:var(--ink)}
+
+/* —— 今日一小步 · 三行纸（.tz-steps） —— */
+body .tz-steps.tz-panel{display:flex;flex-direction:column}
+body .tz-step{display:grid;grid-template-columns:12mm minmax(0,1fr);gap:0 3mm;align-items:start;
+ padding:2.8mm 4mm;border-bottom:.5pt solid var(--line);background:#fff}
+body .tz-step-no{font-family:var(--num);font-size:7.4pt;font-weight:700;letter-spacing:.04em;
+ color:var(--fox-deep);line-height:1.9}
+body .tz-step-b>b{display:block;font-family:var(--serif);font-size:10pt;font-weight:700;
+ line-height:1.5;color:var(--fox-deep);margin-bottom:.7mm}
+body .tz-step-b p{margin:0;font-family:var(--serif);font-size:8.5pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-step-b p b{color:var(--ink)}
+body .tz-steps-note{padding:2.8mm 4mm 3mm;background:#FCFBF8;border-top:.5pt solid var(--line2)}
+body .tz-steps-note>b{display:inline-flex;align-items:center;gap:1.6mm;font-family:var(--serif);
+ font-size:9.4pt;font-weight:700;letter-spacing:.06em;color:var(--ink);line-height:1.5}
+body .tz-steps-note>b::before{content:"";flex:0 0 auto;width:1.4mm;height:1.4mm;background:var(--fox)}
+body .tz-steps-note p{margin:1mm 0 0;font-family:var(--serif);font-size:8.4pt;font-weight:600;
+ line-height:1.78;color:var(--ink2)}
+body .tz-steps-note p b{color:var(--ink)}
+
+/* —— 空白格清零：多列网格改弹性铺满，末行不留空格 —— */
+body .tz-meta{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:4.4mm 5mm}
+body .tz-meta>.tz-cap{flex:0 0 100%}
+body .tz-meta>.tz-mtc{flex:1 1 calc(25% - 3.75mm);min-width:0}
+body .tzi-grid{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:1px!important;background:var(--line)}
+body .tzi-grid>.tzi-card{flex:1 1 calc(33.333% - 1px);min-width:0}
+body .tz-trials{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:4.4mm 5mm}
+body .tz-trials>.tz-cap{flex:0 0 100%}
+body .tz-trials>.tz-tr{flex:1 1 calc(33.333% - 3.34mm);min-width:0}
+body .tz-six{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:5.6mm 7mm}
+body .tz-six>.tz-cap{flex:0 0 100%}
+body .tz-six>.tz-sixc{flex:1 1 calc(50% - 3.5mm);min-width:0}
+body .tz-sec-rows{display:flex!important;flex-wrap:wrap;align-items:stretch;gap:0 7mm}
+body .tz-sec-rows>.tz-sec-row{flex:1 1 calc(50% - 3.5mm);min-width:0}
+
+/* —— 窄屏：只重排，不隐藏 —— */
+@media screen and (max-width:760px){
+ body .tz-cap{flex-wrap:wrap;gap:.8mm 3mm;padding:2mm 3mm 1.4mm}
+ body .tz-cap span{text-align:left}
+ body .tz-facts.tz-panel,body .tz-views.tz-panel,body .tz-two.tz-panel,
+ body .tz-cant.tz-panel,body .tz-phases.tz-panel{grid-template-columns:1fr}
+ body .tz-meta>.tz-mtc{flex-basis:calc(50% - 2.5mm)}
+ body .tzi-grid>.tzi-card{flex-basis:calc(50% - 1px)}
+ body .tz-trials>.tz-tr,body .tz-six>.tz-sixc{flex-basis:100%}
+ body .tz-sec-rows>.tz-sec-row{flex-basis:100%}
+ body .tz-lg,body .tz-st{grid-template-columns:1fr;gap:1.2mm}
+ body .tz-tw-f{grid-template-columns:16mm minmax(0,1fr)}
+ body .tz-td{grid-template-columns:16mm minmax(0,1fr);gap:2mm}
+ body .tz-pan .pan-cap.tz-cap{flex-wrap:wrap;gap:.8mm 3mm}
+ body .tz-pan .pan-cap.tz-cap span{text-align:left}
+}
+@media screen and (max-width:520px){
+ body .tzi-grid>.tzi-card{flex-basis:100%}
+ body .tz-meta>.tz-mtc{flex-basis:100%}
+}
+"""
+
+_ZWI_MAP = {
+    "zw-impact": "tz-impact",
+    "zwi-spectrum": "tzi-spectrum", "zwi-spec-top": "tzi-spec-top",
+    "zwi-bar": "tzi-bar", "zwi-legend": "tzi-legend",
+    "zwi-group": "tzi-group", "zwi-group-h": "tzi-group-h",
+    "zwi-grid": "tzi-grid", "zwi-card": "tzi-card",
+    "zwi-no": "tzi-no", "zwi-tag": "tzi-tag",
+    "zwi-val": "tzi-val", "zwi-desc": "tzi-desc",
+}
+_ZWI_TONE = {"foxt": "tzi-dec", "jade": "tzi-fix", "blue": "tzi-img", "mute": "tzi-tick"}
+
+
+def _key_of(el):
+    h = el.find_previous(["h2", "h3"])
+    if h is None:
+        return ""
+    t = h.get_text(" ", strip=True)
+    m = re.match(r"^\s*(\d+\.\d+)", t)
+    return m.group(1) if m else t
+
+
+def _rows(dl):
+    out = []
+    for r in dl.select(".def-row"):
+        k = txt(r.select_one(".def-k"))
+        v_el = r.select_one(".def-v")
+        v = inner(v_el) if v_el is not None else ""
+        if k or v:
+            out.append((k, v))
+    return out
+
+
+def _ledger_items(led):
+    out = []
+    for li in led.select(".art-li"):
+        no = txt(li.select_one(".art-li-no"))
+        main = li.select_one(".art-li-main")
+        title, body = "", ""
+        if main is not None:
+            k_el = main.select_one(".art-li-k")
+            if k_el is not None:
+                for tg in list(k_el.select(".art-tag")):
+                    tg.decompose()
+                title = txt(k_el)
+            v_el = main.select_one(".art-li-v")
+            body = inner(v_el) if v_el is not None else inner(main)
+        out.append((no, title, body))
+    return out
+
+
+def _zz(no, i):
+    return esc(no) if no else "%02d" % i
+
+
+def _panel(html):
+    return soup_of(html)
+
+
+def polish(soup):
+    """由 report_atlas.apply() 在通用 TRANSFORMS 与 report_art.enrich 之后调用。"""
+    def _cap(el, title, sub):
+        cap(el, title, sub, "tz-cap")
+
+    # ---- 0) 盘图：加 tz-pan、图题换专属题头 ----
+    fig = soup.select_one("figure.pan-card")
+    metrics = {}
+    if fig is not None:
+        cls = list(fig.get("class") or [])
+        if "tz-pan" not in cls:
+            fig["class"] = cls + ["tz-pan"]
+        for m in fig.select(".tz-metric"):
+            lab = txt(m.find("span"))
+            val = txt(m.find("b"))
+            if lab and val:
+                metrics[lab] = val
+        pc = fig.select_one(".pan-cap")
+        if pc is not None:
+            orig = txt(pc) or "盘面"
+            pc["class"] = ["pan-cap", "tz-cap"]
+            pc.clear()
+            piece_html = (f'<b>{esc(orig)}</b>'
+                          '<span>主判盘 · 六爻 × 梅花 · 五档时间轴与观察节点</span>')
+            for piece in list(BeautifulSoup(piece_html, "html.parser").contents):
+                pc.append(piece)
+
+    # ---- 1) 1.1 图例三行：读法 / 符号 / 本术要点 ----
+    first_dl = soup.select_one("div.def-list")
+    if first_dl is not None:
+        rows = _rows(first_dl)
+        cards = []
+        for k, v in rows:
+            cards.append(f'<article class="tz-lg"><span class="tz-lg-k">{esc(k)}</span>'
+                         f'<p class="tz-lg-v">{v}</p></article>')
+        if not any(k == "本术要点" for k, _ in rows):
+            bits = []
+            for lab in ("方向", "评级", "强度"):
+                if metrics.get(lab):
+                    bits.append(f"{lab}＝{metrics[lab]}")
+            lead = ("；".join(bits) + "。") if bits else ""
+            tip = (lead + "五档一档一卦、互不一致本身就是结论；"
+                   "本术只断方向倾向、时间窗与风险信号，不出价位、幅度与操作动作。")
+            cards.append('<article class="tz-lg"><span class="tz-lg-k">本术要点</span>'
+                         f'<p class="tz-lg-v">{esc(tip)}</p></article>')
+        new = _panel('<div class="tz-legend tz-panel"><div class="tz-cap"><b>盘图读法</b>'
+                     '<span>读法 · 符号 · 本术要点 —— 六爻与梅花双盘怎么看</span></div>'
+                     + "".join(cards) + '</div>')
+        if new is not None:
+            first_dl.replace_with(new)
+
+    # ---- 2) 既有专属组件统一题头 ----
+    for sel, title, sub in [
+        (".tz-meta", "七术像什么", "把术语翻成人话 —— 各术像什么、它在回答什么"),
+        (".tz-lines", "六爻全量表", "六神 · 爻位爻画 · 六亲干支 · 世应标记 · 盘面读法"),
+        (".tz-meihua", "梅花全量表", "本卦 → 变卦 · 互卦 · 动爻 · 体用 · 卦气"),
+        (".tz-windows", "五档时间窗矩阵", "3日 · 5日 · 10日 · 1月 · 3月 —— 逐档方向、评级、置信与关键节点"),
+        (".tz-trials", "两次试排的盘面分歧", "单窗盘（主判）与多窗盘对照 —— 差在哪、为什么不藏"),
+        (".tz-six", "六术各自落点", "负责档位 · 本盘实值 · 方向 —— 分工加权而非少数服从多数"),
+        (".tz-says", "方向断语", "每条三件齐：断语 · 依据 · 置信"),
+        (".tz-risks", "风险信号断语", "风险信号 · 等级 · 现实形态 —— 只提示留意，不给操作"),
+        (".tz-verify", "数据交叉验证", "术数侧与数据侧对照 —— 一致 / 中性 / 冲突"),
+        (".tz-nodes", "应期观察节点", "按日观察刻度 —— 到点看信号有没有兑现，不是行动日期"),
+        (".tz-qa", "术数能回答的三件事", "方向倾向 · 主要风险 · 适配持有期"),
+        (".tz-sector", "板块五行", "只作倾向 —— 归行有分歧时并列不择一"),
+        (".tz-gloss", "术语表", "把盘面术语翻成人话"),
+        (".at-gloss", "术语小抄", "动爻 · 体用 · 互卦 · 变卦 · 用神 · 妻财 —— 本盘即时释义"),
+    ]:
+        _cap(soup.select_one(sel), title, sub)
+
+    # 清理旧嵌套 b
+    for b in list(soup.select(".tz-mtc > b > b, .tz-tr > header > b > b")):
+        b.unwrap()
+
+    # ---- 3) 1.4 盘面影响总表：zw-impact → tz-impact ----
+    for imp in list(soup.select(".zw-impact")):
+        in_details = imp.find_parent("details") is not None
+        spec = imp.select_one(".zwi-spec-top span")
+        spec_txt = txt(spec) if spec is not None else ""
+        for node in [imp] + list(imp.find_all(True)):
+            old = node.get("class") or []
+            nc = []
+            for c in old:
+                if c in _ZWI_MAP:
+                    nc.append(_ZWI_MAP[c])
+                elif c in _ZWI_TONE:
+                    nc.append(_ZWI_TONE[c])
+                elif c in ("art-derived", "art-block"):
+                    continue
+                else:
+                    nc.append(c)
+            if nc:
+                node["class"] = nc
+        imp["class"] = [c for c in (imp.get("class") or []) if c != "tz-impact"] + ["tz-impact", "tz-panel"]
+        if in_details:
+            _cap(imp, "余项与自检", spec_txt or "应期刻度 · 取象补充与自检记录")
+        else:
+            _cap(imp, "盘面影响总表", spec_txt or "盘面因素 · 按决定力分层")
+
+    # ---- 4) 其余 def-list 分章节转专属组件 ----
+    for dl in list(soup.select("div.def-list")):
+        cls = list(dl.get("class") or [])
+        key = _key_of(dl)
+        rows = _rows(dl)
+        if not rows:
+            continue
+        new = None
+        if "bound" in cls:
+            items = "".join(
+                '<article class="tz-bd"><span class="tz-bd-mark">界</span>'
+                f'<div class="tz-bd-b"><b>{esc(k)}</b><p>{v}</p></div></article>'
+                for k, v in rows)
+            new = _panel('<div class="tz-bound tz-panel"><div class="tz-cap"><b>边界</b>'
+                         '<span>不能往哪推断 —— 六条不越界</span></div>' + items + '</div>')
+        elif key.startswith("1.2"):
+            cards = []
+            for i, (k, v) in enumerate(rows):
+                extra = " wide" if i == 0 else ""
+                cards.append(f'<article class="tz-fact{extra}">'
+                             f'<span class="tz-fact-k">{esc(k)}</span>'
+                             f'<p class="tz-fact-v">{v}</p></article>')
+            new = _panel('<div class="tz-facts tz-panel"><div class="tz-cap"><b>六爻盘面要点</b>'
+                         '<span>宫位 · 用神 · 世应 · 六爻评分 · 卦体属性</span></div>'
+                         + "".join(cards) + '</div>')
+        elif key.startswith("2.4"):
+            items = []
+            for i, (k, v) in enumerate(rows, 1):
+                tt = "" if k in ("·", "•", "-", "") else f'<b class="tz-rs-k">{esc(k)}</b>'
+                items.append(f'<article class="tz-rs"><span class="tz-rs-no">{i:02d}</span>'
+                             f'<div class="tz-rs-b">{tt}<p class="tz-rs-v">{v}</p></div></article>')
+            new = _panel('<div class="tz-reasons tz-panel"><div class="tz-cap"><b>取谁的三个理由</b>'
+                         '<span>跨尺度纪律 · 顺序自洽性检验 · 降级规则</span></div>'
+                         + "".join(items) + '</div>')
+        elif key.startswith("3.1"):
+            items = []
+            for i, (k, v) in enumerate(rows, 1):
+                items.append(f'<article class="tz-st"><header><i>{i:02d}</i>'
+                             f'<b>{esc(k)}</b></header><p>{v}</p></article>')
+            new = _panel('<div class="tz-streams tz-panel"><div class="tz-cap"><b>本档逐术分述</b>'
+                         '<span>哪几术、各指什么 —— 六爻断成不成 · 梅花断顺不顺 · 交叉三态</span></div>'
+                         + "".join(items) + '</div>')
+        elif key.startswith("5.4"):
+            items = "".join(
+                f'<article class="tz-td"><span class="tz-td-k">{esc(k)}</span>'
+                f'<p class="tz-td-v">{v}</p></article>' for k, v in rows)
+            new = _panel('<div class="tz-triad tz-panel"><div class="tz-cap"><b>静卦三看</b>'
+                         '<span>用神 · 日辰 · 世应 —— 没有动爻时看这三项</span></div>'
+                         + items + '</div>')
+        elif key.startswith("13.1"):
+            items = []
+            for i, (k, v) in enumerate(rows, 1):
+                items.append(f'<article class="tz-step"><span class="tz-step-no">{i:02d}</span>'
+                             f'<div class="tz-step-b"><b>{esc(k)}</b><p>{v}</p></div></article>')
+            new = _panel('<div class="tz-steps tz-panel"><div class="tz-cap"><b>今日一小步 · 三行纸</b>'
+                         '<span>把动作换成标准 —— 写下三行，不靠盘中找信号</span></div>'
+                         + "".join(items) + '</div>')
+        else:
+            cards = "".join(
+                f'<article class="tz-fact"><span class="tz-fact-k">{esc(k)}</span>'
+                f'<p class="tz-fact-v">{v}</p></article>' for k, v in rows)
+            new = _panel('<div class="tz-facts tz-panel"><div class="tz-cap"><b>条目说明</b>'
+                         '<span>逐条并读，不丢字段</span></div>' + cards + '</div>')
+        if new is not None:
+            dl.replace_with(new)
+
+    # 13.1 why → 并入 tz-steps 尾注
+    why = soup.select_one("div.why")
+    if why is not None:
+        b = why.find("b")
+        p_el = why.find("p")
+        b_html = inner(b) if b is not None else ""
+        p_html = inner(p_el) if p_el is not None else ""
+        note = _panel(f'<div class="tz-steps-note"><b>{b_html}</b><p>{p_html}</p></div>')
+        steps = soup.select_one(".tz-steps")
+        if note is not None:
+            if steps is not None:
+                steps.append(note)
+                why.decompose()
+            else:
+                why.replace_with(note)
+
+    # ---- 5) art-ledger → 逐章专属组件 ----
+    for led in list(soup.select(".art-ledger")):
+        key = _key_of(led)
+        items = _ledger_items(led)
+        new = None
+        if key.startswith("2.2"):
+            body = "".join(
+                f'<article class="tz-rl"><span class="tz-rl-no">{_zz(no, i)}</span>'
+                f'<div class="tz-rl-v">{bd}</div></article>'
+                for i, (no, _t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-rulings tz-panel"><div class="tz-cap"><b>主判定案</b>'
+                         '<span>单窗盘与多窗盘 —— 评级与方向为何差半格</span></div>'
+                         + body + '</div>')
+        elif key.startswith("4.2"):
+            body = "".join(
+                f'<article class="tz-vw"><header class="tz-vw-h">'
+                f'<span class="tz-vw-no">{_zz(no, i)}</span><b>{esc(t)}</b></header>'
+                f'<p class="tz-vw-v">{bd}</p></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-views tz-panel"><div class="tz-cap"><b>六术各看哪一维</b>'
+                         '<span>分歧不是谁对谁错，而是各看哪一维</span></div>'
+                         + body + '</div>')
+        elif key.startswith("5.6"):
+            body_parts = []
+            for i, (no, t, bd) in enumerate(items, 1):
+                tt = f'<b class="tz-cv-k">{esc(t)}</b>' if t else ""
+                body_parts.append(
+                    f'<article class="tz-cv"><span class="tz-cv-no">{_zz(no, i)}</span>'
+                    f'<div class="tz-cv-b">{tt}<p class="tz-cv-v">{bd}</p></div></article>')
+            new = _panel('<div class="tz-caveats tz-panel"><div class="tz-cap"><b>必须并列的两点</b>'
+                         '<span>同气不等于增量 · 得月令生扶不等于旺</span></div>'
+                         + "".join(body_parts) + '</div>')
+        elif key.startswith("5.7"):
+            body = "".join(
+                f'<article class="tz-ph"><span class="tz-ph-no">{_zz(no, i)}</span>'
+                f'<b class="tz-ph-k">{esc(t)}</b><p class="tz-ph-v">{bd}</p></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-phases tz-panel"><div class="tz-cap"><b>一周的三段节奏</b>'
+                         '<span>前段（本卦）→ 中段（互卦）→ 末段（变卦）</span></div>'
+                         + body + '</div>')
+        elif key.startswith("8.2"):
+            body = "".join(
+                f'<article class="tz-ru"><span class="tz-ru-no">{_zz(no, i)}</span>'
+                f'<b class="tz-ru-k">{esc(t)}</b><p class="tz-ru-v">{bd}</p></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-rules tz-panel"><div class="tz-cap"><b>三个判断口径</b>'
+                         '<span>到点不是做什么，而是看信号有没有兑现</span></div>'
+                         + body + '</div>')
+        elif key.startswith("8.3"):
+            body = "".join(
+                f'<article class="tz-lm"><span class="tz-lm-no">{_zz(no, i)}</span>'
+                f'<div class="tz-lm-b"><b class="tz-lm-k">{esc(t)}</b>'
+                f'<p class="tz-lm-v">{bd}</p></div></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-limits tz-panel"><div class="tz-cap"><b>应期的边界</b>'
+                         '<span>只到「日」不到「时」 · 节点是观察刻度，不是行动日期</span></div>'
+                         + body + '</div>')
+        elif key.startswith("9.2"):
+            body = "".join(
+                f'<article class="tz-can"><header class="tz-can-h">'
+                f'<span class="tz-can-no">{_zz(no, i)}</span><b>{esc(t)}</b></header>'
+                f'<p>{bd}</p></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-cant tz-panel"><div class="tz-cap"><b>术数不能回答的四件事</b>'
+                         '<span>只列方向倾向、时间窗与风险信号，越界的不答</span></div>'
+                         + body + '</div>')
+        elif key.startswith("10.1"):
+            body = "".join(
+                f'<article class="tz-gd"><span class="tz-gd-no">{_zz(no, i)}</span>'
+                f'<div class="tz-gd-b"><b class="tz-gd-k">{esc(t)}</b>'
+                f'<p class="tz-gd-v">{bd}</p></div></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-good tz-panel"><div class="tz-cap"><b>趋吉 · 看什么</b>'
+                         '<span>只写看什么，不写操作动作</span></div>'
+                         + body + '</div>')
+        elif key.startswith("10.2"):
+            body = "".join(
+                f'<article class="tz-bad-i"><span class="tz-bad-no">{_zz(no, i)}</span>'
+                f'<div class="tz-bad-b"><b class="tz-bad-k">{esc(t)}</b>'
+                f'<p class="tz-bad-v">{bd}</p></div></article>'
+                for i, (no, t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-bad tz-panel"><div class="tz-cap"><b>避凶 · 别做什么</b>'
+                         '<span>逐条纪律 —— 只写别做什么，不写操作动作</span></div>'
+                         + body + '</div>')
+        else:
+            body = "".join(
+                f'<article class="tz-rl"><span class="tz-rl-no">{_zz(no, i)}</span>'
+                f'<div class="tz-rl-v">{bd}</div></article>'
+                for i, (no, _t, bd) in enumerate(items, 1))
+            new = _panel('<div class="tz-rulings tz-panel"><div class="tz-cap"><b>条目说明</b>'
+                         '<span>逐条并读，不丢字段</span></div>' + body + '</div>')
+        if new is not None:
+            led.replace_with(new)
+
+    # ---- 6) art-compare → 公式 / 理由 / 校验点 ----
+    for cmp in list(soup.select(".art-compare")):
+        key = _key_of(cmp)
+        items = []
+        for a in cmp.select(".art-cmp"):
+            hd = a.find("header")
+            b = hd.find("b") if hd is not None else None
+            t = txt(b) if b is not None else "一说"
+            v = a.select_one(".art-cmp-v")
+            items.append((t, inner(v) if v is not None else ""))
+        new = None
+        if key.startswith("4.3"):
+            body = "".join(
+                f'<article class="tz-fm"><span class="tz-fm-no">{i:02d}</span>'
+                f'<div class="tz-fm-b"><b class="tz-fm-k">{esc(t)}</b>'
+                f'<p class="tz-fm-v">{v}</p></div></article>'
+                for i, (t, v) in enumerate(items, 1))
+            new = _panel('<div class="tz-formula tz-panel"><div class="tz-cap"><b>加权合成 · 三步</b>'
+                         '<span>权重 → 定向折算 → 综合分落档</span></div>' + body + '</div>')
+        elif key.startswith("4.4"):
+            body = "".join(
+                f'<article class="tz-ra"><span class="tz-ra-no">{i:02d}</span>'
+                f'<div class="tz-ra-b"><b class="tz-ra-k">{esc(t)}</b>'
+                f'<p class="tz-ra-v">{v}</p></div></article>'
+                for i, (t, v) in enumerate(items, 1))
+            new = _panel('<div class="tz-rationale tz-panel"><div class="tz-cap"><b>为什么这样取</b>'
+                         '<span>不是少数服从多数，是分工加权</span></div>' + body + '</div>')
+        elif key.startswith("4.5"):
+            body = "".join(
+                f'<article class="tz-cp"><span class="tz-cp-seal">验</span>'
+                f'<div class="tz-cp-b"><b class="tz-cp-k">{esc(t)}</b>'
+                f'<p class="tz-cp-v">{v}</p></div></article>'
+                for t, v in items)
+            new = _panel('<div class="tz-checkpoints tz-panel"><div class="tz-cap"><b>另一说留作什么校验</b>'
+                         '<span>把未采信的一说留成可证伪的校验点</span></div>' + body + '</div>')
+        else:
+            body = "".join(
+                f'<article class="tz-fm"><span class="tz-fm-no">{i:02d}</span>'
+                f'<div class="tz-fm-b"><b class="tz-fm-k">{esc(t)}</b>'
+                f'<p class="tz-fm-v">{v}</p></div></article>'
+                for i, (t, v) in enumerate(items, 1))
+            new = _panel('<div class="tz-formula tz-panel"><div class="tz-cap"><b>对照说明</b>'
+                         '<span>逐条并列，不丢字段</span></div>' + body + '</div>')
+        if new is not None:
+            cmp.replace_with(new)
+
+    # ---- 7) 5.2 两说并列：at-options → tz-two ----
+    for opt in list(soup.select(".at-options")):
+        cards = []
+        for a in opt.select(".ato"):
+            hd = a.find(class_="ato-h") or a.find("header")
+            title = txt(hd) if hd is not None else "一说"
+            fields = []
+            for f in a.select(".ato-f"):
+                lab = txt(f.find("i"))
+                sp = f.find("span")
+                val = inner(sp) if sp is not None else ""
+                fields.append(f'<div class="tz-tw-f"><i>{esc(lab)}</i><span>{val}</span></div>')
+            cards.append(f'<article class="tz-tw"><header class="tz-tw-h">'
+                         f'<b>{esc(title)}</b></header>{"".join(fields)}</article>')
+        new = _panel('<div class="tz-two tz-panel"><div class="tz-cap"><b>两说并列</b>'
+                     '<span>甲 盘面口径 · 乙 本条原文口径 —— 并列摆出，取谁另说</span></div>'
+                     + "".join(cards) + '</div>')
+        if new is not None:
+            opt.replace_with(new)
+
+    # ---- 8) 清理旧 div.tb 外壳（仅子节点均为专属/共享组件时解包） ----
+    for tb in list(soup.select("div.tb")):
+        kids = [k for k in list(tb.children) if getattr(k, "name", None)]
+        if not kids:
+            tb.decompose()
+            continue
+        ok = True
+        for k in kids:
+            kc = k.get("class") or []
+            if not any(c.startswith(("tz-", "at-", "art-", "tbl-")) for c in kc):
+                ok = False
+                break
+        if not ok:
+            continue
+        for k in kids:
+            tb.insert_before(k)
+        tb.decompose()
+
+    # ---- 9) 趋吉避凶按金标四件套重排：趋吉盘 / 避凶盘 / 白话总结 / 今日一小步 ----
+    def _h3(num, title, sub=""):
+        s = f'<span class="h3-s">{esc(sub)}</span>' if sub else ""
+        return soup_of(
+            f'<h3 class="source-sub"><span class="h3-plate"><span class="h3-n">{esc(num)}</span>'
+            f'<span class="h3-t">{esc(title)}</span></span>{s}</h3>')
+
+    def _h3_by_no(num):
+        for h in soup.select("h3.source-sub"):
+            n = h.select_one(".h3-n")
+            if n is not None and txt(n) == num:
+                return h
+        return None
+
+    # 9.1 趋吉盘（保留 tz-good 根类）
+    good = soup.select_one("div.tz-good")
+    if good is not None:
+        items = []
+        for a in good.select("article.tz-gd"):
+            items.append({"title": inner(a.select_one(".tz-gd-k")),
+                          "body": inner(a.select_one(".tz-gd-v")), "note": ""})
+        node = soup_of(board_html("tz-good", "ji", "趋吉",
+                                  "看什么 · 只写看什么，不写操作动作", items))
+        if node is not None:
+            good.replace_with(node)
+
+    # 9.2 避凶盘（保留 tz-bad 根类）
+    bad = soup.select_one("div.tz-bad")
+    if bad is not None:
+        items = []
+        for a in bad.select("article.tz-bad-i"):
+            items.append({"title": inner(a.select_one(".tz-bad-k")),
+                          "body": inner(a.select_one(".tz-bad-v")), "note": ""})
+        node = soup_of(board_html("tz-bad", "bi", "避凶",
+                                  "别做什么 · 逐条纪律 —— 只写别做什么，不写操作动作", items))
+        if node is not None:
+            bad.replace_with(node)
+
+    # 9.3 白话总结：原 10.4 一句白话 + 11.3 一句话总结 原文聚合
+    def _next_p(h):
+        if h is None:
+            return None
+        sib = h.find_next_sibling()
+        while sib is not None and sib.name not in ("h2", "h3"):
+            if sib.name == "p":
+                return sib
+            sib = sib.find_next_sibling()
+        return None
+
+    h10_4 = _h3_by_no("10.4")
+    h11_3 = _h3_by_no("11.3")
+    p10 = _next_p(h10_4)
+    p11 = _next_p(h11_3)
+    summary_node = None
+    h10_4_new = None
+    if h10_4 is not None and p10 is not None:
+        lead = inner(p10)
+        list_items = [inner(p11)] if p11 is not None else []
+        summary_node = soup_of(summary_html("10.4", lead, list_items))
+        h10_4_new = _h3("10.4", "白话总结", "给你自己看的一段")
+        h10_4.replace_with(h10_4_new)
+        if summary_node is not None:
+            p10.replace_with(summary_node)
+
+    # 9.4 今日可行的一小步：旧 H2 内的 step-line / tz-steps 移入趋吉避凶章，顺为 10.5
+    h2_step = None
+    for h in soup.select("h2"):
+        if txt(h) == "今日可行的一小步":
+            h2_step = h
+            break
+    disclaimer_inner = ""
+    moved = []
+    if h2_step is not None:
+        sib = h2_step.find_next_sibling()
+        while sib is not None and sib.name != "h2":
+            nxt = sib.find_next_sibling()
+            if sib.name == "h3":
+                n_el = sib.select_one(".h3-n")
+                if n_el is not None and txt(n_el) == "13.2":
+                    dq = sib.find_next_sibling()
+                    if dq is not None and dq.name == "blockquote":
+                        disclaimer_inner = inner(dq)
+                        dq.extract()
+                    sib.decompose()
+                    break
+                if n_el is not None:
+                    n_el.string = "10.5"
+                moved.append(sib)
+            elif sib.name == "blockquote":
+                pass
+            else:
+                moved.append(sib)
+            sib = nxt
+    if moved:
+        anchor = summary_node if summary_node is not None else h10_4_new
+        if anchor is not None:
+            for node in moved:
+                node.extract()
+                anchor.insert_after(node)
+                anchor = node
+    if h2_step is not None:
+        h2_step.decompose()
+
+    # 风险边界：独立 H2 + verdict-card（保留 tz-bound 根类）+ 免责 art-note-line
+    bound = soup.select_one("div.tz-bound")
+    h2_bound = None
+    for h in soup.select("h2"):
+        t_el = h.select_one(".h2-t")
+        if (txt(t_el) if t_el is not None else txt(h)) == "边界":
+            h2_bound = h
+            break
+    if h2_bound is not None:
+        t_el = h2_bound.select_one(".h2-t")
+        if t_el is not None:
+            t_el.string = "风险边界"
+        else:
+            h2_bound.string = "风险边界"
+        for sub in h2_bound.select(".h2-sub"):
+            sub.decompose()
+    if bound is not None:
+        entries = []
+        intro = txt(bound.select_one(".tz-cap span"))
+        if intro:
+            entries.append({"text": esc(intro)})
+        for art in bound.select("article.tz-bd"):
+            lab = txt(art.select_one(".tz-bd-b > b"))
+            body = inner(art.select_one(".tz-bd-b > p"))
+            entries.append({"label": lab, "text": body, "key": "counter"})
+        for node in frag(risk_html(entries, root_cls="tz-bound",
+                                   disclaimer=disclaimer_inner)):
+            bound.insert_before(node)
+        bound.decompose()
+
+    # 卷目同步：边界 → 风险边界，移除旧「今日可行的一小步」项并顺号
+    toc = soup.select_one("nav.art-toc")
+    if toc is not None:
+        olist = toc.select_one(".art-toc-list")
+        if olist is not None:
+            for li in list(olist.select(".art-toc-item")):
+                a = li.find("a")
+                href = a.get("href") if a is not None else ""
+                t_el = a.select_one(".art-toc-t") if a is not None else None
+                tt = txt(t_el) if t_el is not None else ""
+                if href == "#art-sec-15" or tt == "今日可行的一小步":
+                    li.decompose()
+                elif tt == "边界" and t_el is not None:
+                    t_el.string = "风险边界"
+            items = olist.select(".art-toc-item")
+            for i, li in enumerate(items, 1):
+                no = li.select_one(".art-toc-no")
+                if no is not None:
+                    no.string = "%02d" % i
+            em = toc.select_one(".art-toc-h em")
+            if em is not None:
+                em.string = "共 %d 节 · 点按跳转" % len(items)
+
+
+# ===== R3_DESIGN_PATCH_20261217：第三轮设计整改（重点图鉴牙版化 + 分段推理链） =====
+CSS_V2 = CSS_V2 + r"""
+/* ===== 第三轮：投资占验重点图鉴统一「金标牙版」=====
+   1) 七个图鉴块统一：外框墨线 + 1px 线格 + 题头独占整行 + 卡片白底顶部 2pt 分色线；
+   2) 奇数块不留空：tz-six 7 术 12 栅格（4×3 + 3×4 两行铺满）、tz-nodes 5 节点等分 5 列、
+      tz-windows 5 档等分 5 列、tz-risks 5 条末条跨整行；
+   3) 分段推理：左侧推理轴 + 编号方点 + 判词卡（不改原文）。 */
+body .tz-qa,body .tz-nodes,body .tz-verify,body .tz-risks,body .tz-says,body .tz-six,body .tz-windows{
+  margin:3mm 0 5.6mm!important;padding:0!important;gap:1px!important;background:var(--line)!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important;display:grid!important}
+body .tz-qa{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body .tz-nodes{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body .tz-verify{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .tz-risks{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .tz-says{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .tz-six{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+body .tz-windows{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body .tz-qa>.tz-cap,body .tz-nodes>.tz-cap,body .tz-verify>.tz-cap,body .tz-risks>.tz-cap,
+body .tz-says>.tz-cap,body .tz-six>.tz-cap,body .tz-windows>.tz-cap{
+  grid-column:1/-1!important;margin:0!important;padding:2.4mm 4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-nodes>.tz-node:last-child,body .tz-windows>.tz-win:last-child{grid-column:auto!important}
+body .tz-qa>.tz-qac,body .tz-nodes>.tz-node,body .tz-verify>.tz-vf,body .tz-risks>.tz-risk,
+body .tz-says>.tz-say,body .tz-six>.tz-sixc,body .tz-windows>.tz-win{
+  position:relative;min-width:0!important;background:#fff!important;border:0!important;border-top:0!important;
+  box-shadow:inset 0 2pt 0 var(--line2)!important}
+/* —— 9.1 能回答的三件事 —— */
+body .tz-qa>.tz-qac{padding:3.4mm 4mm 3.2mm!important;display:flex!important;flex-direction:column!important;box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body .tz-qac header{padding:0 0 1.4mm!important;margin:0 0 1.6mm!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-qac header b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;letter-spacing:.1em!important;color:var(--ink)!important}
+body .tz-qac-ans{margin:0!important;font-family:var(--serif)!important;font-size:10.8pt!important;font-weight:700!important;line-height:1.78!important;color:var(--ink)!important}
+body .tz-qac-why{margin:auto 0 0!important;padding-top:1.8mm!important;border-top:.5pt dotted var(--line2)!important;font-size:8pt!important;line-height:1.7!important;color:var(--muted)!important}
+/* —— 8.1 应期观察节点（5 节点等分 5 列） —— */
+body .tz-nodes>.tz-node{padding:3.4mm 3.6mm 3mm!important;display:flex!important;flex-direction:column!important}
+body .tz-nodes>.tz-node.ji{box-shadow:inset 0 2pt 0 var(--jade-deep)!important}
+body .tz-node-k{font-family:var(--serif)!important;font-size:15pt!important;font-weight:800!important;color:var(--ink)!important;line-height:1.15!important}
+body .tz-node.ji .tz-node-k{color:var(--jade-deep)!important}
+body .tz-node-cond{margin:1.2mm 0 0!important;padding-bottom:1.2mm!important;border-bottom:.5pt solid var(--line)!important;font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:700!important;line-height:1.68!important;color:var(--ink)!important}
+body .tz-node-row{padding:.9mm 0!important;border-bottom:.5pt dotted var(--line2)!important;font-size:7.6pt!important;line-height:1.62!important;color:var(--ink2)!important}
+body .tz-node-row:last-child{border-bottom:0!important}
+/* —— 7.3 数据交叉验证 —— */
+body .tz-verify>.tz-vf{padding:3.2mm 4mm!important;display:flex!important;flex-direction:column!important;gap:1.2mm!important}
+body .tz-vf header i{display:inline-flex!important;align-items:center!important;gap:1.4mm!important;font-style:normal!important;font-family:var(--sans)!important;font-size:6.8pt!important;font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important}
+body .tz-vf>div{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:600!important;line-height:1.72!important;color:var(--ink)!important}
+body .tz-vf.none{background:#FAFAF8!important}
+/* —— 7.2 风险信号断语（5 条：末条跨整行） —— */
+body .tz-risks>.tz-risk{padding:3mm 4mm!important;display:flex!important;flex-direction:column!important}
+body .tz-risks>.tz-risk.mid{box-shadow:inset 0 2pt 0 var(--ochre)!important}
+body .tz-risks>.tz-risk.high{box-shadow:inset 0 2pt 0 var(--cinnabar)!important}
+body .tz-risk header{display:flex!important;align-items:baseline!important;gap:2mm!important;padding-bottom:1.2mm!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-risk header b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;color:var(--ink)!important}
+body .tz-risk header em{margin-left:auto!important;font-style:normal!important;font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:800!important;letter-spacing:.08em!important;padding:.2mm 1.4mm!important;border:.5pt solid var(--line2)!important;color:var(--muted)!important;white-space:nowrap}
+body .tz-risk.mid header em{border-color:var(--ochre)!important;color:var(--ochre)!important;background:var(--ochre-soft)!important}
+body .tz-risk.high header em{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .tz-risk>p{margin:1.6mm 0 0!important;font-family:var(--serif)!important;font-size:8.8pt!important;line-height:1.76!important;color:var(--ink2)!important}
+/* —— 7.1 方向断语（2×2） —— */
+body .tz-says>.tz-say{padding:3.4mm 4mm 3.2mm!important;display:flex!important;flex-direction:column!important}
+body .tz-say header{display:flex!important;align-items:center!important;gap:2mm!important;padding-bottom:1.2mm!important;margin:0 0 1.4mm!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-say header b{font-family:var(--serif)!important;font-size:14pt!important;font-weight:900!important;color:var(--fox)!important;line-height:1!important}
+body .tz-say header em{margin-left:auto!important;font-style:normal!important;font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:800!important;letter-spacing:.08em!important;padding:.2mm 1.4mm!important;border:.5pt solid var(--line2)!important;color:var(--muted)!important;white-space:nowrap}
+body .tz-say-main{margin:0!important;font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:700!important;line-height:1.78!important;color:var(--ink)!important}
+body .tz-say-why{margin:auto 0 0!important;padding-top:1.6mm!important;border-top:.5pt dotted var(--line2)!important;font-size:7.8pt!important;line-height:1.65!important;color:var(--muted)!important}
+/* —— 4.1 六术各自落点：4×3 + 3×4 两行铺满 12 栅格 —— */
+body .tz-six>.tz-sixc{grid-column:span 4!important;padding:3.2mm 3.6mm 3mm!important;display:flex!important;flex-direction:column!important}
+body .tz-six>.tz-sixc:nth-child(-n+5){grid-column:span 3!important}
+body .tz-sixc header{padding-bottom:1.2mm!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-sixc header b{font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important}
+body .tz-sixc.ji{box-shadow:inset 0 2pt 0 var(--jade-deep)!important}
+body .tz-sixc.bad{box-shadow:inset 0 2pt 0 var(--cinnabar)!important}
+body .tz-sixc-meta{padding:1.2mm 0!important;border-bottom:.5pt dotted var(--line2)!important;font-size:7.4pt!important;line-height:1.6!important;color:var(--muted)!important}
+body .tz-sixc p{margin:auto 0 0!important;padding-top:1.4mm!important;border-top:0!important;font-size:8.2pt!important;line-height:1.68!important;color:var(--ink2)!important}
+/* —— 2.1 五档时间窗矩阵：5 档等分 5 列 —— */
+body .tz-windows>.tz-win{padding:3.2mm 3mm 2.8mm!important;display:flex!important;flex-direction:column!important}
+body .tz-windows>.tz-win.current{background:#FCFBF8!important;box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body .tz-win header{padding-bottom:1mm!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-win header b{font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important;color:var(--ink)!important}
+body .tz-win-dir{font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important;padding:1.2mm 0 .8mm!important}
+body .tz-win-tag{padding-bottom:1mm!important;border-bottom:.5pt dotted var(--line2)!important;gap:.6mm!important}
+body .tz-win-tag span{font-size:6.2pt!important}
+body .tz-win-row{padding:.9mm 0!important;font-size:7.3pt!important;line-height:1.56!important}
+/* —— 6 分段推理：左侧推理轴 + 编号方点 + 判词卡 —— */
+body .tz-reason{display:flex!important;flex-direction:column!important;position:relative!important;
+  margin:2.4mm 0 5.6mm!important;padding:0 0 0 11mm!important}
+body .tz-reason::before{content:"";position:absolute;left:3.2mm;top:3mm;bottom:3mm;width:.5pt;background:var(--line2)}
+body .tz-reason>h3.source-sub{position:relative!important;margin:3.6mm 0 1.4mm!important;padding:0!important;border:0!important;background:none!important}
+body .tz-reason>h3.source-sub:first-child{margin-top:.4mm!important}
+body .tz-reason>h3.source-sub::before{content:"";position:absolute;left:-9.2mm;top:2mm;width:2.4mm;height:2.4mm;background:var(--fox);border:1pt solid var(--ink);box-sizing:border-box}
+body .tz-reason>article.verdict-card{margin:0 0 2.4mm!important}
+@media (max-width:860px){
+  body .tz-qa,body .tz-verify,body .tz-risks,body .tz-says{grid-template-columns:1fr!important}
+  body .tz-nodes,body .tz-windows{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body .tz-six{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body .tz-six>.tz-sixc,body .tz-six>.tz-sixc:nth-child(-n+5){grid-column:auto!important}
+  body .tz-reason{padding-left:7mm!important}
+}
+"""
+
+_r3_prev_polish = polish
+
+
+def _r3_polish(soup):
+    body = soup.body or soup
+    for h2 in list(body.find_all("h2")):
+        if "分段推理" not in txt(h2):
+            continue
+        sibs = []
+        nxt = h2.find_next_sibling()
+        while nxt is not None and nxt.name != "h2":
+            sibs.append(nxt)
+            nxt = nxt.find_next_sibling()
+        if not sibs:
+            break
+        if len(sibs) == 1 and "tz-reason" in (sibs[0].get("class") or []):
+            break
+        wrap = soup.new_tag("div")
+        wrap["class"] = ["tz-reason"]
+        for el in sibs:
+            wrap.append(el.extract())
+        h2.insert_after(wrap)
+        break
+
+
+def polish(soup):
+    _r3_prev_polish(soup)
+    _r3_polish(soup)
+    _r4_polish(soup)
+
+
+# ===== R4_DESIGN_PATCH_20261217：第四轮设计整改（投资占验一图一形，金标编辑版式） =====
+CSS_V2 = CSS_V2 + r"""
+/* ===== 第四轮：投资占验重点图鉴（去挤、去空、可读性优先） =====
+   tz-qa / tz-risks / tz-six / tz-windows / tz-nodes 改「编辑账册」行式；
+   tz-verify 改 2×2 左标右值；tz-says 2×2 判语票（断语居中、置信分色）；
+   分段推理 tz-reason 保留推理轴并加粗节点；题头标题不换行。 */
+body .tz-cap{flex-wrap:nowrap!important}
+body .tz-cap b{flex:0 0 auto!important;white-space:nowrap!important}
+body .tz-cap span{flex:1 1 auto!important;min-width:0!important}
+body .tz-qa,body .tz-nodes,body .tz-risks,body .tz-six,body .tz-windows{
+  display:block!important;grid-template-columns:none!important;gap:0!important;background:#fff!important}
+body .tz-qa>.tz-cap,body .tz-nodes>.tz-cap,body .tz-risks>.tz-cap,body .tz-six>.tz-cap,body .tz-windows>.tz-cap{
+  margin:0!important;background:#FCFBF8!important}
+
+/* —— 9.1 术数能回答的三件事：三问三答账册（左题右答） —— */
+body .tz-qa>.tz-qac{
+  display:grid!important;grid-template-columns:32mm minmax(0,1fr)!important;
+  column-gap:4mm!important;row-gap:1mm!important;align-items:start!important;
+  padding:3.2mm 4mm!important;background:#fff!important;border:0!important;min-width:0!important;
+  border-bottom:.5pt solid var(--line)!important;box-shadow:none!important}
+body .tz-qa>.tz-qac:last-child{border-bottom:0!important}
+body .tz-qac header{grid-column:1!important;grid-row:1 / span 2!important;margin:0!important;padding:0!important;border:0!important}
+body .tz-qac header b{display:inline-flex!important;align-items:flex-start!important;gap:1.8mm!important;
+  font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;line-height:1.58!important;color:var(--ink)!important}
+body .tz-qac header b::before{content:"";flex:0 0 auto;width:1.6mm;height:1.6mm;margin-top:1.5mm;background:var(--fox)}
+body .tz-qac-ans{grid-column:2!important;margin:0!important;font-family:var(--serif)!important;
+  font-size:10.2pt!important;font-weight:700!important;line-height:1.82!important;color:var(--ink)!important}
+body .tz-qac-why{grid-column:2!important;margin:0!important;padding:1.2mm 0 0!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--sans)!important;
+  font-size:7.6pt!important;line-height:1.7!important;color:var(--muted)!important}
+
+/* —— 8.1 应期观察节点：竖向时间轴 + 左刻右释 —— */
+body .tz-nodes>.tz-node{
+  position:relative!important;display:grid!important;grid-template-columns:28mm minmax(0,1fr)!important;
+  column-gap:4mm!important;row-gap:.5mm!important;align-items:start!important;min-width:0!important;
+  padding:3.2mm 4mm 3mm 15mm!important;background:#fff!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;box-shadow:none!important}
+body .tz-nodes>.tz-node:last-child{border-bottom:0!important}
+body .tz-nodes>.tz-node::before{content:"";position:absolute;left:6.4mm;top:0;bottom:0;width:.5pt;background:var(--line2)}
+body .tz-nodes>.tz-node:first-child::before{top:5.4mm}
+body .tz-nodes>.tz-node:last-child::before{bottom:auto;height:5.4mm}
+body .tz-nodes>.tz-node::after{content:"";position:absolute;left:5.2mm;top:5.2mm;width:2.6mm;height:2.6mm;
+  background:var(--paper)!important;border:.8pt solid var(--ink);box-sizing:border-box}
+body .tz-nodes>.tz-node.ji::after{background:var(--jade-deep);border-color:var(--jade-deep)}
+body .tz-node-k{grid-column:1!important;grid-row:1 / span 4!important;font-family:var(--serif)!important;
+  font-size:14.6pt!important;font-weight:800!important;line-height:1.28!important;color:var(--ink)!important}
+body .tz-node.ji .tz-node-k{color:var(--jade-deep)!important}
+body .tz-node-cond{grid-column:2!important;margin:0 0 1mm!important;padding:0 0 1.2mm!important;
+  border-bottom:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:9.6pt!important;font-weight:700!important;line-height:1.7!important;color:var(--ink)!important}
+body .tz-node-row{grid-column:2!important;display:flex!important;align-items:baseline!important;gap:2.4mm!important;
+  padding:.5mm 0!important;border:0!important;font-family:var(--serif)!important;
+  font-size:8.2pt!important;line-height:1.68!important;color:var(--ink2)!important}
+body .tz-node-row i{flex:0 0 12mm!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6.2pt!important;font-weight:800!important;letter-spacing:.08em!important;color:var(--faint)!important}
+
+/* —— 7.3 数据交叉验证：2×2 左标右值 —— */
+body .tz-verify{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body .tz-verify>.tz-vf{
+  display:grid!important;grid-template-columns:23mm minmax(0,1fr)!important;column-gap:2.6mm!important;
+  align-items:start!important;gap:0!important;padding:2.6mm 3.4mm!important;background:#fff!important;
+  border:0!important;box-shadow:none!important;min-width:0!important}
+body .tz-vf header{display:flex!important;align-items:flex-start!important;padding-top:.4mm!important}
+body .tz-vf header i{display:inline-flex!important;align-items:flex-start!important;gap:1.4mm!important;
+  font-style:normal!important;font-family:var(--sans)!important;font-size:6.6pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;line-height:1.65!important;color:var(--muted)!important}
+body .tz-vf header i::before{content:"";flex:0 0 auto;width:1.4mm;height:1.4mm;margin-top:1.1mm;background:var(--fox)}
+body .tz-vf>div{font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;
+  line-height:1.74!important;color:var(--ink)!important}
+body .tz-vf>div b{color:inherit!important}
+body .tz-vf.none{background:#FAFAF8!important}
+body .tz-vf.none header i{color:var(--faint)!important}
+body .tz-vf.none header i::before{background:var(--line2)!important}
+body .tz-vf.none>div b{display:inline!important;margin:0!important;padding:0 .6mm!important;
+  border:0!important;background:var(--fox-soft)!important;font-weight:800!important;
+  color:var(--ink)!important;box-decoration-break:clone!important}
+
+/* —— 7.2 风险信号断语：五行风控台账（左名中签右释） —— */
+body .tz-risks>.tz-risk{
+  position:relative!important;display:grid!important;grid-template-columns:46mm minmax(0,1fr)!important;
+  align-items:start!important;column-gap:4mm!important;min-width:0!important;
+  padding:2.8mm 4mm 2.8mm 5mm!important;background:#fff!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;box-shadow:none!important}
+body .tz-risks>.tz-risk:last-child{border-bottom:0!important}
+body .tz-risks>.tz-risk::before{content:"";position:absolute;left:0;top:2.6mm;bottom:2.6mm;width:1.4mm;background:var(--line2)}
+body .tz-risks>.tz-risk.mid::before{background:var(--ochre)}
+body .tz-risks>.tz-risk.high::before{background:var(--cinnabar)}
+body .tz-risk header{display:flex!important;align-items:baseline!important;gap:2mm!important;
+  padding:0!important;border:0!important;min-width:0!important}
+body .tz-risk header b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  line-height:1.6!important;color:var(--ink)!important}
+body .tz-risk header em{flex:0 0 auto!important;margin-left:0!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:800!important;letter-spacing:.08em!important;
+  padding:.15mm 1.4mm!important;border:.5pt solid var(--line2)!important;color:var(--muted)!important;
+  background:#fff!important;white-space:nowrap!important}
+body .tz-risk.mid header em{border-color:var(--ochre)!important;color:var(--ochre)!important;background:var(--ochre-soft)!important}
+body .tz-risk.high header em{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .tz-risks>.tz-risk>p{margin:0!important;padding:0!important;font-family:var(--serif)!important;
+  font-size:8.8pt!important;line-height:1.76!important;color:var(--ink2)!important}
+
+/* —— 7.1 方向断语：2×2 判语票（断语垂直居中、置信分色） —— */
+body .tz-says{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body .tz-says>.tz-say{display:grid!important;grid-template-rows:auto 1fr auto!important;
+  min-width:0!important;padding:3.4mm 4mm 3.2mm!important;background:#fff!important;border:0!important;
+  box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body .tz-say header{display:flex!important;align-items:center!important;gap:2mm!important;
+  padding:0 0 1.6mm!important;margin:0!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-say header b{font-family:var(--num)!important;font-size:16pt!important;font-weight:700!important;
+  line-height:1!important;color:var(--fox)!important}
+body .tz-say header em{margin-left:auto!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6.4pt!important;font-weight:800!important;letter-spacing:.08em!important;padding:.2mm 1.6mm!important;
+  border:.5pt solid var(--line2)!important;color:var(--muted)!important;background:#fff!important;white-space:nowrap!important}
+body .tz-say header em.tz-cf-high{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important;background:var(--jade-wash)!important}
+body .tz-say header em.tz-cf-mid{border-color:var(--ochre)!important;color:var(--ochre)!important;background:var(--ochre-soft)!important}
+body .tz-say header em.tz-cf-low{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .tz-say-main{grid-row:2!important;align-self:center!important;margin:2mm 0!important;
+  font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:700!important;
+  line-height:1.82!important;color:var(--ink)!important}
+body .tz-say-main b{font-weight:800!important;color:var(--ink)!important}
+body .tz-say-why{grid-row:3!important;margin:0!important;padding-top:1.4mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--sans)!important;
+  font-size:7.4pt!important;line-height:1.65!important;color:var(--muted)!important}
+body .tz-say-why i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.12em!important;color:var(--faint)!important;margin-right:1.6mm!important}
+
+/* —— 4.1 六术各自落点：七行账册（术 / 方向 / 档位 / 实值） —— */
+body .tz-six{background:#fff!important}
+body .tz-six>.tz-sixc{
+  display:grid!important;grid-template-columns:16mm 50mm 24mm minmax(0,1fr)!important;
+  column-gap:3mm!important;align-items:baseline!important;min-width:0!important;
+  padding:2.6mm 4mm!important;background:#fff!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;box-shadow:none!important}
+body .tz-six>.tz-sixc:last-child{border-bottom:0!important}
+body .tz-six>.tz-sixc>header{display:contents!important}
+body .tz-six>.tz-sixc>header b{grid-column:1!important;font-family:var(--serif)!important;
+  font-size:11pt!important;font-weight:800!important;line-height:1.6!important;color:var(--ink)!important}
+body .tz-six>.tz-sixc>header em{grid-column:2!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:8.2pt!important;font-weight:700!important;line-height:1.7!important;color:var(--ink2)!important}
+body .tz-six>.tz-sixc>header em::before{content:"";display:inline-block;width:1.4mm;height:1.4mm;
+  margin-right:1.6mm;background:var(--muted);vertical-align:.08em}
+body .tz-sixc.ji>header em{color:var(--jade-deep)!important}
+body .tz-sixc.ji>header em::before{background:var(--jade-deep)}
+body .tz-sixc.bad>header em{color:var(--cinnabar)!important}
+body .tz-sixc.bad>header em::before{background:var(--cinnabar)}
+body .tz-six>.tz-sixc>.tz-sixc-meta{grid-column:3!important;padding:0!important;border:0!important;
+  font-family:var(--sans)!important;font-size:7.2pt!important;line-height:1.65!important;color:var(--muted)!important}
+body .tz-sixc-meta i{display:block!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:5.8pt!important;font-weight:800!important;letter-spacing:.1em!important;color:var(--faint)!important;margin-bottom:.2mm!important}
+body .tz-six>.tz-sixc>p{grid-column:4!important;margin:0!important;padding:0!important;border:0!important;
+  font-family:var(--serif)!important;font-size:8.6pt!important;line-height:1.74!important;color:var(--ink2)!important}
+body .tz-sixc p b{color:var(--ink)!important}
+
+/* —— 2.1 五档时间窗矩阵：五行时间窗（档期 / 方向标签 / 两术） —— */
+body .tz-windows{background:#fff!important}
+body .tz-windows>.tz-win{
+  display:grid!important;grid-template-columns:26mm 40mm minmax(0,1fr)!important;
+  column-gap:4mm!important;row-gap:1.4mm!important;align-items:start!important;min-width:0!important;
+  padding:3mm 4mm!important;background:#fff!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;box-shadow:none!important}
+body .tz-windows>.tz-win:last-child{border-bottom:0!important}
+body .tz-windows>.tz-win.current{background:#FCFBF8!important;box-shadow:inset 2.4mm 0 0 var(--fox)!important;padding-left:5.4mm!important}
+body .tz-win>header{grid-column:1!important;grid-row:1 / span 4!important;display:flex!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:1mm!important;padding:0!important;border:0!important}
+body .tz-win>header b{font-family:var(--serif)!important;font-size:13pt!important;font-weight:800!important;
+  line-height:1.4!important;color:var(--ink)!important}
+body .tz-win>header em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.12em!important;padding:.15mm 1.6mm!important;color:#fff!important;background:var(--fox-deep)!important}
+body .tz-win-dir{grid-column:2!important;grid-row:1!important;padding:0!important;
+  font-family:var(--serif)!important;font-size:13.6pt!important;font-weight:800!important;
+  line-height:1.45!important;color:var(--ink)!important}
+body .tz-win-dir.up{color:var(--jade-deep)!important}
+body .tz-win-dir.down{color:var(--cinnabar)!important}
+body .tz-win-tag{grid-column:2!important;grid-row:2!important;display:flex!important;flex-wrap:wrap!important;
+  gap:1mm!important;padding:0!important;border:0!important}
+body .tz-win-tag span{display:inline-block!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:700!important;line-height:1.5!important;padding:.15mm 1.4mm!important;
+  border:.5pt solid var(--line2)!important;color:var(--muted)!important;background:#fff!important;white-space:nowrap!important}
+body .tz-win-tag span.key{border-color:var(--fox-deep)!important;color:var(--fox-deep)!important;background:var(--fox-soft)!important}
+body .tz-win-row{grid-column:3!important;display:grid!important;grid-template-columns:12mm minmax(0,1fr)!important;
+  gap:2.4mm!important;align-items:baseline!important;padding:0!important;border:0!important;
+  font-family:var(--serif)!important;font-size:8.8pt!important;line-height:1.7!important;color:var(--ink2)!important}
+body .tz-win-row + .tz-win-row{border-top:.5pt dotted var(--line2)!important;padding-top:.6mm!important}
+body .tz-win-row i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.08em!important;color:var(--faint)!important}
+body .tz-win-row b{font-family:var(--serif)!important;font-size:8.9pt!important;font-weight:700!important;color:var(--ink)!important}
+
+/* —— 6 分段推理：推理轴加粗 + 判词卡节奏 —— */
+body .tz-reason{position:relative!important;margin:2.4mm 0 5.6mm!important;padding:0 0 0 12mm!important;
+  display:flex!important;flex-direction:column!important}
+body .tz-reason::before{left:3.4mm!important;top:3mm!important;bottom:3mm!important;width:1pt!important;background:var(--line2)!important}
+body .tz-reason>h3.source-sub{position:relative!important;margin:4mm 0 1.6mm!important;padding:0!important;
+  border:0!important;background:none!important}
+body .tz-reason>h3.source-sub:first-child{margin-top:.4mm!important}
+body .tz-reason>h3.source-sub::before{content:""!important;position:absolute!important;left:-9.7mm!important;top:1.8mm!important;
+  width:2.8mm!important;height:2.8mm!important;background:var(--fox)!important;border:1pt solid var(--ink)!important;box-sizing:border-box!important}
+body .tz-reason>h3.source-sub .h3-n{color:var(--fox-deep)!important}
+body .tz-reason>article.verdict-card{margin:0 0 2.8mm!important}
+@media (max-width:860px){
+  body .tz-qa>.tz-qac{grid-template-columns:1fr!important;row-gap:1.2mm!important}
+  body .tz-qac header{grid-row:auto!important}
+  body .tz-qac-ans,body .tz-qac-why{grid-column:1!important}
+  body .tz-nodes>.tz-node{grid-template-columns:24mm minmax(0,1fr)!important}
+  body .tz-verify{grid-template-columns:1fr!important}
+  body .tz-verify>.tz-vf{grid-template-columns:1fr!important;row-gap:1mm!important}
+  body .tz-risks>.tz-risk{grid-template-columns:1fr!important;row-gap:1mm!important}
+  body .tz-says{grid-template-columns:1fr!important}
+  body .tz-six>.tz-sixc{grid-template-columns:1fr!important;row-gap:1mm!important}
+  body .tz-six>.tz-sixc>header b,body .tz-six>.tz-sixc>header em,
+  body .tz-six>.tz-sixc>.tz-sixc-meta,body .tz-six>.tz-sixc>p{grid-column:1!important}
+  body .tz-windows>.tz-win{grid-template-columns:1fr!important;row-gap:1.2mm!important}
+  body .tz-win>header{grid-row:auto!important;flex-direction:row!important;align-items:baseline!important;gap:2mm!important}
+  body .tz-win-dir,body .tz-win-tag,body .tz-win-row{grid-column:1!important;grid-row:auto!important}
+}
+"""
+
+
+def _r4_polish(soup):
+    """方向断语置信签分色（高=青玉 / 中=赭石 / 低=朱砂）。"""
+    for em in soup.select(".tz-says .tz-say header em"):
+        t = txt(em)
+        if "置信" not in t:
+            continue
+        cls = [c for c in (em.get("class") or []) if c]
+        if "高" in t:
+            cls.append("tz-cf-high")
+        elif "中" in t:
+            cls.append("tz-cf-mid")
+        elif "低" in t:
+            cls.append("tz-cf-low")
+        em["class"] = sorted(set(cls))

@@ -9,9 +9,7 @@
     "docs/梅花易数.md"
   ],
   "sample": "examples/厚解读/02_梅花_厚解读.md",
-  "golds": [
-    "examples/html/02_梅花.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "mh-hexes",
     "mh-tiyong",
@@ -283,7 +281,24 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "meihua-pan",
+    "meihua-legend",
+    "meihua-hexes",
+    "meihua-tiyong",
+    "meihua-camp",
+    "meihua-watch",
+    "meihua-sum",
+    "meihua-gaps",
+    "meihua-grade",
+    "meihua-scores",
+    "meihua-why",
+    "meihua-diverge",
+    "meihua-stages",
+    "meihua-nums",
+    "meihua-ticks",
+    "meihua-actions",
+    "meihua-avoid",
+    "meihua-notes"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -304,7 +319,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "梅花易数 v2 专属图鉴（2026-12-16）：18 项 mh-* 组件统一题头 .mh-cap 与墨线框，重设计五卦盘图、读法图例三行、五卦全字段、体用卦气、体党用党、错综复三观、总断、缺项声明、评级/分项/提降档、流派分歧、事态进度三段、应期三法、观察刻度、趋吉行动版、避凶红线、条件与边界卷宗；清理 def-list / art-ledger / art-compare / why / at-stages / at-actions / div.tb 残留。02_梅花.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -466,5 +481,28 @@
       "no": "9.4",
       "title": "今日可行的一小步"
     }
+  ],
+  "dedicatedComponents": [
+    "meihua-pan",
+    "meihua-legend",
+    "meihua-hexes",
+    "meihua-tiyong",
+    "meihua-camp",
+    "meihua-watch",
+    "meihua-sum",
+    "meihua-gaps",
+    "meihua-grade",
+    "meihua-scores",
+    "meihua-why",
+    "meihua-diverge",
+    "meihua-stages",
+    "meihua-nums",
+    "meihua-ticks",
+    "meihua-actions",
+    "meihua-avoid",
+    "meihua-notes"
+  ],
+  "samples": [
+    "examples/html/02_梅花.html"
   ]
 }

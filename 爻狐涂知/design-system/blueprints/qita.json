@@ -9,9 +9,7 @@
     "docs/其他.md"
   ],
   "sample": "examples/厚解读/20_其他_厚解读.md",
-  "golds": [
-    "examples/html/20_其他.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "qt-tiles",
     "qt-tile"
@@ -223,26 +221,42 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
-    "art-note-line",
-    "art-quote",
-    "art-toc",
     "brand-cover",
-    "chapter-title",
-    "def-list",
-    "end-note",
-    "final-verdict",
-    "gloss",
-    "grp-label",
-    "imp-more",
-    "lead-p",
-    "meta-strip",
-    "pan-card",
     "pan-essence",
+    "meta-strip",
+    "art-toc",
+    "chapter-title",
     "section-heading",
-    "source-p",
+    "pan-card",
     "verdict-card",
-    "zw-impact"
+    "art-quote",
+    "art-note-line",
+    "final-verdict",
+    "end-note",
+    "source-p",
+    "imp-more",
+    "qita-pan",
+    "qita-legend",
+    "qita-board",
+    "qita-lookup",
+    "qita-impact",
+    "qita-chant",
+    "qita-images",
+    "qita-chain",
+    "qita-landing",
+    "qita-gloss",
+    "qita-scope",
+    "qita-diverge",
+    "qita-ruling",
+    "qita-dim",
+    "qita-rates",
+    "qita-whys",
+    "qita-gap",
+    "qita-ops",
+    "qita-certs",
+    "qita-notime",
+    "qita-actions",
+    "qita-bound"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -255,7 +269,32 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "final-verdict",
+    "end-note",
+    "source-p",
+    "imp-more",
+    "qita-pan",
+    "qita-legend",
+    "qita-board",
+    "qita-lookup",
+    "qita-impact",
+    "qita-chant",
+    "qita-images",
+    "qita-chain",
+    "qita-landing",
+    "qita-gloss",
+    "qita-scope",
+    "qita-diverge",
+    "qita-ruling",
+    "qita-dim",
+    "qita-rates",
+    "qita-whys",
+    "qita-gap",
+    "qita-ops",
+    "qita-certs",
+    "qita-notime",
+    "qita-actions",
+    "qita-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -276,7 +315,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "v2 专属图鉴（qita 家族 22 项：qt-pan / qt-legend / qt-board / qt-lookup / qt-impact / qt-chant / qt-images / qt-chain / qt-landing / qt-gloss / qt-scope / qt-diverge / qt-ruling / qt-dim / qt-rates / qt-whys / qt-gap / qt-ops / qt-certs / qt-notime / qt-actions / qt-bound）；以 docs/其他.md 的「法 → 象 → 辞 → 断」四栏查辞、读法三行、查表型不给应期、一问一法与边界三不为骨架，覆盖 1.1–5.4、术语小抄、口径声明、分歧并列、确定性标注、应期、趋吉避凶、风险边界与重申；清理 def-list / art-ledger / art-compare / zw-impact / at-gloss / at-actions / div.tb / art-no-forecast / p.ev 旧壳，保留 qt-tiles / qt-tile 签名类与全部 verdict-card / art-quote / art-note-line；当前仅 examples/html/20_其他.html 单份样例产出（非金标），待用户验收并补第二真实案例后再定金标与冻结蓝图。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -362,5 +401,32 @@
       "no": "5.4",
       "title": "这个评级的操作意义"
     }
+  ],
+  "dedicatedComponents": [
+    "qita-pan",
+    "qita-legend",
+    "qita-board",
+    "qita-lookup",
+    "qita-impact",
+    "qita-chant",
+    "qita-images",
+    "qita-chain",
+    "qita-landing",
+    "qita-gloss",
+    "qita-scope",
+    "qita-diverge",
+    "qita-ruling",
+    "qita-dim",
+    "qita-rates",
+    "qita-whys",
+    "qita-gap",
+    "qita-ops",
+    "qita-certs",
+    "qita-notime",
+    "qita-actions",
+    "qita-bound"
+  ],
+  "samples": [
+    "examples/html/20_其他.html"
   ]
 }

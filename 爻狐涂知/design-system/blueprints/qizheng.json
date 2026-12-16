@@ -9,12 +9,11 @@
     "docs/七政四余.md"
   ],
   "sample": "examples/厚解读/08_七政四余_厚解读.md",
-  "golds": [
-    "examples/html/08_七政四余.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "qz-planets",
-    "qz-palaces"
+    "qz-palaces",
+    "qz-pan"
   ],
   "docOutputFormats": [
     {
@@ -313,7 +312,28 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "qizheng-pan",
+    "qizheng-legend",
+    "qizheng-planets",
+    "qizheng-remainders",
+    "qizheng-aspects",
+    "qizheng-palaces",
+    "qizheng-geju",
+    "qizheng-daxian",
+    "qizheng-fourqa",
+    "qizheng-grade",
+    "qizheng-scores",
+    "qizheng-why",
+    "qizheng-six",
+    "qizheng-strength",
+    "qizheng-four",
+    "qizheng-diverge",
+    "qizheng-limits",
+    "qizheng-future",
+    "qizheng-retro",
+    "qizheng-actions",
+    "qizheng-avoid",
+    "qizheng-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -335,7 +355,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "七政四余 v2 专属图鉴（2026-12-16）：22 项 qz-* 组件统一题头 .qz-cap 与墨线框，重设计星盘盘图、读法图例三行、七政落宫档案、四余落宫、相位全表、十二宫强弱、星盘格局、大限起行、四余四问、七级评级/分项评分、提降档、六维、逐星强弱、四余分述、三处口径分歧、限段、流年与观察刻度、前事反推、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / zw-daxian / zw-scores / zw-six / zw-future / zw-retro / div.tb 残留。08_七政四余.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -553,5 +573,32 @@
       "no": "9.4",
       "title": "今日可行的一小步"
     }
+  ],
+  "dedicatedComponents": [
+    "qizheng-pan",
+    "qizheng-legend",
+    "qizheng-planets",
+    "qizheng-remainders",
+    "qizheng-aspects",
+    "qizheng-palaces",
+    "qizheng-geju",
+    "qizheng-daxian",
+    "qizheng-fourqa",
+    "qizheng-grade",
+    "qizheng-scores",
+    "qizheng-why",
+    "qizheng-six",
+    "qizheng-strength",
+    "qizheng-four",
+    "qizheng-diverge",
+    "qizheng-limits",
+    "qizheng-future",
+    "qizheng-retro",
+    "qizheng-actions",
+    "qizheng-avoid",
+    "qizheng-bound"
+  ],
+  "samples": [
+    "examples/html/08_七政四余.html"
   ]
 }

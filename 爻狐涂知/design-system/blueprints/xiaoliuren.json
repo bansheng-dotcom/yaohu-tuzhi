@@ -9,13 +9,33 @@
     "docs/小六壬.md"
   ],
   "sample": "examples/厚解读/03_小六壬_厚解读.md",
-  "golds": [
+  "golds": [],
+  "samples": [
     "examples/html/03_小六壬.html"
   ],
   "dedicatedSignatures": [
     "xl-orbit",
     "xl-cards",
     "xl-steps"
+  ],
+  "dedicatedComponents": [
+    "xiaoliuren-pan",
+    "xiaoliuren-legend",
+    "xiaoliuren-steps",
+    "xiaoliuren-palaces",
+    "xiaoliuren-gaps",
+    "xiaoliuren-impact",
+    "xiaoliuren-grade",
+    "xiaoliuren-scores",
+    "xiaoliuren-why",
+    "xiaoliuren-diverge",
+    "xiaoliuren-reasons",
+    "xiaoliuren-timing",
+    "xiaoliuren-compass",
+    "xiaoliuren-stages",
+    "xiaoliuren-actions",
+    "xiaoliuren-avoid",
+    "xiaoliuren-bound"
   ],
   "docOutputFormats": [
     {
@@ -253,14 +273,12 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
     "art-note-line",
     "art-quote",
     "art-toc",
     "at-cert",
     "brand-cover",
     "chapter-title",
-    "def-list",
     "end-note",
     "final-verdict",
     "gloss",
@@ -273,8 +291,7 @@
     "section-heading",
     "source-p",
     "step-line",
-    "verdict-card",
-    "zw-impact"
+    "verdict-card"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -287,7 +304,23 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "xiaoliuren-pan",
+    "xiaoliuren-legend",
+    "xiaoliuren-steps",
+    "xiaoliuren-palaces",
+    "xiaoliuren-gaps",
+    "xiaoliuren-impact",
+    "xiaoliuren-grade",
+    "xiaoliuren-scores",
+    "xiaoliuren-why",
+    "xiaoliuren-diverge",
+    "xiaoliuren-reasons",
+    "xiaoliuren-timing",
+    "xiaoliuren-compass",
+    "xiaoliuren-stages",
+    "xiaoliuren-actions",
+    "xiaoliuren-avoid",
+    "xiaoliuren-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -307,7 +340,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "小六壬 v2 专属图鉴（2026-12-16）：17 项 xl-* 组件统一题头 .xl-cap 与墨线框，重设计六宫盘图（xl-pan）、读法图例三行（xl-legend）、三步掐指（xl-steps）、六宫全表（xl-palaces：xl-orbit + xl-cards）、缺项与口径（xl-gaps）、盘面影响总表（xl-impact）、七级评级 / 分项评分 / 提降档（xl-grade / xl-scores / xl-why）、分歧并列与取舍理由（xl-diverge / xl-reasons）、应期刻度（xl-timing）、四定二不定（xl-compass）、事态进度三段（xl-stages）、趋吉行动（xl-actions）、避凶红线（xl-avoid）、风险边界（xl-bound）；清理 def-list / art-ledger（含 --tiers、--conditions）/ sb-list / zw-impact / at-options / at-stages / at-actions / div.tb 残留。examples/html/03_小六壬.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",

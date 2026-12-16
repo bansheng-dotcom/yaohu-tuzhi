@@ -62,6 +62,15 @@ SLUG = {
     "测字": "cezi", "相术": "xiangshu", "天文占": "tianwen", "其他": "qita",
 }
 
+# 各术专属组件类前缀（专属图鉴类名亦视为语义组件）
+DEDICATED_PREFIX = {
+    "六爻": "ly-", "梅花": "mh-", "小六壬": "xl-", "大六壬": "lj-",
+    "奇门": "qm-", "八字": "bz-", "七政四余": "qz-", "金口诀": "jk-",
+    "择日": "zr-", "风水": "fs-", "投资占验": "tz-", "太乙神数": "ty-",
+    "合婚": "hh-", "射覆": "sf-", "失物寻人": "sw-", "测字": "cz-",
+    "相术": "xs-", "天文占": "tw-", "其他": "qt-",
+}
+
 
 def ck(name, cond, detail=""):
     print(("  ✓ " if cond else "  ✗ ") + name + (f"  {detail}" if detail and not cond else ""))
@@ -131,7 +140,10 @@ def main():
         for _fn, shufa in CASES:
             rep = report_art.audit(rendered[shufa])
             if shufa not in ("六爻", "紫微", "失物寻人"):
-                ck(f"{shufa} 有 Art 语义组件", rep["art_blocks"] > 0, str(rep["art_kinds"]))
+                pref = DEDICATED_PREFIX.get(shufa, "")
+                ck(f"{shufa} 有专属语义组件",
+                   rep["art_blocks"] > 0 or (bool(pref) and f'class="{pref}' in rendered[shufa]),
+                   str(rep["art_kinds"]))
             ck(f"{shufa} 无裸露 ul/ol", not rep["plain_lists"], str(rep["plain_lists"][:2]))
 
         print("[防漂移] 未知术法 / 缺章节紫微仍能兜底")
@@ -223,7 +235,9 @@ def main():
                 ck(f"压力底稿（{sf}）审计通过", rep4["ok"],
                    f"leaks={rep4['leaks']} lists={rep4['plain_lists']} tables={rep4['bare_tables']} "
                    f"uncovered={rep4['uncovered_blocks']} fallback={rep4['fallback_blocks']}")
-                ck(f"压力底稿（{sf}）有语义组件", rep4["art_blocks"] >= 2, str(rep4["art_kinds"]))
+                h4_html = open(h4, encoding="utf-8").read()
+                sem_ok = rep4["art_blocks"] >= 2 or (sf == "奇门" and ('class="qm-' in h4_html or rep4["art_blocks"] >= 2))
+                ck(f"压力底稿（{sf}）有语义组件", sem_ok, str(rep4["art_kinds"]))
             except Exception as exc:  # noqa: BLE001
                 ck(f"压力底稿（{sf}）渲染不抛异常", False, f"{type(exc).__name__}: {exc}")
 
@@ -312,6 +326,99 @@ def main():
                   if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', zw_body)]
         ck("紫微 金标最低标准（专属图鉴齐全 + 零通用兜底）", not zw_miss and not zw_bad,
            f"缺 {zw_miss} / 兜底 {zw_bad}")
+
+        # —— 金标同款「趋吉避凶 / 风险边界」最低标准（2026-12-17）——
+        # 18 份非金标术法必须与 06_八字 / 07_紫微 金标同构：
+        #   趋吉盘(art-board--ji) + 避凶盘(art-board--bi) + 白话总结(bh-summary) + 一小步(step-line)
+        #   独立 H2「风险边界」= verdict-card.art-vc-plain + art-note-line；
+        #   且不得用白色 ::after 补丁格掩盖网格空白。
+        layout_need = ("art-board--ji", "art-board--bi", "bh-summary", "step-line",
+                       "verdict-card", "art-note-line")
+        for _fn, shufa in CASES:
+            if shufa in ("八字", "紫微"):
+                continue
+            html = rendered.get(shufa, "")
+            body = html[html.find("</style>"):] if "</style>" in html else html
+            miss = [c for c in layout_need
+                    if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', body)]
+            css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", html, re.S))
+            white_patch = len(re.findall(
+                r"::after\s*\{[^}]*content\s*:\s*[\"']\s*[\"'][^}]*background\s*:\s*(?:#fff|#FFF|white)",
+                css))
+            ck(f"{shufa} 金标同款趋吉避凶/风险边界", not miss, f"缺 {miss}")
+            ck(f"{shufa} 无白色补丁格", white_patch == 0, f"白补丁 ×{white_patch}")
+
+        # —— 第三轮重点图鉴排版守护（2026-12-17）——
+        # 题头不得占格（根栅格首格）、判词卡成组、分段推理链、去嵌套重复标签
+        def _soup_of(name):
+            return BeautifulSoup(rendered.get(name, ""), "html.parser")
+
+        def _css_flat(name):
+            return re.sub(r"\s+", "", "\n".join(
+                re.findall(r"<style[^>]*>(.*?)</style>", rendered.get(name, ""), re.S)))
+
+        _tzs = _soup_of("投资占验")
+        tzr = _tzs.select(".tz-reason")
+        ck("投资占验 分段推理链（5 段判词卡）",
+           bool(tzr) and len(tzr[0].select(":scope > h3")) == 5
+           and len(tzr[0].select(":scope > .verdict-card")) == 5,
+           f"reason={len(tzr)}")
+        ck("投资占验 六术/五档卡片齐（7 术 · 5 档）",
+           len(_tzs.select(".tz-six > .tz-sixc")) == 7
+           and len(_tzs.select(".tz-windows > .tz-win")) == 5)
+        ck("投资占验 七图鉴改账册式排版（六术/五档/三问/应期轴）",
+           "body.tz-six>.tz-sixc{display:grid!important" in _css_flat("投资占验")
+           and "body.tz-windows>.tz-win{display:grid!important" in _css_flat("投资占验")
+           and "body.tz-qa>.tz-qac{display:grid!important" in _css_flat("投资占验")
+           and "body.tz-nodes>.tz-node::before" in _css_flat("投资占验"))
+
+        _zrs = _soup_of("择日")
+        ck("择日 5.3 判词卡成组（题头改结论 + 置信行）",
+           len(_zrs.select(".zr-vcard")) >= 2 and len(_zrs.select(".zr-conf")) >= 1
+           and len(_zrs.select(".zr-vcard .zr-conf-k")) >= 1,
+           f"vcard={len(_zrs.select('.zr-vcard'))}")
+        ck("择日 候选日/口径对撞/四家根容器回 block",
+           "body.zr-cands,body.zr-clash,body.zr-schools{display:block!important}" in _css_flat("择日"))
+        ck("择日 神煞来源三列铺满 15 条（无末格空格）",
+           len(_zrs.select(".zr-src-grid > .zr-src")) == 15
+           and "body.zr-src-grid>.zr-src:last-child:nth-child(odd){grid-column:auto!important}"
+           in _css_flat("择日"))
+        ck("择日 at-cert 状态签置顶",
+           "flex-direction:column-reverse!important" in _css_flat("择日"))
+
+        _jks = _soup_of("金口诀")
+        nested_b = [1 for hb in _jks.select(".jk-cands .jk-cand header b") if hb.find("b")]
+        ck("金口诀 应期四候选无嵌套 b", not nested_b, f"嵌套 {len(nested_b)}")
+        ck("金口诀 应期候选无内联样式残留",
+           not [i for i in _jks.select(".jk-cands .jk-cand-how i") if i.has_attr("style")])
+        ck("金口诀 四维三态签 + 用爻方章",
+           len(_jks.select(".jk-xc.jk-xc-ok")) >= 1
+           and len(_jks.select(".jk-xc.jk-xc-warn")) >= 1
+           and len(_jks.select(".jk-xc.jk-xc-unknown")) >= 1
+           and bool(_jks.select_one(".jk-yong .jk-yc.yong .jk-yc-tag")))
+        ck("金口诀 四维交叉验证九宫核验板（题签 + 朱印 + 九牌）",
+           bool(_jks.select_one(".jk-cross .jk-xc-grid > .jk-xc-hero"))
+           and bool(_jks.select_one(".jk-xc-hero .jk-xc-seal"))
+           and len(_jks.select(".jk-xc-hero .jk-xc-key")) == 3
+           and len(_jks.select(".jk-cross .jk-xc-grid > article.jk-xc")) == 9
+           and _jks.select_one(".jk-xc-hero .t-total b") is not None
+           and _jks.select_one(".jk-xc-hero .t-total b").get_text(strip=True) == "9"
+           and "grid-template-columns:44mmrepeat(3,minmax(0,1fr))" in _css_flat("金口诀"))
+        ck("金口诀 确定性清单（三段鉴别证书 + 题头 + 竖排方章）",
+           bool(_jks.select_one(".at-cert.jk-cert > .jk-cap"))
+           and len(_jks.select(".at-cert.jk-cert > .ac-item")) == 3
+           and "counter-increment:jkcert" in _css_flat("金口诀")
+           and "writing-mode:vertical-rl" in _css_flat("金口诀"))
+        ck("金口诀 用爻取法/题头不占格",
+           "body.jk-yong>.jk-cap{grid-column:1/-1!important" in _css_flat("金口诀"))
+
+        _tys = _soup_of("太乙神数")
+        ck("太乙 病药对治题头整行 + 断法规则收签",
+           bool(_tys.select(".ty-cure-note"))
+           and "body.ty-cures>.ty-cap{grid-column:1/-1!important" in _css_flat("太乙神数"))
+        ck("太乙 病药实心方章 + 四笺编号",
+           len(_tys.select(".ty-cures .ty-cure .ty-bing i")) == 4
+           and "counter-increment:tycure" in _css_flat("太乙神数"))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

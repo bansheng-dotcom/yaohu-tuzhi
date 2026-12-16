@@ -100,6 +100,17 @@ def _atlas():
     return None
 
 
+def _cssclean():
+    """CSS 级联清理模块：剔除被后置同选择器/必然覆盖规则压死的死声明。"""
+    for path in (("util", "css_clean"), ("libs.util", "css_clean")):
+        try:
+            mod = __import__(".".join(path), fromlist=["css_clean"])
+            return mod
+        except Exception:
+            continue
+    return None
+
+
 # 对外正文不得出现的内部标识（与 gate/review.py 的 R-RV-08 同口径）
 # 对外正文不得出现的内部标识——**替换而非删除**（删了就是丢内容）；
 # 唯一例外是内部层标签 `[代码]` 等，它们是纯标注、无信息含量，直接剥离。
@@ -7437,6 +7448,12 @@ def to_html(doc):
                         _e(cir.get("section_count", 0)),
                         _e(cir.get("semantic_coverage", 1.0))))
             out = out.replace("</head>", metas + "</head>", 1)
+    _cc_mod = _cssclean()
+    if _cc_mod is not None:
+        try:
+            out, _cc_stats = _cc_mod.clean_html(out)
+        except Exception:
+            pass
     return _strip_emoji_output(out)
 
 

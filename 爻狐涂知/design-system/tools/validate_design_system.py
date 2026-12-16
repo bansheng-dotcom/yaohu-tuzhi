@@ -113,7 +113,10 @@ def main(argv=None):
         for field in ("id", "name", "family", "status", "role", "selector", "rootClass"):
             if not c.get(field):
                 fail(f"组件 {c.get('id')} 缺字段 {field}")
-        if c.get("family") not in ("core", "ziwei", "bazi", "liuyao", "art-fallback"):
+        if c.get("family") not in ("core", "ziwei", "bazi", "liuyao", "qimen", "daliuren",
+                                   "meihua", "qizheng", "xiaoliuren", "jinkoujue", "zeri",
+                                   "fengshui", "touzi", "taiyi", "hehun", "shefu", "shiwu",
+                                   "cezi", "xiangshu", "tianwen", "qita", "art-fallback"):
             fail(f"组件 {c.get('id')} family 非法: {c.get('family')}")
         for t in c.get("tokens", []):
             if t not in all_tokens:

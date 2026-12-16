@@ -9,9 +9,7 @@
     "docs/风水堪舆.md"
   ],
   "sample": "examples/厚解读/11_风水_厚解读.md",
-  "golds": [
-    "examples/html/11_风水.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "fs-you",
     "fs-fly",
@@ -246,13 +244,11 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
     "art-note-line",
     "art-quote",
     "art-toc",
     "brand-cover",
     "chapter-title",
-    "def-list",
     "end-note",
     "final-verdict",
     "gloss",
@@ -266,7 +262,23 @@
     "source-p",
     "step-line",
     "verdict-card",
-    "zw-impact"
+    "fengshui-pan",
+    "fengshui-legend",
+    "fengshui-you",
+    "fengshui-fly",
+    "fengshui-sha",
+    "fengshui-impact",
+    "fengshui-sects",
+    "fengshui-diffs",
+    "fengshui-overlay",
+    "fengshui-grade",
+    "fengshui-scores",
+    "fengshui-certs",
+    "fengshui-stages",
+    "fengshui-basis",
+    "fengshui-advice",
+    "fengshui-todo",
+    "fengshui-bound"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -279,7 +291,23 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "fengshui-pan",
+    "fengshui-legend",
+    "fengshui-you",
+    "fengshui-fly",
+    "fengshui-sha",
+    "fengshui-impact",
+    "fengshui-sects",
+    "fengshui-diffs",
+    "fengshui-overlay",
+    "fengshui-grade",
+    "fengshui-scores",
+    "fengshui-certs",
+    "fengshui-stages",
+    "fengshui-basis",
+    "fengshui-advice",
+    "fengshui-todo",
+    "fengshui-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -299,7 +327,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：17 项 fs-* 专用组件（fs-pan / fs-legend / fs-you / fs-fly / fs-sha / fs-impact / fs-sects / fs-diffs / fs-overlay / fs-grade / fs-scores / fs-certs / fs-stages / fs-basis / fs-advice / fs-todo / fs-bound），覆盖九宫盘图、读法图例、游年九星、流年飞星、煞气、盘面影响总表、两派并列、起法分歧、叠加总断、七级评级、分项评分、确定性标注、宅运三段、判定依据、趋吉避凶、今日一小步、风险边界；def-list / art-ledger / at-grades / at-stages / zw-impact / div.tb 旧壳已清零，保留签名类 fs-you / fs-fly / fs-ycell。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -441,5 +469,27 @@
       "no": "9.3",
       "title": "今日可行的一小步"
     }
+  ],
+  "samples": [
+    "examples/html/11_风水.html"
+  ],
+  "dedicatedComponents": [
+    "fengshui-pan",
+    "fengshui-legend",
+    "fengshui-you",
+    "fengshui-fly",
+    "fengshui-sha",
+    "fengshui-impact",
+    "fengshui-sects",
+    "fengshui-diffs",
+    "fengshui-overlay",
+    "fengshui-grade",
+    "fengshui-scores",
+    "fengshui-certs",
+    "fengshui-stages",
+    "fengshui-basis",
+    "fengshui-advice",
+    "fengshui-todo",
+    "fengshui-bound"
   ]
 }

@@ -314,7 +314,23 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "daliuren-plate",
+    "daliuren-four",
+    "daliuren-three",
+    "daliuren-signs",
+    "daliuren-gates",
+    "daliuren-timing",
+    "daliuren-correct",
+    "daliuren-pan",
+    "daliuren-legend",
+    "daliuren-notes",
+    "daliuren-chuan-detail",
+    "daliuren-grade",
+    "daliuren-scores",
+    "daliuren-why",
+    "daliuren-stages",
+    "daliuren-actions",
+    "daliuren-avoid"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -335,7 +351,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "大六壬 v2/v3 视觉精修（2026-12-16）：17 项 lj-* 专属组件统一题头 .lj-cap 与墨线框，覆盖课盘、读法图例三行、天地盘谱、四课、三传、逐传详案、课体神煞、逐门判定、评级/分项/提降档、三传时间轴、应期观察、修正案卷、趋吉行动版、避凶红线；v3 已清理 def-list / art-ledger / art-compare / div.tb 等通用残留。样例产出 04_大六壬.html 为非金标（现有金标仅紫微双金标与八字双金标四份），待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -493,5 +509,24 @@
       "no": "9.4",
       "title": "今日可行的一小步"
     }
+  ],
+  "dedicatedComponents": [
+    "daliuren-plate",
+    "daliuren-four",
+    "daliuren-three",
+    "daliuren-signs",
+    "daliuren-gates",
+    "daliuren-timing",
+    "daliuren-correct",
+    "daliuren-pan",
+    "daliuren-legend",
+    "daliuren-notes",
+    "daliuren-chuan-detail",
+    "daliuren-grade",
+    "daliuren-scores",
+    "daliuren-why",
+    "daliuren-stages",
+    "daliuren-actions",
+    "daliuren-avoid"
   ]
 }

@@ -190,11 +190,16 @@ def inject_contract(html, shufa):
     """向已渲染 HTML 注入设计系统契约：最终令牌 + data-key 语义 CSS + data-ds-version。"""
     if not html or DS_CSS_MARKER in html:
         return html
-    html = html.replace('</style>', "\n" + contract_css() + "\n</style>", 1)
     slug = _shufa_slug(shufa)
-    html = re.sub(r'(<body\b[^>]*data-shufa="[^"]*")',
-                  r'\1 data-ds-version="%s" data-ds-art="%s"' % (DS_VERSION, slug),
-                  html, count=1)
+    # 先给真实 <body> 打契约属性，再注入契约样式——契约样式注释里含 <body ...> 示例文本，
+    # 若先注入样式，正则的第一处命中会落到 <style> 注释里，真实 body 反而拿不到属性。
+    def _mark_body(m):
+        tag = m.group(0)
+        if "data-ds-version=" in tag:
+            return tag
+        return tag[:-1].rstrip() + ' data-ds-version="%s" data-ds-art="%s">' % (DS_VERSION, slug)
+    html = re.sub(r"<body\b[^>]*>", _mark_body, html, count=1)
+    html = html.replace('</style>', "\n" + contract_css() + "\n</style>", 1)
     if '<meta name="ds-version"' not in html:
         html = html.replace("</head>",
                             '<meta name="ds-version" content="%s">\n<meta name="ds-blueprint" content="%s">\n</head>'
@@ -229,12 +234,16 @@ def audit_html(html, shufa):
         return {"ok": False, "fails": ["empty html"], "warnings": [], "metrics": {}}
     if DS_CSS_MARKER not in html:
         fails.append("未注入 design-system 契约样式（DS_CSS_MARKER 缺失）")
-    if 'data-ds-version="%s"' % DS_VERSION not in html:
-        fails.append("body 缺 data-ds-version")
     if "body[data-shufa]" not in html or "--fox:" not in html:
         fails.append("未找到 design-system 最终令牌（body[data-shufa] / --fox）")
     soup = BeautifulSoup(html, "html.parser")
     body = soup.body or soup
+    if body.get("data-ds-version") != DS_VERSION:
+        fails.append("body 缺 data-ds-version")
+    if not body.get("data-shufa"):
+        fails.append("body 缺 data-shufa")
+    elif body.get("data-shufa") != _shufa_slug(shufa):
+        fails.append("body data-shufa 与术法不符：%s ≠ %s" % (body.get("data-shufa"), _shufa_slug(shufa)))
     bp = blueprint_for(shufa)
     if not bp:
         warns.append("找不到蓝图：%s" % shufa)

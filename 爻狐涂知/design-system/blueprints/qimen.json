@@ -317,7 +317,24 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "qimen-palaces",
+    "qimen-ju",
+    "qimen-routes",
+    "qimen-layers",
+    "qimen-cross",
+    "qimen-judge",
+    "qimen-vs",
+    "qimen-timing",
+    "qimen-dirs",
+    "qimen-hours",
+    "qimen-pan",
+    "qimen-legend",
+    "qimen-says",
+    "qimen-notes",
+    "qimen-grade",
+    "qimen-scores",
+    "qimen-why",
+    "qimen-dirs8"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -339,7 +356,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "奇门 v2/v3 视觉精修（2026-12-16）：18 项 qm-* 专属组件统一题头 .qm-cap 与墨线框，覆盖九宫盘图、读法图例、局体牌、四路用神、七层图谱、四类判定、三说并列、条文卷宗、评级/分项评分/提降档说明、吉凶对撞、应期四则、八方逐宫五件套、择方谱、择时牌位；v3 已清理 def-list / art-ledger / art-compare / div.tb 等通用残留。专属样式 QIMEN_REDESIGN_CSS_V2 + V3 仅奇门注入。当前仅单份金标 05_奇门.html，第二份真实案例底稿待补后冻结双金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -485,5 +502,25 @@
       "no": "10.6",
       "title": "风险边界（limitation）"
     }
+  ],
+  "dedicatedComponents": [
+    "qimen-palaces",
+    "qimen-ju",
+    "qimen-routes",
+    "qimen-layers",
+    "qimen-cross",
+    "qimen-judge",
+    "qimen-vs",
+    "qimen-timing",
+    "qimen-dirs",
+    "qimen-hours",
+    "qimen-pan",
+    "qimen-legend",
+    "qimen-says",
+    "qimen-notes",
+    "qimen-grade",
+    "qimen-scores",
+    "qimen-why",
+    "qimen-dirs8"
   ]
 }

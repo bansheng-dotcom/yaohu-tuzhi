@@ -9,9 +9,7 @@
     "docs/测字.md"
   ],
   "sample": "examples/厚解读/17_测字_厚解读.md",
-  "golds": [
-    "examples/html/17_测字.html"
-  ],
+  "golds": [],
   "dedicatedSignatures": [
     "cz-sum",
     "cz-char",
@@ -265,13 +263,11 @@
     }
   ],
   "observedComponents": [
-    "art-ledger",
     "art-note-line",
     "art-quote",
     "art-toc",
     "brand-cover",
     "chapter-title",
-    "def-list",
     "end-note",
     "final-verdict",
     "gloss",
@@ -282,9 +278,29 @@
     "pan-essence",
     "section-heading",
     "source-p",
-    "step-line",
     "verdict-card",
-    "zw-impact"
+    "cezi-pan",
+    "cezi-legend",
+    "cezi-sum",
+    "cezi-impact",
+    "cezi-method",
+    "cezi-dim",
+    "cezi-grade",
+    "cezi-tiers",
+    "cezi-basis",
+    "cezi-notes",
+    "cezi-rebut",
+    "cezi-risk",
+    "cezi-sects",
+    "cezi-split",
+    "cezi-ges",
+    "cezi-when",
+    "cezi-thesis",
+    "cezi-stages",
+    "cezi-advice",
+    "cezi-step",
+    "cezi-limits",
+    "cezi-bound"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -297,7 +313,28 @@
     "verdict-card",
     "art-quote",
     "art-note-line",
-    "def-list"
+    "cezi-pan",
+    "cezi-legend",
+    "cezi-sum",
+    "cezi-impact",
+    "cezi-method",
+    "cezi-dim",
+    "cezi-grade",
+    "cezi-tiers",
+    "cezi-basis",
+    "cezi-notes",
+    "cezi-rebut",
+    "cezi-risk",
+    "cezi-sects",
+    "cezi-split",
+    "cezi-ges",
+    "cezi-when",
+    "cezi-thesis",
+    "cezi-stages",
+    "cezi-advice",
+    "cezi-step",
+    "cezi-limits",
+    "cezi-bound"
   ],
   "forbiddenComponents": [
     "art-fallback"
@@ -317,7 +354,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "该术当前 HTML 为样例产出，待按设计系统迁移并冻结。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：22 项 cz-* 专用组件（cz-pan / cz-legend / cz-sum / cz-impact / cz-method / cz-dim / cz-grade / cz-tiers / cz-basis / cz-notes / cz-rebut / cz-risk / cz-sects / cz-split / cz-ges / cz-when / cz-thesis / cz-stages / cz-advice / cz-step / cz-limits / cz-bound），覆盖字卡盘图（米字格 + 字/笔/拆/义/格五栏）、读法三行图例、测字总览字卡、盘面影响总表（主表 + 余项细节）、十法/六法拆字法卡、六维字象卡、七级评级、评级上界、原文疏解、套到本字逐项注疏、什么时候算我错（可证伪条件）、三处分歧并列（五行两派 / 拆法 / 吉凶格）、应期判、定性与白话卡（5.1 / 5.3 / 8.3 / 9.3）、前后事三段、趋吉避凶、今日可行一小步、判断停在哪、已知分歧边界、已知风险；def-list / art-ledger（含 --conditions / --tiers）/ at-stages / zw-impact / step-line / div.tb 旧壳已清零，保留签名类 cz-sum / cz-char / cz-sects 与全部 verdict-card / art-quote 原文。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -399,5 +436,32 @@
       "no": "10.4",
       "title": "已知风险"
     }
+  ],
+  "dedicatedComponents": [
+    "cezi-pan",
+    "cezi-legend",
+    "cezi-sum",
+    "cezi-impact",
+    "cezi-method",
+    "cezi-dim",
+    "cezi-grade",
+    "cezi-tiers",
+    "cezi-basis",
+    "cezi-notes",
+    "cezi-rebut",
+    "cezi-risk",
+    "cezi-sects",
+    "cezi-split",
+    "cezi-ges",
+    "cezi-when",
+    "cezi-thesis",
+    "cezi-stages",
+    "cezi-advice",
+    "cezi-step",
+    "cezi-limits",
+    "cezi-bound"
+  ],
+  "samples": [
+    "examples/html/17_测字.html"
   ]
 }

@@ -1,5 +1,319 @@
 # CHANGELOG
 
+## [1.6.6] - 2026-12-17
+
+### 新增 · 第六轮金口诀「四维交叉验证」再改版为九宫核验板
+- 用户反馈 1.6.5 的编辑长表仍是「表」，要求有高级感与设计感的「图」。`scripts/libs/util/atlas_ext/jinkoujue.py` 重写第六轮 `CSS_V2` 与 `_r6_polish`（不改共享渲染器）：`jk-cross` 改为一块整框「九宫核验板」。
+- 题签牌位 `.jk-xc-hero`：跨三行（`grid-column:1;grid-row:1/span 3`）、暖纸 `#FCFBF8`；朱砂实心方印「核」10mm（-2.4° + `.5pt` 印圈）+ 两行 13.8pt 衬线题「三径 / 核验谱」+ 5.8pt 副标；细线夹 4 行计数（9 项核验 / 5 确定·一致 / 2 冲突·分歧 / 2 不确定，13.4pt 等宽数字 + 状态方点）；「取径图例」三径狐橙线样（实线/虚线/点线 + 实圆/菱/空圆）。
+- 右侧 3×3 九宫牌（`44mm repeat(3,minmax(0,1fr))`，共享 `.5pt` 发丝网格）：每牌 = 状态色实心方印序号（6.8mm 白字、-1.4°）+ 11.6pt 衬线题 + 7.8pt 衬线判词（1.5mm 方点 + 状态色字）+ 6.6pt 墨淡小注 + 三条狐橙径线托 8pt 衬线值（基线实线/虚线/点线，行首实圆/菱/空圆）；05 用爻居中格作暖纸底 + `inset 1pt` 狐橙亮框焦点；确定·一致=青玉、冲突·分歧=朱砂、不确定=赭石，径线统一狐橙避免与状态色混用；窄屏改单列、题签居首。
+- `tests/render_coverage_test.py` 断言更新为「金口诀 四维交叉验证九宫核验板（题签 + 朱印 + 九牌）」：`> .jk-xc-hero`、`.jk-xc-seal`、3 枚 `.jk-xc-key`、9 张 `article.jk-xc`、`t-total b`=9、CSS `grid-template-columns:44mm repeat(3,minmax(0,1fr))`。
+- `09_金口诀.html` 经 `cast.py --report-from`（`fcfv --strict` 交付门）重出；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0；结构快照仅金口诀 hash 变化并更新基线。
+- 文档与版本：规范 md 升 v1.20（§7.5.12 重写为九宫核验板、规则 18 更新；html 6.20 / 规则 18 同步）、总方案升 v1.7、SOP 同步；版本升至 1.6.6。
+
+## [1.6.5] - 2026-12-17
+
+### 新增 · 第六轮金口诀「四维交叉验证」升级为编辑审计长表
+- `scripts/libs/util/atlas_ext/jinkoujue.py` 追加第六轮 `CSS_V2` 与 `_r6_polish`（不改共享渲染器）：`jk-cross` 去掉 2×2 卡片墙、彩色描边签与彩色顶线，改为连续九行核验长表；`_r6_polish` 注入一次列头 `.jk-xc-colhead`（核验项 / 主路径 / 交叉验证 / 原文校验），避免九行重复小标。
+- 长表版式：每行 `42mm 1fr`，左栏 = 状态色 `01–09` 等宽序 + 11.4pt 衬线题 + 8.6pt 衬线判词（1.8mm 状态方点，无描边签）+ 7pt 墨淡小注，右接 `.5pt` 竖栏线；右栏三列数据（1.08fr / 1.08fr / 0.72fr）8.9pt 衬线 600、行高 1.74，每栏左 `.5pt` 竖线对齐列头；行间 `.5pt` 发丝线、左缘 1.2mm 状态色细条（确定·一致=青玉 / 冲突·分歧=朱砂 / 不确定=赭石）；纸白底、不铺色块；≤860px 隐藏列头改单列并复现行内「主路径 / 交叉验证 / 原文校验」标签（18mm 标签 + 值双栏）。
+- `tests/render_coverage_test.py` 新增「金口诀 四维交叉验证编辑长表（列头 + 九行长表）」断言：`.jk-cross .jk-xc-grid > .jk-xc-colhead`、9 行 `.jk-xc`、CSS `grid-template-columns:42mm minmax(0,1fr)`。
+- `09_金口诀.html` 经 `cast.py --report-from`（`fcfv --strict` 交付门）重出；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0；结构快照仅金口诀 hash 变化并更新基线。
+- 文档与版本：规范 md/html 升 v1.19（新增 §7.5.12 / 6.20，原 6.20 顺延 6.21、规则 18）、总方案升 v1.6、SOP 同步；版本升至 1.6.5。
+
+## [1.6.4] - 2026-12-17
+
+### 新增 · 第五轮金口诀「确定性标注」升级为典藏证书 · 三鉴录
+- `scripts/libs/util/atlas_ext/jinkoujue.py` 追加第五轮 `CSS_V2` 与 `_r5_polish`（不改共享渲染器）：`at-cert` 加挂 `.jk-cert`，注入 `.jk-cap` 题头「确定性清单」（副标：可复算 · 流派释义 · 信号冲突 —— 三类逐条列明，不强行调和）与右侧朱砂「鉴」印；括号副题拆为 `jk-cert-sub` 小题（原文不改）。
+- 推翻初版「浅色块三栏台账」的表单感，按四份金标纸本编辑气质重做为「典藏证书 · 三鉴录」：纸白为底、墨线框 + `.5pt` 线2 外框；三段纵向横展，每段 = 左缘 1.2mm 状态色细条 + 20mm 留白状态栏（竖排双线方章 `writing-mode:vertical-rl`、8.6×21mm、白纸底、1pt 状态色实框 + 外扩 1.2mm 的 .5pt 细框、-2.2° 手盖感）+ `29mm` 竖向分隔线 + 右栏 `01–03` 等宽序 + 12.6pt 衬线母题 + 8.8pt 括号小题 + `.5pt` 齐行长线与 16mm×1.4pt 状态短横 + 9.4pt 衬线证词（行高 1.95）/ 9pt 条款（4.2mm 朱砂实心「×」方章 + 点线分隔）+ 右缘 32pt 极淡状态水印（定 / 疑 / 辨，8%–10%）；确定=青玉、不确定=赭石、矛盾=朱砂；≤860px 改单列（横排方章 → 题 → 证词/条款）。
+- `tests/render_coverage_test.py` 新增「金口诀 确定性清单（三段鉴别证书 + 题头 + 竖排方章）」断言：`.at-cert.jk-cert > .jk-cap`、三段 `.ac-item`、CSS `counter-increment:jkcert` 与 `writing-mode:vertical-rl`。
+- `09_金口诀.html` 经标准产线 `cast.py --report-from`（`fcfv --strict` 交付门）重出；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0；结构快照仅金口诀 hash 变化并更新基线。
+- 文档与版本：规范 md/html 升 v1.18（新增 §7.5.11 / 6.19，原 6.19 顺延 6.20、规则 17）、总方案升 v1.5、SOP 同步；版本升至 1.6.4。
+
+## [1.6.3] - 2026-12-17
+
+### 新增 · 第四轮重点图鉴编辑版式整改（太乙 / 投资占验 / 择日 / 金口诀）
+- 太乙神数 `ty-cures` 改「病/药方章药方笺」：2×2 药方笺，病行朱砂浅底 + 实心朱章「病」、药行青玉浅底 + 实心青章「药」，中缝点线轴「↓ 药」，右上 01–04 等宽编号（CSS counter），`ty-cure-note` 右下小签；四笺等高。
+- 投资占验七块图鉴一图一形：`tz-qa` 三问三答账册（32mm 左题 + 右答）；`tz-nodes` 竖向时间轴（15mm 轴 + 2.6mm 方节点 + 28mm 时间牌）；`tz-verify` 2×2 左标右值（23mm 标签栏，`none` 行内高亮）；`tz-risks` 五行风控台账（1.4mm 语义色条 + 46mm 名称/等级签）；`tz-says` 判语票（断语垂直居中 + 置信高/中/低分色 `tz-cf-high/mid/low`）；`tz-six` 七行账册（术/方向/负责档位/本盘实值）；`tz-windows` 五行时间窗（档期/方向标签/两术，当前行左 2.4mm 狐橙条）；`tz-reason` 保留推理轴并加粗节点与 1pt 轴。
+- 择日：修复 `zr-cand-split` 用 grid 分列折断行内混排 `<b>` 的问题（改绝对定位左签右文）；`zr-cands` 改日期等宽大字 + 干支方章 + 左侧语义色条判词条；取消 `zr-src-grid` 末条跨行，15 位神煞 3×5 满铺且字段改 12mm 左签右值；`zr-schools/zr-clash` 四级层次（题名/状态方章/正文/出处虚线行）；`zr-traps/zr-timing/zr-window` 统一 12mm 编号栏与衬线正文；5.3 `zr-vcard` 对齐金标（4px 狐橙左条 + 米白卡头 + 23mm 左标签行版），置信度行按高/中/低分色并收左签 `zr-conf-k`；`at-cert` 改三栏证书版（状态签置顶 `column-reverse`，标题整行，条目方点分色）。
+- 金口诀：`jk-cands` 2×2 应期候选改 18pt 主月大字 + 10mm 左签右值并移除历史内联样式；`jk-cross` 头部改网格插槽，状态签按 确定/冲突·分歧/不确定 三态分色（`jk-xc-ok/warn/unknown`），末条三维横排；`jk-yong` 用爻四位四列（标题不折、实心「用爻」狐章、23pt 阴阳大字、页脚仅 `>em`）；`at-cert` 同款证书版。
+- 第四轮样式与 DOM 收口落在 `scripts/libs/util/atlas_ext/{taiyi,touzi,zeri,jinkoujue}.py`（`CSS_V2` 追加 + `_r4_polish`）；`tz-nodes::after` 方节点底改为 `var(--paper)` 令牌，避免误触白补丁门。
+
+### 变更
+- 四份样例经标准产线 `cast.py --report-from`（`fcfv --strict` 交付门）重出：`examples/html/13_太乙神数.html`、`12_投资占验.html`、`10_择日.html`、`09_金口诀.html`；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0。
+- `tests/render_coverage_test.py` 更新并新增第四轮断言：七图鉴账册式规则在位、神煞末格不跨行 + 置信行分色签 + `at-cert` 状态签置顶、金口诀无内联样式 + 三态签 + 用爻狐章、太乙四枚实心方章 + counter 编号。
+- `design-system/baselines/render_snapshots.json` 更新 4 术结构基线（其余 16 术不变）；`docs/报告视觉设计规范.md` / `.html` 升 v1.17（新增 §7.5.10 / 6.18，原 6.18 顺延 6.19、规则 16）；`docs/报告设计升级总方案.md` 升 v1.4、`docs/术法专属图鉴补齐SOP.md` 同步；版本升至 1.6.3。
+
+### 修复
+- 修复上次整改后仍存在的窄列折字、卡内大空白、状态层次弱、神煞末格空洞、5.3 置信度行不醒目、`at-cert` 标题回折、`jk-yong` 标题被用爻签挤折、`jk-cands` 内联样式残留等问题。
+
+## [1.6.2] - 2026-12-17
+
+### 新增 · 第三轮重点图鉴排版/设计整改（太乙 / 投资占验 / 择日 / 金口诀）
+- 太乙神数 `ty-cures`（病→药 四组对治）：根容器改细线牙版（题头独占整行、4 组 2×2 铺满，修掉题头占格造成的错位空格）；病/药方章（朱砂/青玉）+ 中缝点线轴「↓ 药」；散落文本「/ 断法规则」收成小签 `ty-cure-note`。
+- 投资占验：`tz-qa / tz-nodes / tz-verify / tz-risks / tz-says / tz-six / tz-windows` 统一细线牙版（题头整行 + 1px 线格 + 顶部 2pt 分色线）；修 3 处空格：`tz-six` 7 术改 12 栅格（4×3 + 3×4 两行铺满）、`tz-nodes` 5 节点 5 列等分（去掉末项跨行造成的空列）、`tz-windows` 5 档 5 列等分；新增「分段推理」推理轴（`.tz-reason`：左侧竖轴 + 方点 + 5 段判词卡，原文不动）。
+- 择日：修根容器栅格病——`.zr-cands / .zr-clash / .zr-schools` 早年 2~3 列根栅格把内层网格挤进单列、右侧留大片空白，现根容器回 `block`；`zr-cands-grid` 改首推整行 + 其余 2×2；`zr-src-grid` 15 位改 3 列 × 5 行满铺；`at-cert` 三栏细线牙版 + 状态分色；5.3「结论 / 依据 / 置信度」判词卡 `zr-vcard`（狐橙判条 + 左侧标签栏 + 行分线，题头签「术语解读」→「结论」，置信度段 `zr-conf`）。
+- 金口诀：`jk-cands` 应期四候选改 2×2 细线牙版并清理 `<b><b>` 嵌套；`jk-yong` 用爻取法题头独占整行 + 四位四列铺满；`jk-cross` 四维交叉验证题头整行 + 2 列细线、9 条末条跨整行；`at-cert` 同步牙版化。
+- 第三轮样式与 DOM 收口全部落在 `scripts/libs/util/atlas_ext/{taiyi,touzi,zeri,jinkoujue}.py`（`CSS_V2` 追加 + `polish` 包装调用 `_r3_polish`，不改共享渲染器）。
+- `tests/render_coverage_test.py` 新增 8 项第三轮守护断言：分段推理链 5 段判词卡、六术/五档卡片齐、牙版规则在位、5.3 判词卡成组、候选日/口径对撞/四家根容器回 block、神煞来源 15 条、应期四候选无嵌套 b、用爻取法/太乙病药题头不占格。
+- 四份样例产出重出：`13_太乙神数.html`、`12_投资占验.html`、`10_择日.html`、`09_金口诀.html`；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0、正文句覆盖 ~100%（仅 择日 判词卡题头签 5 处「术语解读」→「结论」、太乙「/ 断法规则」去斜杠）。
+- 版本升至 1.6.2；`docs/报告视觉设计规范.md` / `.html` 升 v1.16（新增 §7.5.9 / 6.17 第三轮重点图鉴版式与根栅格禁令），`docs/报告设计升级总方案.md`、`docs/术法专属图鉴补齐SOP.md` 同步；结构快照仅 4 术 hash 变化并更新基线。
+
+## [1.6.1] - 2026-12-17
+
+### 新增 · 趋吉避凶 / 风险边界对齐四份金标 + 空白格清零 + 防漂移硬门
+- `scripts/libs/util/atlas_ext/_common.py` 新增金标同款公用助手与样式 `GOLD_UI_CSS`（`.art-board` 双翼行动盘 / 七件套 3×3 环阵、`artb-hub` 中宫趋避印章、`artb-extra` 整行追加、窄屏重排；不留空白格），以及 `board_html()`（任意条数自动分翼且末行拉满）、`summary_html()`（`section.bh-summary.art-derived` 白话总结）、`risk_html()`（`article.verdict-card.art-vc-plain` + `blockquote.art-note-line`）。
+- 20 术「趋吉避凶」章统一按 `06_八字.html` / `07_紫微.html` 四份金标重排：9.1 趋吉行动盘 → 9.2 避凶行动盘（朱砂顶线 + 「忌」水印）→ 9.3 白话总结（`bh-summary`）→ 9.4 今日可行的一小步（`div.step-line`）；缺白话总结/一小步的术法从本报告已有原文聚合补齐（不编造盘面事实、不改写结论）。
+- 「风险边界」统一为独立 H2：下接 `article.verdict-card.art-vc-plain`（保留各术旧边界根类如 `xl-bound` / `jk-bound` / `zr-risk` / `fs-bound` / `tz-bound` / `ty-bound` / `hh-bound` / `sf-risk` / `sw-bound` / `cz-risk` / `xs-bound` / `tw-bound` / `qt-bound` / `lj-bound` / `qm-bound` / `mh-bound` / `qz-bound`）+ 免责 `blockquote.quote.art-note-line`，清理自定义包裹壳，原文全保留。
+- 老 5 术新增扩展模块 `scripts/libs/util/atlas_ext/liuyao.py`、`meihua.py`、`daliuren.py`、`qimen.py`、`qizheng.py`（此前仅有 13 个新术法模块）；13 个已有模块升级。
+- 空白格清零：删除全部「白色补丁格」`::after{content:"";background:#fff}` 并改为真实布局修复（flex 末行拉满 / `grid-column:1/-1` 末项跨行 / 末卡 `grid-column:1/-1`）；重点修复 `xl-impact`、`xl-diverge`、`jk-cands`、`zr-spirits`（吉神 9 / 凶煞 6 两栏等高拉伸）、`zr-four`、`zr-sources`、`zr-clash`、`zr-schools`、`zr-cands`、`zr-tier`（去掉空的 48mm 备注列）、`zr-dayu-grid`、`figure.fs-pan` 九宫盘、`zwi-grid`、`art-toc-list`，并全报告自查。
+- 防漂移硬门：`report_adapter._gate_gold_layout()` —— 任何报告过不了形制门即拒出：必须有「趋吉避凶」章且含趋吉盘（`art-board--ji` / `zw-board--ji` / `bz-lucky` / `zw-path`）+ 避凶盘（`art-board--bi` / `zw-board--bi` / `bz-avoid`）+ `bh-summary` + `step-line`，必须有独立 H2「风险边界」且含判断卡（`verdict-card` 或旧金标 `def-list bound`）+ `art-note-line`。
+- `tests/render_coverage_test.py` 新增 18 术「金标同款趋吉避凶/风险边界」与「无白色补丁格」断言，作为长期最低下限守护。
+
+### 变更
+- 18 份非金标样例产出 `examples/html/01_六爻.html` … `20_其他.html`（含 `01_六爻02样例.html`）全部经 `cast.py --report-from` 重出（`fcfv --strict` 交付门通过）：`design_system.audit_html` / `report_art.audit` 全绿、`css_clean` 死声明 0、原正文句子覆盖 ~100%、蓝图 requiredComponents 全命中、签名类保留。
+- `design-system/baselines/render_snapshots.json` 更新 18 术结构基线（八字/紫微金标不变）。
+- `docs/报告视觉设计规范.md` 升 v1.15（新增 §7.5.8 金标同款趋吉避凶/风险边界标准与防漂移门）、`docs/报告视觉设计规范.html` 同步 v1.15（新增 6.16 小节 + 规则 14）、`docs/报告设计升级总方案.md` 记录本轮；`docs/术法专属图鉴补齐SOP.md` 同步硬门说明。
+- 版本升至 1.6.1（`pyproject.toml` / `CITATION.cff` / `爻狐涂知/VERSION` / `mcp_server.py` / `api_server.py` / `README.md` / `爻狐涂知/README.md` / `CLAUDE.md`）。
+
+### 修复
+- 修复所有报告「图鉴/网格/盘图存在空白区」问题（用户点名 13 处组件 + 全报告自查）。
+- 修复各术「趋吉避凶 / 风险边界」自造样式不统一、与四份金标不一致的问题；相术、金口诀、投资占验、失物寻人、天文占、其他、爻/梅花等章序或缺失子节已按金标补齐对齐。
+
+## [1.6.0] - 2026-12-16
+
+### 新增 · 13 术专属图鉴并行补齐（310 项新专属组件，注册表 185 → 495）
+- 新增术法专属图鉴扩展包 `scripts/libs/util/atlas_ext/`：每术独立模块 `<slug>.py` 导出 `CSS_V2`（专属 CSS 常量）与 `polish(soup)`（后置补齐变换）；`report_atlas._inject_css` 仅在 `shufa == <slug>` 时把 `CSS_V2` 追加到 `ART_CSS` 之后，`report_atlas.apply()` 在通用 `TRANSFORMS` 与 `report_art.enrich` 之后调用 `polish`，失败仅记 stderr 不阻断渲染。
+- 13 术全部完成专属组件、契约与蓝图并重出样例产出（均为**样例产出（非金标）**，待验收并补第二真实案例后再定双金标）：
+  - 小六壬 17 项 `xl-*`（`xiaoliuren-*`）：`xl-pan/legend/steps/palaces/gaps/impact/grade/scores/why/diverge/reasons/timing/compass/stages/actions/avoid/bound`；CSS 667,299 字符（sha12 `6d392f8b8ee7`）。
+  - 金口诀 29 项 `jk-*`（`jinkoujue-*`）：`jk-pan/legend/four/tally/dongs/ke/yong/yongnote/wx/void/proof/impact/pos/classic/hede/rank/scores/tier/six/diverge/branch/verify/ground/cross/cands/tl/actions/avoid/bound`；CSS 655,524 字符（`2f6e1f240cea`）。
+  - 择日 30 项 `zr-*`（`zeri-*`）：`zr-pan/legend/dayu/spirits/four/cal/rules/yiji/hours/score/thesis/verdict/grade/rubric/pillars4/sources/clash/reasons/diverge/wide/schools/says/window/cands/traps/timing/actions/avoid/brief/risk`；CSS 677,279 字符（`a9034c2ee516`）。
+  - 风水 17 项 `fs-*`（`fengshui-*`）：`fs-pan/legend/you/fly/sha/impact/sects/diffs/overlay/grade/scores/certs/stages/basis/advice/todo/bound`；CSS 650,727 字符（`88ed9afbd3c3`）。
+  - 投资占验 35 项 `tz-*`（`touzi-*`）：`tz-pan/legend/meta/lines/meihua/impact/facts/windows/rulings/trials/reasons/streams/six/views/formula/rationale/checkpoints/two/triad/caveats/phases/says/risks/verify/nodes/rules/limits/qa/cant/good/bad/sector/gloss/bound/steps`；CSS 659,289 字符（`42c57229f9a6`）。
+  - 太乙神数 22 项 `ty-*`（`taiyi-*`）：`ty-pan/legend/impact/suan/wufu/gongs/duel/score/reason/deduct/gates/dims/cats/stages/checks/cures/actions/donts/step/uncertain/limit/bound`；CSS 661,037 字符（`8840915c15a7`）。
+  - 合婚 27 项 `hh-*`（`hehun-*`）：`hh-pan/legend/pillars/notes/dims/compare/reads/impact/clash/pos/classic/clauses/checks/verdict/ranks/why/six/three/argue/caveat/cross/cert/years/triggers/actions/avoid/bound`；CSS 670,642 字符（`93e73e2309fd`）。
+  - 射覆 27 项 `sf-*`（`shefu-*`）：`sf-pan/legend/chuans/profile/blind/impact/conds/pos/classic/summary/rank/why/six/cands/tiers/bound/diverge/cert/cross/timing/flow/qs/actions/avoid/talk/step/risk`；CSS 673,001 字符（`9a49f455b5de`）。
+  - 失物寻人 17 项 `sw-*`（`shiwu-*`）：`sw-pan/orbit/gua/jk/impact/splits/clash/dim/rating/scores/why-not/ladder/total/actions/avoid/forecast/bound`；CSS 668,546 字符（`848cd9a02a8b`）。
+  - 测字 22 项 `cz-*`（`cezi-*`）：`cz-pan/legend/sum/impact/method/dim/grade/tiers/basis/notes/rebut/risk/sects/split/ges/when/thesis/stages/advice/step/limits/bound`；CSS 663,001 字符（`aee95baac785`）。
+  - 相术 27 项 `xs-*`（`xiangshu-*`）：`xs-pan/legend/impact/terms/facts/order/santing/wuxing/organs/palaces/canon/gloss/sects/pick/five/grade/scores/why/six/cross/certs/times/cannot/actions/bound/miss/advice`；CSS 671,431 字符（`438542e8e6b2`）。
+  - 天文占 18 项 `tw-*`（`tianwen-*`）：`tw-pan/legend/sky/plate/rems/aspects/tiers/clauses/divs/says/dims/rates/conds/actions/impact/gaps/timing/bound`；CSS 673,434 字符（`95b13e33af00`）。
+  - 其他 22 项 `qt-*`（`qita-*`）：`qt-pan/legend/board/lookup/impact/chant/images/chain/landing/gloss/scope/diverge/ruling/dim/rates/whys/gap/ops/certs/notime/actions/bound`；CSS 670,564 字符（`08f60b73dc9d`）。
+- 13 术样例经 `cast.py --report-from`（`fcfv --strict` 交付门）重出并覆盖 `examples/html/`；`design_system.audit_html` / `report_art.audit` 全绿、`css_clean.scan` 死声明 0、`def-list` / `art-ledger`（含 conditions/tiers）/ `art-compare` / `grade` / `why` / `sb-list` / `div.tb` 等旧壳全部清零、既有签名类保留、h2/h3 标题序列与基线一致。
+
+### 变更 · 契约、蓝图、测试与文档
+- `design-system/registry/components.json` 由 185 项增至 495 项（新增 310 项，family 为 13 术 slug）；`design-system/tools/validate_design_system.py` family 白名单加入 13 个新 family。
+- 13 份蓝图 `design-system/blueprints/<slug>.json`：写入 `dedicatedComponents`、`requiredComponents`（移除已清零通用壳）、`samples` 指向样例产出、`golds` 清空、`goldNotes` 标注「样例产出（非金标）」；`status` 保持 `draft-pending-migration`。
+- `tests/render_coverage_test.py`：语义组件断言扩展为「Art 语义组件或本术专属前缀（`xl-` / `jk-` / `zr-` / `fs-` / `tz-` / `ty-` / `hh-` / `sf-` / `sw-` / `cz-` / `xs-` / `tw-` / `qt-`）」，不删除断言、不降低覆盖标准。
+- `tests/report_regression.py`：小六壬表格断言允许专属组件承接（`class="xl-` 且保留「落宫」内容）。
+- `design-system/baselines/render_snapshots.json`：更新 13 术结构基线（其余 7 术 hash 不变）。
+- `docs/报告视觉设计规范.md` 升 v1.14、`docs/报告视觉设计规范.html` 同步 v1.14（新增 §7.5.7 / 6.15 13 术批量专属图谱、更新 §10.2 专属层规则与 §12.2 相关文件、7.3 CSS 字符数）；`docs/报告设计升级总方案.md` 更新进度表与交付记录；`docs/术法专属图鉴补齐SOP.md` §六同步。
+- 版本升至 1.6.0（`pyproject.toml` / `CITATION.cff` / `爻狐涂知/VERSION` / `mcp_server.py` / `api_server.py` / `README.md` / `爻狐涂知/README.md` / `CLAUDE.md`）。
+
+### 修复
+- 并行补齐期间新增 `atlas_ext` 扩展加载与独立模块隔离，避免多术共享同一大文件造成的写冲突；通用渲染能力与既有 7 术 CSS 指纹不变。
+
+## [1.5.22] - 2026-12-16
+
+### 新增 · 七政四余 v2 专属图鉴（22 项 qz-* 组件 / 专属 CSS / 清理通用与紫微旧壳）
+- 新增 `QIZHENG_REDESIGN_CSS_V2` 与 `_qz_v2_polish()`（运行于 `TRANSFORMS` 与 `report_art.enrich` 之后）；仅 `shufa == "qizheng"` 注入。
+- 新增 22 项 qizheng 组件（注册表 163 → 185，`qizheng` 蓝图专属组件 22 项、必需组件 32 项，移除旧 `def-list`）：
+  - 盘面：`qizheng-pan`（figure.pan-card.qz-pan 十二宫星盘图框）、`qizheng-legend`（读法/符号/命宫·身宫三行）、`qizheng-planets`（七政落宫档案）、`qizheng-remainders`（四余落宫）、`qizheng-aspects`（相位全表）、`qizheng-palaces`（十二宫 × 星曜 × 强弱）、`qizheng-geju`（星盘格局判定）、`qizheng-daxian`（大限起行表，原 `zw-daxian`）、`qizheng-fourqa`（四余四问，原 `art-ledger`）。
+  - 判断与限运：`qizheng-grade`（七级评级，从结论句提取 62/100 中平）、`qizheng-scores`（分项评分，原 `zw-scores`）、`qizheng-why`（提降档说明，原 `art-ledger`）、`qizheng-six`（六维一句话概括，原 `zw-six`）、`qizheng-strength`（七政逐个断强弱四件 + 综合判词条）、`qizheng-four`（四余分述）、`qizheng-diverge`（三处口径分歧，原 `def-list` / `art-diverge`）、`qizheng-limits`（一生限段）。
+  - 应期与趋避：`qizheng-future`（近三年走向 / 后事观察刻度，原 `zw-future`）、`qizheng-retro`（前事反推，原 `zw-retro`）、`qizheng-actions`（趋吉行动图版，原 `at-actions`）、`qizheng-avoid`（避凶红线，原 `art-ledger--conditions`）、`qizheng-bound`（风险边界卷宗）。
+- 清理 `08_七政四余.html` 中 `def-list` / `art-ledger` / `art-diverge` / `zw-daxian` / `zw-scores` / `zw-six` / `zw-future` / `zw-retro` / `div.tb` 残留至 0；保留跨术共享的 `zw-cross` / `st-list` / `zw-impact` / `at-gloss` / `bh-summary` 等组件。
+
+### 变更 · 样例产出与文档
+- `examples/html/08_七政四余.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 664,135 字符（sha 12 位 `644667c1c656`），死声明 0，`design_system.audit_html` / `report_art.audit` 全绿；22 项专属组件齐全；标题 h2=13、h3=52（现产线将 9.3 白话并入 `bh-summary`，内容保留）。按金标口径仍为**样例产出（非金标）**。
+- `design-system/blueprints/qizheng.json` 更新 `dedicatedComponents`（22 项）、`requiredComponents`（32 项，移除旧 `def-list`）、`golds` 清空、`samples` 记入 `08_七政四余.html`、`goldNotes`；`design-system/registry/components.json` 163 → 185；`validate_design_system.py` family 白名单加入 `qizheng`。
+- `docs/报告视觉设计规范.md` 升 v1.13、`docs/报告视觉设计规范.html` 同步 v1.13：新增 §7.5.6 七政四余专属图鉴（22 项组件表）、HTML 新增 6.14 七政四余专属图谱（原内容路由顺延 6.15）、7.3 更新 CSS 字符数、§10.2 第 11 条补 `QIZHENG_REDESIGN_CSS_V2`、§12.2 增加 `qizheng.json` 说明。
+- `docs/报告设计升级总方案.md`：进度表七政改为设计升级完成（v2）、组件数 185、版本 v1.5.22，下一优先金口诀，新增「七政四余 v2 专属图鉴」交付记录；`docs/术法专属图鉴补齐SOP.md` §六同步（注册表 185、样品加入七政）。
+- `design-system/baselines/render_snapshots.json` 更新七政四余结构基线（其余 19 术 hash 不变）。
+- 版本升至 1.5.22。
+
+## [1.5.21] - 2026-12-16
+ - 2026-12-16
+
+### 新增 · 梅花易数 v2 专属图鉴（18 项 mh-* 组件 / 专属 CSS / 清理通用残留）
+- 新增 `MEIHUA_REDESIGN_CSS_V2` 与 `_mh_v2_polish()`（运行于 `TRANSFORMS` 与 `report_art.enrich` 之后）；仅 `shufa == "meihua"` 注入。
+- 新增 18 项 meihua 组件（注册表 145 → 163，`meihua` 蓝图专属组件 18 项、必需组件 28 项）：
+  - `meihua-pan`（figure.pan-card.mh-pan 五卦盘图框）、`meihua-legend`（读法/符号/体用·卦气图例）、`meihua-hexes`（五卦全字段）、`meihua-tiyong`（体用与卦气）、`meihua-camp`（体党用党逐位统计）、`meihua-watch`（错综复三观会合）、`meihua-sum`（总断一表看尽）、`meihua-gaps`（缺项与降级声明）。
+  - `meihua-grade`（七级评级档位与七格刻度）、`meihua-scores`（分项评分）、`meihua-why`（mh-why-grid 提降档说明）、`meihua-diverge`（流派分歧对撞）、`meihua-stages`（事态进度三段）、`meihua-nums`（应期三法并列）、`meihua-ticks`（观察刻度表）、`meihua-actions`（趋吉行动图版）、`meihua-avoid`（避凶红线）、`meihua-notes`（风险边界/失败条件）。
+- 7 个既有 `mh-*` 根组件补齐统一 `.mh-cap` 题头；原 `def-list` → `mh-legend` / `mh-gaps`，`.zw-scores` → `mh-scores`，`div.why` → `mh-why-grid`，`.art-ledger--conditions` 按上下文 → `mh-avoid` / `mh-notes`，`h3 分歧*` 后的 `.art-compare`/`.art-ledger` → `mh-diverge`，`.at-stages` → `mh-stages`，`.at-actions` → `mh-actions`，`.tb` 内解包为 `mh-sum` / `mh-nums` / `mh-ticks` 等专属组件。
+- 清理 `02_梅花.html` 中 `def-list` / `art-ledger` / `art-compare` / `why` / `at-stages` / `at-actions` / `div.tb` 残留至 0。
+
+### 变更 · 样例产出与文档
+- `examples/html/02_梅花.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 658,230 字符（sha 12 位 `94da5021b1e1`），死声明 0，`design_system.audit_html` / `report_art.audit` 全绿；标题（h2=12、h3=45）与引文（8）数量一致，判断卡 24 → 25。按金标口径仍为**样例产出（非金标）**。
+- `design-system/blueprints/meihua.json` 更新 `dedicatedComponents`（18 项）、`requiredComponents`（28 项，移除旧 `def-list`）、`goldNotes`；`design-system/registry/components.json` 145 → 163；`validate_design_system.py` family 白名单加入 `meihua`。
+- `tests/render_coverage_test.py` 放宽梅花专属语义组件判断（允许 `class="mh-` 作为专属语义组件）。
+- `docs/报告视觉设计规范.md` 升 v1.12、`docs/报告视觉设计规范.html` 同步 v1.12：新增 §7.5.5 梅花易数专属图鉴（18 项组件表）、HTML 新增 6.13 梅花专属图谱、7.3 更新 CSS 字符数、§10.2 第 11 条补 `MEIHUA_REDESIGN_CSS_V2`、§12.2 增加 `meihua.json` 说明。
+- `docs/报告设计升级总方案.md`：进度表梅花改为 v2 设计升级完成、组件数 163、版本 v1.5.21，下一优先七政四余，新增「梅花易数 v2 专属图鉴」交付记录；`docs/术法专属图鉴补齐SOP.md` §六同步梅花样例。
+- `design-system/baselines/render_snapshots.json` 更新梅花结构基线（其余 19 术不变）。
+- 版本升至 1.5.21。
+
+## [1.5.20] - 2026-12-16
+ - 2026-12-16
+
+### 新增 · 六爻 v7 补齐（盘图图框 / 图后三行总表对照 / 流派分歧对撞 / 清理残留）
+- 新增 `LIUYAO_REDESIGN_CSS_V7` 与 `_ly_v7_polish()`（运行于 `TRANSFORMS` 与 `report_art.enrich` 之后）；仅 `shufa == "liuyao"` 注入。
+- 新增 2 项 liuyao 组件（注册表 143 → 145，`liuyao` 专属组件 18 项、必需组件 27 项）：
+  - `ly-pan` 六爻盘图（figure.pan-card.ly-pan）：ly-cap 题头 + 六爻全字段卦谱（世爻狐橙 / 应爻青玉 / 凶标朱砂浅底）。
+  - `ly-diverge` 流派分歧对撞：分歧一/二/三原 `art-compare` → 题头（分歧问题）+ 2–3 列共享边框（甲/乙/丙说）+ 狐橙标题 + 说章 + 8.4pt 依据。
+- 图后三行补齐：`ly-legend` 扩为读法 / 符号 / 总表对照三行；逐爻列出 1.5 盘面影响总表序号（如三爻 11、四爻 12、上爻 14、二爻 10、五爻 13）；按严格交付门规则用户版不外露内部 F 号，避免代码残留拦截。
+- 清理 `01_六爻.html` / `01_六爻02样例.html` 中 `art-compare` / `why`（去掉 `ly-why` 历史类）/ `def-list` / `art-ledger` / `div.tb` 残留至 0。
+
+### 变更 · 样例产出与文档
+- 两份六爻样例经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 659,465 字符、两份逐字节一致（sha 12 位 `2a33cb80380c`），死声明 0，`design_system.audit_html` / `report_art.audit` 全绿；标题/判断卡/引文数量一致。仍为样例产出（非金标）。
+- `liuyao.json` 更新 `dedicatedComponents`（18 项）、`requiredComponents`（27 项，`liuyao-diverge` 因第二样例无分歧章节列为专属非必需）、goldNotes。
+- `docs/报告视觉设计规范.md` 升 v1.11、`docs/报告视觉设计规范.html` 同步 v1.11：§7.5.2 / 6.10 重写并补 ly-pan、ly-diverge 与图后三行说明，7.3 更新 CSS 字符数，9.3 必需项 27，§10.2 第 11 条补 `V7`。
+- `docs/报告设计升级总方案.md`：进度表六爻更新为 v6/v7 精修、组件数 145、版本 v1.5.20，新增「六爻 v7 补齐」交付记录；SOP §六同步。
+- `design-system/baselines/render_snapshots.json` 更新六爻结构基线（其余 19 术不变）。
+- 版本升至 1.5.20。
+
+## [1.5.19] - 2026-12-16
+
+### 新增 · 大六壬 v3 补齐（按文档规范补全 10 项专属组件 + 清理通用残留）
+- 新增 `DALIUREN_REDESIGN_CSS_V3` 与 `_dl_v3_polish()`（运行于 `TRANSFORMS` 与 `report_art.enrich` 之后）；仅 `shufa == "daliuren"` 注入。
+- 新增 10 项 daliuren 组件（注册表 133 → 143，`daliuren` 必需组件 27 项、专属组件 17 项）：
+  - `lj-pan` 课盘图框（figure.pan-card）：lj-cap 题头 + 天盘/地盘/天将三行 12 列共享边框 + 四课条 + 三传条。
+  - `lj-legend` 盘图读法图例：读法 / 符号 / 课体三行（替代 1.1 def-list）。
+  - `lj-notes` 条文补记卷宗：接管 1.3 关键事实（art-ledger）、1.5 两处盘面矛盾（art-compare）、9.4 情景对照（def-list）。
+  - `lj-chuan-detail` 三传逐传详案（3.1–3.3 原 def-list → 题头 + 2 列共享边框四格）。
+  - `lj-grade` 七级评级（21pt 档位 + 18pt 分数 + 七格刻度 + 原句注脚）、`lj-scores` 分项评分（行号 01–04 + 满分/得分 + 刻度条）、`lj-why-grid` 提降档说明（朱砂「档」印 + 上界/下界标签）。
+  - `lj-stages` 三传时间轴（原 at-stages → 3 列共享边框 + 24pt 传支）；`lj-actions` 趋吉行动图版（原 at-actions → 2 列共享边框 + 17mm 类签 + 据…）；`lj-avoid` 避凶红线（原 art-ledger--conditions → 朱砂序号/标签章）。
+- 清理 `04_大六壬.html` 中 `def-list` / `art-ledger`（含 `--tiers`、`--conditions`）/ `art-compare` / `sb-list` / `at-stages` / `at-actions` / `div.tb` 旧壳至 0。
+
+### 变更 · 样例产出与文档
+- `04_大六壬.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 664,177 字符，死声明 0，`design_system.audit_html` / `report_art.audit` 全绿；标题/判断卡/引文数量一致。按金标口径仍为样例产出（非金标）。
+- `daliuren.json` 去掉旧 `def-list` 必需要求，写入 17 项专属组件与 27 项必需组件并更新 goldNotes。
+- `docs/报告视觉设计规范.md` 升 v1.10、`docs/报告视觉设计规范.html` 同步 v1.10：§7.5.4 追加 v3 补全 10 项组件表、6.12 重写、7.3 更新 CSS 字符数、§10.2 第 11 条补 `V3`。
+- `docs/报告设计升级总方案.md`：进度表大六壬改为 v2 基础 + v3 补齐、组件数 143、版本 v1.5.19，新增「大六壬 v3 补齐」交付记录；`docs/术法专属图鉴补齐SOP.md` §六进度同步（下一优先梅花易数）。
+- `design-system/baselines/render_snapshots.json` 更新大六壬结构基线（其余 19 术不变）。
+- 版本升至 1.5.19。
+
+## [1.5.18] - 2026-12-16
+
+### 变更 · 统一金标口径（现有金标仅四份）
+- 明确并同步：**现有金标只有四份** —— 紫微双金标（`examples/html/07_紫微.html`、`07_紫薇02样例.html`）与八字双金标（`examples/html/06_八字.html`、`06_八字02样例.html`）；`01_六爻.html`、`01_六爻02样例.html`、`05_奇门.html`、`04_大六壬.html` 统一改称**样例产出（非金标）**。
+- `design-system/blueprints/liuyao.json`：`status` 由 `frozen` 回归 `draft-pending-migration`，`golds` 清空、两份产出移入 `samples`，goldNotes 记明口径；仅保留紫微、八字两份冻结蓝图。
+- `docs/报告视觉设计规范.md` / `docs/报告视觉设计规范.html` 升 **v1.9**：替换「扩展金标 / 六爻双金标 / 三套双金标 / 单金标」等表述；§1.5、§7.5.2、§7.5.3、§7.5.4、§10.1.2、§12.2 与封面 KPI 同步；六爻两份仍作为最低视觉标准守护但不称金标。
+- `docs/报告设计升级总方案.md` 进度表：六爻改为「样例产出（非金标）」，奇门/大六壬去掉「待补第二金标后冻结」口径；SOP 增加术语口径与 §六进度改写。
+- 版本升至 1.5.18。
+
+## [1.5.17] - 2026-12-16
+
+### 新增 · 术法专属图鉴补齐 SOP
+- 新增 `docs/术法专属图鉴补齐SOP.md`（v1.0）：固化「读术法文档 → 逐 h3 缺口盘点 → 组件契约/蓝图 → 后置补齐变换 → 专属 CSS → 标准产线重出金标 → 全量回归/快照 → 文档与版本同步 → 双金标冻结」8 步流程。
+- 记录关键硬约束与常见坑：通用转换晚于专属函数（补齐变换必须挂到 `TRANSFORMS` + `report_art.enrich` 之后）、金标删旧类前先同步蓝图必需组件、BeautifulSoup 遍历内容先 `list()`、旧层覆盖用 `body` 前缀并置于 `ART_CSS` 之后、`soften_ink` 下强墨线用 `1pt`、窄屏只重排不藏内容、单金标不得写成双金标冻结。
+- `docs/报告设计升级总方案.md` 顶部增加 SOP 入口链接；当前进度与下一步同步写入 SOP 第六节。
+- 版本升至 1.5.17。
+
+## [1.5.16] - 2026-12-16
+
+### 新增 · 奇门 v3 补齐（按文档规范补全 8 项专属组件 + 清理通用残留）
+- 新增 `QIMEN_REDESIGN_CSS_V3` 与 `_qm_v3_polish()`（运行于 `TRANSFORMS` 与 `report_art.enrich` 之后，确保接管通用转换产物）；仍仅 `shufa == "qimen"` 注入。
+- 新增 8 项 qimen 组件（注册表 125 → 133，`qimen` 必需组件 28 项、专属组件 18 项）：
+  - `qm-pan` 九宫盘图（figure.pan-card）：qm-cap 题头 + 3×3 共享边框宫格（宫名/八门/九星八神/天地盘干/标记章，中宫双框）。
+  - `qm-legend` 盘图读法图例：题头 + 读法/符号双栏左签右文（替代 1.1 def-list）。
+  - `qm-says` 三说并列：2 列共享边框，取=青玉实印/浅底左条，不取=灰印，依据字段行（替代 2.5 at-options）。
+  - `qm-notes` 条文卷宗：统一接管 2.1 两说、2.5 art-compare、7.x art-ledger、7.10 def-list、10.3 conditions 条件清单。
+  - `qm-grade` 七级评级、`qm-scores` 分项评分（行号计数 + 10% 刻度遮罩 + 逐行语义色）、`qm-why-grid` 提降档说明（朱砂「档」印 + 原因序号 01–03 + 依据）。
+  - `qm-dirs8` 八方逐宫五件套：9 宫牌（含中宫寄坤），左 36mm 宫位牌（序号 + 16pt 方位 + 档位语：首选狐橙/次选备选青玉/陷阱忌朱砂），右结论 + 依据/术语解读/落到你身上/反例逐行。
+- 清理 `05_奇门.html` 中 `def-list` / `art-ledger`（含 `--conditions` 兜底）/ `art-compare` / `div.why` / `div.grade` / `sb-list` / `div.tb` 旧壳至 0。
+
+### 变更 · 文档与金标
+- `05_奇门.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 669,597 字符（sha 12 位 `3d7211f1768b`），死声明 0，`design_system.audit_html` / `report_art.audit` 全绿。
+- `qimen.json` 去掉旧 `def-list` 必需要求，写入 18 项专属组件与 28 项必需组件并更新 goldNotes。
+- `docs/报告视觉设计规范.md` 升 v1.8、`docs/报告视觉设计规范.html` 同步 v1.8：新增奇门 v3 补全组件表 / 6.11 重写，§10.2 / 9.5 新增第 12 条文档完整性门槛。
+- `docs/报告设计升级总方案.md`：更新奇门进度行、组件数 133 与版本 v1.5.16，新增「奇门 v3 补齐」交付记录。
+- `design-system/baselines/render_snapshots.json` 更新奇门结构基线（其余 19 术不变）。
+- 版本升至 1.5.16。
+
+## [1.5.15] - 2026-12-16
+
+### 新增 · 大六壬 v2 视觉精修（7 项专属组件重设计）
+- 新增大六壬专属精修层 `DALIUREN_REDESIGN_CSS_V2` 与 `_dl_v2_polish()`；在 `_inject_css` 中仅 `shufa == "daliuren"` 时置于 `ART_CSS` 之后注入，`ART_CSS` 仍无条件注入全部 20 术。
+- 7 项 `lj-*` 专属组件统一 `.lj-cap` 题头与上/下 1pt 墨线框 + 1px 共享边框分栏：
+  - `lj-plate-wrap` 天地盘谱（12 列三层牌，日支/干寄宫列狐橙高亮，≤760px 六列两行）；`lj-four` 四课（4 列，上下神 21pt 衬线双牌 + 生克 + 天将 + 说明）；`lj-three` 三传（3 列，序号 01–03，初传狐橙浅底，28pt 传支 + 标签章 + 传间关系）；
+  - `lj-signs` 课体神煞（20pt 狐橙课体导语 + 2 列字段格）；`lj-gates` 课体逐门判定（25 卡 2 列：成立=青玉实底左条+实印、部分成立/存疑=狐橙、不成立=弱化）；`lj-timing` 应期观察；`lj-correct` 三传修正案卷（20pt 修正值 + 两行复核账目）。
+- `components.json` 新增 7 项 daliuren 组件（118 → 125，family=daliuren），校验器 family 白名单加入 `daliuren`；`daliuren.json` 写入 `dedicatedComponents`、`requiredComponents` 18 项并追记 v2 goldNotes。
+
+### 变更 · 金标重出与文档同步
+- `04_大六壬.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 643,828 字符，`design_system.audit_html` / `report_art.audit` / `css_clean.scan`（死声明 0）全绿；标题、组件数量与正文内容保持（新增题头与视觉容器）。第二份真实案例金标待补，`daliuren.json` 暂保留 draft 状态。
+- `docs/报告视觉设计规范.md` 升 v1.7、`docs/报告视觉设计规范.html` 同步 v1.7：新增 §7.5.4 / 6.12 大六壬 7 项组件图鉴，§10.2 第 11 条纳入大六壬专属层，7.3 补大六壬说明。
+- `docs/报告设计升级总方案.md`：进度表大六壬更新为 v2 设计升级完成、梅花易数为下一优先；新增「大六壬 v2 视觉精修」交付记录。
+- `design-system/baselines/render_snapshots.json` 更新大六壬结构基线（其余 19 术不变）。
+- 版本升至 1.5.15。
+
+## [1.5.14] - 2026-12-16
+
+### 新增 · 奇门 v2 视觉精修（10 项专属组件重设计）
+- 新增奇门专属精修层 `QIMEN_REDESIGN_CSS_V2` 与 `_qm_v2_polish()`；在 `_inject_css` 中仅 `shufa == "qimen"` 时置于 `ART_CSS` 之后注入，`ART_CSS` 仍无条件注入全部 20 术。
+- 10 项 `qm-*` 专属组件统一 `.qm-cap` 题头与上/下 1pt 墨线框 + 细线分栏：
+  - `qm-palaces` 九宫盘图（3×3 牌面 / 宫名五行 / 序号水印 / 六格矩阵 / 克应吉凶着色 / 四害章 / 中宫双框）；`qm-ju` 局体牌（17pt 大衬线 + 2 列共享边框 + 值符值使狐橙强调）；`qm-routes` 四路用神（三列共享边框 + 19pt 落宫）。
+  - `qm-layers` 七层图谱（编号竖栏 + 判印 + 依据）；`qm-cross` 横看生克（2 列 + 顶色条 + 关系词着色）；`qm-judge` 四类判定（2×2 + 成立朱砂实印）；`qm-vs` 吉凶对撞（有利青玉浅底 / 不利朱砂浅底 + 窄屏标签）。
+  - `qm-timing` 应期四则（2×2 + 序号水印）；`qm-dirs` 择方谱（八方 2 列 + 方位档位章）；`qm-hours` 择时牌位（左列 11mm 天干实心方牌 + 右列时间/宫位/判语）。
+- `components.json` 新增 10 项 qimen 组件（108 → 118，family=qimen），校验器 family 白名单加入 `qimen`；`qimen.json` 写入 `dedicatedComponents`、`requiredComponents` 21 项并追记 v2 goldNotes。
+
+### 变更 · 金标重出与文档同步
+- `05_奇门.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 650,051 字符，`design_system.audit_html` / `report_art.audit` / `css_clean.scan`（死声明 0）全绿；标题、组件数量与正文内容保持（新增题头与视觉容器）。第二份真实案例金标待补，`qimen.json` 暂保留 draft 状态。
+- `docs/报告视觉设计规范.md` 升 v1.6、`docs/报告视觉设计规范.html` 同步 v1.6：新增 §7.5.3 / 6.11 奇门 10 项组件图鉴，§10.2 第 11 条纳入奇门专属层，7.3 补奇门说明。
+- `docs/报告设计升级总方案.md`：进度表奇门更新为 v2 设计升级完成、大六壬为下一优先；新增「奇门 v2 视觉精修」交付记录。
+- `design-system/baselines/render_snapshots.json` 更新奇门结构基线（其余 19 术不变）。
+- 版本升至 1.5.14。
+
+## [1.5.13] - 2026-12-16
+
+### 新增 · 六爻 v6 视觉精修（16 项专属组件全部重设计）
+- 新增六爻专属精修样式层 `LIUYAO_REDESIGN_CSS_V6`（约 22.9k 字符）与 `_ly_v6_polish()`；在 `_inject_css` 中仅 `shufa == "liuyao"` 时置于 `ART_CSS` 之后注入，`ART_CSS` 仍无条件注入全部 20 术，不改变其余术法金标 CSS 指纹。
+- 统一设计语法：全部专属组件补齐 `.ly-cap` 题头（狐橙方点 + 9.6pt 衬线标题 + 5.8pt 疏排小字）与上/下 1pt 墨线框 + `.5pt` 细线分栏；沿用品牌五色（狐橙 / 青玉 / 朱砂 / 赭金 / 墨）与方印、水印、序号等纸本语法。
+- `ly-hero` 卦象眼：本/变双牌位、六爻爻位索引（上/五/四/三/二/初）、世应小印、动爻「动」标、中轴「变」印 + 箭头、题头 `.ly-hero-kicker`。
+- `ly-lines` 六爻卦谱：七列固定对齐；世爻行狐橙浅底 + 左条、应爻行青玉左条；≤760px 四列重排并保留变卦/标记/类象（取消隐藏列）。
+- `ly-sum` / `ly-legend` / `ly-fives` / `ly-strength` / `ly-gaps`：卦体档案题头、双栏图例、五神牌位（五列方印 + 语义色条）、旺衰七查序号水印与 good/bad/flat 色点 + 综合色带、实心朱砂「缺」印缺项清单。
+- `ly-matrix` / `ly-tldr` / `ly-grade` / `ly-scores` / `ly-why-grid`：三查卡阵→初判带→修正实心＋−印→综合落档带（双墨线 + 实心「综合」印）；实心狐橙「断」印；21pt 档位 + 18pt 分数 + 七格刻度；评分行号计数 + 10% 刻度遮罩 + 逐行色 + 合计判词带；双栏「档」印说明。
+- `ly-bingyao` / `ly-shijue` / `ly-days` / `ly-lucky` / `ly-avoid`：病药双翼题头 + 巨字水印；十字诀成/否双栏对照面板 + 方印题头；应期题头 + 方点时间轴 + 重点日菱形与「重点日」签；趋吉 3×2 蛇形中宫双线框与「趋」水印；避凶 42mm 中轴双线框与「避」水印。
+- `components.json` 同步 16 项 liuyao 组件 notes 与 optionalParts；`liuyao.json` goldNotes 追加 v6 说明。
+
+### 变更 · 文档与金标重出
+- 六爻双金标 `01_六爻.html`、`01_六爻02样例.html` 经 `cast.py --report-from`（`fcfv --strict`）重出：CSS 655,983 字符逐字节一致；`design_system.audit_html` / `report_art.audit` / `css_clean.scan`（死声明 0）全绿；标题、组件数量、正文内容不变（仅新增题头/牌面标识/重点日签等设计元素）。
+- `docs/报告视觉设计规范.md` 升 v1.5、`docs/报告视觉设计规范.html` 同步 v1.5：§7.5.2 六爻 16 项组件图鉴按 v6 全面重写；§10.2 增第 11 条专属精修层规则；6.10 面板重写并补 v6 设计语法。
+- `docs/报告设计升级总方案.md`：进度表六爻行改为 v6 视觉精修，新增「六爻 v6 视觉精修」交付记录，版本 v1.5.13。
+- `design-system/baselines/render_snapshots.json` 更新六爻结构基线（其余 19 术不变）。
+- 版本升至 1.5.13。
+
+## [1.5.12] - 2026-12-16
+
+### 修复 · 紫微双金标补齐设计系统契约注入
+- 对 `07_紫微.html`、`07_紫薇02样例.html` 注入 design-system 契约：`<style>` 末尾写入 `/* design-system v1.0.0 */` + tokens/语义键 CSS，真实 `<body>` 写入 `data-ds-version="1.0.0"` / `data-ds-art="ziwei"`，`<head>` 增补 `ds-version` / `ds-blueprint` meta；随后经 `css_clean` 收敛（注入前 523,486 → 523,008 字符，死声明 0），两份 CSS 仍逐字节一致（sha `ca8a6d0dd655`）。
+- 注入前后令牌零冲突（19 个共享令牌值全部一致），body 内部 DOM/正文逐字不变，Art 审计通过；`07_紫微.html` 现已通过 `design_system.audit_html` 全量校验。
+- 遗留：`07_紫薇02样例.html` 的 `design_system.audit_html` 仍报缺失必需类 `art-diverge`（其底稿/正文含「三处已知分歧」等表述，但无独立流派分歧节，渲染器不产出 `art-diverge` 组件），待下一步处理。
+- `docs/报告视觉设计规范.md` 升 v1.4、`docs/报告视觉设计规范.html` 同步 v1.4：更新紫微双金标 CSS 字符数（523,008）与契约注入说明。
+- 版本升至 1.5.12。
+
+## [1.5.11] - 2026-12-16
+
+### 新增 · 渲染期 CSS 级联清理（css_clean）
+- 新增 `scripts/libs/util/css_clean.py`：`report.to_html` 输出前对 `<style>` 做静态级联收敛，只删除可证明等价的死声明——A 同上下文同选择器同属性被后置声明覆盖；B 后置 `body <选择器>` 带 `!important` 覆盖前置同属性；C 后置通配 `*` / `*::before` / `*::after` 的 `!important` 覆盖前置非 `!important`；删空的规则与 `@media` 块一并收敛，保留注释与所有保留声明的值与顺序。`scan()` 提供死声明回归探针。
+- `tests/design_system_test.py` 新增 `[6] CSS 级联清理` 断言与渲染产物死声明为 0 断言。
+
+### 变更 · 金标 CSS 去层叠冗余（行为等价）
+- 紫微双金标 `07_紫微.html`、`07_紫薇02样例.html` 原地级联清理：CSS 624,728 → 518,996 字符（-16.9%，删 4,231 条死声明 / 684 条死规则），DOM 与正文逐字不变，两份 CSS 仍逐字节一致。
+- 八字/六爻四份金标经标准产线 `cast.py --report-from` 重出（`fcfv --strict` 交付门）：CSS 775,367 → 633,121 字符（-18.3%，删 5,753 条死声明 / 930 条死规则），四份 CSS 逐字节一致，正文与组件数量不变。
+- `docs/报告视觉设计规范.md` 升 v1.3、`docs/报告视觉设计规范.html` 同步 v1.3：更新双金标 CSS 字符数与逐字节一致性说明，补 §10.2 第 10 条 CSS 级联清理门槛与治理规则第 7 条。
+- 版本升至 1.5.11。
+
+## [1.5.10] - 2026-12-16
+
+### 修复 · 设计系统契约属性注入落点
+- `design_system.inject_contract` 改为先在真实 `<body>` 上写入 `data-ds-version` / `data-ds-art`，再注入契约样式；修复此前正则先命中契约样式注释里的 `<body data-shufa="...">` 示例文本、导致真实 body 缺属性且注释被改写的缺陷。
+- `design_system.audit_html` 改为以解析后的真实 `<body>` 属性校验 `data-ds-version` / `data-shufa`，不再以整串 HTML 含字样放行。
+- `design-system/tokens/tokens.css` 注释示例改为 `body[data-shufa="..."]`，避免与 body 标签混淆。
+- `tests/design_system_test.py` 新增真实 body 属性与契约样式注释洁净断言。
+
+### 变更 · 重出八字/六爻金标与规范 v1.2
+- 用标准产线 `cast.py --report-from`（含 `fcfv_test --strict` 交付门）重出四份金标：`06_八字.html`、`06_八字02样例.html`、`01_六爻.html`、`01_六爻02样例.html`；真实 body 均带 `data-shufa` / `data-ds-version` / `data-ds-art`，正文文本与组件数量不变。
+- `docs/报告视觉设计规范.md` 升 v1.2：补 §7.5.1 八字专属图鉴（28 个 `bz-*` 组件）、§7.5.2 六爻专属图鉴（16 个 `ly-*` 组件）、§10.1.1–10.1.3 三术双金标门禁与契约属性落点。
+- `docs/报告视觉设计规范.html` 阅读版同步升 v1.2：补 1.4 双金标硬口径、6.9 八字专属图谱、6.10 六爻专属图谱、9.2/9.3 三术必需组件门禁。
+- `docs/报告设计升级总方案.md` 更新计数与进度：组件 92 → 108，八字 33 项必需组件、六爻 26 项必需组件，版本 v1.5.10。
+- 版本升至 1.5.10。
+
 ## [1.5.9] - 2026-12-16
 
 ### 新增 · 六爻 1.6 缺项清单与第二份金标
