@@ -942,17 +942,17 @@ def _take_opt(argv, name):
     return argv[:i] + argv[i + 2:], argv[i + 1]
 
 
-def _report_from_source(cmd, src, out, gate=True):
+def _report_from_source(cmd, src, out, gate=True, skeleton=None):
     """只读一份按 docs 写好的厚解读底稿，装配报告（不重跑术法）。
 
-    默认先过交付门：内容门 `fcfv --strict`（五率）+ 形制门（盘图/评分条/附录结构断言），
+    默认先过交付门：内容门 `fcfv --strict`（五率 + 骨架对拍）+ 形制门（盘图/评分条/附录结构断言），
     不过即拒绝、不写任何文件；`--no-gate` 显式放行。
     """
     from util import report_adapter
 
     shufa = report_adapter.shufa_of(cmd)
     try:
-        md_p, html_p = report_adapter.emit_from_source(shufa, src, out, gate=gate)
+        md_p, html_p = report_adapter.emit_from_source(shufa, src, out, gate=gate, skeleton=skeleton)
     except report_adapter.ReportGateError as e:
         print(f"【拒绝出报告】{shufa}：\n{e}")
         raise SystemExit(1)
@@ -987,10 +987,11 @@ if __name__ == "__main__":
     if "--report-from" in _argv:
         _rest, _src = _take_opt(_argv, "--report-from")
         _, _out = _take_opt(_rest, "--out")
+        _, _sk = _take_opt(_rest, "--skeleton")
         if not _src or not _out or _cmd.endswith((".md", ".txt")):
-            print("用法：cast.py <术法> --report-from <文案文件> --out <报告前缀>")
+            print("用法：cast.py <术法> --report-from <文案文件> --out <报告前缀> [--skeleton <骨架.md>]")
             raise SystemExit(2)
-        _report_from_source(_cmd, _src, _out, gate="--no-gate" not in _argv)
+        _report_from_source(_cmd, _src, _out, gate="--no-gate" not in _argv, skeleton=_sk)
         raise SystemExit(0)
     if _cmd != "touzi" and "--out" in _argv:
         print("报告只从厚解读底稿生成，不再接受脚本终端输出直出。")

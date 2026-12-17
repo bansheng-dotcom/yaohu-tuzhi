@@ -80,7 +80,10 @@ machine-readable chart-fact layer (schema `*-panfact-v1`).
   `workplace/report/`. Explicit absolute output paths are respected.
   `YAOHU_OUT_DIR` overrides only the report directory.
 - `--report-from` is an input path and is not redirected. Pass the actual draft path
-  in Workplace. Bundled examples, gold cases, corpus files and frozen samples are
+  in Workplace; the formal gate auto-resolves the matching chart manifest
+  (`workplace/manifest/`, same name or shared prefix) and compares the draft's
+  F-table against it (missing rows reject the report; `--skeleton <file>` overrides).
+  Bundled examples, gold cases, corpus files and frozen samples are
   read-only resources, not runtime output directories.
 
 ## 4. Output contract (mandatory, never trim)

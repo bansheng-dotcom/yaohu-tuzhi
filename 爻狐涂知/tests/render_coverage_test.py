@@ -412,6 +412,69 @@ def main():
         ck("金口诀 用爻取法/题头不占格",
            "body.jk-yong>.jk-cap{grid-column:1/-1!important" in _css_flat("金口诀"))
 
+        _xls = _soup_of("小六壬")
+        _xlc = _css_flat("小六壬")
+        ck("小六壬 盘脚注改图注账册（无小方块 span）",
+           bool(_xls.select_one("figure.xl-pan .pan-foot.xl-foot .xl-ft-notes"))
+           and len(_xls.select("figure.xl-pan .pan-foot > span")) == 0
+           and ".pan-footspan::before{display:none!important" in _xlc)
+        ck("小六壬 分歧并列改合议·裁断谱（题签 + 分叉括线说栏 + 朱印判词）",
+           len(_xls.select(".xl-diverge .xl-dv .xl-dv-meta .xl-dv-no")) >= 2
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-meta .xl-dv-title")) >= 2
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-mid .xl-dv-voices .xl-dv-voice")) >= 4
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-voice .xl-dv-wire.l")) >= 4
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-voice .xl-dv-wire.r")) >= 4
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-lane .xl-dv-k")) >= 4
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-lane .xl-dv-txt")) >= 4
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-verdict .xl-dv-vhead .xl-dv-seal")) >= 1
+           and len(_xls.select(".xl-diverge .xl-dv .xl-dv-verdict .xl-dv-vtext")) >= 1
+           and "grid-template-columns:44mmminmax(0,1fr)54mm!important" in _xlc
+           and "--wire:#B9BFB8" in _xlc)
+        ck("小六壬 取舍理由判·取·校权衡谱",
+           len(_xls.select(".xl-reasons .xl-rs-row .xl-rs-mark")) >= 2
+           and ".xl-rs-row::before{display:none!important;content:none!important}" in _xlc
+           and "grid-template-columns:58mmminmax(0,1fr)!important" in _xlc)
+        ck("小六壬 盘图读法改图谱（六宫环 + 符号签 + 三注）",
+           len(_xls.select(".xl-legend .xl-lg-ring .xl-lg-node")) == 6
+           and len(_xls.select(".xl-legend .xl-lg-ring .xl-lg-node.hit")) >= 1
+           and len(_xls.select(".xl-legend .xl-lg-legend .xl-lg-sym")) >= 4
+           and len(_xls.select(".xl-legend .xl-lg-notes > .xl-lg")) == 3
+           and len(_xls.select(".xl-lg-notes .xl-lg-mark")) == 3)
+        ck("小六壬 三步掐指改路径谱（节点 + 落宫牌 + 数位格 + 数步链）",
+           len(_xls.select(".xl-steps .xl-step .xl-step-node")) == 3
+           and len(_xls.select(".xl-steps .xl-step .xl-step-medal")) == 3
+           and len(_xls.select(".xl-steps .xl-step-meta .xl-step-mf")) >= 6
+           and len(_xls.select(".xl-steps .xl-step-toks .xl-tok")) >= 20
+           and len(_xls.select(".xl-steps .xl-step-toks .xl-tok.hit")) == 3)
+        ck("小六壬 缺项口径未落谱 + 取舍理由判取校权衡谱",
+           len(_xls.select(".xl-gaps .xl-gap-strip .xl-gap-chip")) >= 1
+           and len(_xls.select(".xl-gaps .xl-gap-strip .xl-gap-neq")) == 1
+           and len(_xls.select(".xl-reasons .xl-rs-main .xl-rs-mark")) >= 1
+           and len(_xls.select(".xl-reasons .xl-rs-half .xl-rs-mark")) >= 1
+           and ".xl-rs-row.xl-rs-half::before" in _xlc)
+        ck("小六壬 档案条目表→图（异文校勘谱 / 链点检 / 裁决牌）",
+           "grid-template-columns:15mmminmax(0,1fr)!important" in _xlc
+           and ".xl-dcl-rail{display:flex!important" in _xlc
+           and ".xl-dcl-no::after" in _xlc
+           and "grid-template-columns:minmax(0,1fr)11mmminmax(0,1fr)!important" in _xlc
+           and 'content:"对"!important' in _xlc
+           and "grid-template-columns:17mmminmax(0,1fr)!important" in _xlc
+           and ".xl-ds-clash.xl-ds-verdict{display:grid!important" in _xlc
+           and ".xl-ds-mesh{display:grid!important" in _xlc
+           and ".xl-ds-sum{display:flex!important" in _xlc)
+        ck("小六壬 确定性标注改三鉴谱（朱印题头 + 配比尺 + 竖排方章 + 水印）",
+           len(_xls.select(".at-cert.xl-cert > .xl-cert-cap .xl-cert-seal")) == 1
+           and len(_xls.select(".at-cert.xl-cert > .xl-cert-scale i")) == 3
+           and len(_xls.select(".at-cert.xl-cert > .xl-cert-sec")) == 3
+           and len(_xls.select(".xl-cert-sec .xl-cert-vseal")) >= 3
+           and "writing-mode:vertical-rl!important" in _xlc
+           and "content:attr(data-wm)!important" in _xlc)
+        ck("小六壬 影响标签六档实心配色 + 补齐 --blue 令牌",
+           ".xl-iw-tag.xl-tg-decide{background:var(--fox-deep)!important" in _xlc
+           and ".xl-iw-tag.xl-tg-revise{background:var(--jade-deep)!important" in _xlc
+           and ".xl-iw-tag.xl-tg-scale{background:var(--blue)!important" in _xlc
+           and "--blue:#3A6C97" in _xlc)
+
         _tys = _soup_of("太乙神数")
         ck("太乙 病药对治题头整行 + 断法规则收签",
            bool(_tys.select(".ty-cure-note"))
@@ -419,6 +482,155 @@ def main():
         ck("太乙 病药实心方章 + 四笺编号",
            len(_tys.select(".ty-cures .ty-cure .ty-bing i")) == 4
            and "counter-increment:tycure" in _css_flat("太乙神数"))
+
+        # —— 六爻 旺衰七查图谱：任意张数自适应（偶段成对收尾 / 奇卡 3 列横排压轴 / 行等分 + 综合贴底）——
+        _lys = _soup_of("六爻")
+        _lyw = _lys.select_one(".ly-strength")
+        _lyc = _lys.select(".ly-strength > article.ly-str")
+        _lycss = _css_flat("六爻")
+        ck("六爻 旺衰七查自适应任意张数（偶段成对 / 奇卡横排压轴）",
+           _lyw is not None and len(_lyc) == 6
+           and "ly-str-even" in (_lyw.get("class") or [])
+           and "grid-template-columns:repeat(3,minmax(0,1fr))!important" in _lycss
+           and "body.ly-strength.ly-str-odd>.ly-str:last-of-type>header{grid-column:1/-1!important"
+           in _lycss
+           and "flex:11auto!important" in _lycss
+           and "margin-top:auto!important" in _lycss,
+           f"wrap={_lyw.get('class') if _lyw else None} cards={len(_lyc)}")
+        ck("六爻 旺衰七查奇数张补满（5 卡盘末卡整行不进 2 列）",
+           "ly-str-odd" in _lycss and "ly-str-even" in _lycss
+           and "ly-str-single" in _lycss)
+
+        # —— 大六壬 v5/v6 视觉重做：课盘棋盘 / 十二宫环盘 / 传案牍 / 三鉴镜台 / 宗门谱 / 匾额格局志 / 批注笺 / 订正牍 / 并议牌 ——
+        _dls = _soup_of("大六壬")
+        _dlcss = _css_flat("大六壬")
+        _dlring = _dls.select_one(".lj-plate-wrap .lj-ring")
+        _dlcerts = _dls.select(".at-cert.lj-cert6")
+        ck("大六壬 课盘改四课棋盘×三传链（lj-board）",
+           bool(_dls.select_one("figure.lj-pan[data-ljv='5'] .lj-board"))
+           and len(_dls.select("figure.lj-pan .lj-board .lj-bd-k")) == 4
+           and len(_dls.select("figure.lj-pan .lj-board .lj-bd-chain .lj-bd-node")) == 3
+           and bool(_dls.select_one("figure.lj-pan .lj-board .lj-bd-foot .lj-bd-chip"))
+           and len(_dls.select("figure.lj-pan .lj-board .lj-bd-shen i.wx")) >= 8
+           and "ch-panel" not in str(_dls.select_one("figure.lj-pan"))
+           and ".lj-bd-k.first{background:#FDF8F4!important" in _dlcss)
+        ck("大六壬 天地盘改十二宫环盘（lj-ring）",
+           _dlring is not None and len(_dlring.select(".lj-pal")) == 12
+           and bool(_dlring.select_one(".lj-ring-core"))
+           and len(_dlring.select(".lj-pal .lj-pal-god")) == 12
+           and len(_dlring.select(".lj-pal .lj-pal-di")) == 12
+           and "grid-template-columns:repeat(4,minmax(0,1fr))!important" in _dlcss)
+        ck("大六壬 排盘五行染色（学金标五行三色 + 天将吉凶色）",
+           len(_dls.select("figure.lj-pan .lj-board .lj-bd-shen[class*='wx-']")) >= 8
+           and len(_dls.select("figure.lj-pan .lj-board .lj-bd-node[class*='wx-']")) == 3
+           and len(_dls.select("figure.lj-pan .lj-board .lj-bd-god.ji, figure.lj-pan .lj-board .lj-bd-god.xiong")) >= 1
+           and len(_dls.select(".lj-four .lj-ke .lj-shen[class*='wx-']")) >= 8
+           and len(_dls.select(".lj-four .lj-ke .lj-ke-jiang.ji, .lj-four .lj-ke .lj-ke-jiang.xiong")) >= 4
+           and len(_dls.select(".lj-ring .lj-pal[class*='wx-']")) == 12
+           and len(_dls.select(".lj-ring .lj-pal-god.ji, .lj-ring .lj-pal-god.xiong")) >= 6
+           and len(_dls.select(".lj-ring-legend .rl-wx i")) == 5
+           and "body.wx-jin{--wxc:var(--wx-jin-c);--wxs:var(--wx-jin-s);--wxb:var(--wx-jin-b)}" in _dlcss
+           and ".lj-bd-shen.up{background:var(--wxs" in _dlcss
+           and "linear-gradient(90deg,#FCFAF6" in _dlcss)
+        ck("大六壬 三传详案改传案牍（ljcd6 · 竖签 + 水印 + 朱批）",
+           len(_dls.select(".lj-chuan-detail.ljcd6")) == 3
+           and len(_dls.select(".ljcd6-shell .ljcd6-rail .ljcd6-seal")) == 3
+           and len(_dls.select(".ljcd6-shell .ljcd6-main .ljcd6-wm")) == 3
+           and len(_dls.select(".ljcd6-list .ljcd6-row")) >= 9
+           and len(_dls.select(".ljcd6-row.concl")) >= 2
+           and "grid-template-columns:21mmminmax(0,1fr)!important" in _dlcss)
+        ck("大六壬 确定性标注改三鉴长卷（lj-cert8 横带式）",
+           len(_dls.select(".at-cert.lj-cert.lj-cert8")) == 1
+           and len(_dlcerts[0].select(".ljc8-head .ljc8-legend span")) >= 2
+           and len(_dlcerts[0].select(".ljc8-bands .ljc8-band")) >= 2
+           and len(_dlcerts[0].select(".ljc8-band .ljc8-rail .ljc8-kseal")) >= 2
+           and len(_dlcerts[0].select(".ljc8-band .ljc8-items .ljc8-it")) >= 3
+           and len(_dlcerts[0].select(".ljc8-it .ljc8-it-h .ljc8-no")) >= 3
+           and "grid-template-columns:33mmminmax(0,1fr)!important" in _dlcss
+           and "grid-template-columns:repeat(2,minmax(0,1fr))!important" in _dlcss
+           and not _dls.select(".at-cert .ljc6-cols"))
+        ck("大六壬 课体逐门判定改宗门谱（成课牌 + 余门录门目疏录）",
+           len(_dls.select(".lj-gates.ljgt6.ljgt8")) == 1
+           and len(_dls.select(".ljgt6-ok .ljgt6-okgrid .ljgt6-card")) >= 1
+           and len(_dls.select(".ljgt6-off.ljgt8-off .ljgt6-offlist.ljgt8-list .ljgt8-erow")) >= 5
+           and len(_dls.select(".ljgt8-erow .ljgt8-eb .ljgt8-eh b")) >= 5
+           and len(_dls.select(".ljgt8-erow .ljgt8-eb .ljgt8-cond")) >= 5
+           and len(_dls.select(".ljgt8-erow .ljgt8-eb .ljgt8-why")) >= 5
+           and "column-gap:9mm!important" in _dlcss
+           and not _dls.select(".ljgt7-tbl"))
+        ck("大六壬 课体神煞改格局志（ljsg7 纸本档案条）",
+           bool(_dls.select_one(".lj-signs.ljsg7 .ljsg7-head .ljsg7-seal"))
+           and bool(_dls.select_one(".lj-signs.ljsg7 .ljsg7-lead .ljsg7-lead-t b"))
+           and len(_dls.select(".ljsg7 .ljsg7-grid .ljsg7-item")) >= 4
+           and len(_dls.select(".ljsg7 .ljsg7-keys .ljsg7-item.key")) >= 1
+           and len(_dls.select(".ljsg7 .ljsg7-item .ljsg7-k i")) >= 4
+           and not _dls.select(".lj-signs.ljsg6"))
+        ck("大六壬 应期观察改刻漏谱（ljtm6）",
+           bool(_dls.select_one(".lj-timing.ljtm6 .ljtm6-head .ljtm6-hb b"))
+           and len(_dls.select(".ljtm6 .ljtm6-list .ljtm6-row")) >= 4
+           and len(_dls.select(".ljtm6-row .ljtm6-no")) >= 4
+           and len(_dls.select(".ljtm6-row.mute .ljtm6-seal")) >= 1
+           and len(_dls.select(".ljtm6-row .ljtm6-node")) >= 4)
+        ck("大六壬 批注笺 + 三传订正牍 + 方案并议牌（ljnt6 / ljcr6 / ljdb6）",
+           len(_dls.select(".lj-notes.ljnt6 .ljnt6-list .ljnt6-item")) >= 3
+           and len(_dls.select(".lj-notes.ljnt6 .ljnt6-item .ljnt6-rail .ljnt6-no")) >= 3
+           and len(_dls.select(".lj-correct.ljcr6 .ljcr6-list .ljcr6-row")) >= 3
+           and "body.ljdb6-grid.cols-2.ljdb6-card:first-child::after" in _dlcss
+           and len(_dls.select(".lj-debate .ljdb6-grid .ljdb6-card")) >= 2
+           and len(_dls.select(".lj-debate .ljdb6-card .ljdb6-alpha")) >= 2
+           and not _dls.select(".at-options:not(.lj-debate),.at-dossiers:not(.lj-debate):not(.lj-lookup)"))
+        # —— 六爻 / 梅花 / 小六壬 v3 色彩升级：学金标五行三色令牌 + 暖纸层次 + 语义色 ——
+        _lyc, _lyccss = _soup_of("六爻"), _css_flat("六爻")
+        ck("六爻 五行染色 + 世应暖纸/青玉 + 六神五行",
+           len(_lyc.select(".yao-chart .yao-lq[class*='wx-']")) >= 6
+           and len(_lyc.select(".yao-chart .yao-shen[class*='wx-']")) >= 6
+           and len(_lyc.select(".ly-lrow .ly-ls[class*='wx-']")) >= 6
+           and len(_lyc.select(".ly-lrow .ly-main em[class*='wx-']")) >= 6
+           and len(_lyc.select(".ly-five[class*='wx-']")) >= 3
+           and "body.wx-jin{--wxc:var(--wx-jin-c);--wxs:var(--wx-jin-s);--wxb:var(--wx-jin-b)}" in _lyccss
+           and ".yao-shen::before{" in _lyccss
+           and ".yao-row.shiy{background:linear-gradient(90deg,#FDF7F0" in _lyccss)
+        ck("六爻 卦象五行着色（爻画按纳甲地支五行 / 卦象眼本卦变卦 / 卦名五色）",
+           len(_lyc.select(".yao-chart .yao-glyph[class*='wx-']")) == 6
+           and len(_lyc.select(".ly-lrow .ly-line-glyph[class*='wx-']")) == 6
+           and len(_lyc.select(".ly-hero .ly-hex-yao[class*='wx-']")) >= 12
+           and len(_lyc.select(".ly-hero .ly-hex-panel[class*='wx-']")) == 2
+           and ".ly-hex-yao.yin{background:linear-gradient(90deg,var(--wxc" in _lyccss
+           and ".yao-glyphi{background:var(--wxc" in _lyccss)
+        _mhc, _mhccss = _soup_of("梅花"), _css_flat("梅花")
+        ck("梅花 五行染卦（五卦盘 / 五卦全字段 / 体用 / 体党用党）",
+           len(_mhc.select(".mh-pan .g5-cell[class*='wx-']")) == 5
+           and len(_mhc.select(".mh-pan .g5-cell[class*='wx2-']")) == 5
+           and len(_mhc.select(".mh-hex[class*='wx-']")) >= 5
+           and len(_mhc.select(".mh-tiyong .mh-side[class*='wx-']")) == 2
+           and len(_mhc.select(".mh-camp-grid .mh-ci[class*='wx-']")) >= 4
+           and "body.wx2-jin{--wx2c:var(--wx-jin-c);--wx2s:var(--wx-jin-s);--wx2b:var(--wx-jin-b)}" in _mhccss
+           and ".mh-pan.g5-cell.pn-yaoi:nth-child(-n+3)b{background:var(--wxc" in _mhccss
+           and ".mh-pan.g5-cell.key.g5-hero{color:var(--wxc" in _mhccss
+           and "body.mh-hex:first-child.mh-hex-name{color:var(--wxc" in _mhccss
+           and ".mh-hex.mh-hex:first-of-type.mh-hex-name{color:var(--wxc,#1C1916)" in _mhccss
+           and "--wxc:#2C6EB3!important" in _mhccss
+           and "--wxc:#8A4A20!important" in _mhccss
+           and "--wxc:#D6A21A!important" in _mhccss
+           and len(_mhc.select(".mh-pan .mh-wx-legend span")) == 5)
+        _tri_ok = False
+        try:
+            from util.atlas_ext import meihua as _mhm
+            _tri_ok = (_mhm._TRI_WX.get("离") == "huo" and _mhm._TRI_WX.get("離") == "huo"
+                       and _mhm._TRI_WX.get("兑") == "jin" and _mhm._TRI_WX.get("乾") == "jin"
+                       and _mhm._TRI_WX.get("震") == "mu" and _mhm._TRI_WX.get("巽") == "mu"
+                       and _mhm._TRI_WX.get("坎") == "shui" and _mhm._TRI_WX.get("坤") == "tu"
+                       and _mhm._TRI_WX.get("艮") == "tu")
+        except Exception:
+            _tri_ok = False
+        ck("梅花 八卦五行映射正确（离→火，不再误染成金/黄）", _tri_ok)
+        _xlc, _xlccss = _soup_of("小六壬"), _css_flat("小六壬")
+        ck("小六壬 六宫环/卡片全五行三色 + 暖纸层次",
+           len(_xlc.select(".xl-orbit .xl-on[class*='xl-wx-']")) == 6
+           and len(_xlc.select(".xl-cards .xl-card[class*='xl-wx-']")) == 6
+           and "linear-gradient(180deg,#fff0,var(--wx-w" in _xlccss
+           and "border-top:2ptsolidvar(--wx-c" in _xlccss
+           and "body.xl-card.hit{background:linear-gradient(180deg,#FFFDF9" in _xlccss)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

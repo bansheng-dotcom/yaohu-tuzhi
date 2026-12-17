@@ -1775,36 +1775,73 @@ def _art_ziwei(pan):
 
 
 def _art_meihua(pan):
-    """三卦并排（本／互／变），本卦动爻标 ○×。"""
-    names = [("本卦", _s(pan.get("本卦", ""))), ("互卦", _s(pan.get("互卦", ""))),
-             ("变卦", _s(pan.get("变卦", "")))]
-    if not names[0][1]:
+    """五卦并列方框图（本卦/互卦/变卦/错卦/综卦）——与 docs 字符画模板同构。
+
+    方框 + 竖线分列，才能被 report_adapter._art_block 解析成结构化五卦卡；
+    三列无框写法会被形制门判缺 pan-card / meihua-pan。
+    """
+    roles = [("本卦", _s(pan.get("本卦", ""))), ("互卦", _s(pan.get("互卦", ""))),
+             ("变卦", _s(pan.get("变卦", ""))), ("错卦", _s(pan.get("错卦", ""))),
+             ("综卦", _s(pan.get("综卦", "")))]
+    if not roles[0][1]:
         return None
     try:
         dong = int(pan.get("动爻") or 0)
     except (TypeError, ValueError):
         dong = 0
     cols = []
-    for label, name in names:
-        lines = _gua_lines(name) or (0,) * 6
-        body = []
-        for i in range(6, 0, -1):
-            ch = _YAO_YANG if lines[i - 1] else _YAO_YIN
-            if label == "本卦" and i == dong:
-                ch += "○" if lines[i - 1] else "×"
-            body.append(ch)
-        cols.append((label, name, body))
-    cw = 14
-    out = [" " * 4 + "".join(_pad("%s %s" % (c[0], c[1]), cw) for c in cols)]
-    for li in range(6):
-        out.append(" " * 4 + "".join(_pad(c[2][li], cw) for c in cols))
-    out.append("体%s（%s）　用%s（%s）　体用：%s" % (
-        _s(pan.get("体卦", "")), _s(pan.get("体五行", "")),
-        _s(pan.get("用卦", "")), _s(pan.get("用五行", "")), _s(pan.get("体用关系", ""))))
-    out.append("月令%s　卦气%s　应期%s" % (
-        _s(pan.get("月令", "")), _s((pan.get("分析") or {}).get("卦气旺衰", "")),
-        _s((pan.get("分析") or {}).get("应期", ""))))
-    out.append("图例：━━━ 阳　━　━ 阴　○ 阳动　× 阴动；三卦并排＝始／中／终")
+    for label, name in roles:
+        up = dn = ""
+        if label == "本卦":
+            up, dn = _s(pan.get("上卦", "")), _s(pan.get("下卦", ""))
+        if not up or not dn:
+            dn2, up2 = _gua_two(name)
+            up = up or up2 or ""
+            dn = dn or dn2 or ""
+        cols.append((label, name,
+                     ("%s上" % up) if up else "", ("%s下" % dn) if dn else ""))
+
+    cw, inner = 10, 8      # 每格显示宽 10（左右各 1 空格 + 内容 8），五行总宽 56 ≤ 64
+
+    def cell(v):
+        v = _clip(v, inner)
+        n = inner - _w(v)
+        left = n // 2
+        return " " + " " * left + v + " " * (n - left) + " "
+
+    out = ["┌" + "┬".join("─" * cw for _ in cols) + "┐"]
+    for row_i in range(4):
+        vals = [c[row_i] for c in cols]
+        out.append("│" + "│".join(cell(v) for v in vals) + "│")
+    out.append("└" + "┴".join("─" * cw for _ in cols) + "┘")
+
+    fu = pan.get("复卦上", "")
+    fd = pan.get("复卦下", "")
+    if fu or fd:
+        out.append("复卦上：%s   复卦下：%s" % (_s(fu), _s(fd)))
+
+    def pos(g):
+        up, dn = _s(pan.get("上卦", "")), _s(pan.get("下卦", ""))
+        if g and g == up and g == dn:
+            return "上下卦"
+        if g and g == up:
+            return "上卦"
+        if g and g == dn:
+            return "下卦"
+        return ""
+
+    ti, yong = _s(pan.get("体卦", "")), _s(pan.get("用卦", ""))
+    out.append("体：%s%s（%s）   用：%s%s（%s）" % (
+        pos(ti), ti, _s(pan.get("体五行", "")),
+        pos(yong), yong, _s(pan.get("用五行", ""))))
+    out.append("体用：%s" % _s(pan.get("体用关系", "")))
+    out.append("卦气：体卦%s，月令%s → %s" % (
+        _s(pan.get("体五行", "")), _s(pan.get("月令", "")),
+        _s((pan.get("分析") or {}).get("卦气旺衰", ""))))
+    if dong:
+        out.append("动爻：第 %d 爻" % dong)
+    out.append("读法：体为己、用为事；互看过程、变看结果")
+    out.append("符号：○动 ▲合 ●冲")
     return "\n".join(_clamp(out))
 
 

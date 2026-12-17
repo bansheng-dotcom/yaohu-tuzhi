@@ -4838,6 +4838,19 @@ def _xiaoliuren(soup):
 _GAN_JIGONG = {"甲": "寅", "乙": "辰", "丙": "巳", "丁": "未", "戊": "巳",
                "己": "未", "庚": "申", "辛": "戌", "壬": "亥", "癸": "丑"}
 _BRANCHES = set("子丑寅卯辰巳午未申酉戌亥")
+_DL_WX = {"木": "mu", "火": "huo", "土": "tu", "金": "jin", "水": "shui"}
+_DL_TJ_JI = ("贵人", "青龙", "六合", "太常", "太阴", "天后", "贵", "龙", "合", "常", "阴", "后")
+_DL_TJ_XIONG = ("螣蛇", "朱雀", "勾陈", "天空", "白虎", "玄武", "蛇", "雀", "勾", "空", "虎", "玄")
+
+
+def _dl_tj_tone(name):
+    """天将吉凶 → ji / xiong / mid（按《大六壬》口径：贵青常阴天后吉，螣朱勾空虎玄凶）。"""
+    n = strip_tags(name or "").strip()
+    if any(x in n for x in _DL_TJ_JI):
+        return "ji"
+    if any(x in n for x in _DL_TJ_XIONG):
+        return "xiong"
+    return "mid"
 
 
 def _dl_v2_add_cap(el, title, sub):
@@ -4890,29 +4903,61 @@ def _daliuren(soup):
         if not rizhi and "支" in k and ch in _BRANCHES:
             rizhi = ch
     # 1.2 天地盘 → 十二支天地盘谱
+    # 按「行名」解析（兼容 4 行「层/天盘/地盘/天将」与 3 行「地盘/天盘/天将」两套写法、任意列序），
+    # 统一输出为 子→亥 序的 (地盘支, 天盘支, 天将) 三元组，避免旧版按行序取值导致串行。
     el = _sec(soup, "1.2", "tb-rcs")
     recs = _rc_items(el)
-    if len(recs) >= 2:
-        tian = recs[0][1]
-        jiang = {strip_tags(k).strip(): strip_tags(v).strip() for k, v in recs[1][1]}
-        marks = {x for x in (rizhi, jigong) if x}
-        cols = []
-        for di, tv in tian:
-            d = strip_tags(di).strip()
-            t = strip_tags(tv).strip()
-            j = jiang.get(d, "")
-            mark = " mark" if d in marks else ""
-            cols.append(f'<div class="lj-col{mark}"><em class="lj-jiang">{esc(j)}</em>'
-                        f'<b class="lj-tian">{esc(t)}</b><span class="lj-di">{esc(d)}</span></div>')
-        labs = []
-        if rizhi:
-            labs.append(f"日支（{rizhi}）")
-        if jigong:
-            labs.append(f"干寄宫（{jigong}）")
-        note = f"<em>赭线标{' · '.join(labs)}</em>" if labs else ""
-        legend = ('<div class="lj-plate-legend"><span>天将</span><span>天盘</span>'
-                  f'<span>地盘</span>{note}</div>')
-        replace(el, f'<div class="lj-plate-wrap">{legend}<div class="lj-plate">{"".join(cols)}</div></div>')
+    if recs:
+        rows, labels = {}, []
+        for key, fields in recs:
+            k = strip_tags(key).strip()
+            m = {}
+            for ci, cv in fields:
+                cl = strip_tags(ci).strip()
+                cvals = strip_tags(cv).strip()
+                if cl:
+                    m[cl] = cvals
+                if cl and cl not in labels:
+                    labels.append(cl)
+            if not m:
+                continue
+            for rk in ("天将", "天盘", "地盘"):
+                if rk in k and rk not in rows:
+                    rows[rk] = m
+        tian_map = rows.get("天盘") or {}
+        jiang_map = rows.get("天将") or {}
+        di_map = rows.get("地盘") or {}
+        canonical = "子丑寅卯辰巳午未申酉戌亥"
+        di_to_lab = {}
+        for lab in labels:
+            d = di_map.get(lab, lab)
+            if d in canonical and d not in di_to_lab:
+                di_to_lab[d] = lab
+        cols_data = []
+        for d in canonical:
+            lab = di_to_lab.get(d)
+            if lab is None:
+                continue
+            t = tian_map.get(lab, "")
+            j = jiang_map.get(lab, "")
+            if t or j:
+                cols_data.append((d, t, j))
+        if cols_data:
+            marks = {x for x in (rizhi, jigong) if x}
+            cols = []
+            for d, t, j in cols_data:
+                mark = " mark" if d in marks else ""
+                cols.append(f'<div class="lj-col{mark}"><em class="lj-jiang">{esc(j)}</em>'
+                            f'<b class="lj-tian">{esc(t)}</b><span class="lj-di">{esc(d)}</span></div>')
+            labs = []
+            if rizhi:
+                labs.append(f"日支（{rizhi}）")
+            if jigong:
+                labs.append(f"干寄宫（{jigong}）")
+            note = f"<em>赭线标{' · '.join(labs)}</em>" if labs else ""
+            legend = ('<div class="lj-plate-legend"><span>天将</span><span>天盘</span>'
+                      f'<span>地盘</span>{note}</div>')
+            replace(el, f'<div class="lj-plate-wrap">{legend}<div class="lj-plate">{"".join(cols)}</div></div>')
     # 1.3 四课
     el = _sec(soup, "1.3", "tb-rcs")
     recs = _rc_items(el)
@@ -4925,13 +4970,17 @@ def _daliuren(soup):
             jiang = strip_tags(_fget(fields, "天将")).strip()
             sheng = strip_tags(_fget(fields, "上下生克")).strip()
             note = _fget(fields, "说明")
+            wu = _DL_WX.get(up_e[:1], "")
+            wd = _DL_WX.get(dn_e[:1], "")
+            tjt = _dl_tj_tone(jiang)
+            ke_cls = " ke" if ("克" in sheng and "无克" not in sheng) else ""
             cards.append(
-                f'<article class="lj-ke"><span class="lj-ke-k">{esc(k)}</span>'
+                f'<article class="lj-ke{ke_cls}"><span class="lj-ke-k">{esc(k)}</span>'
                 f'<div class="lj-ke-stack">'
-                f'<div class="lj-shen top"><b>{esc(up_n)}</b><em>{esc(up_e)}</em></div>'
+                f'<div class="lj-shen top{(" wx-" + wu) if wu else ""}"><b>{esc(up_n)}</b><em>{esc(up_e)}</em></div>'
                 f'<div class="lj-sheng">{esc(sheng)}</div>'
-                f'<div class="lj-shen"><b>{esc(dn_n)}</b><em>{esc(dn_e)}</em></div></div>'
-                f'<div class="lj-ke-jiang"><i>天将</i><b>{esc(jiang)}</b></div>'
+                f'<div class="lj-shen{(" wx-" + wd) if wd else ""}"><b>{esc(dn_n)}</b><em>{esc(dn_e)}</em></div></div>'
+                f'<div class="lj-ke-jiang {tjt}"><i>天将</i><b>{esc(jiang)}</b></div>'
                 f'<p class="lj-ke-note"><i>说明</i>{note}</p></article>')
         replace(el, f'<div class="lj-four">{"".join(cards)}</div>')
     # 1.4 三传
@@ -15171,9 +15220,8 @@ LIUYAO_REDESIGN_CSS = r"""
 .ly-str{display:flex!important;flex-direction:column!important;min-width:0!important;
  padding:3mm 4mm 3.2mm!important;border:0!important;border-bottom:.5pt solid var(--line)!important;
  background:#fff!important;gap:0!important}
-.ly-strength .ly-str:nth-child(2),
-.ly-strength .ly-str:nth-child(4){border-right:.5pt solid var(--line)!important}
-.ly-strength .ly-str:last-child{grid-column:1/-1!important;border-bottom:0!important;border-right:0!important}
+.ly-strength .ly-str:nth-of-type(odd){border-right:.5pt solid var(--line)!important}
+.ly-strength .ly-str:nth-of-type(even){border-right:0!important}
 .ly-str header{display:flex!important;align-items:baseline!important;justify-content:space-between!important;
  gap:2mm!important;padding:0 0 1.4mm!important;margin:0 0 1.6mm!important;
  border-bottom:.5pt solid var(--line)!important;background:none!important}
@@ -15198,7 +15246,7 @@ LIUYAO_REDESIGN_CSS = r"""
 @media screen and (max-width:760px){
  .ly-legend,.ly-strength,.ly-sum-grid{grid-template-columns:1fr!important}
  .ly-strength .ly-str{border-right:0!important}
- .ly-strength .ly-str:nth-child(2),.ly-strength .ly-str:nth-child(4){border-right:0!important}
+ .ly-strength .ly-str:nth-of-type(odd){border-right:0!important}
  .ly-lrow{grid-template-columns:8mm 8mm 14mm minmax(0,1fr) !important;gap:1.2mm 2mm!important}
  .ly-lrow .ly-chg,.ly-lrow .ly-img{display:none}
  .ly-hero{grid-template-columns:1fr!important;gap:2mm!important}
@@ -15670,8 +15718,8 @@ body .ly-strength .ly-cap{grid-column:1/-1!important}
 body .ly-str{--tc:var(--line2);position:relative!important;display:flex!important;flex-direction:column!important;
  min-width:0!important;padding:3.4mm 4mm 3.4mm!important;border:0!important;
  border-bottom:.5pt solid var(--line)!important;background:#fff!important;gap:0!important;counter-increment:lystr!important}
-body .ly-str:nth-of-type(odd){border-right:.5pt solid var(--line)!important}
-body .ly-strength .ly-str:last-child{grid-column:1/-1!important;border-bottom:0!important;border-right:0!important}
+body .ly-strength > .ly-str:nth-of-type(odd){border-right:.5pt solid var(--line)!important}
+body .ly-strength > .ly-str:nth-of-type(even){border-right:0!important}
 body .ly-str::before{content:counter(lystr,decimal-leading-zero);position:absolute!important;top:3.4mm!important;
  right:4mm!important;font-family:var(--num)!important;font-size:7pt!important;font-weight:600!important;color:var(--faint)!important}
 body .ly-str header{display:flex!important;align-items:baseline!important;gap:2.4mm!important;

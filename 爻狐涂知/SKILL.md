@@ -28,13 +28,14 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
    ② 写作者按 `docs/<术>.md`「输出格式」把骨架填成厚解读底稿（`workplace/drafts/`，长期保留）；
    ③ `cast.py <术> --report-from <底稿路径> --out <前缀>` 渲染报告。
    盘图必须照抄骨架的四列字符画（宽 ≤64，带 `读法` 行）——自己另画（尤其加左侧标签列的五列写法）会退化成残表，并被形制门打回。
-   - **默认证过交付门**：③ 出文件前先跑内容门 `fcfv_test --strict`（五率 + 盘图 + 被否分支 + 可证伪）与形制门（评分条不得落兜底分支、正文不得出现附录章、八字盘图必须是结构化四柱卡）；任一条红即**退出 1 且不写任何文件**。只有调试才用 `--no-gate` 显式放行。
+   - **默认证过交付门**：③ 出文件前先跑内容门 `fcfv_test --strict`（五率 + 盘图 + 被否分支 + 可证伪 + **骨架对拍**）与形制门（评分条不得落兜底分支、正文不得出现附录章、八字盘图必须是结构化四柱卡）；任一条红即**退出 1 且不写任何文件**。只有调试才用 `--no-gate` 显式放行。
+   - **骨架对拍已并入正式 gate（强制）**：③ 默认自动在 `workplace/manifest/` 找与底稿同名/同前缀的盘面骨架，把骨架当「应到清单」逐字段对拍总表，漏行即拒绝出报告；找不到骨架也会被拒（逼着先走 ①），可用 `--skeleton <骨架.md>` 显式指定。
    - **底稿与产物不得同名**：`--out` 前缀会同时写 `.md` 与 `.html`，与底稿同名会互相覆盖（回写稿顶掉底稿）；底稿放 `workplace/drafts/`，报告落 `workplace/report/`，同名会被直接拒绝。
    - **技能自行决定的运行产物一律写入当前工作区的 Workplace，不得写入技能安装目录**；云端必须把 `YAOHU_WORKPLACE` 指向当前工作区可写的 Workplace 精确目录（不是其父目录）。
    - 未设置该变量时自动定位已有 `workplace` / `Workplace`；在非技能目录启动且无既有目录时，使用 `当前目录/workplace`。本地与云端都不依赖 `d:/卜算01` 等机器路径。
    - 默认布局：厚解读底稿 `workplace/drafts/`；报告与单独 HTML 盘图 `workplace/report/`；盘面骨架 `workplace/manifest/`；新案例、错因、反馈、trace、后验 `workplace/cases/`；评测 `workplace/bench/`；知识图谱重建产物 `workplace/data/`。
    - 相对 `--out` 落入 `workplace/report/`，相对 `--manifest` 落入 `workplace/manifest/`，`--html` 的自动文件名落入 `workplace/report/`；显式绝对输出路径尊重调用方。`YAOHU_OUT_DIR` 只覆盖报告目录。
-   - `--report-from` 是**输入**，不重定向；应传 Workplace 中底稿的实际路径。技能内 `examples/`、`cases/_gold/`、典籍与既有样例只读，不作为新产物目录。
+   - `--report-from` 是**输入**，不重定向；应传 Workplace 中底稿的实际路径；可选 `--skeleton <骨架.md>` 指定骨架对拍用的骨架（缺省按同名/同前缀在 `workplace/manifest/` 自动定位）。技能内 `examples/`、`cases/_gold/`、典籍与既有样例只读，不作为新产物目录。
 6. **文案即对外交付物**：写文案时就按「展示层 / 校验层分离」降噪——不写脚本名、`Det/Sto/Und`、规则编号、
    `[原文]`/`[规则推演]` 等层标签、`claim/evidence/confidence/limitation` 字段名，出处只留书名；
    带行号的考据标注只进 trace / 案例 / 质检记录。

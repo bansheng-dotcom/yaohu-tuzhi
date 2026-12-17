@@ -4,12 +4,15 @@
   "version": "1.0.0",
   "art": "六爻",
   "slug": "liuyao",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/六爻纳甲.md"
   ],
   "sample": "examples/厚解读/01_六爻_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/01_六爻.html",
+    "examples/html/01_六爻02样例.html"
+  ],
   "dedicatedSignatures": [
     "ly-hero",
     "ly-lines",
@@ -303,7 +306,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "六爻两份产出（01_六爻.html / 01_六爻02样例.html）按 2026-12-16 用户口径归类为样例产出（非金标）；现有金标仅紫微双金标与八字双金标四份。六爻 v6 视觉精修 + v7 补齐（盘图 ly-pan、图后三行 F 编号对照、流派分歧 ly-diverge、清理 why 与 div.tb 残留；共 18 项 ly-* 专属组件）作为视觉最低标准守护，待用户验收并补第二真实案例后再定金标、冻结蓝图。",
+  "goldNotes": "六爻于 2026-12-17（v1.6.7）冻结：金标为 01_六爻.html 与 01_六爻02样例.html 两份（经 cast.py --report-from + fcfv --strict 重出，CSS 随 v1.6.7 旺衰七查自适应升级同步）；另有 3 份真实案例样例 01_六爻03_求财应收货款.html / 01_六爻04_事业晋升.html / 01_六爻05_考学资格考试.html（覆盖妻财伏神月破、官鬼两现世应俱空、父母月破世爻+忌神化原神通关三类盘面，五率全 100%）。18 项 ly-* 专属组件与 27 项必需组件不变；ly-strength 自 v1.6.7 起按卡片实数自适应（偶数成对收尾 / 奇数末卡 3 列横排压轴 / 单卡同横卡）。 v1.6.26 色彩升级（v3）：五行三色令牌（--wxc/--wxs/--wxb）+ 暖纸层次 + 语义色；六爻六亲/六神五行与世应暖纸青玉、梅花上下卦双色与体用党五行、小六壬六宫环与卡片五行浅底渐变。 v1.6.27 卦象五行着色（v4）：六爻盘面/详盘/卦象眼爻画按纳甲地支五行、卦名按卦五行；梅花本卦卦名与五行签取五行色、吉向体用青玉洗。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -516,6 +519,9 @@
   ],
   "samples": [
     "examples/html/01_六爻.html",
-    "examples/html/01_六爻02样例.html"
+    "examples/html/01_六爻02样例.html",
+    "examples/html/01_六爻03_求财应收货款.html",
+    "examples/html/01_六爻04_事业晋升.html",
+    "examples/html/01_六爻05_考学资格考试.html"
   ]
 }

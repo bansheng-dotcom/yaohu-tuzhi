@@ -910,6 +910,10 @@ def _zw_cell(c, style=""):
         parts = rest.split(None, 1)
         palace = parts[0] if parts else ""
         inline_star = parts[1] if len(parts) > 1 else ""
+    # 骨架字符画常写成「巳迁移宫」「亥命宫◎●」：剥掉宫名尾字与命身标记，避免被当成星曜
+    inline_star = re.sub(r"^宫\s*", "", inline_star)
+    shen_mark = "●" in inline_star or "●" in rest or "身" in rest
+    inline_star = re.sub(r"[◎●]", "", inline_star).strip()
     raw_lines = []
     if inline_star:
         raw_lines.append(inline_star)
@@ -918,7 +922,7 @@ def _zw_cell(c, style=""):
         txt = f"{k} {v}".strip() if k else v
         if txt:
             raw_lines.append(txt)
-    stars, ranges, shen = [], [], False
+    stars, ranges, shen = [], [], shen_mark
     for txt in raw_lines:
         m = re.search(r"(\d+)\s*[-–—~]\s*(\d+)", txt)
         if m:
@@ -953,7 +957,7 @@ def _zw_cell(c, style=""):
             f'<div class="zw-stars">{"".join(star_html)}</div>{foot}</div>')
 
 
-def _zw_center(c):
+def _zw_center(c, foot=None):
     name = _t(c.get("name"))
     val = ""
     m = re.search(r"五行局\s*(.+)", name)
@@ -969,12 +973,28 @@ def _zw_center(c):
             val = txt[len("五行局"):].strip() or val
         else:
             lines.append(txt)
-    pairs = []
-    for txt in lines:
-        for tok in re.split(r"\s+", txt):
-            m2 = re.match(r"^([禄权科忌])([\u4e00-\u9fa5]{1,4})$", tok)
-            if m2:
-                pairs.append((m2.group(1), m2.group(2)))
+    # 五行局统一成金标写法：木3局（局数3）→ 木三局；土五局保持原样
+    val = re.sub(r"[（(]局数\d+[）)]", "", val or "").strip()
+    mj = re.match(r"^([木火土金水])([2-6])局$", val)
+    if mj:
+        val = mj.group(1) + "二三四五六"[int(mj.group(2)) - 2] + "局"
+    # 四化：兼容中宫「禄太阳 权武曲」与脚注「四化：禄[巨门] 权[太阳]…」两种写法
+    pairs, seen = [], set()
+    scan = [_t(x) for x in lines] + [_t(x) for x in (foot or [])]
+    for txt in scan:
+        if "四化" not in txt and not re.match(r"^[禄权科忌]", txt):
+            continue
+        body = re.sub(r"^.*?四化[：:]\s*", "", txt)
+        for m2 in re.finditer(
+                r"([禄权科忌])\s*(?:[\[（(]([\u4e00-\u9fa5]{1,4})[\]）)]|([\u4e00-\u9fa5]{1,4}))",
+                body):
+            star = m2.group(2) or m2.group(3)
+            key = (m2.group(1), star)
+            if star and key not in seen:
+                seen.add(key)
+                pairs.append(key)
+        if len(pairs) >= 4:
+            break
     hua = "".join(
         f'<span class="zw-hua"><i class="zw-h-{_ZW_HUA_CLS.get(h, "ji")}">{_e(h)}</i>'
         f'{_e(s)}</span>' for h, s in pairs)
@@ -1007,8 +1027,14 @@ def pan_ziwei(b):
     for br, c in outer:
         r, col = _ZW_POS[br]
         out.append(_zw_cell(c, f"--r:{r};--c:{col}"))
-    for c in center:
-        out.append(_zw_center(c))
+    if center:
+        # 骨架字符画的中宫可能被横划线拆成多带（五行局带 / 四化带）：合并成一个中宫，
+        # 避免重复渲染出第二个空「五行局 —」牌位。
+        merged = {"name": "；".join(x for x in (_t(c.get("name")) for c in center) if x),
+                  "lines": [], "center": True}
+        for c in center:
+            merged["lines"].extend(c.get("lines") or [])
+        out.append(_zw_center(merged, foot=b.get("foot") or []))
     body = f'<div class="zw-grid">{"".join(out)}</div>'
     return _frame("pn-ziwei", b.get("cap") or "紫微命盘", body, b.get("foot"))
 

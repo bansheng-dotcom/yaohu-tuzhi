@@ -182,4 +182,4 @@ python tests/design_snapshot_test.py
 - **2026-12-17 第六轮金口诀四维交叉验证升级（v1.6.5 / v1.6.6）**：金口诀 `jk-cross` 先由 2×2 卡片墙改编辑长表（被否为「表」），再改版为「九宫核验板」：左题签 `.jk-xc-hero`（朱砂「核」印 + 两行衬线题「三径 / 核验谱」+ 九项计数 + 三径狐橙线样图例）；右 3×3 九牌共享 `.5pt` 发丝网格（状态方印序号 + 11.6pt 衬线题 + 衬线判词方点 + 小注 + 三条狐橙径线托字：实线/虚线/点线 + 实圆/菱/空圆）；05 用爻居中格暖纸狐框焦点；窄屏单列题签居首。版式细则见规范 §7.5.12；`09_金口诀.html` 重出。
 - **待办**：20 术专属图鉴已全部补齐，下一步为各术补第二份真实案例厚解读（`examples/厚解读_variants/`，`fcfv_test --strict` 通过）后定双金标并冻结对应蓝图；冻结前产物一律称「样例产出（非金标）」。
 - **13 术专属实现位置**：`scripts/libs/util/atlas_ext/<slug>.py`（导出 `CSS_V2` 专属 CSS 常量 + `polish(soup)` 后置补齐变换），由 `report_atlas._inject_css` 按 `shufa` 条件追加到 `ART_CSS` 之后、`apply()` 在 `TRANSFORMS` 与 `report_art.enrich` 之后调用；新增组件同步登记 `components.json` 与蓝图 `dedicatedComponents` / `requiredComponents`（仅在最终样例确认出现后列入 required）。
-- 注册表规模：495 组件 / 20 术蓝图；当前技能版本见 `爻狐涂知/VERSION`（v1.6.6）。
+- 注册表规模：495 组件 / 20 术蓝图；当前技能版本见 `爻狐涂知/VERSION`（v1.6.7）。

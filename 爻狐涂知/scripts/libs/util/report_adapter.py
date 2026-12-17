@@ -136,17 +136,75 @@ def _guard_no_overwrite(src_path, out_prefix):
             % md_out)
 
 
-def _gate_content(shufa, src_path):
-    """内容门：fcfv_test --strict（五率 + 盘图 + 被否分支 + 可证伪）。"""
+_SKELETON_SUFFIXES = ("_厚解读", "厚解读", "_底稿", "_draft", "_v2", "_v3")
+
+
+def _resolve_skeleton(shufa, src_path, explicit=None):
+    """定位底稿对应的盘面骨架（用于正式 gate 的骨架对拍）。
+
+    优先级：显式 --skeleton > Workplace/manifest 下与底稿同前缀的骨架。
+    找不到就返回 (None, 错误说明)——正式 gate 必须强制骨架对拍，不静默跳过。
+    """
+    if explicit:
+        p = os.path.abspath(os.path.expanduser(explicit))
+        if not os.path.isfile(p):
+            return None, "指定的盘面骨架不存在：%s" % p
+        return p, ""
+    try:
+        from util import workplace
+        mdir = os.path.join(workplace.workplace_dir(), "manifest")
+    except Exception as exc:  # pragma: no cover
+        return None, "无法定位 Workplace 目录：%s" % exc
+    if not os.path.isdir(mdir):
+        return None, "未找到盘面骨架目录：%s" % mdir
+    stem = os.path.splitext(os.path.basename(src_path))[0]
+    bases = [stem]
+    for suf in _SKELETON_SUFFIXES:
+        if stem.endswith(suf) and stem[:-len(suf)] not in bases:
+            bases.append(stem[:-len(suf)])
+    cands = []
+    for fn in sorted(os.listdir(mdir)):
+        if not fn.endswith(".md"):
+            continue
+        ms = fn[:-3]
+        if any(b == ms or b.startswith(ms + "_") or b.startswith(ms + "-")
+               for b in bases):
+            cands.append(os.path.join(mdir, fn))
+    if not cands:
+        return None, ("未找到与底稿「%s」对应的盘面骨架（%s/*.md 中无同名/同前缀骨架）。"
+                      "请先执行 ① cast.py %s ... --manifest <骨架名>.md 生成骨架，"
+                      "或加 --skeleton <骨架.md> 显式指定。" % (stem, mdir, shufa))
+    if len(cands) > 1:
+        # 同前缀多份时取最新修改的一份（重跑骨架后旧文件仍在属常态）
+        cands.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+    return cands[0], ""
+
+
+def _gate_content(shufa, src_path, skeleton=None):
+    """内容门：fcfv_test --strict（五率 + 盘图 + 被否分支 + 可证伪）+ 骨架对拍。
+
+    骨架对拍：把拿到的盘面骨架当「应到清单」，漏行即不合格——正式 gate 强制执行。
+    """
     script = os.path.join(_TESTS_DIR, "fcfv_test.py")
     if not os.path.isfile(script):
         raise ReportGateError("找不到内容门脚本：%s（不降级放行）" % script)
-    p = subprocess.run([sys.executable, script, src_path, "--strict"],
+    man, why = _resolve_skeleton(shufa, src_path, explicit=skeleton)
+    if not man:
+        raise ReportGateError("内容门未过：骨架对拍无法执行——%s" % why)
+    with open(man, encoding="utf-8") as f:
+        head = f.read(100)
+    if shufa and shufa not in head:
+        raise ReportGateError(
+            "内容门未过：骨架与底稿术法不一致——底稿为「%s」，骨架 %s 开头不是「# %s · 盘面骨架」"
+            % (shufa, man, shufa))
+    p = subprocess.run([sys.executable, script, src_path, "--strict", "--manifest", man],
                        capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if p.returncode != 0:
         tail = "\n".join((p.stdout or "").strip().splitlines()[-14:])
-        raise ReportGateError("内容门未过（fcfv --strict 退出 %d）：\n%s" % (p.returncode, tail))
+        raise ReportGateError(
+            "内容门未过（fcfv --strict --manifest 退出 %d）：\n骨架：%s\n%s"
+            % (p.returncode, man, tail))
 
 
 _H2_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)
@@ -293,10 +351,11 @@ def _gate_structure(shufa, md_text, html_text):
         raise ReportGateError("形制门未过：\n  · " + "\n  · ".join(fails))
 
 
-def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=None, gate=False):
+def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=None, gate=False,
+                     skeleton=None):
     """只读一份厚解读底稿（按 docs 写好的 Markdown）→ duan-v1 payload → 文档模型 → md/html。
 
-    `gate=True`（cast.py 入口默认开启）：出报告前先过交付门——内容门 fcfv --strict +
+    `gate=True`（cast.py 入口默认开启）：出报告前先过交付门——内容门 fcfv --strict（含骨架对拍）+
     形制门结构断言，不过即抛 `ReportGateError`、不落任何文件；`cast.py --no-gate` 显式放行。
     库内默认 False，避免测试与内部装配被迫走外部质检。
     """
@@ -304,7 +363,7 @@ def emit_from_source(shufa, src_path, out_prefix, question="", moment="", title=
         text = f.read()
     if gate:
         _guard_no_overwrite(src_path, out_prefix)
-        _gate_content(shufa, src_path)
+        _gate_content(shufa, src_path, skeleton=skeleton)
     return emit(shufa, text, out_prefix, question=question, moment=moment, title=title,
                 gate=gate)
 
@@ -1222,7 +1281,7 @@ _ESSENCE_SPECS = {
     "梅花": [("体用", r"体用关系|^体用"), ("体卦", r"^体卦"), ("用卦", r"^用卦"),
              ("互卦", r"^互卦"), ("变卦", r"^变卦")],
     "小六壬": [("月宫", r"^月宫"), ("日宫", r"^日宫"), ("时宫", r"^时宫"),
-               ("落宫", r"^落宫")],
+               ("落宫", r"最终落宫|^落宫$")],
     "大六壬": [("月将", r"月将"), ("四课", r"^四课"), ("三传", r"^三传"),
                ("课体", r"课体|课名")],
     "奇门": [("值符", r"^值符"), ("值使", r"^值使"), ("用神", r"^用神"),
@@ -1381,6 +1440,10 @@ def _pan_essence(shufa, sections):
                 result.append({"label": display, "value": " · ".join(four)})
             continue
         hits = [c for c in candidates if re.search(pattern, c[0])]
+        if display == "落宫" and shufa == "小六壬":
+            _fh = [c for c in hits if "最终落宫" in c[0]]
+            if _fh:
+                hits = _fh
         if display in ("男方", "女方"):
             full = [c for c in hits if len(re.findall(
                 r"[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]", c[1])) >= 4]

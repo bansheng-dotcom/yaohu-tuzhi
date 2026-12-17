@@ -1,5 +1,334 @@
 # CHANGELOG
 
+## [1.6.31] - 2026-12-17
+
+### 变更 · 大六壬实测案例重命名归档至 examples + 文档同步
+- 将 `workplace/report` 的三份大六壬测试报告重命名归档到 `examples/html/`，对应厚解读底稿归档到 `examples/厚解读_variants/`：
+  - `04_大六壬01_生意成交.html` ← `lr_生意成交_报告.html`（底稿 `04_大六壬_生意成交_厚解读.md`）；乙丑日辛巳时·大雪，贼克·重审，三传 丑→戌(空)→未，中平 66/100。
+  - `04_大六壬02_感情心意.html` ← `lr_感情心意_报告.html`（底稿 `04_大六壬_感情心意_厚解读.md`）；乙丑日甲申时·大雪，返吟·无依兼重审（九宗门修正后），三传 戌→辰→戌，中平 61/100。
+  - `04_大六壬03_出行顺利.html` ← `lr_出行顺利_报告.html`（底稿 `04_大六壬_出行顺利_厚解读.md`）；丙寅日己亥时·大雪，涉害（附元胎/亨通/和美/冲破），三传 申→亥(空)→寅，中上 72/100。
+- 文档/契约同步：`docs/报告视觉设计规范.md` / `.html` 升 v1.35（新增「大六壬实测案例样张归档」节）、`docs/报告设计升级总方案.md` 第十九节、`design-system/blueprints/daliuren.json` goldNotes 追记归档清单。
+- 说明：三份与 `04_大六壬.html` 同为实测样例（非紫微/八字金标），均通过 `fcfv --strict` 12 项与标准产线形制门；晋升金标仍需用户验收指定。
+
+### 验证
+- 归档文件存在且大小正常（1.35/1.35/1.35MB HTML；143/133/138KB 底稿）；`validate_design_system`、`design_system_test`、`doc_path_test`、`architecture_test` 全绿。
+
+## [1.6.30] - 2026-12-17
+
+### 修复 · 梅花 v7 离卦五行映射勘误 + 土金强区分
+- 用户指出「离为火」卡却呈黄色、土与金仍看不清：定位 `_TRI_WX` 把「離/离」误写为 `jin`（金）；v6 土 `#A05A26` 与金 `#C99612` 色相/明度过于接近。
+- `atlas_ext/meihua.py` 修正 `_TRI_WX`（離/离→huo；乾/兑金、震/巽木、坎水、坤/艮土），并追加 `CSS_V7`：
+  - 土改深赭褐 `#8A4A20`（浅底 `#F6EADF` / 边 `#D9BE9F`），金改明鎏金 `#D6A21A`（浅底 `#FBF3D4` / 边 `#EAD388`）；金行实爻叠加鎏金渐变 `linear-gradient(180deg,#EFC94C 0,#C8920F 100%)`，断爻用 `#D6A21A` 双段，与深赭土、朱砂火双重拉开。
+  - 金行小字可读：卦名 `#B88A10`、五行签字/图例字 `#9C750E`；土行图例/成员字 `#8A4A20/#7A3F1A`。
+- 产物：4 份梅花样张重出；实测 `02_梅花01_爻狐验收.html` 的 `离为火` 卡类为 `mh-hex wx-huo wx2-huo`，卦名/顶缘/爻线均为朱砂红 `#D8392A`。
+- 契约/文档：`components.json` 梅花组件追记 v7；`blueprints/meihua.json` goldNotes；`docs/报告视觉设计规范.md` / `.html` 升 v1.34；`docs/报告设计升级总方案.md` 补记。
+
+### 验证
+- 浏览器实测：离为火 `wx-huo`、天火同人/泽风大过 `wx-jin` 金行实爻渐变 `rgb(239,201,76)` 起、图例土 `#8A4A20` vs 金 `#D6A21A`（文字 `#9C750E`）清晰可分；体用 `mh-side ti wx-huo` 保持朱砂红；零溢出。
+- `render_coverage_test`（新增八卦五行映射断言 离→火 + 土金 CSS 特征）、`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；基础样张 DOM 无变（快照基线不变）。
+
+## [1.6.29] - 2026-12-17
+
+### 变更 · 梅花 v6 明丽五色（辨识度优先 + 五行图例条）
+- 针对用户反馈 v5 五色「一点都不明细、完全不能看好」：`atlas_ext/meihua.py` 追加 `CSS_V6` 并扩展 `_mh_color` 追加图例：
+  - 五色重构为高辨识度明丽五色：木松翠 `#18945F`（浅底 `#E4F5EC` / 边 `#A6DCC0`）、火朱砂 `#D83A2A`（`#FDECE8` / `#F3BDB4`）、土赭褐 `#A05A26`（`#F8EDE2` / `#E3C6A9`）、金明金 `#C99612`（`#FCF4D6` / `#EBD58F`）、水石青 `#2C6EB3`（`#E7F0FA` / `#B5CFEA`）；色相拉开（绿/红/赭橙/明金/蓝），赭褐与明金再以明度差区分。
+  - 卦画加粗：五卦盘爻线 2.1→2.4mm、五卦全字段 2.4→2.6mm，圆角 .5mm。
+  - 五卦盘底部新增「五行色」图例条 `.mh-wx-legend`：五枚 2.3mm 色块 + 标签（木·松翠 / 火·朱砂 / 土·赭褐 / 金·明金 / 水·石青），色块与文字取同一 `--wxc`。
+- 产物：4 份梅花样张（`02_梅花.html` 及 01~03 爻狐版）重出。
+- 契约/文档：`components.json` 梅花组件追记 v6；`blueprints/meihua.json` goldNotes；`docs/报告视觉设计规范.md` / `.html` 升 v1.33；`docs/报告设计升级总方案.md` 补记。
+
+### 验证
+- 浏览器实测 `02_梅花.html`：图例五色 `#18945F/#D83A2A/#A05A26/#C99612/#2C6EB3` 清晰可辨；本卦 hero/爻线 `#2C6EB3`、互卦 `#A05A26`、错卦 `#C99612`；图例条 35px 单行、零溢出。
+- `render_coverage_test`（梅花断言追加明丽五色与 5 项图例）、`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；`design_snapshot_test` 仅更新梅花一项基线。
+
+## [1.6.28] - 2026-12-17
+
+### 变更 · 梅花 v5 专属典藏五色（替代高饱和五行基础色）
+- 针对用户反馈「梅花卦象的颜色依旧是这几个破颜色，没有设计」：`atlas_ext/meihua.py` 追加 `CSS_V5`，仅梅花组件内改用矿石/国画颜料低饱和五色：
+  - 木松青 `#3E6E57`（浅底 `#EAF3EE` / 边 `#B9D4C6`）、火朱砂 `#B0473A`（`#FBECE8` / `#E8C2BA`）、土赭石 `#96724A`（`#F7EFE4` / `#DFC9AE`）、金古金 `#9C7D3C`（`#F8F1DF` / `#E0D0A4`）、水黛青 `#44617F`（`#EAF0F6` / `#C1D0E0`）；同时覆盖 `--wxc/--wxs/--wxb`（上卦）与 `--wx2c/--wx2s/--wx2b`（下卦）。
+  - 五卦盘每格与五卦全字段每卡加 2pt 上卦色顶缘；上三爻上卦色、下三爻下卦色（断爻双段同色）；卦名与 1.6mm 方点取上卦色；本卦卡改暖纸渐变底 + 上卦色顶缘/描边，`本卦` 小签保留狐橙；修正 `:first-of-type` 高优先级覆盖，本卦卦名不再被狐橙吞掉（`.mh-hex.mh-hex:first-of-type .mh-hex-name`）。
+  - `.mh-hex-wx` 五行签改矿石浅底 + 同色字 + 细描边胶囊；体用牌 `.mh-side` 与体党用党 `.mh-ci` 同步低饱和浅底与字色；吉向体用保持青玉洗。
+- 产物：4 份梅花样张（`02_梅花.html` 及 01~03 爻狐版）重出。
+- 契约/文档：`components.json` 梅花相关组件追记 v5；`blueprints/meihua.json` goldNotes；`docs/报告视觉设计规范.md` / `.html` 升 v1.32；`docs/报告设计升级总方案.md` 补记。
+
+### 验证
+- 浏览器实测 `02_梅花.html`：五卦盘本卦 hero/爻线呈黛青 `#44617F`、土 `#96724A`、金 `#9C7D3C` 等矿石色；五卦全字段首卡卦名黛青、第二卡土色 `#96724A`、断爻渐变同色；体用浅底 `#EAF0F6`、成员条左缘 `#44617F`；`本卦` 签仍为狐橙 `#C2531B`；零溢出。
+- `render_coverage_test`（梅花断言追加典藏五色与 first-of-type 检查）、`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；快照基线无新增类、保持不变。
+
+## [1.6.27] - 2026-12-17
+
+### 变更 · 六爻 / 梅花 v4 卦象五行着色（爻画按纳甲地支五行 / 卦象眼六爻五色 / 卦名卦五行）
+- 针对用户追问「梅花和六爻的卦象里面的颜色是根据卦象设计的吗」并指出 9 份样张（`01_六爻*.html` 5 份、`02_梅花*.html` 4 份）没做到位：复核确认六爻盘面 `.yao-glyph`、详盘 `.ly-line-glyph`、卦象眼 `.ly-hex-yao`（本卦→变卦六爻）仍为墨黑（v3 仅染了六亲干支与六神），梅花本卦卡卦名被狐橙覆盖：
+  - 六爻（`atlas_ext/liuyao.py` 新增 `_ly_color2` + `CSS_V4`）：由 `.yao-pos` 与 `.yao-lq` 末字地支建立「爻位 → 纳甲五行」映射，给盘面爻画 `.yao-glyph`、详盘爻画 `.ly-line-glyph`、卦象眼 12 根爻 `.ly-hex-yao` 加 `wx-*` 五行色；断爻渐变按 `var(--wxc)` 生成；卦象眼面板 `.ly-hex-panel` 按卦名首字映射卦五行（震为雷→木、水山蹇→水、地天泰→土等）着色，`.ly-hex-idx` 爻位字与 `.ly-hex-meta b` 卦名同步取五行色；世/应仍由行底与方印标示，不再覆盖爻画五行色。
+  - 梅花（`atlas_ext/meihua.py` `CSS_V4`）：本卦 `.g5-hero` 与 `.mh-hex:first-child .mh-hex-name` 提升优先级取五行色（本卦狐橙仅保留暖纸底与顶线）；`.mh-hex-wx` 五行签改五行色＋五行浅底；卦名前加 1.6mm 五行色方点；吉向 `.mh-rel:not(.xiong)` 改青玉洗。
+- 产物：9 份样张按 v4 重出。
+- 契约/文档：`components.json` 相关组件说明追记 v4；`blueprints/liuyao.json`、`meihua.json` goldNotes 追记；`docs/报告视觉设计规范.md` / `.html` 升 v1.31（新增 v4 小节）；`docs/报告设计升级总方案.md` 补记。
+
+### 验证
+- 浏览器实测：六爻盘面 6 爻爻画分别呈土/金/火/土/木/水五行色（`#A66428 / #9A7416 / #C0392B / #A66428 / #2F7A45 / #2F5F9E`），卦象眼左右面板 12 根爻按爻位五行着色（断爻为渐变），面板卦五行 `wx-mu`（震为雷）；梅花本卦 hero 与五行签/卦名均取五行色、关键爻画呈五行色，零溢出。
+- `render_coverage_test`（强化梅花断言 + 新增六爻 v4 断言）、`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；`design_snapshot_test` 仅更新六爻 / 梅花两项基线（`ds=True artOk=True`）。
+
+## [1.6.26] - 2026-12-17
+
+### 变更 · 六爻 / 梅花 / 小六壬 v3 色彩升级（推广金标五行三色令牌）
+- 针对用户要求将大六壬 v9 的色彩升级推广到六爻、梅花、小六壬全部样张，三术 `atlas_ext/*.py` 追加 `CSS_V3`，梅花/六爻新增 `_mh_color` / `_ly_color` 类注入：
+  - 通用：`body .wx-{mu,huo,tu,jin,shui}{--wxc/--wxs/--wxb}` 五行三色令牌（学紫微/八字金标）；题首 `.mh-cap/.ly-cap/.xl-cap` 暖纸渐变底 + 发丝线。
+  - 六爻（`atlas_ext/liuyao.py`）：`.yao-lq`（六亲干支末字）与 `.ly-main em` 加地支五行类；`.yao-shen` / `.ly-ls` 六神按五行着色（青木/朱火/勾土/螣土/白金银/玄水）并加 1.4mm 色点；世/应行改暖纸+狐橙左条 / 青玉+青玉左条（世应双条）；用神五行标签五行三色。
+  - 梅花（`atlas_ext/meihua.py`）：从 `.g5-sub` / `.mh-hex-sub` 提取上下卦映射八卦五行（乾兑金/震巽木/坎水/离火/坤艮土），`.g5-cell` 与 `.mh-hex` 加 `wx-`（上卦）/`wx2-`（下卦）双类；五卦盘上三爻上卦色、下三爻下卦色、卦名上卦色；五卦全字段卦名与六爻双色、本卦卡暖纸+狐橙顶线；体用牌五行浅底+五行字色（保留体青玉/用朱砂顶线）；体党/用党成员五行左缘渐变条。
+  - 小六壬（`atlas_ext/xiaoliuren.py`，CSS 覆盖）：六宫环与六宫卡片改 0.5pt 细线格 + 五行浅底渐变 + 五行顶线 + 五行名字色；落宫/命中改暖纸渐变 + 狐橙顶/底条；卡片五行字段着色；图例节点五行浅底胶囊；题首暖纸渐变。
+- 产物：14 份样张（`01_六爻*.html` 5 份、`02_梅花*.html` 4 份、`03_小六壬*.html` 5 份）全部按 v3 重出（尺寸各 +2~4KB，内容不变）。
+- 契约/文档：`components.json` 相关组件说明追记 v3；三术 `blueprints/*.json` goldNotes 追记；`docs/报告视觉设计规范.md` / `.html` 升 v1.30（新增 v3 色彩升级节）；`docs/报告设计升级总方案.md` 补记。
+
+### 验证
+- 14 份样张重出成功；`render_coverage_test.py` 新增 3 条断言（六爻五行染色/世应暖纸、梅花五行染卦、小六壬六宫五行三色）全绿；`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；`design_snapshot_test` 仅更新六爻 / 梅花 / 小六壬三项基线（`ds=True artOk=True`）。
+
+## [1.6.25] - 2026-12-17
+
+### 变更 · 大六壬 v9 色彩升级（学紫微/八字金标五行三色令牌）
+- 针对用户反馈 1.1 课盘 `lj-pan`、1.3 四课 `lj-four`、1.2 天地盘环盘 `lj-ring`、图例条与 `lj-cap` 题头「颜色设计要学金标升级」，在 `atlas_ext/daliuren.py` 追加 `CSS_V9`，并在 `report_atlas._daliuren`（四课）与 `_pan / _ring` 中补五行与天将吉凶类：
+  - 五行三色令牌：`body .wx-mu/huo/tu/jin/shui { --wxc / --wxs / --wxb }` 映射 tokens.css 的 `--wx-*-c/-s/-b`（与金标同源）。
+  - 1.1 课盘：四课上/下神牌按五行染浅底与边框、大字取五行色，五行小签改实心色章；三传节点左缘与支字按地支五行着色（初传保留狐橙发用左条）；天将/六亲签按吉凶语义着色（吉青玉 / 凶朱砂 / 中赭石 / 空亡朱砂）。
+  - 1.3 四课详表：上/下神同用五行浅底与五行字色；天将行按吉凶着色（ji 青玉 / xiong 朱砂 / mid 赭石）；带克课卡朱砂顶线 + 淡红渐变底 + 生克行朱砂加粗。
+  - 1.2 环盘：天盘支大字取五行色、天将取吉凶色、地盘支灰墨；日支/干寄宫赭框 + 暖纸底 `#FDF8F3`（天盘仍保留五行色）；中宫暖纸渐变 `#FCFAF6→#F8F4EC`；环格改 .5pt 细线；图例改暖纸底 + 白底胶囊签 + 五行五色点。
+  - 题头：天地盘图 / 四课 / 课盘 `.lj-cap` 改暖纸渐变底（`linear-gradient(90deg,#FCFAF6 0,#fff 72%)`）+ 发丝线。
+- 契约/文档：`components.json` 更新 `daliuren-pan/four/plate` 说明；`blueprints/daliuren.json` goldNotes 追记 v9；`docs/报告视觉设计规范.md` / `.html` 升 v1.29；`docs/报告设计升级总方案.md` 补记；`examples/html/04_大六壬.html` 重出。
+
+### 验证
+- 三份真实案例（`lr_生意成交 / lr_感情心意 / lr_出行顺利`）正式交付门重出通过；浏览器实测：上神牌五行浅底 `#F9EFE2` + 字色 `#A66428`、下神字色 `#2F7A45`、天将吉凶 `#24765F / #D5432F`、环盘天盘支 `#9A7416`、图例五色点齐全、题头/中宫暖纸渐变生效，无溢出无裁切。
+- `render_coverage_test.py` 新增「排盘五行染色」断言全绿；`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；`design_snapshot_test` 仅更新大六壬基线。
+
+## [1.6.24] - 2026-12-17
+
+### 变更 · 大六壬 v8 版式重做（确定性标注→三鉴长卷 / 余门录→门目疏录）
+- 针对用户复核 v7 后反馈「确定性标注与余门录的布局排版不喜欢」，在 `atlas_ext/daliuren.py` 追加 `CSS_V8` 并改写 `_cert6` / `_gates6`：
+  - ⑦ 确定性标注由三栏窄列（各 221px、长文折行拥挤）重做为 **三鉴长卷** `lj-cert8`：白纸题首（细线鉴印 + 10.8pt 墨题 + 右侧三组小图例计数）；三条横带（空组不占位），左 33mm 浅色鉴栏（`#F5FAF8/#FDFAF3/#FDF6F4` + 2.6pt 语义左缘 + 10.4mm 白底细线方印 确/疑/悖 + 11.6pt 组名 + 项数），右双栏条文（gap 8mm）：汉字序号 + 9.2pt 条名 + 8.6pt 衬线正文 + 「案 ·」灰墨注脚；奇数条末条通栏，窄屏鉴栏转横条、条文单栏。
+  - ② 余门录由四列行表重做为 **门目疏录** `ljgt8-list`：两栏字典式索引（`columns:2`，column-gap 9mm）；每条＝等宽 01 序号 + 9.6pt 衬线门名与「条 · 成课条件」同行 + 「据 · 依据」次行（7.6pt 灰墨），点线分隔、`break-inside:avoid` 防断条；窄屏单栏。
+- 契约/文档：`components.json` 更新 `daliuren-cert` / `daliuren-gates` 部件表与说明；`blueprints/daliuren.json` goldNotes 追记 v8；`docs/报告视觉设计规范.md` / `.html` 升 v1.28（新增 v8 小节）；`docs/报告设计升级总方案.md` 补记；`examples/html/04_大六壬.html` 重出。
+
+### 验证
+- 三份真实案例（`lr_生意成交 / lr_感情心意 / lr_出行顺利`）经 `cast.py liuren --report-from` 正式交付门重出通过；DOM 实测三鉴长卷 3 条横带、双栏条文无空格（奇数末条通栏），门目疏录两栏索引 25/43 条对齐、无溢出无裁切。
+- `render_coverage_test.py`（v8 断言：`lj-cert8` 三鉴长卷 / `ljgt8` 门目疏录、无 `ljgt7-tbl` 残留）全绿；`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system` 全绿；`design_snapshot_test` 仅更新大六壬基线。
+
+## [1.6.23] - 2026-12-17
+
+### 修复 · 大六壬 v7 规范校准（白纸墨线 · 字号克制 · 纸本档案 · 瓷白书脊）
+- 针对用户复核反馈（`b` 字体太大 / 1.5 格局志排版与观感差需重做 / 余门录排版差 / 三个书脊颜色难看 / 刻漏谱题首颜色难看 / 章题字体太大），对照 `docs/报告视觉设计规范.md` §3 用色比例与 §6.2 字号阶做全套校准（`CSS_V7` + `_signs7` + `_gates6` 行表改写）：
+  - 章题：`body[data-shufa="daliuren"] h2 .h2-t` 24pt → 16.6pt / 700 / 1.42（长章题如「分歧 乙 …」不再压版）。
+  - 题首统一：v6 各类题首改白底 + 0.5pt 发丝线 + 6.6mm 细线方章（白底语义色线、不旋转、不填实）+ 10.8pt 墨色衬线题 + 6.2pt 副标；取消墨底反白题首、实心大色章与旋转。
+  - 1.5 格局志重做为纸本档案条 `ljsg7`：课体引题（方点小签 + 13.4pt 衬线课体名 + 9.4pt 副名 + 虚线引注）+ 双栏档案条（27mm 标签列：方点 + 6.3pt 疏排条名 + 4.6mm 吉/凶/中细印；正文 8.8pt + 注 7.4pt）+ 类神整行青玉带；奇数条自动拉满整行。
+  - 2.2 宗门谱余门录重做为四列规整行表 `ljgt7`：表头（序/门目/成课条件/依据，6.2pt 疏排 + 墨顶线）+ 行表（`9mm 31mm .9fr 1.25fr`，6.6pt 等宽序号 + 8.6pt 衬线门名 + 7.6pt 条件 + 7.6pt 依据，行间发丝线，偶数行淡纸）；成课牌课名 16pt → 12.4pt、印 6.8mm。
+  - 3.x 传案牍书脊改瓷白：`#FCFAF5` 底 + 2.2pt 语义色左缘（初 `--fox-deep` / 中 `--ochre` / 末 `--jade-deep`）+ 白底细线方印 + 竖排天将；传支题头 24pt → 13.6pt，水印 86pt → 72pt；取消三色饱和渐变。
+  - ⑧ 刻漏谱题首改白底墨字（取消墨底反白）；汉字序/菱形节点/荧光重点/朱止带保持。
+  - 确定性三鉴镜台、批注笺、订正牍、并议牌：字号与印章同步克减（三数计 14.6pt、镜印 7.4mm 细线、批注题 9.8pt / 正文 8.6pt、订章 5.8mm、并议甲乙章白底细线、并议题 11pt）。
+- 契约/文档：`components.json` 更新 daliuren 组件部件表与说明（含 ljsg7 / ljgt7 部件）；`blueprints/daliuren.json` goldNotes 追记 v7；`docs/报告视觉设计规范.md` / `.html` 升 v1.27（新增 v7 校准小节）；`docs/报告设计升级总方案.md` 补记；`examples/html/04_大六壬.html` 重出。
+
+### 验证
+- 三份真实案例（`lr_生意成交 / lr_感情心意 / lr_出行顺利`）经 `cast.py liuren --report-from` 正式交付门重出通过；浏览器实测：章题 22.13px（16.6pt）、格局志课体名 17.87px（13.4pt）、传案牍传支 18.13px（13.6pt）；书脊三段瓷白底 + 2.93px 细缘（狐橙/赭/青玉）；刻漏谱题首白底墨字；全部组件零溢出零裁切，格局志奇数条自动拉满整行。
+- `render_coverage_test.py`（v7 断言：`ljgt7` 四列行表、`ljsg7` 纸本档案条）全绿；`report_regression`、`design_system_test`、`architecture_test`、`doc_path_test`、`validate_design_system`（组件 500）全绿；`design_snapshot_test` 仅更新大六壬基线。
+
+## [1.6.22] - 2026-12-17
+
+### 变更 · 大六壬 v6 典藏重设计（经折典藏 · 朱印批注）
+- 针对用户复核反馈「v5 设计不喜欢、要更高级更有设计感」，对 8 类组件在 `atlas_ext/daliuren.py` 追加 `CSS_V6` + `_cert6/_timing6/_chuan6/_gates6/_signs6/_notes6/_correct6/_debate6`（以 `data-ljv="6"` 覆盖 v5 输出，保留根类）：
+  - ⑦ 确定性标注 → **三鉴镜台**（鉴印题首 + 三数计 + 三色比脉带 + 确定/不确定/矛盾分栏：确/疑/悖 方印、汉字序号、朱线案注）。
+  - ⑧ 应期观察 → **刻漏谱**（墨底题首 + 竖轴菱形节点 + 汉字序号 + 46mm 量级列 + 重点荧光下划 + 末行「不给」朱止带）。
+  - 3.x 三传详案 → **传案牍**（21mm 渐变书脊 + 86pt 支字水印 + 题头标签 + 27mm 标签列汉字条序 + 结论朱批行）。
+  - 2.2 课体逐门判定 → **宗门谱**（成立者立「成课牌」，不成立者入「余门录」两栏密排账册，废除数十连卡）。
+  - 1.5 课体神煞 → **匾额格局志**（课印题首 + 22pt 课体大字匾 + 23mm 竖签条列 + 吉/凶/中 方印 + 类神青玉带）。
+  - `lj-notes` → **批注笺**（汉字序号竖栏 + 竖排朱线「批」签 + 斑马笺纸 + 批字水印）。
+  - 分歧 B `lj-correct` → **订正牍**（订印题首 + 原/校/定 三记章 + 原值朱红左条 / 判定青玉实印）。
+  - 分歧 甲/丙 `at-options`、`at-dossiers` → **并议牌** `lj-debate`（甲/乙/丙 立牌 + 并列/取/不取 朱印按裁决语自动判定 + 字段行 + 本报告取谁底带；双说中缝虚线叠朱砂「对」印）。
+- 契约/文档：`components.json` 注册 `daliuren-debate`（499 → 500）并更新 7 项组件部件表/notes；`blueprints/daliuren.json` dedicatedComponents 22 项；`docs/报告视觉设计规范.md` / `.html` 升 v1.26（新增 v6 图鉴）；`docs/报告设计升级总方案.md` 文末补记；`examples/html/04_大六壬.html` 重出。
+
+### 验证
+- 三份真实案例（`lr_生意成交 / lr_感情心意 / lr_出行顺利`）经 `cast.py liuren --report-from` 正式交付门重出通过（`fcfv --strict` 12 项全 ✓ + 骨架对拍 0 漏行 + 形制门 + 设计系统/Art 审计）；DOM 几何实测零溢出、零裁切、无空格残留。
+- `render_coverage_test.py`（大六壬 v6 断言 7 条）全绿；`report_regression.py`、`design_system_test.py`、`architecture_test.py`、`doc_path_test.py`、`validate_design_system.py` 全绿；`design_snapshot_test.py` 仅更新大六壬基线。
+
+## [1.6.21] - 2026-12-17
+
+### 变更 · 大六壬 v5 视觉重做（7 处模板化组件改为专属图鉴）
+- 1.1 课盘 `lj-pan`：框内重建 `lj-board`（左 2×2 四课棋盘〔上神/下神·五行签·天将签·生克行〕× 右三传链〔初/中/末节点 + 天将/六亲/长生/空亡签〕+ 脚注条收课体/日马/三传复核/图例），替代原 `ch-panel` 字符行。
+- 1.2 天地盘 `lj-plate-wrap`：重建 `lj-ring` 4×4 十二宫环盘（巳午未申/辰·酉/卯·戌/寅丑子亥）+ 中宫题要（月将加占时 · 日支/干寄宫 · 图例条）。
+- 1.2 附表 `at-dossiers` → `lj-lookup` 地盘查对带（12 格：地盘支 / 天盘支 / 天将）。
+- 3.x 三传逐传详案 `lj-chuan-detail`：左竖签栏（初/中/末 方印 + 竖排天将）+ 右全宽分行账册（01–05 序号 + 条名 + 条文），消除 2 列 5 行末格空白。
+- ⑦ 确定性标注 `at-cert` → `lj-cert` 三鉴谱：按 ✅/⚠️/❌ 自动分入 确定（青玉）/ 不确定（赭）/ 矛盾（朱砂），顶配比尺 + 分列卷签卡（确/疑/悖 方印 + 组名 + 项数），替代全员灰签「标注」。
+- 1.5 课体神煞 `lj-signs` → 格局志：课体导语 + 弹性卡格（flex，奇数项自动拉满整行），卡头带吉/凶/中印，类神卡整行青玉左条。
+- 8.2 应期观察 `lj-timing` → 应期轨：竖轴节点账册（9mm 轴线 + 46mm 量级列 + 说明列），末行「不给的东西」暖纸底 + 朱砂左条 + 「不给」朱止签。
+- 修复：`report_atlas._daliuren` 1.2 天地盘改按行名解析（兼容 4 行「层/天盘/地盘/天将」与 3 行「地盘/天盘/天将」两套写法），不再因行序不同把地盘/天将串位。
+- 注册/文档：`design-system/registry/components.json` 新增 4 项（`daliuren-board` / `daliuren-ring` / `daliuren-lookup` / `daliuren-cert`，注册表 495 → 499）并更新 5 项既有条目部件表；`blueprints/daliuren.json` dedicatedComponents 增至 21 项；`docs/报告视觉设计规范.md` 升 v1.25（新增 §7.5.4「大六壬 v5 视觉重做组件」+ v1.25 修订行）。
+
+### 验证
+- 3 份真实案例（`workplace/drafts/lr_生意成交 / lr_感情心意 / lr_出行顺利`）与样例底稿 `examples/厚解读/04_大六壬_厚解读.md` 均经正式链路重渲染通过正式交付门（`fcfv --strict` + 形制门 + 设计系统/Art 审计）。
+- `design_system_test.py`、`render_coverage_test.py`、`report_regression.py`、`doc_path_test.py`、`design_system/tools/validate_design_system.py` 全绿；`design_snapshot_test.py` 经人工确认仅更新大六壬基线。
+
+## [1.6.20] - 2026-12-17
+
+### 变更 · 小六壬四份真实案例归档 + 设计文档同步
+- 报告归档（文件内容未改，workspace 原件保留）：`workplace/report/xlr_爻狐_验收_报告.html` → `examples/html/03_小六壬01_爻狐验收.html`；`xlr_爻狐_推广_报告.html` → `03_小六壬02_爻狐推广.html`；`xlr_爻狐_交付_报告.html` → `03_小六壬03_爻狐交付.html`；`xlr_爻狐_打磨_报告.html` → `03_小六壬04_爻狐打磨.html`。
+- 底稿归档：`examples/厚解读_variants/` 新增 `03_小六壬_爻狐验收_厚解读.md`、`03_小六壬_爻狐推广_厚解读.md`、`03_小六壬_爻狐交付_厚解读.md`、`03_小六壬_爻狐打磨_厚解读.md`（对应 `workplace/drafts/xlr_*`）。
+- 文档同步：`docs/报告设计升级总方案.md` 解冻补记为 v1.10（进度表第 9 行更新为小六壬专项迭代至 v1.6.20 + 四份样例归档，文末新增「七、小六壬专项迭代与样例归档（v1.6.13–v1.6.20）」）；`docs/报告视觉设计规范.md` 升 v1.24（样例清单与 v1.24 修订）；`docs/报告视觉设计规范.html` 升 v1.24（KPI / 6.21 合议·裁断谱 / 6.22 异文校勘谱 / 原 6.21 顺延 6.23 / 样例产出段 / 时间线 / 落款）；`design-system/blueprints/xiaoliuren.json` `samples` 增至 5 份、goldNotes 追记归档记录。
+
+### 验证
+- 归档文件与原文件 SHA256 逐份一致；四份案例均为 `cast.py xiaoliuren --report-from` 正式交付门产出。
+- `design_system_test.py`、`render_coverage_test.py`、`report_regression.py`、`doc_path_test.py`、`architecture_test.py`、`design_snapshot_test.py` 全绿。
+
+## [1.6.19] - 2026-12-17
+
+### 变更 · 小六壬档案条目「异文对撞谱」重设计为「异文校勘谱 · 对校条陈」
+- 版式重做（`_ds_card` clash 分支 + `.xl-ds-clash` CSS）：取消每则独立方框卡片墙，改为一册连续校勘谱——左 15mm 连续序号竖栏（15pt 等宽狐橙序号 + 短横 + 竖排「异文」小签）；右主栏依次为题条（11.8pt 衬线分歧点 + 底线）→ 开放双栏对校（赭石节点「一说」｜朱砂「对」章 + 虚线中缝｜黛蓝节点「另一说」，透明无框无底色，8.7pt 两端对齐衬线）→ 暖纸裁断条（狐橙左缘 2.4pt + 实心「取」印 + 17mm `本报告取谁` 标签列 + 8.9pt 证词）。
+- 不取态裁断条转灰纸、灰缘、灰印「不取」；`xl-ds-chain` 链点检与 `xl-ds-adjud` 裁决牌保持原字段牙版样式不变。
+- 窄屏（≤760px）序号栏改横排、双栏改上下堆叠（中缝转横虚线）、裁断标签列折上下两行；内容不删不裁。
+- 同步更新 `tests/render_coverage_test.py` 断言（异文校勘谱 / 链点检 / 裁决牌）、`design-system/blueprints/xiaoliuren.json` goldNotes、`docs/报告视觉设计规范.md`（v1.23，新增 §7.5.18）。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过；`examples/html/03_小六壬.html` 同步重出。
+- `render_coverage_test.py`、`design_snapshot_test.py`（仅更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py`、`architecture_test.py` 全绿。
+
+## [1.6.18] - 2026-12-17
+
+### 变更 · 小六壬分歧并列重设计为「合议 · 裁断谱」（三段横版图鉴）
+- 版式重做（`xl-diverge` / `_dv_card`）：放弃纵向堆叠方框，改为三段横版权威谱——**左 44mm 浅纸题签**（`分歧 01` 狐橙小签 + 15.5pt 等宽编号 + 11.6pt 衬线大題 + 取／不取方印）→ **中分叉括线说栏**（每条说一行：左右 `.xl-dv-wire` 分叉括线汇成括弧 + 15.5mm 小色方节点签 + 8.9pt 两端对齐衬线正文，1/2/3+ 说自适应）→ **右 54mm 暖纸裁断牌**（朱砂左缘 2.4pt + 实心「判」印／灰印「存」+ `本报告取谁` + `裁断` 小签 + 9pt 裁决正文），中轴菱形汇流收束。
+- 不取态整条转灰：题签灰纸、序号与题转灰、方印转灰线「不取」、括线与节点转灰、裁断牌转纸白灰缘、印章改灰底「存」、菱形转灰。
+- 窄屏（≤760px）三段改上下堆叠：题签横排置顶、说栏隐去括线并改单列、裁断牌左缘改顶缘；内容不删不裁。
+- 同步更新 `tests/render_coverage_test.py` 断言（合议·裁断谱）、`design-system/registry/components.json`（`xiaoliuren-diverge` 部件表）、`design-system/blueprints/xiaoliuren.json` goldNotes、`docs/报告视觉设计规范.md`（v1.22，新增 §7.5.17）。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过；`examples/html/03_小六壬.html` 同步重出。
+- `render_coverage_test.py`、`design_snapshot_test.py`（仅更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py`、`architecture_test.py` 全绿。
+
+## [1.6.17] - 2026-12-17
+
+### 变更 · 小六壬分歧并列改用金标同款「分歧天平图」（对齐 07_紫微 / 06_八字 art-diverge）
+- 版式重做（`xl-diverge` / `_dv_card`）：删掉上一版竖排题签 + 方框说栏，改为四段式开放版式——**题条**（`分歧 01` 狐橙小签 + 12.8pt 衬线大題 + 朱砂双线「取」印／灰线「不取」印）→ **甲/乙/丙立牌**（纸白细框 + 2px 语义顶线〔青玉／朱砂／赭金／黛蓝〕+ 7.4mm 方角字签 + 10.8pt 衬线题头 + 8.7pt 两端对齐正文，按说数自动 1/2/3 列）→ **汇流轴**（细竖线 + 朱砂菱形）→ **裁决牌**（`#FAF8F2` 暖纸 + 左 27mm 实心朱印「取」+ 取谁 / 裁断 + 右 9.2pt 裁决正文）。
+- 不取态整条弱化：立牌转纸底灰线、字签与题头转灰、汇流菱形转灰线、裁决牌改灰印「存」+ 灰题头。
+- 单说档（6.7 单条）用 `cols-1` 通栏立牌，两说/三说自动 `cols-2`/`cols-3`；窄屏立牌 1 列、裁决牌上下堆叠。
+- 更新 `tests/render_coverage_test.py` 断言为「金标天平图（甲乙立牌 + 汇流轴 + 朱印裁决牌）」；同步 `docs/报告视觉设计规范.md` §7.5.16 与蓝图 goldNotes。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过；`examples/html/03_小六壬.html` 同步重出。
+- `render_coverage_test.py`、`design_snapshot_test.py`（仅更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py`、`architecture_test.py` 全绿。
+
+## [1.6.16] - 2026-12-17
+
+### 变更 · 小六壬「分歧并列」再升级为裁决台（竖排题签 + 并置说栏 + 判词条）
+- 版式重构（`xl-diverge` / `_dv_card`）：每条分歧改为左竖排题签 + 右裁决台两段式——题签列（21mm 浅纸底：`分歧` 小签 + 17pt 等宽编号 + 双线狐橙「取」印／灰线「不取」印）；右栏依次为题（12.6pt 衬线 + 底线）、并置说栏、判词条（狐橙左条 + 实心「判」印 + `本报告取谁`）。
+- 并置说栏按条数自动分形：两字段 → `xl-dv-lanes.two`「一说（赭石顶线）｜虚线轴 + 朱砂「对」章｜另一说（蓝顶线）」；三字段 → `three` 三栏并排（赭石／蓝／青玉顶线）；单字段 → `solo` 通栏；不取态整条转灰纸灰线（不取印转灰线描边、「对」章转灰）。
+- 配色只落顶线、标签与印章；说栏纸底 `#FCFBF8`、判词条暖纸 `#FDF8F4`，不铺整块重色；窄屏改上下堆叠（题签横排、对章转横虚线）。
+- 更新 `tests/render_coverage_test.py` 小六壬断言（分歧并列改裁决台 + 取舍理由判取校权衡谱）；同步 `docs/报告视觉设计规范.md` §7.5.15、`design-system/blueprints/xiaoliuren.json`。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过；`examples/html/03_小六壬.html` 同步重出。
+- `render_coverage_test.py`、`design_snapshot_test.py`（仅更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py`、`architecture_test.py` 全绿。
+
+## [1.6.15] - 2026-12-17
+
+### 修复 · 紫微命盘中央「五行局」重复牌位与宫格字符解析
+- `report_pans.pan_ziwei`：将字符画中被横划线拆成多带的中宫（五行局带 / 四化带）合并为一个中宫牌位，不再渲染第二个空「五行局 —」div。
+- `report_pans._zw_center`：四化格支持从中宫行与盘脚注两种写法解析（`禄太阳 权武曲` 与 `四化：禄[巨门] 权[太阳]…`），中宫牌位恢复显示四化小格；五行局统一为金标写法（`木3局（局数3）`→`木三局`）。
+- `report_pans._zw_cell`：兼容骨架字符画的「巳迁移宫」「亥命宫◎●」写法——剥掉宫名尾字「宫」与命身标记，不再把「宫」「◎●」误当成星曜；命宫加金底、身宫标「身」与金标一致。
+- 紫微命例 `ziwei_男命_20011118` 的 1.1 盘图按金标样式升级为含主星亮度／辅星／大限／身宫标记的 4×4 字符画（宽 61 ≤64）。
+
+### 验证
+- 紫微命例 `ziwei_男命_20011118` 经 `cast.py zhiwei --report-from` 正式交付门重渲染通过（`fcfv --strict` + 骨架对拍 + 形制门 + 设计系统契约）。
+- `render_coverage_test.py`、`report_regression.py`、`doc_path_test.py` 回归通过。
+
+## [1.6.14] - 2026-12-17
+
+### 变更 · 小六壬「表 → 图」信息图化再升级（纸本图谱，底层 DOM 与样式同步）
+- 盘图路径条（`w6-route`）：由单行文字改为三枚落点节点签（月宫/日宫/时宫 + 宫名，末签=时宫狐橙顶线高亮），前挂「本盘路径」小签；盘脚注标签改描边小签、`→` 染狐橙；「符号」行拆为「○ 起点 / ● 月宫 / ▲ 日宫 / ★ 时宫 · 最终」图例签，其余说明降为浅色尾注。
+- 盘图读法（`xl-legend`）：由三行文字表改为「图谱 + 三注」——上方六宫环谱（六枚五行色宫签串成环，落点宫带 ●▲★ 标记，尾部「↺ 回大安」）与读图符号签条；下方 3 枚双线方章注（读 / 符 / 要）三栏并排。
+- 三步掐指（`xl-steps`）：重排为「三步路径谱」——圆形节点头 + 角色签（因 / 过程 / 果·最终断）、超大衬线落宫牌（五行底色 + 左侧色条）、起宫/数位两格牙版、以及把落宫算式拆成「数步链」落宫小签（末签实心高亮）。
+- 缺项与口径（`xl-gaps`）：新增「本盘未落」图谱条（自动从盘面取未中三宫，五行虚线宫签并置 + 朱砂 `≠` 划掉「没有」）；正文行加极淡「辨／界」水印，并隐藏 `.p-label` 左上小方块。
+- 取舍理由（`xl-reasons`）：由三行账册改为「判 · 取 · 校 三判权衡谱」——首行判据通栏（左 58mm 方章题签 + 右正文），其余两行并排为半幅卡（顶部语义色线 + 双线方章 + 题 + 正文），奇数末项自动通栏。
+- 档案条目（`at-dossiers`）：表全部转图，按字段自动分形——一说/另一说 → 「异文对撞谱」（一说｜朱砂「对」章｜另一说 双翼对置 + 底部取谁印条）；各判什么/依据 → 「裁决牌」三列；九节五步链 → 「链点检」（实心序号方印 + 2×2 字段牙版 + 一句话收束条，奇数末条 4 列铺满）。
+- 确定性标注（`at-cert`）：题头下新增三色判定配比尺（`.xl-cert-scale`），比例随三鉴计数自动计算。
+- 同步更新 `docs/报告视觉设计规范.md` §7.5.14、`design-system/blueprints/xiaoliuren.json`、`tests/render_coverage_test.py` 小六壬断言；`examples/html/03_小六壬.html` 同步以新产线重出。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过（`fcfv --strict` + 骨架对拍 + 形制门 + 设计系统契约）。
+- `render_coverage_test.py`、`design_snapshot_test.py`（仅更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py`、`architecture_test.py` 全绿。
+
+## [1.6.13] - 2026-12-17
+
+### 变更 · 小六壬专属图鉴回炉重设计（纸本编辑版式，底层样式与 DOM 同步改）
+- 盘脚注（`pan-foot`）：重排为「图注账册」——去掉与上方路径条重复的落点行，以及通用盘脚注遗留的左上小方块伪元素（`span::before`）；首行「三步」公式整行浅纸底，其余注脚两列左签右文发丝线账册，奇数末项跨整行不空格。
+- 分歧并列（`xl-diverge`，6.1 / 6.3 / 6.7）：由窄卡渐变阵列改为「分行账册」——每条分歧左题签列（`分歧 01` 序号 + 12pt 衬线题 + 取／不取方章，纸底分隔线）、右对照列（各说 16mm 左签右文 + 虚线行）；「本报告取谁」改为暖纸底左条结论行；不取态用灰签与灰线，不再整卡铺色。
+- 取舍理由（`xl-reasons`）：去掉左上编号/方块与三栏栅格，改为 44mm 左题签（浅纸底、竖分隔线）+ 右正文账册行。
+- 缺项与口径（`xl-gaps`）：去掉整块渐变底与实心竖块，改为左缘 2.2pt 语义色条 + 朱砂／赭石双线方章「辨／界」（纸白底、微斜手盖感）；修复导语内联加粗被误设为块级标题导致行行折断的问题，标题仅作用于首枚加粗。
+- 确定性标注（`at-cert.xl-cert`）：重做为「三鉴谱 · 典藏证书版」——朱印「鉴」题头 + 三类计数；确定／不确定／矛盾三鉴横展，每鉴左立竖排双线方章与计数、右列逐条证词（序号 + 题 + 状态签 + 证词 + 左条判据）；极淡 44pt 水印「定／疑／辨」；不铺整块色底。
+- 档案条目（`at-dossiers` / `at-dossier`，3.10 点检与 6.7 异文）：改为「双栏条目账册」——细线牙版外框、条目内左签右文（18mm 标签列 + 正文），去掉隔行底色与顶部分色粗条，奇数末条跨整行。
+- 盘面影响标签（`xl-iw-tag`）：补齐 `--blue` / `--blue-soft` 令牌（此前未定义导致刻度级无色可用）；六档标签改为实心语义方签（决定=狐橙、修正=青玉、刻度=蓝、取象=赭、无影响=灰纸、不适用=白底细线）。
+- 同步更新 `docs/报告视觉设计规范.md` §7.5.13 与 `design-system/blueprints/xiaoliuren.json` 的 goldNotes；`render_coverage_test.py` 新增小六壬版式守护断言。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）全部改为经 `cast.py xiaoliuren --report-from` 正式交付门重渲染（`fcfv --strict` + 骨架对拍 + 形制门 + 设计系统契约），旧渲染口径统一替换。
+- `render_coverage_test.py`、`design_snapshot_test.py`（更新小六壬基线）、`report_regression.py`、`doc_path_test.py`、`design_system_test.py` 全绿。
+
+## [1.6.12] - 2026-12-17
+
+### 变更 · 小六壬专属图鉴视觉升级（确定性标注 / 三步掐指 / 分歧与档案卡 / 标签配色）
+- 确定性标注（`at-cert`）：修复三态判定解析（此前所有条目均落 `pending` + 「标注」签），改为「确定／不确定／矛盾」三栏判据板（顶部占比条 + 三栏题头 + 计数 + 分色卡片 + 备注批注线）。
+- 三步掐指（`xl-steps`）：改为三拍掐指路径图——按落宫五行着色顶条与水印序号、大号术色落宫名、步骤角色签（因／过程／果·最终断）、列间箭头与浅色算式块。
+- 分歧并列（`xl-diverge`）：升级为裁决卡阵列（编号眉题、底色渐变、朱橙「取」印、分栏字段与底部批注条）；并新增兜底：6.1/6.3/6.7 中长单元格表落成的 `at-mosaic` 自动转回 `xl-diverge` 裁决卡。
+- 档案条目（`at-dossiers` / `at-dossier`，用于 3.10 点检与 6.7 异文并列）：改为双栏索引卡阵（编号题头、五行/吉凶侧标、字段发丝线分栏、末行跨列）。
+- 取舍理由（`xl-reasons`）：改为编号权衡条目（`01/02…` 序号列 + 术色题签 + 正文三栏栅格）。
+- 缺项与口径（`xl-gaps`）：改为批注签条式（朱砂「辨」/赭石「界」竖排签 + 分色渐变底）。
+- 盘面影响标签（`xl-iw-tag`）：按六档程度补语义配色（决定／修正／刻度／取象／无影响／不适用）。
+- 统一题头 `.xl-cap` 与 `.xl-lg-k`、`.at-dossier header b` 等移除左上小方块，改为左竖线题签；小节题眉（`h3-plate`）改用衬线术色编号；`盘眼` 小方块移除。
+
+### 修复 · 小六壬渲染口径
+- 盘眼「落宫」误取三步掐指表首行（月宫）的问题：`report_adapter._ESSENCE_SPECS["小六壬"]` 落宫匹配改为「最终落宫」优先。
+- 趋吉/避凶行动盘副标题由写死的样板文字（小吉/留连）改为按本盘时宫/日宫动态生成（对应口诀句 / 风险点）。
+
+### 验证
+- 4 份小六壬案例（`xlr_爻狐_验收/推广/交付/打磨`）全部经 `cast.py xiaoliuren --report-from` 正式交付门重渲染通过（`fcfv --strict` + 骨架对拍 + 形制门 + 设计系统契约）。
+- `render_coverage_test.py`、`report_regression.py`、`doc_path_test.py`、`design_system_test.py` 全绿。
+
+## [1.6.11] - 2026-12-17
+
+### 变更 · 厚解读_variants 归档底稿统一加术法编号前缀
+- 按用户口径，将 `examples/厚解读_variants/` 新增底稿统一为「术法编号_术法名_主题_厚解读.md」，与既有 `01_六爻_水山蹇样例_厚解读.md` / `06_八字_坤造样例_厚解读.md` 同规范：`ly_求财_应收货款_厚解读.md` → `01_六爻_求财应收货款_厚解读.md`；`ly_事业_晋升_厚解读.md` → `01_六爻_事业晋升_厚解读.md`；`ly_考学_资格考试_厚解读.md` → `01_六爻_考学资格考试_厚解读.md`；`mh_爻狐_验收_厚解读.md` → `02_梅花_爻狐验收_厚解读.md`；`mh_爻狐_推广_厚解读.md` → `02_梅花_爻狐推广_厚解读.md`；`mh_爻狐_交付_厚解读.md` → `02_梅花_爻狐交付_厚解读.md`（文件内容未改）。
+- 同步更新 `design-system/blueprints/meihua.json`（`goldNotes`）与 `docs/报告设计升级总方案.md`（进度表第 6 行、梅花验收完成记录）中的底稿路径；版本升至 1.6.11（五处版本点 + `CLAUDE.md` 同步）。
+
+## [1.6.10] - 2026-12-17
+
+### 变更 · 梅花三份金标 HTML 统一加 `02_梅花` 前缀
+- 按用户口径，三份梅花金标重命名以便后续作为金标案例按术法前缀检索与复用：`examples/html/mh_爻狐_验收_报告.html` → `02_梅花01_爻狐验收.html`；`mh_爻狐_推广_报告.html` → `02_梅花02_爻狐推广.html`；`mh_爻狐_交付_报告.html` → `02_梅花03_爻狐交付.html`（文件内容未改）。
+- 同步更新 `design-system/blueprints/meihua.json`（`golds` / `samples` / `goldNotes`）与 `docs/报告设计升级总方案.md`（进度表第 6 行、梅花验收完成记录）中的金标路径；版本升至 1.6.10（五处版本点 + `CLAUDE.md` 同步）。
+
+## [1.6.9] - 2026-12-17
+
+### 新增 · 梅花验收完成，三份真实卦例金标入库并冻结蓝图
+- 用户验收通过三份梅花报告，入库 `examples/html/` 作为梅花以后产出的金标：`mh_爻狐_验收_报告.html`（2026-12-17 13:05 未时 · 离为火→泽风大过→天火同人 · 动 5 · 体用比和 · 68/100 中平 · 求谋占）、`mh_爻狐_推广_报告.html`（17:00 酉时 · 火风鼎→泽天夬→火天大有 · 动 1 · 用生体 · 68/100 中平 · 求名占）、`mh_爻狐_交付_报告.html`（11:00 午时 · 火泽睽→水火既济→山泽损 · 动 4 · 用克体 · 38/100 下平 · 人事占）；覆盖比和／用生体／用克体三类体用格局。
+- 底稿归档：`examples/厚解读_variants/` 新增 `mh_爻狐_验收_厚解读.md`、`mh_爻狐_推广_厚解读.md`、`mh_爻狐_交付_厚解读.md`，同时归档三份六爻真实案例底稿 `ly_求财_应收货款_厚解读.md`、`ly_事业_晋升_厚解读.md`、`ly_考学_资格考试_厚解读.md`。
+- 蓝图冻结：`design-system/blueprints/meihua.json` → `status=frozen`、`golds` 写入三份金标、`samples` 覆盖 4 份（含 `02_梅花.html` 初版样例，保留为非金标）、`goldNotes` 记录本次验收冻结。
+- 文档与版本：`docs/报告设计升级总方案.md` 升 v1.9（进度表第 6 行改为「已冻结」、追加「梅花验收完成与冻结」记录）；`CLAUDE.md` 版本号同步；版本升至 1.6.9（`pyproject.toml` / `CITATION.cff` / `爻狐涂知/VERSION` / `mcp_server.py` / `api_server.py` 同步）。
+- 验收：三份金标均经 `cast.py --report-from` 正式 gate（`fcfv --strict` + 骨架对拍 0 漏行 + 形制门 + 设计系统契约）产出，18 项 `mh-*` 专属组件与 28 项必需组件齐全、`art-fallback=0`；`validate_design_system.py`（冻结蓝图金标校验）、`design_system_test.py`、`render_coverage_test.py`、`report_regression.py`、`pan_manifest_test.py`、`design_snapshot_test.py`、`doc_path_test.py` 全绿。
+
+## [1.6.8] - 2026-12-17
+
+### 修复 · 梅花骨架盘图改为可结构化解析的五卦方框图
+- `scripts/libs/util/pan_manifest.py::_art_meihua`：旧版输出三列无框字符画，无法被 `report_adapter._art_block` 解析为 `kind=gua` 五卦卡，照抄骨架的底稿会被形制门判「缺失蓝图必需组件 pan-card / meihua-pan」；改为带边框的五列方框图（本卦／互卦／变卦／错卦／综卦，卦名 + 上卦 + 下卦），尾注复卦上下、体用位置、体用关系、卦气、动爻、读法与符号；总宽 56 列（≤64）。
+- 新盘图可直出 `report_pans.pan_gua5`（figure.pan-card.meihua-pan），骨架与厚解读样板的五卦图同构。
+
+### 变更 · 骨架对拍并入正式交付 gate（强制）
+- `scripts/libs/util/report_adapter.py`：`_gate_content` 调 `fcfv_test --strict` 时自动定位并传入 `--manifest <骨架>`，漏行即拒绝出报告；新增 `_resolve_skeleton`（优先显式指定，其次在 `workplace/manifest/` 按底稿同名／去 `_厚解读` 等同前缀定位，同前缀多份取最新）；找不到骨架或骨架术法与底稿不一致时同样拒绝，不再静默跳过对拍。
+- `scripts/cast.py`：`--report-from` 新增可选 `--skeleton <骨架.md>` 显式指定对拍骨架；`emit_from_source` 透传 `skeleton`。
+- `tests/fcfv_test.py`：`_same_field` 增加 `FIELD_SYNONYMS` 同义组（体用关系↔体用生克、三要十应↔外应、引擎吉凶↔吉凶评分、旺相休囚死↔卦气旺衰），避免骨架字段组与成稿样板叫法不同被误报漏行。
+- `tests/pan_manifest_test.py`：新增梅花骨架盘图结构化解析（5 卦卡）断言、`02_梅花_厚解读.md` ↔ 骨架对拍 0 漏行断言、无骨架时门禁明确拒绝断言。
+- 文档与版本：`SKILL.md` / `SKILL.en.md` 同步「骨架对拍并入正式 gate + `--skeleton`」；版本升至 1.6.8（`pyproject.toml` / `CITATION.cff` / `爻狐涂知/VERSION` / `mcp_server.py` / `api_server.py` 同步）。
+- 回归：三份自测梅花报告（验收／推广／交付）重新生成骨架并经 `cast.py --report-from` 重出，骨架对拍 0 漏行、`fcfv --strict` 与形制门全过。
+
+## [1.6.7] - 2026-12-17
+
+### 修复 · 六爻「旺衰七查图谱」自适应任意卡片数量（不再锁定 6 张）
+- 用户反馈：`ly-strength` 原先只按 6 张卡（2 列 × 3 行）设计，实际盘面会出现 4/5/7/8 张（如 5 张的用神/原神/忌神/仇神/世爻盘）——旧规则把末卡无条件 `grid-column:1/-1` 拉满整行，导致卡内文本挤在左半、右侧大片留白，且分隔/收边线错乱。
+- `scripts/libs/util/atlas_ext/liuyao.py`：重写 `CSS_V2` 中 1.4 节并改 `_blank_fixes` 为按实数打 parity 类——偶数（2/4/6/8…）加 `ly-str-even` 两列成对收尾、末行两卡去底线；奇数（3/5/7…）加 `ly-str-odd`，末卡整行升级为「压轴横卡」：内部 3 列七查格横排（6 行正好 3×2）、暖纸渐变底 `#FFFEFC→#FBF8F2` + 左缘 2.2pt 狐橙条，补齐整行宽度不再留半行空白；单卡加 `ly-str-single`（与横卡同构）；卡内七查行 `flex:1 1 auto` 等分伸展、综合色带 `margin-top:auto` 贴底，成对卡片底线/分隔线自然对齐；窄屏（≤760px）全部回落单列，横卡内七查格还原为「26mm 标签 + 值」双栏。
+- `scripts/libs/util/report_atlas.py`：清理两处旧的冲突规则（v1/v6 区块中无条件末卡跨行、nth-child(2)/(4) 右线写法）改为 `nth-of-type(odd/even)` 一致发线，避免与 atlas_ext 新规则打架。
+- 文档与版本：`docs/报告视觉设计规范.md` 升 v1.21（§7 六爻组件表 `ly-strength` 行补充「自适应任意张数」契约、金标/样例清单更新）；`docs/报告设计升级总方案.md` 升 v1.8 并**冻结**；版本升至 1.6.7（`pyproject.toml` / `CITATION.cff` / `爻狐涂知/VERSION` / `mcp_server.py` / `api_server.py` 同步）。
+- 样例同步与案例入库：`examples/html/01_六爻.html`、`01_六爻02样例.html` 经 `cast.py --report-from` 按最新渲染重出；新增三份真实案例样例 `examples/html/01_六爻03_求财应收货款.html`、`01_六爻04_事业晋升.html`、`01_六爻05_考学资格考试.html`（求财 5 卡 / 事业 6 卡 / 考学 5 卡，覆盖伏神月破、世应俱空、忌神化原神等盘面；均 `fcfv --strict` 五率 100% 与形制门通过）；`design-system/blueprints/liuyao.json` 置 `status=frozen`，`golds` 写入双金标、`samples` 列 5 份。
+- 回归：三份自测六爻报告经 `cast.py --report-from` 重出并过 `fcfv --strict` 与形制门；`design_system_test`、`render_coverage_test`（新增 2 条自适应断言）、`design_snapshot_test`、`validate_design_system` 全绿。
+
 ## [1.6.6] - 2026-12-17
 
 ### 新增 · 第六轮金口诀「四维交叉验证」再改版为九宫核验板

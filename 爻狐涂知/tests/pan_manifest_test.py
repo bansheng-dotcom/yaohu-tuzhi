@@ -136,6 +136,52 @@ def check_samples():
     return problems
 
 
+def check_meihua_art_and_compare():
+    """梅花骨架盘图必须是可被结构化解析的五卦方框图；样板总表 ↔ 骨架对拍 0 漏行。"""
+    from util import report_adapter
+    from fcfv_test import compare_manifest
+
+    problems = []
+    pan = capture(["meihua-time", "--json", "--time", MOMENT])
+    if not pan:
+        return ["梅花：拿不到盘面 JSON"]
+    doc = pan_manifest.build("梅花", pan, question="求财", moment=MOMENT)
+    art = "\n".join(art_lines(doc))
+    blk = report_adapter._art_block(art, "梅花")
+    if not blk or blk.get("kind") != "gua" or len(blk.get("cells") or []) < 5:
+        problems.append("梅花：骨架盘图不能被解析成五卦方框图（应出 kind=gua、5 张卦卡）")
+    else:
+        print("  · 梅花骨架盘图：结构化解析出 5 张卦卡（pan-card/meihua-pan 可渲染）")
+    sample = os.path.join(ROOT, "examples", "厚解读", "02_梅花_厚解读.md")
+    if os.path.isfile(sample):
+        miss, extra = compare_manifest(open(sample, encoding="utf-8").read(), doc)
+        if miss:
+            problems.append("梅花样板：对拍漏行 %s" % "、".join(miss))
+        else:
+            print("  · 02_梅花_厚解读.md：对拍 0 漏行（样板另有 %d 行增补）" % len(extra))
+    # 正式 gate 必须强制骨架对拍：找不到骨架时不得静默放行
+    import shutil
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="yaohu_sk_")
+    old = os.environ.get("YAOHU_WORKPLACE")
+    os.environ["YAOHU_WORKPLACE"] = tmp
+    try:
+        man, why = report_adapter._resolve_skeleton("梅花", os.path.join(tmp, "draft.md"))
+        if man is not None:
+            problems.append("骨架对拍门禁：没有骨架时竟返回了 %s" % man)
+        elif "未找到" not in (why or ""):
+            problems.append("骨架对拍门禁：缺骨架提示不明确（%s）" % (why or ""))
+        else:
+            print("  · 骨架对拍门禁：缺骨架时明确拒绝（不静默跳过）")
+    finally:
+        if old is None:
+            os.environ.pop("YAOHU_WORKPLACE", None)
+        else:
+            os.environ["YAOHU_WORKPLACE"] = old
+        shutil.rmtree(tmp, ignore_errors=True)
+    return problems
+
+
 def check_skeleton_fails():
     """骨架必须过不了五率验收——否则「待判」就能冒充已完成。"""
     tmp = os.path.join(os.environ.get("TEMP", "."), "_pan_manifest_check.md")
@@ -177,6 +223,7 @@ def main():
 
     print("[盘面清单产线] 骨架行数：" + "　".join("%s %d 行" % (k, v) for k, v in total.items()))
     problems += check_samples()
+    problems += check_meihua_art_and_compare()
     problems += check_skeleton_fails()
 
     if problems:

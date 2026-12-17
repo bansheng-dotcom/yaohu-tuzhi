@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """爻狐涂知 MCP server（stdio，JSON-RPC 2.0，零三方依赖）。
 
 暴露工具：
@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.6.6"}
+SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.6.31"}
 
 TOOLS = [
     {"name": "cast_bazi", "description": "八字四柱排盘（盘面事实层 JSON）",

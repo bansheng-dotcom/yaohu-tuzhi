@@ -3,7 +3,7 @@
   "note": "20 术基线结构快照；改设计/渲染后需人工确认并 --update",
   "arts": {
     "liuyao": {
-      "hash": "f71741eab8a9326446c4",
+      "hash": "9cfa7d289e1e94ea4d82",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -76,7 +76,7 @@
       "semanticCoverage": 0.902
     },
     "meihua": {
-      "hash": "a1ef537218bab5fc8c95",
+      "hash": "ab8acc785c1ab9ec595d",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -151,7 +151,7 @@
       "semanticCoverage": 0.831
     },
     "xiaoliuren": {
-      "hash": "0857de7f3a6307fb9c23",
+      "hash": "259cc9fbba3887af8081",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -225,7 +225,7 @@
       "semanticCoverage": 0.797
     },
     "daliuren": {
-      "hash": "dcb52e1bf58b1d006a8f",
+      "hash": "35b7a6e818da1ab2a583",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -258,7 +258,6 @@
           "counter": 13
         },
         "components": [
-          "ac-item",
           "art-note-line",
           "art-quote",
           "art-toc",
@@ -273,8 +272,11 @@
           "lead-p",
           "lj-actions",
           "lj-avoid",
+          "lj-board",
+          "lj-cert",
           "lj-chuan-detail",
           "lj-correct",
+          "lj-debate",
           "lj-four",
           "lj-gates",
           "lj-grade",
@@ -282,6 +284,7 @@
           "lj-notes",
           "lj-pan",
           "lj-plate-wrap",
+          "lj-ring",
           "lj-scores",
           "lj-signs",
           "lj-stages",

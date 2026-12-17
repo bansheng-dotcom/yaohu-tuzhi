@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """爻狐涂知 HTTP 服务（P2）：把起盘与质检包成可访问 API。
 
 依赖：fastapi + uvicorn（`pip install yaohu-tuzhi[api]` 或 pip install fastapi uvicorn）
@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("未安装 fastapi/uvicorn：pip install fastapi uvicorn\n")
     raise SystemExit(2)
 
-app = FastAPI(title="爻狐涂知 API", version="1.6.6",
+app = FastAPI(title="爻狐涂知 API", version="1.6.31",
               description="确定性起盘 + 断语质检。仅供传统文化研究，不构成决策依据。")
 
 METHODS = ["bazi", "ziwei", "liuyao", "qimen", "liuren", "meihua", "xiaoliuren",

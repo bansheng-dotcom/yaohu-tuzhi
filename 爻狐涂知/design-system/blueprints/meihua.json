@@ -4,12 +4,16 @@
   "version": "1.0.0",
   "art": "梅花",
   "slug": "meihua",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/梅花易数.md"
   ],
   "sample": "examples/厚解读/02_梅花_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/02_梅花01_爻狐验收.html",
+    "examples/html/02_梅花02_爻狐推广.html",
+    "examples/html/02_梅花03_爻狐交付.html"
+  ],
   "dedicatedSignatures": [
     "mh-hexes",
     "mh-tiyong",
@@ -319,7 +323,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "梅花易数 v2 专属图鉴（2026-12-16）：18 项 mh-* 组件统一题头 .mh-cap 与墨线框，重设计五卦盘图、读法图例三行、五卦全字段、体用卦气、体党用党、错综复三观、总断、缺项声明、评级/分项/提降档、流派分歧、事态进度三段、应期三法、观察刻度、趋吉行动版、避凶红线、条件与边界卷宗；清理 def-list / art-ledger / art-compare / why / at-stages / at-actions / div.tb 残留。02_梅花.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "梅花易数于 2026-12-17（v1.6.9）验收完成并冻结：三份真实卦例金标 02_梅花01_爻狐验收.html（离为火→天火同人·体用比和·中平 68）/ 02_梅花02_爻狐推广.html（火风鼎→火天大有·用生体·中平 68）/ 02_梅花03_爻狐交付.html（火泽睽→山泽损·用克体·下平 38），覆盖比和／用生体／用克体三类体用格局；三份底稿归档 examples/厚解读_variants/（02_梅花_爻狐验收_厚解读.md、02_梅花_爻狐推广_厚解读.md、02_梅花_爻狐交付_厚解读.md），均经 cast.py --report-from 正式 gate（fcfv --strict + 骨架对拍 + 形制门/设计系统契约）通过；正文 18 项 mh-* 专属组件与 28 项必需组件齐全，art-fallback=0。02_梅花.html 保留为初版样例（非金标）。 v1.6.26 色彩升级（v3）：五行三色令牌（--wxc/--wxs/--wxb）+ 暖纸层次 + 语义色；六爻六亲/六神五行与世应暖纸青玉、梅花上下卦双色与体用党五行、小六壬六宫环与卡片五行浅底渐变。 v1.6.27 卦象五行着色（v4）：六爻盘面/详盘/卦象眼爻画按纳甲地支五行、卦名按卦五行；梅花本卦卦名与五行签取五行色、吉向体用青玉洗。 v1.6.28 梅花 v5 专属典藏五色：松青/朱砂/赭石/古金/黛青低饱和五行色替代全局高饱和色，卦画顶缘取上卦色，本卦暖纸+上卦色边，狐橙只留本卦签。 v1.6.29 梅花 v6 明丽五色：松翠/朱砂/赭褐/明金/石青提高辨识度，爻线加粗，五卦盘新增五行图例条。 v1.6.30 勘误：_TRI_WX 离→火；土深赭褐/金明鎏金强区分。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -503,6 +507,9 @@
     "meihua-notes"
   ],
   "samples": [
-    "examples/html/02_梅花.html"
+    "examples/html/02_梅花.html",
+    "examples/html/02_梅花01_爻狐验收.html",
+    "examples/html/02_梅花02_爻狐推广.html",
+    "examples/html/02_梅花03_爻狐交付.html"
   ]
 }

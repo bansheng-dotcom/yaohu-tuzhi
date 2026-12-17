@@ -147,9 +147,24 @@ def _subseq(a, b):
     return all(c in it for c in a)
 
 
+# 骨架字段 ↔ 文案总表字段的同义组（同一盘面事实的两种叫法，避免把「换了叫法」误报漏行）。
+# 梅花：骨架按 docs 字段组命名，成稿沿用样板叫法；两边指同一字段即算命中。
+FIELD_SYNONYMS = (
+    {"体用关系", "体用生克"},
+    {"三要十应", "外应", "外应记录"},
+    {"引擎吉凶", "吉凶评分", "吉凶", "评分"},
+    {"旺相休囚死", "卦气旺衰"},
+)
+
+
 def _same_field(a, b):
-    """两个字段名是否指同一字段：包含或顺序包含都算（允许写法增减修饰词）。"""
-    return a in b or b in a or _subseq(a, b) or _subseq(b, a)
+    """两个字段名是否指同一字段：包含、顺序包含或同义组都算（允许写法增减修饰词）。"""
+    if a in b or b in a or _subseq(a, b) or _subseq(b, a):
+        return True
+    for grp in FIELD_SYNONYMS:
+        if any(a in g or g in a for g in grp) and any(b in g or g in b for g in grp):
+            return True
+    return False
 
 
 def compare_manifest(text, man_text):
