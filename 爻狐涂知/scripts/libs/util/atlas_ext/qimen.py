@@ -363,11 +363,23 @@ def polish(soup):
         if "趋吉避凶" in txt(h):
             h2 = h
             break
-    if h2 is None:
-        return soup
-    _risk(soup, h2)
-    _boards(soup, h2)
-    _renumber(h2)
-    _summary(soup, h2)
-    _sync_toc(soup)
+    if h2 is not None:
+        _risk(soup, h2)
+        _boards(soup, h2)
+        _renumber(h2)
+        _summary(soup, h2)
+        _sync_toc(soup)
+    try:
+        from . import qimen_v4
+        qimen_v4.polish(soup)
+    except Exception as exc:  # noqa: BLE001 视觉升级失败不阻断出报告
+        import sys
+        sys.stderr.write("[atlas_ext.qimen] v4 视觉升级失败：%s\n" % exc)
     return soup
+
+
+try:
+    from .qimen_v4 import CSS_V4 as _QM_V4_CSS
+    CSS_V2 = CSS_V2 + "\n" + _QM_V4_CSS
+except Exception:  # pragma: no cover
+    pass

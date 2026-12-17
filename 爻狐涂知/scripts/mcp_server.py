@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.6.31"}
+SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.6.40"}
 
 TOOLS = [
     {"name": "cast_bazi", "description": "八字四柱排盘（盘面事实层 JSON）",
