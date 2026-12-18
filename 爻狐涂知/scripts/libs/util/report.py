@@ -202,6 +202,8 @@ _LEAK_PATTERNS = [
     (re.compile(r"[（(]\s*[）)]"), ""),
     # 7) 写作者的分群术语（落段/通道）残留在正文里，读者看不懂，整括注去掉
     (re.compile(r"[（(][^）)]*(?:落段|通道)[^）)]*[）)]"), ""),
+    # 写作约束括注（第二人称 / 连续成段 ≥80 字 等）：只作写作者自检，不进读者版
+    (re.compile(r"[（(][^）)]*(?:第二人称|连续成段|≥\s*\d+\s*字|\d+\s*字以上|不少于\s*\d+\s*字)[^）)]*[）)]"), ""),
     (re.compile(r"[（(]\s*(?:依|见|按|据)\s*[）)]"), ""),
     (re.compile(r"--(?:multi|window|seed|time|days)\b(?:\s+\S+)?"), "起盘参数"),
     (re.compile(r"起盘参数"), "起盘条件"),
@@ -2334,19 +2336,26 @@ def _status_list_html(rows):
     return f'<div class="st-list">{"".join(out)}</div>'
 
 
-_LEAD_RE = re.compile(r"^\s*<b>([^<>]{1,18})</b>\s*[：:]\s*(.+)$", re.S)
+_LEAD_RE = re.compile(r"^\s*<b>([^<>]{1,18})</b>\s*(?:([（(][^）)]{0,160}[）)]))?\s*[：:]\s*(.+)$", re.S)
 
 
 def _lead_html(text):
-    """段首「**标题**：正文」→ 标题提成小标、正文另起，不再挤在一行里。"""
+    """段首「**标题**：正文」或「**标题**（括注）：正文」→ 标题提成小标、正文另起。
+
+    括注（如「（虚岁 49，小限回到命宫丙辰…）」）随正文保留，不再让整段退化成裸文字；
+    短标题随后由 report_art._normalize_structures 收敛为 `.source-p.point` 标签点。
+    """
     m = _LEAD_RE.match(str(text or ""))
     if not m:
         return ""
-    head = m.group(1).strip()
+    head = (m.group(1) or "").strip()
     if not head or len(head) > 18:
         return ""
+    pre = (m.group(2) or "").strip()
+    body = (m.group(3) or "").strip()
+    tail = (pre + "：" + body) if pre else body
     return (f'<p class="lead-p"><b>{head}</b>'
-            f'<span>{m.group(2).strip()}</span></p>')
+            f'<span>{tail}</span></p>')
 
 
 def _is_gloss(items):

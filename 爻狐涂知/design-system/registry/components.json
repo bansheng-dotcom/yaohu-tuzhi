@@ -1704,10 +1704,10 @@
     },
     {
       "id": "zw-acts",
-      "name": "四幕人生",
+      "name": "大限岁序谱",
       "family": "ziwei",
       "status": "frozen",
-      "role": "一生四段：限/年龄/主题/宫位",
+      "role": "一生大限岁序：限名/年龄/阶段/宫位/判读；纸本谱牒行账，任意段数纵向铺排",
       "selector": "div.zw-acts",
       "rootClass": "zw-acts",
       "requiredParts": [
@@ -1719,23 +1719,107 @@
       ],
       "optionalParts": [
         "zwa-now",
-        "current"
+        "current",
+        "zwa-cap",
+        "zwa-track",
+        "zwa-agebox",
+        "zwa-detail",
+        "zwa-note"
       ],
       "variants": [
         "current"
       ],
       "contentContract": [
-        "4 stages × limit/age/theme/palace"
+        "stages × limit/age/theme/palace/判读",
+        "cap: title + count/current",
+        "vertical ledger rows: any count from 2 to 12+, no orphan cell"
       ],
       "usedBy": [
         "ziwei"
       ],
       "tokens": [
         "--ink",
+        "--ink2",
         "--fox",
-        "--line"
+        "--fox-deep",
+        "--line",
+        "--line2"
       ],
-      "notes": "当前 .current 狐橙标。"
+      "notes": "纸本谱牒行账：题签 + 左岁序竖轨（菱形节点、当前狐橙实心）+ 限名 / 18pt 年龄（当前附角章）/ 阶段章 / 宫位 + 判读（.zwa-note，取自底稿判读列）；当前行暖纸底 + 狐橙左条；纵向流式排版，4/5/12 段均无孤格，≤760px 收为单列。"
+    },
+    {
+      "id": "zw-yread",
+      "name": "流年读法谱",
+      "family": "ziwei",
+      "status": "draft-pending-migration",
+      "role": "8.3「XXXX 年具体怎么读」段落 → 年份题首 + 三层叠读 + 压力热力谱 + 分类读法卡",
+      "selector": "div.zw-yread",
+      "rootClass": "zw-yread",
+      "requiredParts": [
+        "zw-yread-head",
+        "zrd-seal",
+        "zrd-tt",
+        "zrd-heat",
+        "zrd-bars",
+        "zrd-brow",
+        "zrd-notes",
+        "zrd-note"
+      ],
+      "optionalParts": [
+        "zrd-yr",
+        "zrd-chips",
+        "zrd-layers",
+        "zrd-layer",
+        "zrd-ltag",
+        "zrd-lsub",
+        "zrd-sec-h",
+        "zrd-bname",
+        "zrd-btrack",
+        "zrd-bval",
+        "zrd-btag",
+        "hot",
+        "zrd-nie",
+        "zrd-ntext",
+        "judge",
+        "good",
+        "action",
+        "next",
+        "actnext",
+        "data"
+      ],
+      "variants": [
+        "judge",
+        "good",
+        "action",
+        "next",
+        "actnext",
+        "data"
+      ],
+      "contentContract": [
+        "header: year + ganzhi + title + meta chips",
+        "layers: 2–4 reading layers (optional)",
+        "heat: palace bars sorted desc with max highlighted",
+        "notes: classified reading cards (no text loss)"
+      ],
+      "usedBy": [
+        "ziwei"
+      ],
+      "tokens": [
+        "--ink",
+        "--ink2",
+        "--muted",
+        "--faint",
+        "--fox",
+        "--fox-deep",
+        "--cinnabar",
+        "--jade-deep",
+        "--line",
+        "--line2",
+        "--serif",
+        "--sans",
+        "--num"
+      ],
+      "notes": "由紫微 8.3「XXXX 年具体怎么读」段落自动解析生成（atlas_ext/ziwei.py _zw_yearread）：纸本题首（墨方「读」印 + 流年读法 + 年份大字 + 干支 + 梗概胶囊）；可选三层叠读卡（限/年/运/生方章）；压力热力谱双栏横条（按分数分四档色，最高行朱砂高亮 + 重点/最高签）；下方二栏分类读法卡（断/吉/行/后/注 方章 + 顶部语义色线，奇偶收尾整行铺满）。零文本丢失；无该段落不生成。"
     },
     {
       "id": "zw-actions",

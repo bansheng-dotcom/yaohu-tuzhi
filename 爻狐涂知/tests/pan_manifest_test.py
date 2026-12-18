@@ -16,6 +16,7 @@
 最后一条是刻意的：骨架把通道/程度留白，若它也能过验收，说明校验器漏了口子。
 """
 import os
+import re
 import subprocess
 import sys
 import unicodedata
@@ -31,6 +32,57 @@ DEGREES = ("决定", "修正", "刻度", "取象", "无影响", "不适用")
 CHANNELS = ("①", "②", "③", "④", "⑤", "⑥")
 MOMENT = "2026-12-12 10:00"
 ART_CHARS = "━│┌┐└┘├┤┬┴┼─→●○×"
+
+# docs 作为单一事实源：各术法 md 的「盘式与字段全表」下 `### 骨架字段契约` 表
+# 列出必须出现在 pan_manifest 生成骨架里的字段/取值标记；docs 升级而骨架没跟上会直接红。
+DOC_FILE = {
+    "六爻": "六爻纳甲.md", "奇门": "奇门遁甲.md", "小六壬": "小六壬.md",
+    "八字": "八字命理.md", "紫微": "紫微斗数.md", "梅花": "梅花易数.md",
+    "大六壬": "大六壬.md", "择日": "择日.md", "七政四余": "七政四余.md",
+    "金口诀": "金口诀.md", "风水": "风水堪舆.md",
+}
+# 条件行：本盘无触发时骨架不出该行（如六爻无日冲/无反吟伏吟），不强制出现在本次骨架
+CONDITIONAL_DOC_FIELDS = {"六爻": {"日冲旺衰", "反吟伏吟"}}
+
+
+def doc_contract(name):
+    """读 docs/<术>.md 的「骨架字段契约」表 → ([必须字段], [正表一致性错误])。"""
+    fn = DOC_FILE.get(name)
+    if not fn:
+        return [], []
+    path = os.path.join(ROOT, "docs", fn)
+    if not os.path.isfile(path):
+        return [], ["%s：找不到分册文档 %s" % (name, fn)]
+    text = open(path, encoding="utf-8").read()
+    errs = []
+    # 盘式与字段全表正文（不含契约表本身）
+    m = re.search(r"^## 盘式与字段全表\s*$(.*?)(?=^## )", text, re.M | re.S)
+    main_sec = (m.group(1) if m else "").split("### 骨架字段契约")[0]
+    if not main_sec:
+        errs.append("%s：docs 缺「盘式与字段全表」正表" % name)
+    i = text.find("### 骨架字段契约")
+    if i < 0:
+        errs.append("%s：docs 缺「骨架字段契约」表（单一事实源）" % name)
+        return [], errs
+    toks = []
+    for line in text[i:].splitlines()[1:]:
+        s = line.strip()
+        if not s.startswith("|"):
+            if toks:
+                break
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if not cells or cells[0].startswith("---") or cells[0].startswith("骨架"):
+            continue
+        first = cells[0].replace("*", "").strip()
+        for t in re.split(r"[、/／]", first):
+            t = t.strip()
+            if t and t not in toks:
+                toks.append(t)
+    for t in toks:
+        if t not in main_sec:
+            errs.append("%s：契约字段「%s」未回写进 docs「盘式与字段全表」正表" % (name, t))
+    return toks, errs
 
 
 def _w(s):
@@ -78,6 +130,20 @@ def check_case(name, argv, min_rows):
     rows = table_rows(doc)
     if len(rows) < min_rows:
         problems.append("%s：骨架仅 %d 行（< %d）" % (name, len(rows), min_rows))
+    # docs 单一事实源对拍：契约字段必须出现在骨架（docs 升级而骨架未同步即失败）
+    toks, doc_errs = doc_contract(name)
+    problems += doc_errs
+    cond = CONDITIONAL_DOC_FIELDS.get(name, set())
+    miss_kw = [t for t in toks if t not in doc and t not in cond]
+    if miss_kw:
+        problems.append("%s：骨架缺少 docs 契约字段 %s" % (name, "、".join(miss_kw)))
+    if name == "奇门":
+        ang = [ln for ln in doc.splitlines() if ln.startswith("| F") and "| 暗干 |" in ln]
+        if not ang or "缺参数" in ang[0]:
+            problems.append("奇门：暗干仍标缺参数（pan JSON 已有暗干九宫值）")
+        star = [ln for ln in doc.splitlines() if ln.startswith("| F") and "星（九宫）" in ln]
+        if not star or "芮·禽" not in star[0]:
+            problems.append("奇门：九星（九宫）未用九星还原（应含「芮·禽」）")
     ids = [r[0] for r in rows]
     if ids != ["F%02d" % i for i in range(1, len(ids) + 1)]:
         problems.append("%s：编号不连续或重号" % name)
@@ -129,6 +195,9 @@ def check_samples():
         shufa = "六爻" if fname.startswith("六爻") else "奇门"
         doc = pan_manifest.build(shufa, pan, question="求财", moment=MOMENT)
         miss, extra = compare_manifest(open(path, encoding="utf-8").read(), doc)
+        # 样本为 v1.14 冻结旧稿（只读），不含下午升级新增的「日冲旺衰／反吟伏吟」行；
+        # 骨架保留升级字段，对拍时不把旧稿缺这两行算作漏行。
+        miss = [m for m in miss if m not in ("日冲旺衰", "反吟伏吟")]
         if miss:
             problems.append("%s：漏行 %s" % (fname, "、".join(miss)))
         else:
@@ -212,7 +281,7 @@ def main():
         ("七政四余", ["qizheng", "--json", "--time", MOMENT], 30),
         ("金口诀", ["jinkoujue", "--json", "--time", MOMENT], 22),
         ("投资占验", ["touzi", "600519", "--seed", "1", "--json"], 55),
-        ("风水", ["fengshui", "--json"], 40),
+        ("风水", ["fengshui", "1990", "坐北朝南", "男", "--json"], 40),
         ("太乙", ["taiyi", "--json", "--time", MOMENT], 140),
     )
     problems, total = [], {}

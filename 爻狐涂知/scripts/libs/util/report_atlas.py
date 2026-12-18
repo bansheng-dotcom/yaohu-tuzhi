@@ -131,7 +131,7 @@ ATLAS_CSS = r"""
 .zg-seal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;
  padding:3mm 2mm;text-align:center;border-right:.5pt solid var(--line);background:#FCFBF8}
 .zg-seal b{font-family:var(--serif);font-size:11.5pt;font-weight:700;line-height:1.3}
-.zg-seal span{font-size:6.1pt;line-height:1.55;color:var(--muted)}
+.zg-seal span{font-size:6.1pt;line-height:1.55;color:var(--muted);text-wrap:balance}
 .zg-item.ji .zg-seal{background:#F4FAF7}.zg-item.ji .zg-seal b{color:var(--jade-deep)}
 .zg-item.zhong .zg-seal{background:#FBF7EF}.zg-item.zhong .zg-seal b{color:#7A631F}
 .zg-item.xiong .zg-seal{background:#FDF4F1}.zg-item.xiong .zg-seal b{color:var(--cinnabar)}
@@ -283,21 +283,44 @@ ATLAS_CSS = r"""
 .zwc-lanes>div:first-child{padding-left:0;border-left:0}
 .zwc-lanes>div:last-child{padding-right:0}
 .zwc-lanes i{display:block;margin-bottom:.8mm;font-style:normal;font-size:6pt;font-weight:700;letter-spacing:.1em;color:var(--faint)}
-/* 四幕人生 */
-.zw-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.zwa{position:relative;display:flex;flex-direction:column;gap:1.2mm;min-width:0;padding:7.4mm 3.4mm 3.2mm;
- border-right:.5pt solid var(--line)}
-.zwa:last-child{border-right:0}
-.zwa::before{content:"";position:absolute;left:3.4mm;right:0;top:3mm;height:.5pt;background:var(--line2)}
-.zwa::after{content:"";position:absolute;left:3.4mm;top:2.1mm;width:1.8mm;height:1.8mm;background:var(--ink)}
-.zwa.current{background:#FDF8F3}
-.zwa.current::after{background:var(--fox-deep)}
-.zwa-no{min-height:0;padding-left:0;font-size:6.2pt;font-weight:700;letter-spacing:.1em;color:var(--muted)}
-.zwa-age{font-family:var(--serif);font-size:16pt;font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:.01em}
-.zwa-stage{font-family:var(--serif);font-size:11pt;font-weight:700;color:var(--fox-deep);line-height:1.4}
-.zwa-palace{font-size:7.4pt;line-height:1.65;color:var(--muted)}
-.zwa-now{align-self:flex-start;margin-top:auto;font-style:normal;font-size:5.8pt;font-weight:800;
- letter-spacing:.12em;color:#fff;background:var(--fox-deep);padding:.5mm 1.4mm}
+/* 大限岁序谱（8.1）：纸本谱牒行账——左岁序竖轨 + 限名 / 年龄 / 阶段印 / 宫位与判读；任意段数纵向铺排无孤格 */
+.zw-acts .zwa-cap{display:flex;align-items:baseline;justify-content:space-between;gap:3mm;
+ padding:2.2mm 4mm 1.7mm;background:#FCFBF8;border-bottom:.5pt solid var(--line)}
+.zw-acts .zwa-cap b{display:inline-flex;align-items:center;gap:1.8mm;font-family:var(--serif);
+ font-size:9.8pt;font-weight:700;letter-spacing:.1em;color:var(--ink);line-height:1.4}
+.zw-acts .zwa-cap b::before{content:"";flex:0 0 auto;width:1.6mm;height:1.6mm;background:var(--fox)}
+.zw-acts .zwa-cap span{font-family:var(--sans);font-size:5.8pt;font-weight:700;letter-spacing:.06em;
+ color:var(--faint);line-height:1.5;text-align:right}
+.zw-acts .zwa-track{display:flex;flex-direction:column;background:#fff}
+.zwa{position:relative;display:grid;grid-template-columns:23mm 34mm 27mm minmax(0,1fr);column-gap:4mm;
+ align-items:center;min-width:0;padding:3.6mm 4mm 3.6mm 12mm;background:#fff;border-bottom:.5pt solid var(--line)}
+.zwa:last-child{border-bottom:0}
+.zwa::before{content:"";position:absolute;left:4.6mm;top:0;bottom:0;width:.5pt;background:var(--line2)}
+.zwa:first-child::before{top:50%}
+.zwa:last-child::before{bottom:50%}
+.zwa::after{content:"";position:absolute;left:3.35mm;top:50%;width:2.5mm;height:2.5mm;margin-top:-1.25mm;
+ box-sizing:border-box;background:#FCFBF8;border:.8pt solid var(--ink);transform:rotate(45deg)}
+.zwa.current{background:#FDF8F3;box-shadow:inset 2.4pt 0 0 var(--fox-deep)}
+.zwa.current::after{background:var(--fox-deep);border-color:var(--fox-deep);
+ box-shadow:0 0 0 1.1mm rgba(240,106,34,.16)}
+.zwa-no{font-family:var(--serif);font-size:10.6pt;font-weight:700;letter-spacing:.08em;color:var(--ink);line-height:1.45}
+.zwa.current .zwa-no{color:var(--fox-deep)}
+.zwa-agebox{display:flex;align-items:baseline;flex-wrap:wrap;gap:1mm 2mm;min-width:0}
+.zwa-age{display:inline-flex;align-items:baseline;gap:1mm;font-family:var(--serif);
+ font-size:18pt;font-weight:800;color:var(--ink);line-height:1.1;letter-spacing:.01em}
+.zwa-age::after{content:"岁";font-family:var(--sans);font-size:6.4pt;font-weight:600;
+ letter-spacing:.04em;color:var(--muted)}
+.zwa-now{font-style:normal;font-family:var(--sans);font-size:5.6pt;font-weight:800;letter-spacing:.12em;
+ color:#fff;background:var(--fox-deep);padding:.3mm 1.4mm;line-height:1.5;white-space:nowrap}
+.zwa-stage{justify-self:start;padding:.4mm 2mm;border:.6pt solid var(--fox-deep);background:#fff;
+ font-family:var(--serif);font-size:9.4pt;font-weight:700;letter-spacing:.14em;color:var(--fox-deep);line-height:1.55}
+.zwa.current .zwa-stage{background:var(--fox-deep);color:#fff}
+.zwa-detail{min-width:0;display:flex;flex-direction:column;gap:.9mm;padding-left:4mm;border-left:.5pt solid var(--line)}
+.zwa-palace{display:block;font-family:var(--serif);font-size:10pt;font-weight:700;color:var(--ink);
+ line-height:1.5;letter-spacing:.01em}
+.zwa-note{margin:0;font-size:8.1pt;line-height:1.82;color:var(--ink2);
+ text-align:justify;text-justify:inter-ideograph}
+.zwa-note b{color:var(--ink);font-weight:700}
 /* 三着力点 */
 .zw-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .za-card{display:flex;flex-direction:column;gap:1.6mm;min-width:0;padding:3.2mm 3.6mm 3.4mm;border-right:.5pt solid var(--line)}
@@ -422,8 +445,8 @@ ATLAS_CSS = r"""
  .zwc-lanes{grid-template-columns:1fr;gap:2mm}
  .zwc-lanes>div{padding:0;border-left:0;border-top:.5pt dotted var(--line2);padding-top:1.4mm}
  .zwc-lanes>div:first-child{border-top:0;padding-top:0}
- .zw-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
- .zwa:nth-child(2n){border-right:0}
+ .zwa{grid-template-columns:1fr;row-gap:1.4mm;padding:3.2mm 3.4mm 3.4mm 11mm}
+ .zwa-detail{padding-left:0;border-left:0;padding-top:1.2mm;border-top:.5pt dotted var(--line2)}
  .zw-actions{grid-template-columns:1fr}
  .za-card{border-right:0;border-bottom:.5pt solid var(--line)}
  .za-card:last-child{border-bottom:0}
@@ -763,7 +786,7 @@ GEN_CSS = r"""
  .at-ss-card{border-right:0;padding:2.4mm 3.4mm}
  .at-rank{grid-template-columns:18mm minmax(0,1fr);gap:.8mm 2.4mm;padding:2.6mm 0}
  .at-rank-meta{grid-column:1 / -1}
- .zd-step,.zwa,.zwy{border-right:0}
+ .zd-step,.zwy{border-right:0}
 }
 """
 
@@ -1185,13 +1208,14 @@ def do_jr(soup):
                     stage = vals[0] if vals else ""
                     palace = " · ".join(vals[1:]) if len(vals) > 1 else ""
                     cur = "当前" in (n["title"] + " ".join(vals))
+                    now = "<em class=zwa-now>当前</em>" if cur and stage.strip() != "当前" else ""
                     acts.append(
                         f'<article class="zwa{" current" if cur else ""}">'
                         f'<span class="zwa-no">{esc(n["title"])}</span>'
-                        f'<b class="zwa-age">{esc(n["age"].replace("-", "–"))}</b>'
+                        f'<div class="zwa-agebox"><b class="zwa-age">{esc(n["age"].replace("-", "–"))}</b>{now}</div>'
                         f'<span class="zwa-stage">{esc(stage)}</span>'
-                        f'<span class="zwa-palace">{esc(palace)}</span></article>')
-                replace(jr, f'<div class="zw-acts">{"".join(acts)}</div>')
+                        f'<div class="zwa-detail"><span class="zwa-palace">{esc(palace)}</span></div></article>')
+                replace(jr, f'<div class="zw-acts"><div class="zwa-track">{"".join(acts)}</div></div>')
             else:
                 steps = []
                 for i, n in enumerate(nodes, 1):
@@ -1876,6 +1900,34 @@ def _zw_blocks(soup, key, classes):
     return res
 
 
+def _zw_split_verdict(raw):
+    """格局判定印文归一：返回 (短定级, 印下随注, 括号后余句)。
+
+    - 「半格（会照非同守）」→ (半格, 会照非同守, "")
+    - 「规则判凶·破格，原文与规则冲突（见⑤）；不入命格，只作兄弟宫取象」
+      → (规则判凶·破格, 原文与规则冲突，见⑤, 不入命格，只作兄弟宫取象)
+    定级只留逗号前的短判词，余句并入随注/实况，杜绝整句挤进印面造成与上排格式漂移。
+    """
+    t = re.sub(r"\s+", " ", strip_tags(raw or "")).strip().strip("。")
+    if not t:
+        return "", "", ""
+    m = re.match(r"^([^（(]+?)\s*[（(]([^）)]*)[）)](.*)$", t)
+    if m:
+        head = m.group(1).strip("，,；; ")
+        note = m.group(2).strip()
+        tail = m.group(3).strip("；;，, ")
+        hm = re.match(r"^([^，,]+)[，,]\s*(.+)$", head)
+        if hm:
+            head = hm.group(1).strip()
+            extra_note = hm.group(2).strip()
+            note = f"{extra_note}（{note}）" if (extra_note and note) else (extra_note or note)
+        return head, note, tail
+    parts = re.split(r"[；;]", t, maxsplit=1)
+    if len(parts) == 2:
+        return parts[0].strip(), parts[1].strip(), ""
+    return t, "", ""
+
+
 def _ziwei(soup):
     # ---------------- 0. 术语小抄 ----------------
     el = blocks_after(soup, "术语小抄", ["tb"])[0]
@@ -2051,8 +2103,7 @@ def _ziwei(soup):
         badge_el = vd.select_one(".tb-vd-badge")
         badge_html = inner(badge_el)
         btxt = txt(badge_el)
-        m = re.match(r"^([^（(]+?)(?:[（(](.*)[）)])?$", btxt)
-        verdict, bnote = (m.group(1).strip(), (m.group(2) or "").strip()) if m else (btxt, "")
+        verdict, bnote, bextra = _zw_split_verdict(btxt)
         fields = {}
         for sp in vd.select(".tb-rc-body span"):
             k = txt(sp.find("i"))
@@ -2061,6 +2112,8 @@ def _ziwei(soup):
             fields[k] = v
         cond = _pick(fields, "成格条件", "条件")
         real = _pick(fields, "本盘实况", "实况")
+        if bextra and bextra not in re.sub(r"<[^>]+>", "", real):
+            real = f'{real}；{esc(bextra)}' if real else esc(bextra)
         if "两说" in verdict or "并列" in verdict or "弱成" in verdict or "半格" in verdict:
             tone = "zhong"
         elif re.search(r"凶|破", verdict):
@@ -2406,9 +2459,10 @@ def _ziwei(soup):
             f'<div class="zwc-lanes">{"".join(fields)}</div></div>')
     replace(el, f'<div class="zw-cross">{"".join(rows)}</div>')
 
-    # ---------------- 8.1 一生四段 → 四幕时间轴 ----------------
+    # ---------------- 8.1 一生四段 → 大限岁序谱（纸本谱牒行账：岁序竖轨 + 限名/年龄/阶段/宫位/判读，任意段数纵向自适应） ----------------
     el = _zw_blocks(soup, "8.1", ["tb"])[0]
     acts = []
+    cur_txt = ""
     for node in el.select(".tb-jr-node"):
         card = node.select_one(".tb-jr-card")
         title = txt(card.find("b"))
@@ -2421,16 +2475,25 @@ def _ziwei(soup):
             v = inner(sp)
             v = re.sub(r"^\s*<i>.*?</i>\s*", "", v, flags=re.S)
             meta[k] = re.sub(r"<[^>]+>", "", v)
+        stage = _pick(meta, "阶段")
+        note = _pick(meta, "判读", "一句话", "注")
+        note = note.strip() if note.strip() not in ("—", "-", "不适用") else ""
         cur = _is_marked_current(age_raw, txt(card)) or ("35" in age_raw and "44" in age_raw)
+        if cur and not cur_txt:
+            cur_txt = f"{title}（{age}）" if title and age else (title or age)
+        now = "<em class=zwa-now>当前</em>" if cur and stage.strip() != "当前" else ""
         acts.append(
             f'<article class="zwa{" current" if cur else ""}">'
             f'<span class="zwa-no">{esc(title)}</span>'
-            f'<b class="zwa-age">{esc(age)}</b>'
-            f'<span class="zwa-stage">{esc(_pick(meta, "阶段"))}</span>'
-            f'<span class="zwa-palace">{esc(_pick(meta, "宫位"))}</span>'
-            f'{"<em class=zwa-now>当前</em>" if cur else ""}</article>')
+            f'<div class="zwa-agebox"><b class="zwa-age">{esc(age)}</b>{now}</div>'
+            f'<span class="zwa-stage">{esc(stage)}</span>'
+            f'<div class="zwa-detail"><span class="zwa-palace">{esc(_pick(meta, "宫位"))}</span>'
+            f'{f"<p class=zwa-note>{esc(note)}</p>" if note else ""}</div></article>')
     if acts:
-        replace(el, f'<div class="zw-acts">{"".join(acts)}</div>')
+        meta_txt = f"共 {len(acts)} 段" + (f" · 当前 {cur_txt}" if cur_txt else "")
+        replace(el, f'<div class="zw-acts"><div class="zwa-cap"><b>大限岁序谱</b>'
+                     f'<span>{esc(meta_txt)}</span></div>'
+                     f'<div class="zwa-track">{"".join(acts)}</div></div>')
 
     # ---------------- 8.2 三个着力点 → 行动卡 ----------------
     el = _zw_blocks(soup, "8.2", ["fc-grid"])[0]

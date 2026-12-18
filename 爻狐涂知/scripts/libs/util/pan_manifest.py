@@ -615,7 +615,10 @@ def _qimen_rows(pan, question=""):
     add(_r("天乙", t.get("天乙", ""), "簇3"))
     # 九宫
     add(_r("门（九宫）", fmt_value(_gmap(t, "門")), "簇1", must=True))
-    add(_r("星（九宫）", fmt_value(_gmap(t, "星")), "簇1"))
+    # 九星还原：引擎把天芮天禽并作「禽」，还原宫位值为「芮·禽」（天芮凶星不可当吉星放过）
+    star_map = _gmap(t, "九星还原") or _gmap(t, "星")
+    add(_r("星（九宫）", fmt_value(star_map), "簇1",
+           note="待判：星定吉凶底色；乾宫「芮·禽」为天芮还原（天芮+天禽同宫，天芮凶星不可当吉星放过）"))
     add(_r("神（九宫）", fmt_value(_gmap(t, "神")), "簇1"))
     add(_r("天盘干（九宫）", fmt_value(_gmap(t, "天盤")), "簇5", must=True))
     add(_r("地盘干（九宫）", fmt_value(_gmap(t, "地盤")), "簇5", must=True))
@@ -642,7 +645,13 @@ def _qimen_rows(pan, question=""):
     add(_r("时干落宫", _gan_of(pan, p.get("时", "")), "簇4"))
     add(_r("三吉门", _sanji_men(pan), "簇1"))
     add(_r("空亡落宫", _kong_gong(pan), "簇4"))
-    add(_r_missing("暗干", "簇5", "盘面 JSON 未含暗干（散文层可抄）"))
+    # 暗干（v1.15 起已写入 pan JSON「時家奇門.暗干」九宫：值使加时干、阳顺阴逆飞九宫）
+    angan = _gmap(t, "暗干")
+    if angan:
+        add(_r("暗干", fmt_value(angan), "簇5",
+               note="待判：值使加时干阳顺阴逆飞九宫；暗干只作旁证，不作主判"))
+    else:
+        add(_r_missing("暗干", "簇5", "盘面 JSON 未含暗干（散文层可抄）"))
     # 日家与刻家
     day = pan.get("金函玉鏡(日家奇門)") or {}
     add(_r("日家奇门·局", day.get("局", ""), "日家",
@@ -2522,6 +2531,22 @@ def _pt_ziwei(pan, idmap):
                 _s(h.get("飞入", "")), _s(h.get("支", ""))) for h in hs),
                 _f(idmap, "%s·宫干四化" % gname)])
         out.append(_md(["宫", "四化", "F 号"], body))
+    # 表 D · 命主/身主 + 十二宫杂曜与四组十二神（v1.15 增补字段，值来自 pan JSON）
+    if pan.get("命主") or pan.get("身主") or any(
+            (g.get("杂曜") or g.get("长生")) for g in (pan.get("十二宫") or [])):
+        out += ["", "**表 D · 命主／身主与十二宫杂曜·四组十二神**", ""]
+        out.append("命主：%s（命宫地支起）｜身主：%s（生年支起）" % (
+            _s(pan.get("命主", "—")), _s(pan.get("身主", "—"))))
+        out.append("")
+        body = []
+        for g in (pan.get("十二宫") or []):
+            tag = "".join(x for x, k in (("命", g.get("命")), ("身", g.get("身"))) if k)
+            body.append([
+                _s(g.get("宫", "")) + ("【%s】" % tag if tag else ""),
+                "、".join(_s(x) for x in (g.get("杂曜") or [])) or "无",
+                _s(g.get("长生", "")) or "—", _s(g.get("博士", "")) or "—",
+                _s(g.get("岁前", "")) or "—", _s(g.get("将前", "")) or "—"])
+        out.append(_md(["宫位", "杂曜", "长生十二神", "博士十二神", "岁前十二神", "将前十二神"], body))
     return "\n".join(out)
 
 

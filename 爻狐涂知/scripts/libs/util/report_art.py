@@ -1075,11 +1075,16 @@ body .art-diverge{margin:3mm 0 5.8mm;padding:0}
 body .art-diverge .dv-sides{display:grid;gap:0 6mm;align-items:stretch}
 body .art-diverge .dv-sides.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 body .art-diverge .dv-sides.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5mm}
+body .art-diverge .dv-sides.cols-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm 5mm}
+body .art-diverge .dv-sides.cols-many{display:flex;flex-wrap:wrap;gap:4mm 5mm;align-items:stretch}
+body .art-diverge .dv-sides.cols-many>.dv-side{flex:1 1 30%;min-width:54mm}
 body .art-diverge .dv-side{--sc:var(--jade-deep);display:flex;flex-direction:column;min-width:0;
  padding:3.4mm 4mm 3.6mm;background:#fff;border:.5pt solid var(--line2);border-top:2px solid var(--sc)}
 body .art-diverge .dv-side:nth-child(2){--sc:var(--cinnabar)}
 body .art-diverge .dv-side:nth-child(3){--sc:#8A6A1F}
 body .art-diverge .dv-side:nth-child(4){--sc:#2F5F9E}
+body .art-diverge .dv-side:nth-child(5){--sc:#5B6E5A}
+body .art-diverge .dv-side:nth-child(6){--sc:#7A4E6B}
 body .art-diverge .dv-side header{display:flex;align-items:center;gap:2.4mm;padding-bottom:2mm;
  margin-bottom:2mm;border-bottom:.5pt solid var(--line)}
 body .art-diverge .dv-tag{display:inline-flex;align-items:center;justify-content:center;width:7.4mm;height:7.4mm;
@@ -1178,7 +1183,9 @@ body .bh-summary .bh-item.key .bh-v>b:first-child{display:block;margin-bottom:1.
  body .zw-board .zwb-rail{grid-template-columns:1fr;gap:3mm}
  body .zw-board .zwb-hub{order:-1}
  body .zw-board .zwb-extra.count-2{grid-template-columns:1fr}
- body .art-diverge .dv-sides.cols-2,body .art-diverge .dv-sides.cols-3{grid-template-columns:1fr;gap:2.6mm 0}
+ body .art-diverge .dv-sides.cols-2,body .art-diverge .dv-sides.cols-3,body .art-diverge .dv-sides.cols-4{grid-template-columns:1fr;gap:2.6mm 0}
+ body .art-diverge .dv-sides.cols-many{flex-direction:column;gap:2.6mm 0}
+ body .art-diverge .dv-sides.cols-many>.dv-side{flex:1 1 auto;min-width:0}
  body .art-diverge .dv-verdict{grid-template-columns:1fr;gap:2mm}
  body .art-diverge .dv-vhead{flex-direction:row;align-items:center;gap:2mm}
  body blockquote.quote.art-note-line,body aside.art-note-line{padding:3mm 3.4mm 3mm 13mm}
@@ -2194,7 +2201,7 @@ def _enhance_diverge(soup):
             continue
         side_html = []
         for i, (school, sub, judge) in enumerate(sides):
-            tag = "甲乙丙丁"[i] if i < 4 else str(i + 1)
+            tag = "甲乙丙丁戊己庚辛壬癸"[i] if i < 10 else str(i + 1)
             sub_html = f"<em>{_esc(sub)}</em>" if sub else ""
             side_html.append(
                 f'<article class="dv-side"><header><span class="dv-tag">{tag}</span>'
@@ -2209,7 +2216,8 @@ def _enhance_diverge(soup):
             ck, cbody = check
             check_html = (f'<div class="dv-check"><span class="dv-ck">验</span>'
                           f'<div class="dv-cb"><b>{_esc(ck)}</b><p>{cbody}</p></div></div>')
-        cols = min(len(sides), 3)
+        # 2/3 派三栏并立；4 派 2×2 铺满；5 派起自动换行、末行等分铺满（cols-many）
+        cols = str(len(sides)) if len(sides) in (2, 3, 4) else "many"
         html_text = (
             '<div class="art-diverge art-derived" data-art="diverge">'
             f'<div class="dv-sides cols-{cols}">{"".join(side_html)}</div>'

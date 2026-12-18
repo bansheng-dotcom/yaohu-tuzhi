@@ -852,6 +852,21 @@ def main():
            and len([c for c in _zws.select(".zw-zashi .zw-zs-cell") if "mark" in (c.get("class") or [])]) == 2
            and len(_zws.select(".zw-shier .zw-se-row.mark")) == 2
            and len(_zws.select(".zw-shier .zw-se-v")) == 48)
+        _zwa = _zws.select_one(".zw-acts")
+        _zwa_cap = _zwa.select_one(".zwa-cap b") if _zwa else None
+        _zwa_track = _zwa.select_one(".zwa-track") if _zwa else None
+        ck("紫微 8.1 大限岁序谱：纸本谱牒行账（题签 + 岁序竖轨 + 4 段含判读 + 当前高亮）",
+           _zwa is not None and _zwa_cap is not None
+           and _zwa_cap.get_text(strip=True) == "大限岁序谱"
+           and _zwa_track is not None
+           and len(_zwa_track.select(".zwa")) == 4
+           and len(_zwa_track.select(".zwa-detail")) == 4
+           and len(_zwa_track.select(".zwa-note")) == 4
+           and all(n.get_text(strip=True) for n in _zwa_track.select(".zwa-note"))
+           and _zwa_track.select_one(".zwa.current") is not None
+           and _zwa_track.select_one(".zwa.current .zwa-stage") is not None
+           and ".zw-acts .zwa-track{display:flex;flex-direction:column" in report_atlas.ATLAS_CSS
+           and ".zwa-detail{min-width:0;display:flex;flex-direction:column" in report_atlas.ATLAS_CSS)
         for _zg in ("07_紫微.html", "07_紫薇02样例.html"):
             _zgp = os.path.join(ROOT, "examples", "html", _zg)
             _zgs = BeautifulSoup(open(_zgp, encoding="utf-8").read(), "html.parser") if os.path.exists(_zgp) else None
@@ -861,6 +876,97 @@ def main():
                and len(_zgs.select(".zw-zashi .zw-zs-tags span")) == 35
                and len(_zgs.select(".zw-shier .zw-se-row")) == 13
                and len(_zgs.select(".zw-shier .zw-se-row.mark")) == 2)
+            _zga = _zgs.select_one(".zw-acts") if _zgs is not None else None
+            ck(f"紫微金标「{_zg}」大限岁序谱：题签 + 岁序行账 4 段含判读 + 当前高亮",
+               _zga is not None
+               and (_zga.select_one(".zwa-cap b").get_text(strip=True) == "大限岁序谱")
+               and len(_zga.select(".zwa-track > .zwa")) == 4
+               and len(_zga.select(".zwa-note")) == 4
+               and _zga.select_one(".zwa.current") is not None)
+        # 格局鉴定印文归一：短定级进印面、括注随注、余句并入本盘实况（不整句塞印、不与上排漂移）
+        _gv = report_atlas._zw_split_verdict(
+            "规则判凶·破格，原文与规则冲突（见⑤）；不入命格，只作兄弟宫取象")
+        ck("紫微格局鉴定印文归一：短定级 / 括注随注 / 余句归实况",
+           _gv == ("规则判凶·破格", "原文与规则冲突（见⑤）", "不入命格，只作兄弟宫取象")
+           and report_atlas._zw_split_verdict("弱成（一明一暗又空亡，落子女不作主格）")
+           == ("弱成", "一明一暗又空亡，落子女不作主格", "")
+           and report_atlas._zw_split_verdict("规则判凶、原文判吉（冲突，见⑤）")
+           == ("规则判凶、原文判吉", "冲突，见⑤", ""))
+        # 粗体导语带括注：不再退化成裸文字，与金标同收敛为语义标签点
+        _lead = report_mod._lead_html("<b>2026 年具体怎么读</b>（虚岁 49，小限回到命宫丙辰）：把三层叠起来看")
+        _lsoup = BeautifulSoup(f'<div class="page">{_lead}</div>', "html.parser")
+        report_art._normalize_structures(_lsoup)
+        _lp = _lsoup.select_one("p.source-p.point")
+        ck("带括注的粗体导语收敛为语义标签点（不再裸文字，与金标一致）",
+           _lp is not None
+           and _lp.select_one(".p-label") is not None
+           and _lp.select_one(".p-label").get_text(strip=True) == "2026 年具体怎么读"
+           and "（虚岁 49，小限回到命宫丙辰）：把三层叠起来看" in _lp.get_text(" ", strip=True))
+        # 紫微流年读法谱（zw-yread）：8.3「XXXX 年具体怎么读」不再是裸文字段落
+        _yw = _zws.select_one(".zw-yread")
+        _ybar = _yw.select(".zrd-brow") if _yw else []
+        _ynote = _yw.select(".zrd-note") if _yw else []
+        ck("紫微 流年读法谱：题首年份/干支 + 压力热力谱 + 分类读法卡（不再裸文字）",
+           _yw is not None
+           and _yw.select_one(".zrd-tt b") is not None
+           and _yw.select_one(".zrd-tt b").get_text(strip=True) == "2026 年具体怎么读"
+           and "2026" in _yw.select_one(".zrd-yr").get_text(" ", strip=True)
+           and len(_ybar) == 3
+           and _ybar[0].get_text(" ", strip=True).startswith("官禄宫")
+           and "hot" in (_ybar[0].get("class") or [])
+           and len(_ynote) == 3
+           and _yw.select_one(".zrd-note.good") is not None
+           and _yw.select_one(".zrd-note.actnext") is not None
+           and _yw.select_one(".zrd-note.data") is not None
+           and ".zw-yread .zrd-notes{display:grid" in atlas_ext.module_for("ziwei").CSS_V2)
+        for _zg in ("07_紫微.html", "07_紫薇02样例.html"):
+            _zgp = os.path.join(ROOT, "examples", "html", _zg)
+            _zgs = BeautifulSoup(open(_zgp, encoding="utf-8").read(), "html.parser") if os.path.exists(_zgp) else None
+            _zy = _zgs.select_one(".zw-yread") if _zgs is not None else None
+            ck(f"紫微金标「{_zg}」含流年读法谱 zw-yread（3 条热力条 + 3 张读法卡）",
+               _zy is not None and len(_zy.select(".zrd-brow")) == 3
+               and len(_zy.select(".zrd-note")) == 3)
+        # 男性报告式段落（三层叠读 + 8 条热力 + 2027 前瞻）解析回归
+        _ymod = atlas_ext.module_for("ziwei")
+        _ysyn = BeautifulSoup(
+            '<div class="page"><p class="source-p point" data-k="2026 年具体怎么读">'
+            '<span class="p-label">2026 年具体怎么读</span>（虚岁 49，小限回到命宫丙辰）：'
+            '把三层叠起来看——<b>小限回命宫（紫微天相陀罗）</b>，是「回到自己」的一年；'
+            '<b>流年命宫落福德（七杀旺加擎羊）</b>，是「心弦绷紧」的一年；'
+            '<b>大限命宫在官禄（廉贞庙）</b>，是「被规则缠住」的一年。'
+            '好消息也同时在：流年天同化禄入疾厄。'
+            '压力热力表显示：<b>官禄宫 4.0 高压（重点）、福德宫 3.0、财帛宫 3.0、命宫 2.5</b>。'
+            '所以 2026 不是「大干一场」的年，是「<b>守规则、收尾</b>」的耗神年。'
+            '<b>2027 年流年命宫转田宅、太阴化禄入子女</b>，家宅线会缓过来。'
+            '</p></div>', "html.parser")
+        _yd = _ymod._zw_yearread_parse(_ysyn.select_one("p.source-p.point"), _ysyn)
+        ck("流年读法谱解析：三层叠读 3 条 / 压力热力 4 宫降序 / 定调·吉象·前瞻分组",
+           _yd is not None and len(_yd["layers"]) == 3
+           and [h["palace"] for h in _yd["heat"]] == ["官禄", "财帛", "福德", "命宫"]
+           and _yd["heat"][0]["val"] == 4.0
+           and {"judge", "good", "next"} <= set(_yd["groups"].keys()))
+        # 分歧天平按派数自适应：4 派 2×2 铺满；5 派起自动换行等分（cols-many，甲乙丙丁戊）
+        def _dv_fixture(n):
+            _rows = ['<div class="def-row"><span class="def-k">各判什么</span><div class="def-v">诸家并列</div></div>']
+            for _i in range(n):
+                _rows.append('<div class="def-row"><span class="def-k dot">·</span><div class="def-v">'
+                             f'<b>流派{_i + 1}</b>：各执一说，互有异同。</div></div>')
+            _rows.append('<div class="def-row"><span class="def-k">取谁</span><div class="def-v">取第一说为准。</div></div>')
+            _s = BeautifulSoup(f'<div class="page"><div class="def-list">{"".join(_rows)}</div></div>', "html.parser")
+            report_art._enhance_diverge(_s)
+            return _s
+        _s4, _s5 = _dv_fixture(4), _dv_fixture(5)
+        _g4 = _s4.select_one(".art-diverge .dv-sides")
+        _g5 = _s5.select_one(".art-diverge .dv-sides")
+        _tags4 = [t.get_text(strip=True) for t in _s4.select(".art-diverge .dv-tag")]
+        _tags5 = [t.get_text(strip=True) for t in _s5.select(".art-diverge .dv-tag")]
+        ck("分歧天平 4 派 2×2 铺满 / 5 派起自动换行等分（cols-4 / cols-many，甲乙丙丁戊）",
+           _g4 is not None and _g4.get("class") == ["dv-sides", "cols-4"]
+           and _tags4 == ["甲", "乙", "丙", "丁"]
+           and _g5 is not None and _g5.get("class") == ["dv-sides", "cols-many"]
+           and _tags5 == ["甲", "乙", "丙", "丁", "戊"]
+           and ".dv-sides.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))" in report_art.ART_CSS
+           and ".dv-sides.cols-many{display:flex;flex-wrap:wrap" in report_art.ART_CSS)
         _fxs = _soup_of("风水")
         ck("风水 玄空九宫：中宫单运星 / 星数五行色 / 图例",
            len(_fxs.select(".fs-xk-cell.center .fs-xk-nums.solo")) == 1
