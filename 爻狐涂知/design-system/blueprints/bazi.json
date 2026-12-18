@@ -6,12 +6,12 @@
   "slug": "bazi",
   "status": "frozen",
   "docFiles": [
-    "docs/八字命理.md"
+    "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/06_八字_厚解读版.md",
   "golds": [
     "examples/html/06_八字.html",
-    "examples/html/06_八字02样例.html"
+    "examples/html/06_八字02_坤造19920318.html"
   ],
   "dedicatedSignatures": [
     "bz-dayun",
@@ -352,7 +352,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "双金标：06_八字.html（乾造 庚午 辛巳 庚辰 癸未）与 06_八字02样例.html（坤造 甲申 丙寅 壬申 辛丑，来自 workplace/drafts 厚解读）；两份均为最低标准，不是上限。",
+  "goldNotes": "双金标：06_八字.html（乾造 庚午 辛巳 庚辰 癸未）与 06_八字02_坤造19920318.html（坤造 壬申 癸卯 癸巳 丁巳，v1.6.41 图纸重出）；归档样例：06_八字03_坤造20000720.html、06_八字04_乾造19881103.html，报告 md 见 examples/厚解读_variants/06_八字_*_报告.md。两份金标均为最低标准，不是上限。",
   "sectionIndex": [
     {
       "no": "1.1",

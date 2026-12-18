@@ -6,7 +6,7 @@
   "slug": "meihua",
   "status": "frozen",
   "docFiles": [
-    "docs/梅花易数.md"
+    "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/02_梅花_厚解读.md",
   "golds": [

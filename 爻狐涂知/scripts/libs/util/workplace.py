@@ -22,12 +22,23 @@ def _inside(path, root):
         return False
 
 
-def _existing_workplace(start):
+def _git_root(path):
+    for folder in _ancestors(path):
+        if os.path.exists(os.path.join(folder, ".git")):
+            return folder
+    return None
+
+
+def _existing_workplace(start, skip_root=None):
     for folder in _ancestors(start):
         for name in ("workplace", "Workplace"):
-            candidate = os.path.join(folder, name)
-            if os.path.isdir(candidate):
-                return os.path.abspath(candidate)
+            candidate = os.path.abspath(os.path.join(folder, name))
+            if not os.path.isdir(candidate):
+                continue
+            # 仓库内的 workplace 不作为运行工作区（统一用仓库上一级的主 Workplace）
+            if skip_root and _inside(candidate, skip_root):
+                continue
+            return candidate
     return None
 
 
@@ -38,20 +49,20 @@ def workplace_dir():
         return os.path.abspath(os.path.expanduser(configured))
 
     cwd = os.path.abspath(os.getcwd())
-    found = _existing_workplace(cwd)
+    repo_root = _git_root(_SKILL_ROOT)
+    found = _existing_workplace(cwd, skip_root=repo_root)
     if found:
         return found
 
     if not _inside(cwd, _SKILL_ROOT):
         return os.path.join(cwd, "workplace")
 
-    # 从技能目录启动时，优先复用项目工作区；本地仓库则取仓库上一级。
-    found = _existing_workplace(_SKILL_ROOT)
+    # 从技能/仓库目录启动时，统一用仓库上一级的主 Workplace（不写入技能仓库内）
+    found = _existing_workplace(_SKILL_ROOT, skip_root=repo_root)
     if found:
         return found
-    for folder in _ancestors(_SKILL_ROOT):
-        if os.path.exists(os.path.join(folder, ".git")):
-            return os.path.join(os.path.dirname(folder), "workplace")
+    if repo_root:
+        return os.path.join(os.path.dirname(repo_root), "workplace")
     return os.path.join(os.path.expanduser("~"), "workplace")
 
 

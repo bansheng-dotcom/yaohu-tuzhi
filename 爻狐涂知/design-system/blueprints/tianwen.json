@@ -6,7 +6,7 @@
   "slug": "tianwen",
   "status": "draft-pending-migration",
   "docFiles": [
-    "docs/天文占.md"
+    "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/19_天文占_厚解读.md",
   "golds": [],

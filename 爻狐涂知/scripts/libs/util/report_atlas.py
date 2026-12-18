@@ -7601,14 +7601,14 @@ def _qimen(soup):
 # ---------------- 06 八字 ----------------
 
 def _bz_xiji(items):
-    main = alt = score = None
+    xi_rows, alt, score = [], None, None
     facts = []
     for lab, val, note in items:
         lp = strip_tags(lab).strip()
         if "用喜忌仇闲" in lp or ("推演链" in lp and "喜忌" not in lp and "用" in lp):
             alt = (lp, val, note)
-        elif lp.startswith("喜忌"):
-            main = (lp, val, note)
+        elif "喜忌" in lp:
+            xi_rows.append((lp, val, note))
         elif "综合评分" in lp:
             score = (lp, val, note)
         else:
@@ -7629,18 +7629,30 @@ def _bz_xiji(items):
             out.append(f'<span class="bz-xj-chip {cls}"><i>{esc(role)}</i>{esc(body)}</span>')
         return "".join(out)
 
-    def card(item, alt_flag=False):
+    def card(item, kind="main"):
         if not item:
             return ""
         lp, val, note = item
-        title = "喜忌 · 主路径" if not alt_flag else "用喜忌仇闲 · 推演链"
-        tag = "扶抑口径" if not alt_flag else "身旺抑扶"
-        return (f'<article class="bz-xj{" alt" if alt_flag else ""}"><header>'
-                f'<i>{title}</i><b>{tag}</b></header>'
+        if kind == "alt":
+            title = "用喜忌仇闲 · 推演链"
+            tag = "推演链"
+        else:
+            short = re.sub(r"^喜忌[·・\s]*", "", lp).strip("（）() ·")
+            title = f"喜忌 · {short}" if short else "喜忌"
+            tag = "独立口径" if "独立" in lp else ("扶抑口径" if "主路径" in lp else "口径")
+        return (f'<article class="bz-xj{" alt" if kind in ("alt", "sub") else ""}"><header>'
+                f'<i>{esc(title)}</i><b>{esc(tag)}</b></header>'
                 f'<div class="bz-xj-chips">{chips(val)}</div>'
                 f'<p>{note}</p></article>')
-    pair = (f'<div class="bz-xiji-pair">{card(main)}'
-            f'<div class="bz-xiji-mid">相反</div>{card(alt, True)}</div>')
+
+    cards = [card(row, "main" if i == 0 else "sub") for i, row in enumerate(xi_rows)]
+    if alt:
+        cards.append(card(alt, "alt"))
+    if len(cards) == 2:
+        pair = (f'<div class="bz-xiji-pair">{cards[0]}'
+                f'<div class="bz-xiji-mid">相反</div>{cards[1]}</div>')
+    else:
+        pair = f'<div class="bz-xiji-pair">{"".join(cards)}</div>'
     ft = []
     if score:
         lp, val, note = score
@@ -7748,10 +7760,13 @@ def _bz_yuanju(items):
         if not lp:
             continue
         target = "其他"
-        for name, keys in _BZ_YJ_GROUPS:
-            if any(k in lp for k in keys):
-                target = name
-                break
+        if "喜" in lp and "忌" in lp:
+            target = "喜忌"
+        else:
+            for name, keys in _BZ_YJ_GROUPS:
+                if any(k in lp for k in keys):
+                    target = name
+                    break
         body = _bz_xiji_chips(val) if "喜忌" in lp else val
         nt = "" if strip_tags(note).strip() in ("", "—") else \
             f'<em class="bz-yj-note">{note}</em>'
@@ -8581,6 +8596,9 @@ def _bz_convert_avoid(soup):
 def _bz_v2_chip_elements(chip):
     i_el = chip.find("i")
     role = txt(i_el)
+    existing = chip.select(".bz-xj-el")
+    if existing:
+        return role, [txt(x) for x in existing if txt(x)]
     body = chip.get_text("", strip=True)
     if role and body.startswith(role):
         body = body[len(role):]
@@ -8628,19 +8646,24 @@ def _bz_v2_yuanju(soup):
         gj_txt = strip_tags(inner(gj_el)).strip() if gj_el is not None else ""
         gm = re.match(r"^(.+?)[（(](.+?)[）)]", gj_txt)
         gj_name, gj_note = (gm.group(1), gm.group(2)) if gm else (gj_txt, "")
-        # 综合
+        # 综合（兼容「76/100（中上）」与「76 分（中上）」两种写法）
         score = ""
         for k in qis:
             if "综合" in k and qis[k] is not None:
                 st = strip_tags(inner(qis[k])).strip()
-                sm = re.match(r"(\d+)\s*/\s*(\d+)\s*(.*)", st)
+                sm = re.match(r"(\d+)\s*(?:/\s*(\d+))?\s*(?:分)?\s*[（(]?\s*([^）)]*)\s*[）)]?", st)
                 if sm:
-                    score = (sm.group(1), sm.group(2), sm.group(3))
+                    score = (sm.group(1), sm.group(2) or "100", sm.group(3).strip())
         # 时地 tiles
         tiles = []
         for k, el in shidi:
             vh = inner(el) if el is not None else ""
             cls = " wide" if any(x in k for x in ("公历", "真太阳时")) else ""
+            if "公历" in k:
+                parts = [x.strip() for x in re.split(r"[｜|]", strip_tags(vh)) if x.strip()]
+                if len(parts) >= 2:
+                    vh = (f'<span class="bz-yj-tile-main">{esc(parts[0])}</span>'
+                          f'<em class="bz-yj-tile-sub">{esc("｜".join(parts[1:]))}</em>')
             tiles.append(f'<div class="bz-yj-tile{cls}"><i>{esc(k)}</i><b>{vh}</b></div>')
         # 旺衰 rows
         ws_html = []
@@ -8651,6 +8674,7 @@ def _bz_v2_yuanju(soup):
             concl = re.split(r"[（(]", vt)[0].strip()
             nm = re.search(r"[（(](.*?)[）)]", vt)
             note = nm.group(1) if nm else ""
+            note = re.sub(r"^\s*\d+(?:\.\d+)?\s*分\s*[，,、]?\s*", "", note).strip()
             pct = min(100, float(sc)) if sc else 0
             ws_html.append(
                 f'<div class="bz-yj-wsrow"><div class="bz-yj-ws-h">'
@@ -8659,16 +8683,54 @@ def _bz_v2_yuanju(soup):
                 f'<strong>{esc(concl)}</strong></div>'
                 f'<div class="bz-yj-ws-track"><i style="width:{pct:.0f}%"></i></div>'
                 f'{f"<p>{esc(note)}</p>" if note else ""}</div>')
-        # 喜忌
-        xj_html = []
+        # 喜忌两说：优先取 1.7 的喜忌卡（主路径/独立评估/推演链，可 2–3 行），缺时用表 B 行补齐
+        xj_rows, seen_titles = [], set()
+        for card in soup.select(".bz-xiji .bz-xj"):
+            chips = card.select(".bz-xj-chip")
+            if not chips:
+                continue
+            is_alt = "alt" in (card.get("class") or [])
+            hd = card.find("header")
+            lab_txt = txt(hd.find("i")) if hd is not None and hd.find("i") is not None else ""
+            sub = txt(hd.find("b")) if hd is not None and hd.find("b") is not None else ""
+            if "独立" in lab_txt:
+                title = "独立评估"
+            elif "推演链" in lab_txt or (is_alt and "喜忌" not in lab_txt):
+                title = "推演链"
+            elif "主路径" in lab_txt:
+                title = "主路径"
+            elif "喜忌" in lab_txt:
+                short = re.sub(r"^喜忌[·・\s]*", "", lab_txt).strip("（）() ·")
+                title = short or "喜忌"
+            else:
+                title = "推演链" if is_alt else "主路径"
+            if not sub:
+                sub = "用喜忌仇闲" if "推演链" in title else ("独立口径" if "独立" in title else "扶抑口径")
+            xj_rows.append((title, sub, len(chips), _bz_v2_chips_html(chips)))
+            seen_titles.add(title)
         for k, el in xjs:
             if el is None:
                 continue
+            if "独立" in k:
+                title = "独立评估"
+            elif "推演链" in k:
+                title = "推演链"
+            else:
+                title = "主路径"
+            if title in seen_titles:
+                continue
             chips = el.select(".bz-yj-chip")
-            xj_html.append(
-                f'<div class="bz-yj-xjrow"><em>{esc(k)}</em>'
-                f'<div class="bz-yj-xj-chips">{_bz_v2_chips_html(chips)}</div></div>')
-        # 调候 / 起运
+            if not chips:
+                continue
+            sub = "用喜忌仇闲" if title == "推演链" else ("独立口径" if title == "独立评估" else "扶抑口径")
+            xj_rows.append((title, sub, len(chips), _bz_v2_chips_html(chips)))
+            seen_titles.add(title)
+        xj_html = [
+            f'<div class="bz-yj-xjrow"><em data-sub="{esc(sub)}">{esc(title)}</em>'
+            f'<div class="bz-yj-xj-chips" style="grid-template-columns:repeat({max(1, n)},minmax(0,1fr))">'
+            f'{chips_html}</div></div>'
+            for title, sub, n, chips_html in xj_rows]
+        # 调候 / 起运：优先取表 B 行，缺时从 1.7 事实卡与 1.8 起运行补齐
         qh_el = None
         qy_el = None
         for k, el in qis.items():
@@ -8679,6 +8741,38 @@ def _bz_v2_yuanju(soup):
         qh_html = inner(qh_el) if qh_el is not None else ""
         qy_txt = strip_tags(inner(qy_el)).strip() if qy_el is not None else ""
         qy_parts = [x.strip() for x in re.split(r"[｜|]", qy_txt) if x.strip()]
+        if not strip_tags(qh_html).strip():
+            for fact in soup.select(".bz-facts .bz-fact"):
+                lab = txt(fact.find("i"))
+                if "调候" in lab:
+                    v_el = fact.select_one(".bz-fact-v")
+                    v_html = inner(v_el) if v_el is not None else ""
+                    em_el = fact.find("em")
+                    src = inner(em_el) if em_el is not None else ""
+                    qh_html = f'<b>{v_html}</b>' + (
+                        f'<span class="bz-yj-qh-src">{src}</span>' if strip_tags(src).strip() else "")
+                    break
+        if not qy_parts:
+            h = _bz_sec_h3(soup, "1.8")
+            src_txt = ""
+            if h is not None:
+                src_txt = h.get_text(" ", strip=True)
+                el = h.find_next_sibling()
+                while el is not None and getattr(el, "name", None) not in ("h2", "h3"):
+                    t = el.get_text(" ", strip=True)
+                    if "起运" in t or "交运" in t:
+                        src_txt += " " + t
+                    el = el.find_next_sibling()
+            m1 = re.search(r"起运\s*([^，,）)]+)", src_txt)
+            if m1 and m1.group(1).strip():
+                qy_parts.append(re.sub(r"^起运\s*", "", m1.group(1).strip()))
+            m2 = re.search(r"交运\s*([0-9]{4}-[0-9]{1,2}-[0-9]{1,2})", src_txt)
+            if m2:
+                qy_parts.append("交运 " + m2.group(1))
+            m3 = re.search(r"(\d+(?:\.\d+)?)\s*岁起运", src_txt)
+            if m3:
+                qy_parts.append(m3.group(1) + " 岁起运")
+            qy_parts = list(dict.fromkeys(qy_parts))
         qy_html = "".join(f'<span>{esc(x)}</span>' for x in qy_parts)
         score_html = ""
         if score:
@@ -9507,6 +9601,24 @@ def _bz_redesign_v5(soup):
 
 
 
+_BZ_FASI_FALLBACK_FORCE = {"扶抑": 8.0, "调候": 8.0, "通关": 6.0, "病药": 9.0, "专旺": 3.0}
+
+
+def _bz_fasi_force(name, main, res):
+    """取用神各法的参考力度（0–10）：优先读底稿显式标注「力度 n/10」，
+    没标注时按法名给中性参考值；结论为不成立/不适用时记 0。"""
+    plain = strip_tags(main + " " + res)
+    m = re.search(r"(?:力度|力)\s*[:：]?\s*(\d(?:\.\d)?)\s*(?:/\s*10)?", plain)
+    if m:
+        return min(10.0, max(0.0, float(m.group(1))))
+    if any(k in strip_tags(res) for k in ("不成立", "不适用", "不成")):
+        return 0.0
+    for key, val in _BZ_FASI_FALLBACK_FORCE.items():
+        if key in name:
+            return val
+    return 6.0
+
+
 def _bz_v6_fasi(soup):
     for wrap in list(soup.select(".bz-fasi")):
         if wrap.select_one(".bz-fsi-head"):
@@ -9517,27 +9629,31 @@ def _bz_v6_fasi(soup):
             name = txt(h.find("b")) if h is not None and h.find("b") is not None else ""
             f_el = fs.select_one(".bz-fs-force")
             f_html = inner(f_el) if f_el is not None else ""
-            if not f_html:
-                fm = re.search(r"\d+(?:\.\d+)?", txt(f_el) if f_el is not None else "")
-                if fm:
-                    f_html = f'<b>{fm.group(0)}</b><i>/10 力</i>'
             main = inner(fs.select_one(".bz-fs-main")) if fs.select_one(".bz-fs-main") is not None else ""
             res = inner(fs.select_one(".bz-fs-res")) if fs.select_one(".bz-fs-res") is not None else ""
-            width = ""
-            bar = fs.select_one(".bz-fs-meter i")
-            if bar is not None and bar.get("style"):
-                bm = re.search(r"width:\s*([\d.]+)%", bar.get("style"))
-                if bm:
-                    width = bm.group(1)
-            if not width:
-                fm = re.search(r"\d+(?:\.\d+)?", txt(f_el) if f_el is not None else "")
-                width = f"{min(100, float(fm.group(0)) * 10):.0f}" if fm else "0"
+            score = None
+            m = re.search(r"(?:力度|力)\s*[:：]?\s*(\d(?:\.\d)?)\s*(?:/\s*10)?", strip_tags(res + " " + main))
+            if m:
+                score = min(10.0, max(0.0, float(m.group(1))))
+                # 展示层去掉原始标注，只留可读结论
+                res = re.sub(r"[（(]?\s*(?:力度|力)\s*[:：]?\s*\d(?:\.\d)?\s*(?:/\s*10)?\s*[）)]?", "", res).strip()
+            elif f_html:
+                fm = re.search(r"\d+(?:\.\d+)?", strip_tags(f_html))
+                if fm:
+                    score = min(10.0, float(fm.group(0)))
+            if score is None:
+                score = _bz_fasi_force(name, main, res)
+            width = f"{score * 10:.0f}"
+            off_cls = " is-off" if score <= 0 else ""
+            if not f_html:
+                f_html = (f'<b>{score:g}</b><i>/10 未立</i>' if score <= 0
+                          else f'<b>{score:g}</b><i>/10 力</i>')
             rows.append(
                 f'<article class="bz-fs">'
                 f'<span class="bz-fs-no">{i:02d}</span>'
                 f'<b class="bz-fs-name">{esc(name)}</b>'
-                f'<div class="bz-fs-gauge">{f"<em class=bz-fs-force>{f_html}</em>" if f_html else ""}'
-                f'<div class="bz-fs-meter"><i style="width:{width}%"></i></div></div>'
+                f'<div class="bz-fs-gauge{off_cls}"><em class="bz-fs-force">{f_html}</em>'
+                f'<div class="bz-fs-meter{off_cls}"><i style="width:{width}%"></i></div></div>'
                 f'<div class="bz-fs-body"><div class="bz-fs-main">{main}</div>'
                 f'<p class="bz-fs-res">{res}</p></div></article>')
         if rows:
@@ -15076,6 +15192,11 @@ BAZI_REDESIGN_CSS_V6 = r"""
 .bz-yj-tile i{font-size:6pt!important;margin-bottom:.4mm!important}
 .bz-yj-tile b{font-family:var(--serif)!important;font-size:8.8pt!important;font-weight:600!important;
  line-height:1.72!important;color:var(--ink2)!important}
+.bz-yj-tile-main{display:block!important;font-family:var(--num)!important;font-size:10pt!important;
+ font-weight:700!important;letter-spacing:.01em!important;color:var(--ink)!important;line-height:1.45!important}
+.bz-yj-tile-sub{display:block!important;font-style:normal!important;font-family:var(--serif)!important;
+ font-size:8.4pt!important;font-weight:600!important;color:var(--muted)!important;line-height:1.55!important;
+ margin-top:.4mm!important}
 .bz-yj-ws{gap:2.4mm!important}
 .bz-yj-wsrow{padding-bottom:2mm!important;gap:.8mm!important}
 .bz-yj-ws-h i{font-size:7.2pt!important;min-width:20mm!important}
@@ -15104,6 +15225,387 @@ BAZI_REDESIGN_CSS_V6 = r"""
  .bz-fasi .bz-fs{grid-template-columns:7mm minmax(0,1fr)!important;gap:1mm 2.4mm!important}
  .bz-fs-gauge{grid-column:2}
  .bz-fs-body{grid-column:2}
+}
+/* ===== 06 八字：v6.1 组件精修（图例通栏 / 刑冲合害 2×2 / 用神五法力度条 / 一眼摘要 / 评分事实） ===== */
+/* 1.1 读法图例：通栏双行（标签章 + 正文），消除半栏挤压换行 */
+.bz-legend{display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:3mm 0 5.6mm!important;padding:0!important;background:#fff!important;
+ border:.5pt solid var(--line2)!important;border-top:1.5pt solid var(--ink)!important;
+ border-bottom:1.2pt solid var(--ink)!important}
+.bz-lg{display:grid!important;grid-template-columns:22mm minmax(0,1fr)!important;gap:0 5mm!important;
+ align-items:start!important;padding:3mm 4mm!important;border:0!important;
+ border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+.bz-lg:last-child{border-bottom:0!important}
+.bz-lg-k{display:inline-grid!important;place-items:center!important;width:22mm!important;height:9mm!important;
+ border:.5pt solid var(--line2)!important;background:#FCFBF8!important;padding:0!important;
+ font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:700!important;
+ letter-spacing:.08em!important;color:var(--fox-deep)!important;line-height:1.2!important}
+.bz-lg-v{font-family:var(--serif)!important;font-size:9.2pt!important;font-weight:600!important;
+ line-height:1.86!important;color:var(--ink2)!important;margin:0!important;padding-top:.4mm!important}
+/* 1.4 刑冲合害：2×2 共享边框，末卡奇数跨整行 */
+.bz-rel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;
+ background:var(--line)!important;border:.5pt solid var(--line2)!important;
+ border-top:1.5pt solid var(--ink)!important;border-bottom:1.2pt solid var(--ink)!important;
+ padding:1px!important;margin:3mm 0 5.6mm!important}
+.bz-rel .bz-rcard{position:relative!important;overflow:hidden!important;display:flex!important;
+ flex-direction:column!important;border:0!important;background:#fff!important;
+ padding:3.4mm 4mm 3.2mm!important;min-width:0!important}
+.bz-rel .bz-rcard:last-child:nth-child(odd){grid-column:1/-1!important}
+.bz-rel .bz-rcard header{display:flex!important;align-items:center!important;gap:2mm!important;
+ border:0!important;border-bottom:.5pt solid var(--line)!important;padding:0 0 1.4mm!important;margin:0!important}
+.bz-rel .bz-rcard-glyph{position:absolute!important;right:3.6mm!important;top:2.8mm!important;
+ margin:0!important;font-size:36pt!important;opacity:.13!important;pointer-events:none}
+.bz-rel .bz-rcard-pair{padding:2.6mm 0 1.4mm!important;gap:4mm!important}
+.bz-rel .bz-rcard-pair b{font-size:26pt!important}
+.bz-rel .bz-rcard-pos{border-bottom:0!important;padding:0 0 1.6mm!important;font-size:8pt!important}
+.bz-rel .bz-rcard p{margin:0!important;padding-top:1.6mm!important;border-top:.5pt dotted var(--line2)!important;
+ font-size:8.4pt!important;line-height:1.78!important}
+/* 1.7 事实卡：列数随卡数自适应，避免三列只放两卡留空列 */
+.bz-facts{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(46mm,1fr))!important;
+ gap:3mm 4mm!important;border:0!important;padding:0!important;margin-top:2mm!important;
+ align-items:stretch!important}
+.bz-facts > .bz-fact:not(.score){display:flex!important;flex-direction:column!important;gap:1mm!important;
+ height:100%!important;min-width:0!important;border:.5pt solid var(--line2)!important;
+ border-top:2pt solid var(--line2)!important;padding:3mm 3.4mm 3mm!important;background:#FCFBF8!important}
+.bz-facts > .bz-fact:not(.score):nth-child(2){border-top-color:var(--fox-deep)!important}
+.bz-facts > .bz-fact:not(.score):nth-child(3){border-top-color:var(--jade-deep)!important}
+.bz-facts > .bz-fact:not(.score):nth-child(4){border-top-color:#9A762B!important}
+.bz-facts > .bz-fact:not(.score):nth-child(5){border-top-color:var(--muted)!important}
+.bz-facts > .bz-fact.score{margin:0!important;grid-column:1/-1!important}
+/* 5.1 用神五法：力度条上色 + 刻度格 + 行内对齐 */
+.bz-fasi{margin:3mm 0 5.6mm!important}
+.bz-fsi-head{grid-template-columns:10mm 22mm 34mm minmax(0,1fr)!important;gap:0 5mm!important;
+ padding:2.2mm 4.4mm 1.6mm!important}
+.bz-fasi .bz-fs{grid-template-columns:10mm 22mm 34mm minmax(0,1fr)!important;gap:0 5mm!important;
+ padding:3mm 4.4mm!important}
+.bz-fasi .bz-fs-no{padding-top:1.6mm!important}
+.bz-fasi .bz-fs-name{font-size:12pt!important;padding-top:.2mm!important}
+.bz-fs-gauge{display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:1.4mm!important;padding-top:0!important;min-width:0!important}
+.bz-fasi .bz-fs-force b{font-size:15pt!important;letter-spacing:-.01em}
+.bz-fasi .bz-fs-force i{font-size:6pt!important;letter-spacing:.04em}
+.bz-fasi .bz-fs-meter{position:relative!important;height:2.4mm!important;margin:0!important;
+ background:#F0ECE4!important;overflow:hidden!important}
+.bz-fasi .bz-fs-meter::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - .5pt),rgba(255,255,255,.88) calc(10% - .5pt),rgba(255,255,255,.88) 10%)}
+.bz-fasi .bz-fs-meter i{display:block!important;height:100%!important;
+ background:linear-gradient(90deg,var(--fox) 0%,var(--fox-deep) 100%)!important}
+.bz-fasi .bz-fs-gauge.is-off .bz-fs-force b{color:var(--muted)!important}
+.bz-fasi .bz-fs-meter.is-off{background:repeating-linear-gradient(135deg,#F0ECE4 0 1.2mm,#E6DFD4 1.2mm 2.4mm)!important}
+.bz-fasi .bz-fs-meter.is-off::after{display:none!important}
+.bz-fasi .bz-fs-main{min-height:0!important;font-size:8.6pt!important;line-height:1.78!important;margin:0 0 1mm!important}
+.bz-fasi .bz-fs-res{font-size:8.6pt!important;line-height:1.65!important}
+/* ④ 一眼摘要：上排时地+旺衰，下排通栏喜忌两说、调候·起运 */
+.bz-yj{column-count:1!important;column-gap:0!important}
+.bz-yj-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto!important;gap:0 6mm!important;
+ padding:3.6mm 4.4mm!important}
+.bz-yj-grid{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr)!important;
+ gap:1px!important;background:var(--line)!important;padding:0!important}
+.bz-yj-sec{padding:3.6mm 4.4mm 3.8mm!important}
+.bz-yj-sec-time{grid-column:1!important;grid-row:1!important}
+.bz-yj-sec-ws{grid-column:2!important;grid-row:1!important}
+.bz-yj-sec-xj{grid-column:1/-1!important;grid-row:2!important}
+.bz-yj-sec-qi{grid-column:1/-1!important;grid-row:3!important}
+.bz-yj-xj{gap:0!important}
+.bz-yj-xjrow{display:grid!important;grid-template-columns:30mm minmax(0,1fr)!important;
+ align-items:center!important;gap:2mm 4mm!important;padding:2.4mm 0!important;
+ border-bottom:.5pt dotted var(--line2)!important}
+.bz-yj-xjrow:last-child{border-bottom:0!important}
+.bz-yj-xjrow > em{display:inline-grid!important;place-items:center!important;justify-self:start!important;
+ min-width:24mm!important;height:7mm!important;padding:0 2mm!important;border:.5pt solid var(--line2)!important;
+ background:#FCFBF8!important;font-family:var(--serif)!important;font-size:6.8pt!important;
+ font-weight:700!important;letter-spacing:.06em!important;color:var(--muted)!important;font-style:normal!important}
+.bz-yj-xj-chips{gap:1.4mm 2.4mm!important}
+.bz-yj-xjrow .bz-yj-chip{display:inline-flex!important;align-items:center!important;gap:1.4mm!important}
+.bz-yj-xjrow .bz-yj-chip > i{display:inline-grid!important;place-items:center!important;
+ width:6.8mm!important;height:6.8mm!important;border:.5pt solid var(--line2)!important;
+ font-style:normal!important;font-family:var(--serif)!important;font-size:7pt!important;
+ font-weight:700!important;color:var(--muted)!important}
+.bz-yj-xjrow .bz-yj-chip.fav > i{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important}
+.bz-yj-xjrow .bz-yj-chip.bad > i{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-els{display:inline-flex!important;flex-wrap:wrap!important;gap:1.2mm!important}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el{display:inline-grid!important;place-items:center!important;
+ min-width:8.4mm!important;height:8.4mm!important;border:.5pt solid var(--line2)!important;background:#fff!important;
+ font-family:var(--serif)!important;font-size:12pt!important;font-weight:700!important;color:var(--ink)!important}
+.bz-yj-xjrow .bz-yj-chip.fav .bz-xj-el{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important}
+.bz-yj-xjrow .bz-yj-chip.bad .bz-xj-el{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important}
+.bz-yj-qi{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;
+ gap:0 6mm!important;align-items:start!important}
+.bz-yj-qh,.bz-yj-qy{display:grid!important;grid-template-columns:12mm minmax(0,1fr)!important;
+ gap:2mm 3mm!important;align-items:start!important;padding:0!important;border:0!important}
+.bz-yj-qh{border-right:.5pt dotted var(--line2)!important;padding-right:5mm!important}
+.bz-yj-qh > i,.bz-yj-qy > i{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:700!important;
+ letter-spacing:.06em!important;color:var(--muted)!important;font-style:normal!important;padding-top:.6mm!important}
+.bz-yj-qh > div{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:.6mm 2.4mm!important;
+ font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:700!important;
+ line-height:1.6!important;color:var(--ink)!important}
+.bz-yj-qh-src{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:600!important;
+ line-height:1.6!important;color:var(--muted)!important}
+.bz-yj-qy > div{display:flex!important;flex-wrap:wrap!important;gap:1.4mm 2mm!important}
+.bz-yj-qy span{font-family:var(--serif)!important;font-size:8pt!important;font-weight:600!important;
+ line-height:1.55!important;color:var(--ink2)!important;border-left:2pt solid var(--fox)!important;
+ padding:.2mm 0 .2mm 2mm!important}
+@media screen and (max-width:760px){
+ .bz-yj-sec-time,.bz-yj-sec-ws,.bz-yj-sec-xj,.bz-yj-sec-qi{grid-column:1/-1!important;grid-row:auto!important}
+ .bz-yj-qi{grid-template-columns:1fr!important}
+ .bz-yj-qh{border-right:0!important;border-bottom:.5pt dotted var(--line2)!important;padding:0 0 2mm!important}
+ .bz-yj-xjrow{grid-template-columns:1fr!important;gap:1.2mm!important}
+ .bz-rel{grid-template-columns:1fr!important}
+ .bz-facts{grid-template-columns:1fr!important}
+}
+/* ===== 06 八字：v6.3 喜忌两说（对照格） / 评分事实 / 五神（五神谱账行） ===== */
+/* 喜忌两说：左题头（竖线）+ 右角色等分格；一格一签、元素方章按五行着色，避免流式换行 */
+.bz-yj-sec-xj{background:#FCFBF8!important}
+.bz-yj-xj{display:flex!important;flex-direction:column!important;gap:0!important}
+.bz-yj-xjrow{display:grid!important;grid-template-columns:34mm minmax(0,1fr)!important;
+ align-items:stretch!important;gap:0 5mm!important;padding:3mm 0!important;
+ border-bottom:.5pt solid var(--line)!important}
+.bz-yj-xjrow:first-child{padding-top:.4mm!important}
+.bz-yj-xjrow:last-child{border-bottom:0!important;padding-bottom:.2mm!important}
+.bz-yj-xjrow > em{display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;justify-self:stretch!important;min-width:0!important;height:auto!important;
+ padding:0 0 0 3.2mm!important;border:0!important;border-left:2.4pt solid var(--fox-deep)!important;
+ background:none!important;font-style:normal!important;font-family:var(--serif)!important;
+ font-size:11.6pt!important;font-weight:700!important;letter-spacing:.06em!important;
+ color:var(--ink)!important;line-height:1.25!important}
+.bz-yj-xjrow:nth-child(2) > em{border-left-color:var(--jade-deep)!important}
+.bz-yj-xjrow > em::after{content:attr(data-sub);display:block!important;margin-top:1mm!important;
+ font-family:var(--sans)!important;font-size:6pt!important;font-weight:600!important;
+ letter-spacing:.1em!important;color:var(--faint)!important}
+.bz-yj-xjrow .bz-yj-xj-chips{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(18mm,1fr));
+ gap:1px!important;background:var(--line)!important;border:.5pt solid var(--line2)!important;
+ padding:1px!important;min-width:0!important;align-items:stretch!important}
+.bz-yj-xjrow .bz-yj-chip{display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;flex-wrap:wrap!important;gap:1.8mm!important;padding:2.6mm 2.4mm!important;
+ border:0!important;border-top:2pt solid var(--line2)!important;background:#fff!important;
+ min-width:0!important;min-height:14mm!important}
+.bz-yj-xjrow .bz-yj-chip.fav{border-top-color:var(--jade-deep)!important}
+.bz-yj-xjrow .bz-yj-chip.bad{border-top-color:var(--cinnabar)!important}
+.bz-yj-xjrow .bz-yj-chip > i{display:inline-grid!important;place-items:center!important;
+ width:6.4mm!important;height:6.4mm!important;border:0!important;background:#F1ECE3!important;
+ color:var(--muted)!important;font-size:7pt!important;font-family:var(--serif)!important;
+ font-weight:700!important;font-style:normal!important;line-height:1!important}
+.bz-yj-xjrow .bz-yj-chip.fav > i{background:#EAF5F0!important;color:var(--jade-deep)!important}
+.bz-yj-xjrow .bz-yj-chip.bad > i{background:#FAECE8!important;color:var(--cinnabar)!important}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-els{display:flex!important;flex-wrap:wrap!important;gap:1.2mm!important}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el{display:inline-grid!important;place-items:center!important;
+ min-width:9.4mm!important;height:9.4mm!important;border:0!important;
+ border-bottom:2pt solid var(--elc,var(--line2))!important;background:#FCFBF8!important;
+ font-family:var(--serif)!important;font-size:12.4pt!important;font-weight:700!important;
+ color:var(--elc,var(--ink))!important;line-height:1!important}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el[data-el="木"]{--elc:#4E7A52}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el[data-el="火"]{--elc:#C65D2E}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el[data-el="土"]{--elc:#9A762B}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el[data-el="金"]{--elc:#8C7B5E}
+.bz-yj-xjrow .bz-yj-chip .bz-xj-el[data-el="水"]{--elc:#2F5F9E}
+/* 评分事实：.score 整行 + 事实卡按内容数均分铺满（flex，避免三列空一列） */
+.bz-facts{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+ gap:3mm 4mm!important;border:0!important;padding:0!important;margin-top:2.4mm!important}
+.bz-facts > .bz-fact.score{flex:1 1 100%!important;width:100%!important;margin:0!important;
+ padding:3.4mm 4mm 3.2mm!important;border:.5pt solid var(--line2)!important;
+ border-top:2pt solid var(--ink)!important;background:#fff!important}
+.bz-facts > .bz-fact:not(.score){flex:1 1 42%!important;min-width:0!important;height:auto!important;
+ display:grid!important;grid-template-columns:19mm minmax(0,1fr)!important;gap:0 3.4mm!important;
+ align-items:start!important;padding:3mm 3.4mm!important;border:.5pt solid var(--line2)!important;
+ border-top:2pt solid var(--line2)!important;background:#FCFBF8!important}
+.bz-facts:has(> .bz-fact:nth-child(4)) > .bz-fact:not(.score){flex-basis:29%!important}
+.bz-facts:has(> .bz-fact:nth-child(5)) > .bz-fact:not(.score){flex-basis:21%!important}
+.bz-facts > .bz-fact:not(.score):nth-child(2){border-top-color:var(--fox-deep)!important}
+.bz-facts > .bz-fact:not(.score):nth-child(3){border-top-color:var(--jade-deep)!important}
+.bz-facts > .bz-fact:not(.score):nth-child(4){border-top-color:#9A762B!important}
+.bz-facts > .bz-fact:not(.score):nth-child(5){border-top-color:var(--muted)!important}
+.bz-facts > .bz-fact:not(.score) > i{padding-top:.6mm!important;line-height:1.5!important;
+ font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:700!important;
+ letter-spacing:.08em!important;color:var(--muted)!important}
+.bz-facts > .bz-fact:not(.score) > .bz-fact-b{min-width:0!important}
+.bz-facts > .bz-fact:not(.score) .bz-fact-v{font-family:var(--serif)!important;font-size:9pt!important;
+ font-weight:700!important;line-height:1.68!important;color:var(--ink)!important;margin:0!important}
+.bz-facts > .bz-fact:not(.score) em{display:block!important;margin-top:1mm!important;padding-top:.8mm!important;
+ border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;font-size:7.4pt!important;
+ font-weight:600!important;line-height:1.65!important;color:var(--muted)!important}
+/* 五神谱：五行账行（序 / 神位 / 五行方印 / 具体干支 / 取象断语） */
+.bz-fives{display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:3mm 0 5.6mm!important;padding:0!important;background:#fff!important;
+ border:.5pt solid var(--line2)!important;border-top:1.5pt solid var(--ink)!important;
+ border-bottom:1.2pt solid var(--ink)!important}
+.bz-five{--tone:var(--line2);position:relative!important;display:grid!important;
+ grid-template-columns:8mm 17mm 14mm minmax(0,.95fr) minmax(0,1.15fr)!important;
+ align-items:center!important;gap:0 4.4mm!important;min-width:0!important;
+ padding:3.2mm 4.4mm!important;border:0!important;border-bottom:.5pt solid var(--line)!important;
+ background:#fff!important;border-radius:0!important}
+.bz-five:last-child{border-bottom:0!important}
+.bz-five.use{--tone:var(--fox-deep);background:#FFFBF6!important;box-shadow:inset 2.4pt 0 0 var(--fox-deep)}
+.bz-five.fav{--tone:var(--jade-deep)}
+.bz-five.bad{--tone:var(--cinnabar)}
+.bz-five.chou{--tone:var(--muted)}
+.bz-five header{display:contents!important}
+.bz-five-no{grid-column:1!important;display:block!important;align-self:center!important;
+ font-family:var(--num)!important;font-size:6.6pt!important;font-weight:700!important;
+ letter-spacing:.04em!important;color:var(--faint)!important;line-height:1.2!important}
+.bz-five header b{grid-column:2!important;display:block!important;align-self:center!important;
+ font-family:var(--serif)!important;font-size:12pt!important;font-weight:700!important;
+ letter-spacing:.08em!important;color:var(--tone)!important;line-height:1.2!important;
+ white-space:nowrap!important}
+.bz-five-wx{grid-column:3!important;display:inline-grid!important;place-items:center!important;
+ width:12mm!important;height:12mm!important;margin:0!important;border:1pt solid var(--tone)!important;
+ background:#FCFBF8!important;font-family:var(--serif)!important;font-size:20pt!important;
+ font-weight:700!important;line-height:1!important;color:var(--tone)!important}
+.bz-five.use .bz-five-wx{background:var(--fox-deep)!important;border-color:var(--fox-deep)!important;color:#fff!important}
+.bz-five-gz{grid-column:4!important;min-width:0!important;width:auto!important;
+ padding:0 4mm 0 0!important;border:0!important;border-right:.5pt dotted var(--line2)!important;
+ font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;
+ line-height:1.7!important;color:var(--ink2)!important}
+.bz-five-gz::before,.bz-five p::before{display:block!important;margin-bottom:.8mm!important;
+ font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;
+ letter-spacing:.14em!important;color:var(--faint)!important}
+.bz-five-gz::before{content:"具体干支"}
+.bz-five p{grid-column:5!important;min-width:0!important;margin:0!important;
+ font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;
+ line-height:1.72!important;color:var(--ink2)!important}
+.bz-five p::before{content:"取象断语"}
+/* ===== 06 八字：v6.4 小节题牌 / 刑冲合害 / 喜忌多栏 / 事实账行 / 一眼摘要 ===== */
+/* 小节题牌：狐橙数字方章 + 衬线题 + 通栏细线 + 右侧副标 */
+body[data-shufa="bazi"] h3.source-sub{display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+ gap:1.4mm 3mm!important;margin:7mm 0 3mm!important;padding:0 0 2mm!important;
+ border:0!important;border-bottom:1.2pt solid var(--line2)!important;
+ font-family:var(--serif)!important;font-size:11.8pt!important;font-weight:700!important;color:var(--ink)!important}
+body[data-shufa="bazi"] .source-sub .h3-plate,
+body[data-shufa="bazi"] .source-sub .h3-plate.long{display:inline-flex!important;align-items:center!important;
+ flex-wrap:nowrap!important;gap:2.4mm!important;width:auto!important;flex:0 1 auto!important;
+ margin:0!important;padding:0!important;border:0!important;border-left:0!important;border-radius:0!important}
+body[data-shufa="bazi"] .source-sub .h3-n,
+body[data-shufa="bazi"] .source-sub .h3-plate.long .h3-n{display:inline-grid!important;place-items:center!important;
+ min-width:8.6mm!important;height:6.2mm!important;padding:0 1.6mm!important;background:var(--fox-deep)!important;
+ border:0!important;border-radius:0!important;color:#fff!important;font-family:var(--num)!important;
+ font-size:7.2pt!important;font-weight:700!important;letter-spacing:.04em!important;line-height:1!important;opacity:1!important}
+body[data-shufa="bazi"] .source-sub .h3-t,
+body[data-shufa="bazi"] .source-sub .h3-plate.long .h3-t{display:inline-block!important;width:auto!important;
+ min-width:0!important;font-family:var(--serif)!important;font-size:11.8pt!important;font-weight:700!important;
+ letter-spacing:.04em!important;line-height:1.35!important;color:var(--ink)!important;white-space:normal!important}
+body[data-shufa="bazi"] h3.source-sub .h3-s{display:inline-flex!important;align-items:center!important;gap:2mm!important;
+ margin:0 0 0 auto!important;padding:0!important;font-family:var(--serif)!important;font-size:7.6pt!important;
+ font-weight:600!important;color:var(--muted)!important;letter-spacing:.03em!important;white-space:normal!important}
+body[data-shufa="bazi"] h3.source-sub .h3-s::before{content:""!important;display:inline-block!important;
+ width:9mm!important;border-top:.5pt solid var(--line2)!important}
+/* 1.4 刑冲合害：按卡数自适应网格（3 卡三列、4 卡 2×2、2 卡两列），取消奇数末卡跨行 */
+.bz-rel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;
+ background:var(--line)!important;border:.5pt solid var(--line2)!important;
+ border-top:1.5pt solid var(--ink)!important;border-bottom:1.2pt solid var(--ink)!important;
+ padding:1px!important;margin:3mm 0 5.6mm!important}
+.bz-rel:has(> .bz-rcard:nth-child(3)):not(:has(> .bz-rcard:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.bz-rel > .bz-rcard{position:relative!important;overflow:hidden!important;display:flex!important;
+ flex-direction:column!important;border:0!important;background:#fff!important;
+ padding:3.6mm 4mm 3.4mm!important;min-width:0!important;gap:0!important;grid-column:auto!important}
+.bz-rel > .bz-rcard:last-child:nth-child(odd){grid-column:auto!important}
+.bz-rel > .bz-rcard header{display:flex!important;align-items:center!important;gap:2mm!important;border:0!important;
+ border-bottom:.5pt solid var(--line)!important;padding:0 0 1.6mm!important;margin:0 0 1.2mm!important}
+.bz-rel > .bz-rcard-no{font-family:var(--num)!important;font-size:6.4pt!important;font-weight:700!important;
+ color:var(--faint)!important;letter-spacing:.04em!important;position:static!important}
+.bz-rel > .bz-rcard header b{font-family:var(--serif)!important;font-size:12pt!important;font-weight:700!important;
+ letter-spacing:.06em!important;color:var(--ink)!important}
+.bz-rel > .bz-rcard-glyph{position:absolute!important;right:3.6mm!important;top:2.8mm!important;margin:0!important;
+ font-style:normal!important;font-family:var(--serif)!important;font-size:40pt!important;font-weight:700!important;
+ line-height:1!important;color:var(--tone,var(--line2))!important;opacity:.14!important;pointer-events:none!important}
+.bz-rel > .bz-rcard-pair{display:flex!important;align-items:baseline!important;gap:4mm!important;padding:2.4mm 0 1.8mm!important}
+.bz-rel > .bz-rcard-pair b{font-family:var(--serif)!important;font-size:27pt!important;font-weight:700!important;
+ line-height:1!important;color:var(--ink)!important}
+.bz-rel > .bz-rcard-pair i{font-style:normal!important;font-family:var(--serif)!important;font-size:15pt!important;
+ color:var(--tone,var(--muted))!important}
+.bz-rel > .bz-rcard-pos{font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:600!important;
+ color:var(--ink2)!important;padding:0 0 1.8mm!important;border:0!important;border-bottom:.5pt dotted var(--line2)!important}
+.bz-rel > .bz-rcard p{margin:1.8mm 0 0!important;font-family:var(--serif)!important;font-size:8.2pt!important;
+ line-height:1.78!important;color:var(--muted)!important}
+/* 1.7 喜忌卡：2–3 张自动均分（2 张保留中点，3 张并排三栏） */
+.bz-xiji-pair{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(42mm,1fr))!important;
+ gap:3mm 0!important;align-items:stretch!important;padding:0 0 3mm!important;border-bottom:.5pt solid var(--line)!important}
+.bz-xiji-pair:has(.bz-xiji-mid){grid-template-columns:minmax(0,1fr) 13mm minmax(0,1fr)!important;gap:0 5mm!important}
+.bz-xj{display:flex!important;flex-direction:column!important;min-width:0!important;
+ padding:2.4mm 3mm 2.2mm!important;border-top:2pt solid var(--tone,var(--line2))!important;
+ border-bottom:0!important;background:#fff!important}
+.bz-xj header{display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+ gap:2mm!important;padding-bottom:1.2mm!important;border-bottom:.5pt solid var(--line)!important}
+.bz-xj header i{font-style:normal!important;font-family:var(--serif)!important;font-size:9.8pt!important;
+ font-weight:700!important;letter-spacing:.04em!important;color:var(--ink)!important}
+.bz-xj header b{font-family:var(--sans)!important;font-size:6pt!important;font-weight:700!important;
+ letter-spacing:.1em!important;color:var(--faint)!important}
+.bz-xj .bz-xj-chips{display:flex!important;flex-wrap:wrap!important;gap:1.4mm 2.4mm!important;margin:1.8mm 0 1.4mm!important}
+.bz-xj .bz-xj-chip{display:inline-flex!important;align-items:center!important;gap:1.2mm!important}
+.bz-xj .bz-xj-chip > i{display:inline-grid!important;place-items:center!important;width:6mm!important;height:6mm!important;
+ border:0!important;background:#F1ECE3!important;color:var(--muted)!important;font-family:var(--serif)!important;
+ font-size:6.6pt!important;font-weight:700!important;font-style:normal!important}
+.bz-xj .bz-xj-chip.fav > i{background:#EAF5F0!important;color:var(--jade-deep)!important}
+.bz-xj .bz-xj-chip.bad > i{background:#FAECE8!important;color:var(--cinnabar)!important}
+.bz-xj .bz-xj-chip .bz-xj-els{display:inline-flex!important;flex-wrap:wrap!important;gap:1mm!important}
+.bz-xj .bz-xj-chip .bz-xj-el{display:inline-grid!important;place-items:center!important;
+ min-width:8.8mm!important;height:8.8mm!important;border:0!important;
+ border-bottom:1.8pt solid var(--elc,var(--line2))!important;background:#FCFBF8!important;
+ font-family:var(--serif)!important;font-size:11.6pt!important;font-weight:700!important;
+ color:var(--elc,var(--ink))!important;line-height:1!important}
+.bz-xj .bz-xj-el[data-el="木"]{--elc:#4E7A52}
+.bz-xj .bz-xj-el[data-el="火"]{--elc:#C65D2E}
+.bz-xj .bz-xj-el[data-el="土"]{--elc:#9A762B}
+.bz-xj .bz-xj-el[data-el="金"]{--elc:#8C7B5E}
+.bz-xj .bz-xj-el[data-el="水"]{--elc:#2F5F9E}
+.bz-xj p{margin:0!important;font-family:var(--serif)!important;font-size:7.6pt!important;
+ line-height:1.65!important;color:var(--muted)!important}
+/* 1.7 评分与事实：评分横幅 + 全宽事实账行（任意张数不空列、长短文本自适应） */
+.bz-facts{display:flex!important;flex-direction:column!important;gap:0!important;
+ border:0!important;padding:0!important;margin-top:2.6mm!important;align-items:stretch!important}
+.bz-facts > .bz-fact.score{display:grid!important;grid-template-columns:minmax(0,auto) minmax(0,1fr)!important;
+ align-items:center!important;gap:2mm 8mm!important;padding:3.4mm 4.4mm!important;margin:0 0 2.6mm!important;
+ border:.5pt solid var(--line2)!important;border-top:1.5pt solid var(--ink)!important;background:#FCFBF8!important}
+.bz-facts > .bz-fact.score .bz-score-hero{grid-column:1!important;grid-row:1!important;display:flex!important;
+ align-items:baseline!important;gap:1.4mm 3mm!important;flex-wrap:wrap!important}
+.bz-facts > .bz-fact.score .bz-score-hero > i{flex:0 0 100%!important;margin:0 0 -1mm!important;
+ font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;letter-spacing:.08em!important;color:var(--fox-deep)!important}
+.bz-facts > .bz-fact.score .bz-score-num{font-family:var(--serif)!important;font-size:30pt!important;
+ font-weight:700!important;line-height:.9!important;color:var(--fox-deep)!important}
+.bz-facts > .bz-fact.score .bz-score-den{font-family:var(--num)!important;font-size:8.6pt!important;color:var(--muted)!important}
+.bz-facts > .bz-fact.score .bz-score-tier{font-family:var(--serif)!important;font-size:8.8pt!important;
+ font-weight:600!important;line-height:1.6!important;color:var(--ink2)!important}
+.bz-facts > .bz-fact.score .bz-score-stack{grid-column:2!important;grid-row:1!important;display:flex!important;
+ height:3.2mm!important;gap:1px!important;margin:0!important;background:none!important}
+.bz-facts > .bz-fact.score .bz-score-keys{grid-column:2!important;grid-row:2!important;margin:0!important;
+ display:flex!important;flex-wrap:wrap!important;gap:1mm 5mm!important;font-family:var(--serif)!important;
+ font-size:7.8pt!important;font-weight:600!important;color:var(--ink2)!important}
+.bz-facts > .bz-fact.score .bz-score-keys b{font-family:var(--serif)!important;font-size:9pt!important;
+ font-weight:700!important;color:var(--ink)!important;margin-left:1mm!important}
+.bz-facts > .bz-fact.score .bz-score-note{grid-column:1/-1!important;margin:0!important;padding-top:1mm!important;
+ border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;font-size:7.2pt!important;
+ color:var(--muted)!important}
+.bz-facts > .bz-fact:not(.score){display:grid!important;grid-template-columns:34mm minmax(0,1fr)!important;
+ gap:0 5mm!important;align-items:start!important;min-width:0!important;height:auto!important;
+ padding:3mm 4.2mm!important;border:.5pt solid var(--line2)!important;
+ border-left:2.4pt solid var(--tone,var(--line2))!important;background:#fff!important;margin:-.5pt 0 0!important}
+.bz-facts > .bz-fact:nth-child(2){--tone:var(--fox-deep);border-top:1.5pt solid var(--ink)!important;margin-top:0!important}
+.bz-facts > .bz-fact:nth-child(3){--tone:var(--jade-deep)}
+.bz-facts > .bz-fact:nth-child(4){--tone:#9A762B}
+.bz-facts > .bz-fact:nth-child(5){--tone:var(--muted)}
+.bz-facts > .bz-fact:not(.score) > i{font-family:var(--serif)!important;font-size:9.4pt!important;
+ font-weight:700!important;letter-spacing:.06em!important;color:var(--ink)!important;line-height:1.5!important;padding:0!important}
+.bz-facts > .bz-fact:not(.score) > .bz-fact-b{min-width:0!important}
+.bz-facts > .bz-fact:not(.score) .bz-fact-v{font-family:var(--serif)!important;font-size:9.4pt!important;
+ font-weight:700!important;line-height:1.7!important;color:var(--ink)!important;margin:0!important}
+.bz-facts > .bz-fact:not(.score) em{display:block!important;margin-top:1mm!important;padding-top:.9mm!important;
+ border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;font-size:7.4pt!important;
+ font-weight:600!important;line-height:1.65!important;color:var(--muted)!important}
+/* ④ 一眼摘要：上排等宽两栏 + 通栏喜忌 + 通栏调候起运 */
+.bz-yj-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.bz-yj-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr)!important;
+ gap:0 6mm!important;align-items:center!important}
+.bz-yj-score{min-width:0!important;align-items:baseline!important}
+.bz-yj-score span{display:block!important;max-width:56mm!important;overflow-wrap:anywhere!important}
+.bz-yj-sec-xj .bz-yj-xjrow{grid-template-columns:32mm minmax(0,1fr)!important}
+@media screen and (max-width:760px){
+ .bz-five{grid-template-columns:8mm 16mm 12mm minmax(0,1fr)!important;gap:2mm 3mm!important}
+ .bz-five-gz{grid-column:4!important;border-right:0!important;padding-right:0!important}
+ .bz-five p{grid-column:4!important;grid-row:2!important;padding-top:1.6mm!important;
+  border-top:.5pt dotted var(--line2)!important}
+ .bz-rel,.bz-rel:has(> .bz-rcard:nth-child(3)):not(:has(> .bz-rcard:nth-child(4))){grid-template-columns:1fr!important}
+ .bz-xiji-pair,.bz-xiji-pair:has(.bz-xiji-mid){grid-template-columns:1fr!important}
+ .bz-facts > .bz-fact.score{grid-template-columns:1fr!important}
+ .bz-facts > .bz-fact:not(.score){grid-template-columns:1fr!important;gap:1.2mm!important}
+ .bz-yj-xjrow .bz-yj-xj-chips{grid-template-columns:repeat(auto-fit,minmax(22mm,1fr))!important}
 }
 """
 

@@ -6,7 +6,7 @@
   "slug": "qita",
   "status": "draft-pending-migration",
   "docFiles": [
-    "docs/其他.md"
+    "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/20_其他_厚解读.md",
   "golds": [],

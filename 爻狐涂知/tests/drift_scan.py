@@ -34,7 +34,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 from bs4 import BeautifulSoup  # noqa: E402
-from util import report_adapter, report_art  # noqa: E402
+from util import report_adapter, report_art, workplace  # noqa: E402
 
 CASES = [
     ("六爻", "liuyao", "01_六爻_厚解读.md"),
@@ -373,7 +373,7 @@ def main(argv=None):
                 cc[key] = cc.get(key, 0) + 1
         summary[m]["cues"] = cc
 
-    out_dir = os.path.join(os.path.dirname(ROOT), "workplace", "report", "drift_scan_20261216")
+    out_dir = workplace.output_dir("report", "drift_scan_20261216")
     os.makedirs(out_dir, exist_ok=True)
     json_path = os.path.join(out_dir, "drift_scan.json")
     md_path = os.path.join(out_dir, "DRIFT_MAP.md")
