@@ -88,6 +88,21 @@ def main():
     print(f"  {'✓' if ok_yuebo_in_range else '✗'} 月孛（月平远地点）落 [0,360)：{yu['月孛']['黄经']:.1f}°")
     print(f"  {'✓' if ok_ziqi_in_range else '✗'} 紫气（28年近似）落 [0,360)：{yu['紫气']['黄经']:.1f}°")
 
+    # ========== 2.5 盘面增强字段（命主／身宫／命度度主／昼夜／马前神煞／洞微百六限） ==========
+    ok_z = all(k in r for k in ("命宫主星", "命主", "身宫", "命度", "昼夜", "马前神煞", "洞微大限"))
+    dw = r.get("洞微大限") or {}
+    ok_dw = (abs((dw.get("总年") or 0) - 100.5) < 0.01 and len(dw.get("限序") or []) == 12
+             and dw["限序"][0]["限宫"] == "命宫" and dw["限序"][0]["起岁"] == 1
+             and dw["限序"][0]["止岁"] == 15 and dw["限序"][-1]["止岁"] == 100.5)
+    mq = r.get("马前神煞") or []
+    ok_mq = (len(mq) == 12 and {m["神煞"] for m in mq} >= {"驿马", "将星", "华盖", "劫煞", "亡神"}
+             and all(v.get("宿度") and v.get("状态") for v in r["七政"].values()))
+    ok_md = bool((r.get("命度") or {}).get("度主")) and bool((r.get("命主") or {}).get("命宫主星"))
+    print(f"  {'✓' if ok_z else '✗'} 增强字段齐全：命宫主星/命主/身宫/命度/昼夜/马前神煞/洞微大限")
+    print(f"  {'✓' if ok_dw else '✗'} 洞微百六限：12 限宫、首限命宫 1–15、末限至 100.5 岁（总 {dw.get('总年')}）")
+    print(f"  {'✓' if ok_mq else '✗'} 马前神煞 12 神 + 七政宿度/顺逆状态齐全")
+    print(f"  {'✓' if ok_md else '✗'} 命主（{r.get('命主', {}).get('命宫主星', '')}）/ 度主（{r.get('命度', {}).get('度主', '')}）可算")
+
     # ========== 3. 多日期连续性（太阳逐日 ~0.986°，无跳变） ==========
     cont_bad = 0
     prev = None
@@ -102,7 +117,8 @@ def main():
     print(f"  {'✓' if cont_bad == 0 else '✗'} 多日期连续性：太阳黄经逐日递增（异常 {cont_bad} 天）")
 
     # ========== 结论 ==========
-    fail = (jieqi_bad > 0) or (not ok_ji) or (not ok_yuebo_in_range) or (not ok_ziqi_in_range) or (cont_bad > 0)
+    fail = ((jieqi_bad > 0) or (not ok_ji) or (not ok_yuebo_in_range) or (not ok_ziqi_in_range)
+            or (cont_bad > 0) or (not ok_z) or (not ok_dw) or (not ok_mq) or (not ok_md))
     print(f"\n结果: {'失败' if fail else '通过'}（节气锚点独立对拍 + 四余确定关系 + 多日期连续性）")
     sys.exit(1 if fail else 0)
 

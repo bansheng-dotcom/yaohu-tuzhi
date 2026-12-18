@@ -3,7 +3,7 @@
   "note": "20 术基线结构快照；改设计/渲染后需人工确认并 --update",
   "arts": {
     "liuyao": {
-      "hash": "9cfa7d289e1e94ea4d82",
+      "hash": "11a6f916d6d488e8a08a",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -23,13 +23,13 @@
         "h3": 48,
         "verdictCards": 31,
         "tables": 0,
-        "pointRows": 92,
+        "pointRows": 93,
         "semanticKeys": {
           "plain": 9,
           "landing": 34,
+          "default": 10,
           "counter": 23,
-          "evidence": 17,
-          "default": 9
+          "evidence": 17
         },
         "components": [
           "art-note-line",
@@ -49,6 +49,7 @@
           "ly-fives",
           "ly-gaps",
           "ly-grade",
+          "ly-guati",
           "ly-hero",
           "ly-legend",
           "ly-lines",
@@ -73,7 +74,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.902
+      "semanticCoverage": 0.892
     },
     "meihua": {
       "hash": "cbc079c275cf42a02501",
@@ -151,7 +152,7 @@
       "semanticCoverage": 0.831
     },
     "xiaoliuren": {
-      "hash": "259cc9fbba3887af8081",
+      "hash": "33ae447909b0c76dc759",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -217,7 +218,8 @@
           "xl-stages",
           "xl-steps",
           "xl-timing",
-          "xl-why"
+          "xl-why",
+          "xl-zhangjue"
         ]
       },
       "dsOk": true,
@@ -225,7 +227,7 @@
       "semanticCoverage": 0.797
     },
     "daliuren": {
-      "hash": "35b7a6e818da1ab2a583",
+      "hash": "dcd79ce3fa3d49abebe5",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -247,12 +249,12 @@
       "metrics": {
         "h2": 16,
         "h3": 38,
-        "verdictCards": 19,
+        "verdictCards": 20,
         "tables": 0,
-        "pointRows": 66,
+        "pointRows": 67,
         "semanticKeys": {
           "evidence": 7,
-          "default": 10,
+          "default": 11,
           "plain": 7,
           "landing": 29,
           "counter": 13
@@ -291,6 +293,7 @@
           "lj-three",
           "lj-timing",
           "lj-why-grid",
+          "lj-xundun",
           "meta-strip",
           "page",
           "pan-card",
@@ -304,7 +307,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.848
+      "semanticCoverage": 0.836
     },
     "qimen": {
       "hash": "76e6daadf567feab96eb",
@@ -386,7 +389,7 @@
       "semanticCoverage": 0.786
     },
     "bazi": {
-      "hash": "5213b752c175dabb45af",
+      "hash": "1382eb75d50cdec5681c",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -438,6 +441,7 @@
           "bz-rel",
           "bz-retro",
           "bz-sb-grid",
+          "bz-shensha",
           "bz-six",
           "bz-ws",
           "bz-ws-basis",
@@ -471,7 +475,7 @@
       "semanticCoverage": 0.735
     },
     "ziwei": {
-      "hash": "fa4064869d5ec2adae75",
+      "hash": "8a22455537aed4d67b20",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -541,9 +545,11 @@
           "zw-palaces",
           "zw-retro",
           "zw-scores",
+          "zw-shier",
           "zw-six",
           "zw-skeleton",
-          "zw-years"
+          "zw-years",
+          "zw-zashi"
         ]
       },
       "dsOk": true,
@@ -551,7 +557,7 @@
       "semanticCoverage": 0.81
     },
     "qizheng": {
-      "hash": "39094ce51ba20ef49847",
+      "hash": "19630d2bc6cfbf4b9abb",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -570,12 +576,12 @@
       "metrics": {
         "h2": 13,
         "h3": 52,
-        "verdictCards": 31,
+        "verdictCards": 32,
         "tables": 0,
-        "pointRows": 122,
+        "pointRows": 123,
         "semanticKeys": {
           "evidence": 13,
-          "default": 23,
+          "default": 24,
           "plain": 7,
           "landing": 52,
           "counter": 27
@@ -602,6 +608,7 @@
           "qz-bound",
           "qz-daxian",
           "qz-diverge",
+          "qz-dongwei",
           "qz-four",
           "qz-fourqa",
           "qz-future",
@@ -629,10 +636,10 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.811
+      "semanticCoverage": 0.805
     },
     "jinkoujue": {
-      "hash": "d6e8eb70537269038f1c",
+      "hash": "0666140898181694c8e2",
       "h2_titles": [
         "术语小抄",
         "一眼摘要",
@@ -654,9 +661,9 @@
         "h3": 45,
         "verdictCards": 22,
         "tables": 0,
-        "pointRows": 92,
+        "pointRows": 93,
         "semanticKeys": {
-          "default": 19,
+          "default": 20,
           "plain": 6,
           "counter": 28,
           "landing": 33,
@@ -690,6 +697,7 @@
           "jk-hede",
           "jk-impact",
           "jk-ke",
+          "jk-kongma",
           "jk-legend",
           "jk-pan",
           "jk-pos",
@@ -718,7 +726,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.793
+      "semanticCoverage": 0.785
     },
     "zeri": {
       "hash": "b7d4cbfc19896cbb9db1",
@@ -809,7 +817,7 @@
       "semanticCoverage": 0.694
     },
     "fengshui": {
-      "hash": "add3fb7666aa7e38f90b",
+      "hash": "02358c28db7cb7e2e96c",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -829,13 +837,13 @@
         "h3": 35,
         "verdictCards": 17,
         "tables": 0,
-        "pointRows": 57,
+        "pointRows": 58,
         "semanticKeys": {
           "plain": 6,
+          "default": 8,
           "landing": 23,
           "counter": 15,
-          "evidence": 6,
-          "default": 7
+          "evidence": 6
         },
         "components": [
           "art-note-line",
@@ -861,6 +869,7 @@
           "fs-sha",
           "fs-stages",
           "fs-todo",
+          "fs-xk",
           "fs-you",
           "gloss",
           "grp-label",
@@ -878,7 +887,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.877
+      "semanticCoverage": 0.862
     },
     "touzi": {
       "hash": "e35a8de582383ca188e4",

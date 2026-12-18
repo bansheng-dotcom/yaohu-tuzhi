@@ -123,14 +123,126 @@ def get_ming_gua(year: int, gender: str = '男') -> str:
 # ============== 八宅分类 ==============
 
 def get_zhai_type(direction: str) -> str:
-    """根据坐向判断宅型"""
+    """根据坐向判断宅型（兼容「坐北朝南」「子山午向」「坐子向午」「坎宅」等常见写法）。"""
+    if not direction:
+        return ''
+    direction = direction.strip()
     zhai_map = {
         '坐北朝南': '坎宅', '坐南朝北': '离宅',
         '坐东朝西': '震宅', '坐西朝东': '兑宅',
         '坐东南朝西北': '巽宅', '坐西北朝东南': '乾宅',
         '坐东北朝西南': '艮宅', '坐西南朝东北': '坤宅'
     }
-    return zhai_map.get(direction, '')
+    if direction in zhai_map:
+        return zhai_map[direction]
+    if direction.endswith('宅'):
+        return direction
+    # 二十四山坐向（如「子山午向」「午山子向」）：取坐山首字
+    shan_to_zhai = {
+        '子': '坎宅', '午': '离宅', '卯': '震宅', '酉': '兑宅',
+        '辰': '巽宅', '巽': '巽宅', '巳': '巽宅',
+        '戌': '乾宅', '乾': '乾宅', '亥': '乾宅',
+        '丑': '艮宅', '艮': '艮宅', '寅': '艮宅',
+        '未': '坤宅', '坤': '坤宅', '申': '坤宅',
+    }
+    if '山' in direction:
+        return shan_to_zhai.get(direction[0], '')
+    if direction.startswith('坐') and len(direction) >= 2:
+        return shan_to_zhai.get(direction[1], '')
+    if direction in ('北', '南', '东', '西', '东南', '西北', '东北', '西南'):
+        return {'北': '坎宅', '南': '离宅', '东': '震宅', '西': '兑宅', '东南': '巽宅',
+                '西北': '乾宅', '东北': '艮宅', '西南': '坤宅'}[direction]
+    return shan_to_zhai.get(direction[0], '') if len(direction) == 1 else ''
+
+
+# ============== 玄空飞星（三元九运·下卦，参《沈氏玄空学》） ==============
+
+# 24山 → (洛书宫, 阴阳)；阳顺飞、阴逆飞
+_SHAN24 = {
+    "子": ("坎", "阴"), "癸": ("坎", "阴"), "壬": ("坎", "阳"),
+    "丑": ("艮", "阴"), "艮": ("艮", "阳"), "寅": ("艮", "阳"),
+    "甲": ("震", "阳"), "卯": ("震", "阴"), "乙": ("震", "阴"),
+    "辰": ("巽", "阴"), "巽": ("巽", "阳"), "巳": ("巽", "阳"),
+    "丙": ("离", "阳"), "午": ("离", "阴"), "丁": ("离", "阴"),
+    "未": ("坤", "阴"), "坤": ("坤", "阳"), "申": ("坤", "阳"),
+    "庚": ("兑", "阳"), "酉": ("兑", "阴"), "辛": ("兑", "阴"),
+    "戌": ("乾", "阴"), "乾": ("乾", "阳"), "亥": ("乾", "阳"),
+}
+# 洛书宫顺飞序位（中0 乾1 兑2 艮3 离4 坎5 坤6 震7 巽8）
+_FLY_OFFSET = {"中": 0, "乾": 1, "兑": 2, "艮": 3, "离": 4, "坎": 5, "坤": 6, "震": 7, "巽": 8}
+_GONG_8 = ["乾", "兑", "艮", "离", "坎", "坤", "震", "巽"]
+
+
+def _wrap9(n: int) -> int:
+    return (n - 1) % 9 + 1
+
+
+def _fly(center: int, forward: bool) -> Dict[str, int]:
+    """九宫飞星：center 入中，阳顺阴逆。"""
+    return {g: _wrap9(center + (_FLY_OFFSET[g] if forward else -_FLY_OFFSET[g])) for g in _FLY_OFFSET}
+
+
+def get_sanyuan_yun(year: int) -> int:
+    """公历年 → 三元九运（1864 起一运，每运 20 年；2024–2043 为九运）。"""
+    return ((year - 1864) // 20) % 9 + 1
+
+
+def parse_zuoxiang(direction: str):
+    """坐向串 → (坐山, 向山)，兼容「子山午向」「坐子向午」「坐北朝南」等；不识别返回 (None, None)。"""
+    if not direction:
+        return None, None
+    d = direction.strip()
+    if "山" in d and "向" in d:
+        i = d.index("山")
+        zuo = d[i - 1] if i >= 1 else ""
+        xiang = d[d.index("向") - 1] if d.index("向") >= 1 else ""
+        if zuo or xiang:
+            if zuo in _SHAN24 or xiang in _SHAN24:
+                return zuo, xiang
+    if d.startswith("坐") and "向" in d:
+        zuo = d[1]
+        i = d.index("向")
+        xiang = d[i - 1] if i >= 1 else ""
+        if zuo in _SHAN24 or xiang in _SHAN24:
+            return zuo, xiang
+    _fang = {"北": "子", "南": "午", "东": "卯", "西": "酉", "东南": "巽", "西北": "乾", "东北": "艮", "西南": "坤"}
+    if d in ("坐北朝南", "坐南朝北", "坐东朝西", "坐西朝东", "坐东南朝西北",
+             "坐西北朝东南", "坐东北朝西南", "坐西南朝东北"):
+        zuo = _fang[d[1:3]] if d[1:3] in _fang else _fang[d[1]]
+        xiang_map = {"子": "午", "午": "子", "卯": "酉", "酉": "卯", "巽": "乾", "乾": "巽", "艮": "坤", "坤": "艮"}
+        return zuo, xiang_map[zuo]
+    return None, None
+
+
+def get_xuan_kong_fei_xing(year: int, direction: str) -> Dict:
+    """玄空飞星盘（三元九运·下卦）：运盘 / 山盘 / 向盘 + 旺山旺向判定。"""
+    zuo, xiang = parse_zuoxiang(direction)
+    if not zuo or not xiang or zuo not in _SHAN24 or xiang not in _SHAN24:
+        return {"可用": False, "说明": "坐向需含二十四山坐/向（如 子山午向、坐子向午）"}
+    yun = get_sanyuan_yun(year)
+    yun_pan = _fly(yun, True)
+    zuo_g, zuo_yy = _SHAN24[zuo]
+    xiang_g, xiang_yy = _SHAN24[xiang]
+    shan_center = yun_pan[zuo_g]
+    xiang_center = yun_pan[xiang_g]
+    shan_pan = {g: _fly(shan_center, zuo_yy == "阳")[g] for g in _GONG_8}
+    xiang_pan = {g: _fly(xiang_center, xiang_yy == "阳")[g] for g in _GONG_8}
+    if shan_pan[zuo_g] == yun and xiang_pan[xiang_g] == yun:
+        verdict = "旺山旺向（到山到向）"
+    elif shan_pan[xiang_g] == yun and xiang_pan[zuo_g] == yun:
+        verdict = "上山下水"
+    elif shan_pan[xiang_g] == yun or xiang_pan[zuo_g] == yun:
+        verdict = "双星到向/到坐（半局）"
+    else:
+        verdict = "非旺山旺向"
+    return {
+        "可用": True, "公历年": year, "元运": f"{yun}运",
+        "坐山": f"{zuo}（{zuo_g}宫·{zuo_yy}）", "向首": f"{xiang}（{xiang_g}宫·{xiang_yy}）",
+        "运盘": yun_pan, "山盘": shan_pan, "向盘": xiang_pan,
+        "当令星": yun, "山星到坐": shan_pan[zuo_g], "向星到向": xiang_pan[xiang_g],
+        "格局": verdict,
+        "说明": "三元九运下卦飞星（《沈氏玄空学》）：运星入中顺飞；山星取坐山宫运星入中、按坐山阴阳顺逆；向星同法。",
+    }
 
 
 def get_dong_xi(zhai: str) -> str:
@@ -336,10 +448,13 @@ def fengshui_pan(year: int, direction: str = None, gender: str = '男') -> Dict:
         result['坐向'] = direction
         result['宅型'] = get_zhai_type(direction)
         result['东西宅'] = get_dong_xi(result['宅型'])
-        result['宅命相配'] = '相配' if (
-            (result['东西命'] == '东四命' and result['东西宅'] == '东四宅') or
-            (result['东西命'] == '西四命' and result['东西宅'] == '西四宅')
-        ) else '不配'
+        if result['东西宅'] == '未知':
+            result['宅命相配'] = '—（坐向未识别，请用 坐北朝南/子山午向 等格式）'
+        else:
+            result['宅命相配'] = '相配' if (
+                (result['东西命'] == '东四命' and result['东西宅'] == '东四宅') or
+                (result['东西命'] == '西四命' and result['东西宅'] == '西四宅')
+            ) else '不配'
 
     # 游年九星
     zhai = result.get('宅型', result['命卦'])
@@ -359,6 +474,10 @@ def fengshui_pan(year: int, direction: str = None, gender: str = '男') -> Dict:
 
     # 布局建议
     result['布局建议'] = get_bu_ju(zhai, result['命卦'], current_year)
+
+    # 玄空飞星（三元九运·下卦）
+    if direction:
+        result['玄空飞星'] = get_xuan_kong_fei_xing(current_year, direction)
 
     return result
 

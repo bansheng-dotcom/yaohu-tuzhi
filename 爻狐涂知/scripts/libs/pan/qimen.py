@@ -31,6 +31,10 @@ def cast(dt=None, paifa=2):
         pan, shi_gan = ag
         s = "  ".join(f"{_GONG_GUA[g]}{pan.get(g, '')}" for g in (4, 9, 2, 3, 5, 7, 8, 1, 6))
         print(f"暗干: {s}（值使加时干「{shi_gan}」阳顺阴逆飞九宫）")
+        # 暗干入盘面（此前只打印不进 JSON）；九星还原天芮（引擎把天芮天禽并作「禽」）
+        sj["暗干"] = {_GONG_GUA[g]: pan.get(g, "") for g in (4, 9, 2, 3, 5, 7, 8, 1, 6)}
+        if isinstance(sj.get("星"), dict):
+            sj["九星还原"] = {k: ("芮·禽" if v == "禽" else v) for k, v in sj["星"].items()}
     return r
 
 

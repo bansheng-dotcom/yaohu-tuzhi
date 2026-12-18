@@ -101,14 +101,48 @@ def _mansion_from_longitude(lon_deg: float, spica_lon_deg: float, epoch: str = '
     近似与边界（诚实标注）：宿度为赤道距度，此处以黄经近似入宿；宿度随岁差而变，
     仅以「当前角宿一黄经」锚定起点，不逐星重测；授时历一圈 365.2575 古度（此按 365.25 折算）。
     """
+    return _mansion_with_degree(lon_deg, spica_lon_deg, epoch)[0]
+
+
+def _mansion_with_degree(lon_deg: float, spica_lon_deg: float, epoch: str = '授时'):
+    """黄经 → (二十八宿, 入宿度)。入宿度以古度计（周天 365.25 古度）。"""
     xiudu = _XIU_DU_TABLES.get(epoch, _XIU_DU_TABLES['授时'])
     rel = _norm360(lon_deg - spica_lon_deg)
     acc = 0.0
     for i, du in enumerate(xiudu):
-        acc += du * 360.0 / _GU_CIRCLE
-        if rel < acc:
-            return ER_SHI_BA_XIU[i]
-    return ER_SHI_BA_XIU[0]
+        step = du * 360.0 / _GU_CIRCLE
+        if rel < acc + step:
+            within_gu = (rel - acc) / (360.0 / _GU_CIRCLE)
+            return ER_SHI_BA_XIU[i], within_gu
+        acc += step
+    return ER_SHI_BA_XIU[0], 0.0
+
+
+def _ascendant_lon(observer) -> float:
+    """上升点（命度）黄经：东地平与黄道交点，ephem 由方位角 90°／高度 0° 反解赤道坐标。"""
+    ra, dec = observer.radec_of('90', '0')
+    eq = ephem.Equatorial(ra, dec, epoch=observer.date)
+    ecl = ephem.Ecliptic(eq, epoch=observer.date)
+    return _norm360(float(ecl.lon) * 180.0 / math.pi)
+
+
+def _star_motion_status(body_name, lat, lon, dt_utc, step_hours=6.0):
+    """星曜顺逆：比较前后 step_hours 的黄经增量，增为正（顺行）、减为逆行、极近为留。"""
+    maker = {
+        '太阳': ephem.Sun, '太阴': ephem.Moon, '木星': ephem.Jupiter,
+        '火星': ephem.Mars, '土星': ephem.Saturn, '金星': ephem.Venus, '水星': ephem.Mercury,
+    }[body_name]
+    def _lon(hours):
+        o = ephem.Observer()
+        o.lat, o.lon, o.elevation = str(lat), str(lon), 0.0
+        o.date = ephem.Date(ephem.Date(dt_utc) + hours * ephem.hour)
+        return _ecliptic_lon_deg(maker(), o)
+    before = _lon(-step_hours)
+    after = _lon(step_hours)
+    d = ((after - before + 180.0) % 360.0) - 180.0
+    if abs(d) < 0.01:
+        return '留'
+    return '顺行' if d > 0 else '逆行'
 
 # ============== 基础数据 ==============
 
@@ -172,6 +206,35 @@ MIAO_WANG_XIAN = {
 
 # 天干
 TIAN_GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
+
+# —— 十二宫宫主星（以地支宫位所属西洋星座定，果老星宗「宫主」）——
+# 子宝瓶/丑摩羯→土，寅人马→木，卯天蝎→火，辰天秤→金，巳双女→水，
+# 午狮子→日，未巨蟹→月，申双子→水，酉金牛→金，戌白羊→火，亥双鱼→木。
+GONG_ZHU = {
+    '子': '土星', '丑': '土星', '寅': '木星', '卯': '火星', '辰': '金星', '巳': '水星',
+    '午': '太阳', '未': '太阴', '申': '水星', '酉': '金星', '戌': '火星', '亥': '木星',
+}
+
+# —— 洞微百六限（《星学大成·洞微百六限起例》／《张果星宗》十六「洞微百六限说」）——
+# 命15 貌10 福11 妻11 官15 迁8 疾7 财5 兄5 田4.5 子(男女)4.5 奴4.5，共 100.5 年（百六年半）
+DONGWEI_ORDER = [
+    ("命宫", 15.0), ("相貌", 10.0), ("福德", 11.0), ("夫妻", 11.0),
+    ("官禄", 15.0), ("迁移", 8.0), ("疾厄", 7.0), ("财帛", 5.0),
+    ("兄弟", 5.0), ("田宅", 4.5), ("男女", 4.5), ("奴仆", 4.5),
+]
+
+# —— 马前神煞（《神峰通考》「马前神煞」：驿马、六害、华盖、劫杀、灾杀、天杀、地杀、年杀、月杀、亡神、将星、攀鞍）——
+MAQIAN_SEQ = ["驿马", "六害", "华盖", "劫煞", "灾煞", "天煞", "地煞", "年煞", "月煞", "亡神", "将星", "攀鞍"]
+MAQIAN_YIMA = {"申": "寅", "子": "寅", "辰": "寅", "寅": "申", "午": "申", "戌": "申",
+               "巳": "亥", "酉": "亥", "丑": "亥", "亥": "巳", "卯": "巳", "未": "巳"}
+
+# —— 二十八宿度主（宿 → 七政，如 角木为木星、房日为太阳）——
+XIU_ZHU = {
+    '角': '木星', '亢': '金星', '氐': '土星', '房': '太阳', '心': '太阴', '尾': '火星', '箕': '水星',
+    '斗': '木星', '牛': '金星', '女': '土星', '虚': '太阳', '危': '太阴', '室': '火星', '壁': '水星',
+    '奎': '木星', '娄': '金星', '胃': '土星', '昴': '太阳', '毕': '太阴', '觜': '火星', '参': '水星',
+    '井': '木星', '鬼': '金星', '柳': '土星', '星': '太阳', '张': '太阴', '翼': '火星', '轸': '水星',
+}
 
 # 地支
 DI_ZHI_FULL = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
@@ -578,7 +641,8 @@ def qizheng_pan(
         gong_wei.append({
             '宫名': SHI_ER_GONG[i],
             '地支': DI_ZHI[gong_index],
-            '星座': WESTERN_ZODIAC[gong_index]
+            '星座': WESTERN_ZODIAC[gong_index],
+            '宫主': GONG_ZHU[DI_ZHI[gong_index]],
         })
     
     # —— 时区：入参为本地北京时间(UTC+8)，转 UTC 供 ephem 计算（月亮每小时约走 0.5°，时区不可省）——
@@ -622,7 +686,7 @@ def qizheng_pan(
     for star, lon in star_longitudes.items():
         gong_index = QiZhengPan.longitude_to_gong(lon)
         miao_wang = QiZhengPan.get_miao_wang(star, gong_index)
-        xiu = QiZhengPan.get_xiu(lon, spica_lon)
+        xiu, xiu_du = _mansion_with_degree(lon, spica_lon)
         qi_zheng_wei[star] = {
             '黄经': round(lon, 2),
             '恒星黄经': round(_norm360(lon - spica_lon), 2),
@@ -631,16 +695,19 @@ def qizheng_pan(
             '地支': DI_ZHI[gong_index],
             '星座': WESTERN_ZODIAC[gong_index],
             '宿': xiu,
+            '宿度': f'{xiu} {xiu_du:.2f}度',
             '庙旺': miao_wang,
             '五行': QI_ZHENG_WUXING[star],
-            '吉凶': QI_ZHENG_JI_XIONG[star]
+            '吉凶': QI_ZHENG_JI_XIONG[star],
+            '状态': _star_motion_status(star, _lat, _lon, dt_utc),
         }
     
-    # 四余落宫
+    # 四余落宫（四余为虚星：罗睺/计都为交点故逆行，月孛/紫气顺行）
     si_yu_wei = {}
+    _siyu_status = {'罗睺': '逆行', '计都': '逆行', '月孛': '顺行', '紫气': '顺行'}
     for yu, lon in yu_longitudes.items():
         gong_index = QiZhengPan.longitude_to_gong(lon)
-        xiu = QiZhengPan.get_xiu(lon, spica_lon)
+        xiu, xiu_du = _mansion_with_degree(lon, spica_lon)
         si_yu_wei[yu] = {
             '黄经': round(lon, 2),
             '恒星黄经': round(_norm360(lon - spica_lon), 2),
@@ -649,9 +716,71 @@ def qizheng_pan(
             '地支': DI_ZHI[gong_index],
             '星座': WESTERN_ZODIAC[gong_index],
             '宿': xiu,
+            '宿度': f'{xiu} {xiu_du:.2f}度',
             '五行': SI_YU_WUXING[yu],
-            '吉凶': SI_YU_JI_XIONG[yu]
+            '吉凶': SI_YU_JI_XIONG[yu],
+            '状态': _siyu_status.get(yu, '—'),
         }
+
+    # —— 命主 / 身宫 / 命度·度主 / 昼夜 ——
+    ming_zhi = gong_wei[0]['地支']
+    ming_gong_zhu = GONG_ZHU[ming_zhi]
+    # 身宫：月为身宫（《星命总括》）——取太阴所在宫
+    yue = qi_zheng_wei['太阴']
+    shen_gong = {
+        '宫名': yue['宫名'], '地支': yue['地支'], '宫主': GONG_ZHU[yue['地支']],
+        '说明': '月为身宫（《星命总括》）',
+    }
+    # 命度：天文上升点黄经（东地平与黄道交点）；与子平命宫法所得「整宫命宫」口径不同，二者并列
+    asc_lon = _ascendant_lon(observer)
+    asc_xiu, asc_du = _mansion_with_degree(asc_lon, spica_lon)
+    ming_du = {
+        '黄经': round(asc_lon, 2),
+        '入宿': f'{asc_xiu} {asc_du:.2f}度',
+        '宿': asc_xiu,
+        '宿度': f'{asc_xiu} {asc_du:.2f}度',
+        '度主': XIU_ZHU[asc_xiu],
+        '口径': '天文上升点（东地平黄经）；与子平命宫法整宫口径并存',
+    }
+    # 昼夜：以太阳高度角定
+    _sun = ephem.Sun()
+    _sun.compute(observer)
+    day_night = '昼生' if float(_sun.alt) > 0 else '夜生'
+    ming_zhu_info = {
+        '命宫主星': ming_gong_zhu,
+        '命主落宫': qi_zheng_wei[ming_gong_zhu]['宫名'],
+        '命主地支': qi_zheng_wei[ming_gong_zhu]['地支'],
+        '命主庙旺': qi_zheng_wei[ming_gong_zhu]['庙旺'],
+        '命主状态': qi_zheng_wei[ming_gong_zhu]['状态'],
+    }
+
+    # —— 洞微百六限（十二限宫依《星学大成》固定年数）——
+    gong_by_name = {g['宫名']: g for g in gong_wei}
+    stars_in_gong = {}
+    for nm, v in {**qi_zheng_wei, **si_yu_wei}.items():
+        stars_in_gong.setdefault(v['宫名'], []).append(nm)
+    dw_rows = []
+    acc = 0.0
+    for gname, yrs in DONGWEI_ORDER:
+        g = gong_by_name[gname]
+        dw_rows.append({
+            '限宫': gname, '地支': g['地支'], '宫主': g['宫主'],
+            '起岁': round(acc + 1, 1), '止岁': round(acc + yrs, 1),
+            '宫内星': stars_in_gong.get(gname, []),
+        })
+        acc += yrs
+    dongwei = {
+        '口径': '《星学大成》洞微百六限起例（《张果星宗》十六同）：命15 貌10 福11 妻11 官15 迁8 疾7 财5 兄5 田4.5 男女4.5 奴4.5，共 100.5 年',
+        '总年': round(acc, 1),
+        '限序': dw_rows,
+    }
+
+    # —— 马前神煞（以年支三合驿马起顺行）——
+    _yz = year_zhi
+    _ma0 = DI_ZHI.index(MAQIAN_YIMA[_yz])
+    _gong_of_zhi = {g['地支']: g['宫名'] for g in gong_wei}
+    maqian = [{'神煞': MAQIAN_SEQ[k], '地支': DI_ZHI[(_ma0 + k) % 12],
+               '宫名': _gong_of_zhi[DI_ZHI[(_ma0 + k) % 12]]} for k in range(12)]
     
     # 格局
     all_longitudes = {**star_longitudes, **yu_longitudes}
@@ -676,7 +805,14 @@ def qizheng_pan(
         '农历四柱': f'{year_gan}{year_zhi}  {month_gan}{month_zhi}  {day_gan}{day_zhi}  {hour_gan}{hour_zhi}',
         '地点': f'北纬{_lat}°，东经{_lon}°',
         '命宫': gong_wei[0],
+        '命宫主星': ming_gong_zhu,
+        '命主': ming_zhu_info,
+        '身宫': shen_gong,
+        '命度': ming_du,
+        '昼夜': day_night,
         '十二宫': gong_wei,
+        '洞微大限': dongwei,
+        '马前神煞': maqian,
         '七政': qi_zheng_wei,
         '四余': si_yu_wei,
         '格局': ge_ju,
@@ -695,21 +831,45 @@ def format_output(result: Dict) -> str:
     output.append(f"• 公历时间：{result['公历时间']}")
     output.append(f"• 农历四柱：{result['农历四柱']}")
     output.append(f"• 地点：{result['地点']}")
-    output.append(f"• 命宫：{result['命宫']['宫名']}（{result['命宫']['地支']}宫 / {result['命宫']['星座']}座）")
-    output.append("• 口径：宿按恒星黄道（角宿一锚点）入宿；宫按回归黄道 30° 等分（西洋星座），非十二次恒星宫制")
+    output.append(f"• 命宫：{result['命宫']['宫名']}（{result['命宫']['地支']}宫 / {result['命宫']['星座']}座）  宫主：{result['命宫'].get('宫主', '—')}")
+    if result.get('昼夜'):
+        output.append(f"• 昼夜：{result['昼夜']}")
+    if result.get('身宫'):
+        sg = result['身宫']
+        output.append(f"• 身宫（月为身宫）：{sg['宫名']}（{sg['地支']}）  宫主/身主：{sg['宫主']}")
+    if result.get('命度'):
+        md = result['命度']
+        output.append(f"• 命度（天文上升点）：黄经{md['黄经']}°  入宿 {md['入宿']}  度主：{md['度主']}")
+    if result.get('命主'):
+        mz = result['命主']
+        output.append(f"• 命主：{mz['命宫主星']}（落{mz['命主落宫']}·{mz['命主地支']}，{mz['命主庙旺']}，{mz['命主状态']}）")
+    output.append("• 口径：宿按恒星黄道（角宿一锚点）入宿；宫按回归黄道 30° 等分（西洋星座），非十二次恒星宫制；"
+                  "命宫取子平命宫法整宫，命度取天文上升点，二者口径并列")
     output.append("")
 
     output.append("【七政落宫】")
-    output.append("星曜  黄经(恒星)  宫位  地支  庙旺  宿度")
-    output.append("─" * 50)
+    output.append("星曜  黄经(恒星)  宫位  地支  庙旺  顺逆  宿度")
+    output.append("─" * 58)
     for star, info in result['七政'].items():
-        output.append(f"{star}  {info['黄经']:6.1f}°({info['恒星黄经']:5.1f}°)  {info['宫名']}  {info['地支']}  {info['庙旺']}  {info['宿']}")
+        output.append(f"{star}  {info['黄经']:6.1f}°({info['恒星黄经']:5.1f}°)  {info['宫名']}  {info['地支']}  {info['庙旺']}  {info.get('状态', '—')}  {info.get('宿度', info['宿'])}")
     output.append("")
     
     output.append("【四余落宫】")
     for yu, info in result['四余'].items():
-        output.append(f"• {yu}：{info['宫名']}（{info['地支']}）黄经{info['黄经']}° 宿{info['宿']}")
+        output.append(f"• {yu}：{info['宫名']}（{info['地支']}）黄经{info['黄经']}° 宿{info.get('宿度', info['宿'])} {info.get('状态', '')}")
     output.append("")
+
+    if result.get('马前神煞'):
+        output.append("【马前神煞】" + "  ".join(
+            f"{m['神煞']}·{m['地支']}({m['宫名']})" for m in result['马前神煞']))
+        output.append("")
+    if result.get('洞微大限'):
+        dw = result['洞微大限']
+        output.append(f"【洞微大限】{dw['口径']}")
+        for r in dw['限序']:
+            star_txt = '、'.join(r['宫内星']) or '无星'
+            output.append(f"• {r['限宫']}（{r['地支']}·宫主{r['宫主']}）{r['起岁']:g}-{r['止岁']:g}岁  {star_txt}")
+        output.append("")
     
     if result['格局']:
         output.append("【星盘格局】")
@@ -753,8 +913,15 @@ def summary(result: Dict) -> str:
     mg = result.get("命宫", {})
     lines = [
         f"【一眼摘要】七政四余 · {result.get('农历四柱', '').strip()}",
-        f"  命宫：{mg.get('宫名', '')}（{mg.get('地支', '')}宫 / {mg.get('星座', '')}）",
+        f"  命宫：{mg.get('宫名', '')}（{mg.get('地支', '')}宫 / {mg.get('星座', '')}）· 宫主 {mg.get('宫主', '—')}"
+        + (f" · {result.get('昼夜')}" if result.get('昼夜') else ""),
     ]
+    if result.get("命度"):
+        md = result["命度"]
+        lines.append(f"  命度：{md.get('入宿', '')} · 度主 {md.get('度主', '')}")
+    if result.get("身宫"):
+        sg = result["身宫"]
+        lines.append(f"  身宫（月为身宫）：{sg.get('宫名', '')}（{sg.get('地支', '')}）· 身主 {sg.get('宫主', '')}")
     qz = result.get("七政", {})
     stars = "  ".join(f"{n}({v.get('庙旺', '')}·{v.get('宫名', '')})" for n, v in qz.items())
     lines.append(f"  七政：{stars}")

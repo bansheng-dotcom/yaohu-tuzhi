@@ -292,7 +292,8 @@
     "zw-cross",
     "zw-impact",
     "zw-scores",
-    "zw-six"
+    "zw-six",
+    "jkj-kongma"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -355,7 +356,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "金口诀 v2 专属图鉴（2026-12-16）：29 项 jk-* 组件统一题头 .jk-cap 与墨线框 .jk-panel，重设计四位盘图、读法图例三行、四位全量表、五行阴阳计数、五动三动、干神将方生克断、用爻取法（牌+三注）、旺相休囚、空亡三合六合聚管、盘面影响总表（权重图谱）、证据来源标签、逐位解读、经文卷宗、应期合德、七级评级/分项评分/提降档、六维一句话、四处分歧并列（两说各判/反向校验/取甲说依据）、四维交叉验证、应期四候选与时间轴、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / art-ledger--conditions / art-ledger--tiers / zw-impact / zw-scores / zw-six / zw-cross / at-options / at-actions / div.tb 残留。09_金口诀.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "金口诀 v2 专属图鉴（2026-12-16）：29 项 jk-* 组件统一题头 .jk-cap 与墨线框 .jk-panel，重设计四位盘图、读法图例三行、四位全量表、五行阴阳计数、五动三动、干神将方生克断、用爻取法（牌+三注）、旺相休囚、空亡三合六合聚管、盘面影响总表（权重图谱）、证据来源标签、逐位解读、经文卷宗、应期合德、七级评级/分项评分/提降档、六维一句话、四处分歧并列（两说各判/反向校验/取甲说依据）、四维交叉验证、应期四候选与时间轴、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / art-ledger--conditions / art-ledger--tiers / zw-impact / zw-scores / zw-six / zw-cross / at-options / at-actions / div.tb 残留。09_金口诀.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。；v1.16 视觉层新增新字段专属组件 jkj-kongma（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位：jkj-kongma 紧接 1.2 四位全量表",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -562,6 +563,7 @@
     "jinkoujue-tl",
     "jinkoujue-actions",
     "jinkoujue-avoid",
-    "jinkoujue-bound"
+    "jinkoujue-bound",
+    "jkj-kongma"
   ]
 }

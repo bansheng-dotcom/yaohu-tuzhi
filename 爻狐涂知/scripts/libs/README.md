@@ -11,7 +11,7 @@ libs/
 ├── xiaoliuren.py   # 小六壬（月日时掌诀，自写）
 ├── liuyao.py       # 六爻纳甲（铜钱摇卦，自写）
 ├── bazi.py         # 八字（依赖 lunar_python）
-├── shensha.py      # 八字神煞（31 神煞 7 类）
+├── shensha.py      # 八字神煞（61 神煞 7 类，逐柱定位；含 NOT_COLLECTED 未收清单）
 ├── xingchong.py    # 八字地支刑冲合害（六合/六冲/三合/半三合/三刑/六害/相破）
 ├── liuren.py       # 大六壬（包装 engines/taiyi/kinliuren.py）
 ├── liuren_bifa.py  # 大六壬毕法赋 94 句结构化索引（自写，出处《大六壬类集》毕法赋）

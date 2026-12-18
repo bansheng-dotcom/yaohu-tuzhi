@@ -110,7 +110,9 @@ def test_bazi_shensha():
     check("命中桃花", "桃花" in names, True)
     check("命中羊刃", "羊刃" in names, True)
     check("命中空亡", "空亡" in names, True)
-    check("神煞总数", r["总数"], 9)
+    check("神煞总数（61 神煞全量库）", r["总数"], 22)
+    check("神煞库总数", r["库总数"], 61)
+    check("神煞计数自洽", r["总数"], r["吉神数"] + r["凶煞数"] + r["特殊格局数"])
 
 
 def test_xingchong():
@@ -153,6 +155,9 @@ def test_hehun():
     from pan.hehun import _shengxiao_rel, _wx_rel
     check("生肖午申", _shengxiao_rel("午", "申"), ("平", 0))
     check("五行金(日)见土", _wx_rel("金", "土"), ("土生金(生我)", 2))
+    r = hehun.cast(1990, 5, 15, 1992, 8, 20, 14, 10)
+    check("合婚维度含夫妻星", "夫妻星" in r["维度"], True)
+    check("夫妻星分自洽", r["总分"], sum(v["分"] for v in r["维度"].values()))
 
 
 def test_liunian():

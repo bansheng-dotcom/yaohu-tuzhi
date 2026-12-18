@@ -10,6 +10,7 @@
 6. 模拟结构漂移（未知术法 / 缺章节的紫微 HTML）时，Art 层仍能兜底，
    不退回默认列表或裸表，且不抛异常。
 """
+import io
 import os
 import re
 import shutil
@@ -27,7 +28,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 from bs4 import BeautifulSoup  # noqa: E402
-from util import report_adapter, report_atlas, report_art, report as report_mod  # noqa: E402
+from util import atlas_ext, css_clean, design_system, report_adapter, report_atlas, report_art, report as report_mod  # noqa: E402
 
 FAILS = []
 
@@ -411,6 +412,31 @@ def main():
            and "writing-mode:vertical-rl" in _css_flat("金口诀"))
         ck("金口诀 用爻取法/题头不占格",
            "body.jk-yong>.jk-cap{grid-column:1/-1!important" in _css_flat("金口诀"))
+        _jkc = _css_flat("金口诀")
+        ck("金口诀 四位式盘 4 列通栏 + 空马跨全行（无空格）",
+           len(_jks.select(".jk-four > .jk-row")) == 4
+           and bool(_jks.select_one(".jk-four > .jk-cap"))
+           and bool(_jks.select_one(".jk-four > .jk-kongma"))
+           and "body.jk-four.jk-panel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important" in _jkc
+           and "body.jk-four.jk-panel>.jk-kongma{grid-column:1/-1!important" in _jkc)
+        ck("金口诀 四位式盘五行语义色 + 用爻章 + 长字缩排",
+           [r.get("data-wx") for r in _jks.select(".jk-four .jk-row")] == ["木", "金", "木", "金"]
+           and len(_jks.select(".jk-four .jk-row.yong")) == 2
+           and bool(_jks.select_one(".jk-four .jk-row-char.jk-longchar"))
+           and "body.jk-four.jk-panel>.jk-row.yong::after{content:\"用爻\"!important" in _jkc)
+        ck("金口诀 旺相五栏弹性铺满（无 jk-fill 空格）+ 五行/状态标",
+           len(_jks.select(".jk-wx > .jk-wxc")) == 5
+           and len(_jks.select(".jk-wx .jk-wxc.jk-fill")) == 0
+           and [(c.get("data-wx"), c.get("data-st")) for c in _jks.select(".jk-wx .jk-wxc")]
+           == [("水", "wang"), ("木", "xiang"), ("火", "si"), ("土", "qiu"), ("金", "xiu")]
+           and "body.jk-wx.jk-panel{display:flex!important;flex-wrap:wrap!important" in _jkc)
+        ck("金口诀 四查账册 2×2 左题签轨 + 四语义色顶线 + 序号",
+           len(_jks.select(".jk-void .jk-void-item")) == 4
+           and len([i for i in _jks.select(".jk-void .jk-void-item")
+                    if any(c.startswith("jk-v-") for c in (i.get("class") or []))]) == 4
+           and "body.jk-void-item{position:relative!important;display:grid!important;grid-template-columns:21mmminmax(0,1fr)!important" in _jkc
+           and "counter-increment:jkvoid!important" in _jkc
+           and "content:counter(jkvoid,decimal-leading-zero)!important" in _jkc)
 
         _xls = _soup_of("小六壬")
         _xlc = _css_flat("小六壬")
@@ -631,6 +657,289 @@ def main():
            and "linear-gradient(180deg,#fff0,var(--wx-w" in _xlccss
            and "border-top:2ptsolidvar(--wx-c" in _xlccss
            and "body.xl-card.hit{background:linear-gradient(180deg,#FFFDF9" in _xlccss)
+
+        # —— v1.16 视觉层：v1.7–v1.15 新盘面字段 9 项专属组件（八类字段，紫微拆二）——
+        print("[新字段视觉层] v1.7–v1.15 新盘面字段专属组件")
+        _nf_reg = design_system.components()
+        _nf_byid = {c["id"]: c for c in _nf_reg.get("components", [])}
+        _nf_ids = ("bz-shensha", "zw-zashi", "zw-shier", "qz-dongwei", "ly-guati",
+                   "lr-xundun", "xlr-zhangjue", "jkj-kongma", "fs-xk")
+        for _cid in _nf_ids:
+            ck("新字段组件已登记 " + _cid, bool(_nf_byid.get(_cid)))
+        _nf_bp = {"bazi": "bz-shensha", "ziwei": "zw-zashi", "qizheng": "qz-dongwei",
+                  "liuyao": "ly-guati", "daliuren": "lr-xundun", "xiaoliuren": "xlr-zhangjue",
+                  "jinkoujue": "jkj-kongma", "fengshui": "fs-xk"}
+        for _slug, _cid in _nf_bp.items():
+            _bp = design_system.blueprint_for(_slug)
+            ck(f"新字段组件 {_cid} 入 {_slug} 蓝图",
+               _cid in (_bp.get("dedicatedComponents") or []))
+        # 8 术真实样张（底稿已补新字段）：组件命中 + 必需部件 + 专属 CSS 隔离 + 死声明 0
+        _nf_real = {
+            "六爻": ("liuyao", ["ly-guati"], "CSS_LY_GUATI", "卦身"),
+            "小六壬": ("xiaoliuren", ["xl-zhangjue"], "CSS_XL_ZHANGJUE", "口诀"),
+            "大六壬": ("daliuren", ["lj-xundun"], "CSS_LJ_XUNDUN", "遁干"),
+            "八字": ("bazi", ["bz-shensha"], "CSS_V2", "天乙贵人"),
+            "紫微": ("ziwei", ["zw-zashi", "zw-shier"], "CSS_V2", "龙池"),
+            "七政四余": ("qizheng", ["qz-dongwei"], "CSS_QZ_DONGWEI", "洞微"),
+            "金口诀": ("jinkoujue", ["jk-kongma"], "CSS_JK_KONGMA", "驿马"),
+            "风水": ("fengshui", ["fs-xk"], "CSS_FS_XK", "旺山旺向"),
+        }
+        for _art, (_slug, _cls_list, _css_attr, _needle) in _nf_real.items():
+            _s = _soup_of(_art)
+            _mod = atlas_ext.module_for(_slug)
+            ck(f"{_art} 新字段专属模块 CSS 存在", _mod is not None and hasattr(_mod, _css_attr))
+            _ncss = getattr(_mod, _css_attr, "") if _mod is not None else ""
+            ck(f"{_art} 新字段 CSS 死声明为 0",
+               css_clean.scan(_ncss).get("dead_decls_total") == 0,
+               str(css_clean.scan(_ncss)))
+            for _cls in _cls_list:
+                _el = _s.select_one("." + _cls)
+                ck(f"{_art} 真实样张产出 .{_cls}", _el is not None)
+                if _el is None:
+                    continue
+                _comp = next((c for c in _nf_reg["components"] if c["rootClass"] == _cls), None)
+                _miss = [p for p in (_comp or {}).get("requiredParts", [])
+                         if not _el.select_one("." + p) and p not in (_el.get("class") or [])]
+                ck(f"{_art} .{_cls} 必需部件齐全", not _miss, str(_miss))
+                ck(f"{_art} .{_cls} 专属 CSS 已注入", f"body .{_cls}" in rendered.get(_art, ""))
+                ck(f"{_art} .{_cls} 只生成一次", len(_s.select("." + _cls)) == 1)
+            ck(f"{_art} 新字段组件内容回填（{_needle}）", _needle in rendered.get(_art, ""))
+            if _art == "风水":
+                _xk = _s.select_one(".fs-xk")
+                ck("风水 玄空九宫满铺 9 格", _xk is not None and len(_xk.select(".fs-xk-cell")) == 9)
+        # 六爻卦身谱（v1.16.6 纸本重做）：墨方印题头 / 五行方印 / 八阶卦位谱 / 卦体章 / 账条
+        _lyg = _soup_of("六爻").select_one(".ly-guati")
+        _lyg_css = getattr(atlas_ext.module_for("liuyao"), "CSS_LY_GUATI", "")
+        ck("六爻 卦身谱：墨方「身」印 + 五行方印（地支五行着色 + 角章 + 伏注）",
+           _lyg is not None
+           and len(_lyg.select(".ly-gt-cap > .ly-gt-seal")) == 1
+           and _lyg.select_one(".ly-gt-cap > .ly-gt-seal").get_text(strip=True) == "身"
+           and len(_lyg.select(".ly-gt-hero-h > .ly-gt-k")) == 1
+           and len(_lyg.select(".ly-gt-tile.hero.wx-mu .ly-gt-glyph b.big")) == 1
+           and _lyg.select_one(".ly-gt-glyph b.big").get_text(strip=True) == "卯"
+           and _lyg.select_one(".ly-gt-glyph em").get_text(strip=True) == "木"
+           and len(_lyg.select(".ly-gt-note")) == 1
+           and "body .ly-guati .ly-gt-tile.wx-mu .ly-gt-glyph" in _lyg_css)
+        ck("六爻 卦身谱：卦位八阶谱（当前阶唯一亮标）+ 卦体章语义色 + 日冲账条",
+           _lyg is not None
+           and len(_lyg.select(".ly-gt-tile.gw .ly-gt-steps > span")) == 8
+           and len(_lyg.select(".ly-gt-tile.gw .ly-gt-steps > span.cur")) == 1
+           and _lyg.select_one(".ly-gt-steps > span.cur b").get_text(strip=True) == "四世"
+           and _lyg.select_one(".ly-gt-tile.gw .ly-gt-val").get_text(strip=True) == "四世卦"
+           and len(_lyg.select(".ly-gt-tile.gt .ly-gt-chip.chong")) == 1
+           and len(_lyg.select(".ly-gt-foot .ly-gt-row")) >= 1
+           and len(_lyg.select(".ly-gt-row .ly-gt-chip b")) >= 1
+           and ".ly-gt-steps > span.cur > i" in _lyg_css
+           and ".ly-gt-chip.chong" in _lyg_css
+           and ".ly-gt-chip.he" in _lyg_css)
+        # 变体样张重出 + 旧底稿反算兜底（_ly_guati_derive）：从卦象眼/卦体档案 DOM 调纳甲内核实算五值
+        _old_src = os.path.join(ROOT, "examples", "厚解读_variants", "01_六爻_水山蹇样例_厚解读.md")
+        _old_md, _old_html = report_adapter.emit_from_source(
+            "六爻", _old_src, os.path.join(tmp, "ly_legacy_guati"))
+        _old_txt = open(_old_html, encoding="utf-8").read()
+        _old_soup = BeautifulSoup(_old_txt, "html.parser")
+        _old_lyg = _old_soup.select_one(".ly-guati")
+        _dv = atlas_ext.module_for("liuyao")._ly_guati_derive(BeautifulSoup(_old_txt, "html.parser"))
+        ck("六爻 变体样张出卦身谱 + DOM 反算兜底一致（水山蹇→四世卦 / 卦身卯 / 非冲非合 / 反吟无）",
+           _old_lyg is not None
+           and _old_lyg.select_one(".ly-gt-val") is not None
+           and _old_lyg.select_one(".ly-gt-val").get_text(strip=True) == "四世卦"
+           and _old_lyg.select_one(".ly-gt-steps > span.cur b").get_text(strip=True) == "四世"
+           and _old_lyg.select_one(".ly-gt-glyph b.big").get_text(strip=True) == "卯"
+           and "非六合非六冲" in _old_lyg.select_one(".ly-gt-tile.gt").get_text(" ", strip=True)
+           and bool(_dv)
+           and _dv.get("卦位") == "四世卦"
+           and _dv.get("卦身", "").startswith("卯")
+           and _dv.get("卦体") == "无（非六合非六冲）"
+           and _dv.get("反吟伏吟") == "无"
+           and len(_old_soup.select(".zwi-card")) >= 30)
+        # 无新字段时零副作用：最小盘面影响总表（只有普通卡）不生成任何新字段组件
+        for _slug in _nf_bp:
+            _min_html = ('<!doctype html><html><head><meta charset="utf-8"><style></style></head>'
+                         '<body data-shufa="%s"><div class="page"><h2><span class="h2-t">盘面</span></h2>'
+                         '<div class="zw-impact"><div class="zwi-group"><div class="zwi-grid">'
+                         '<article class="zwi-card jade"><h5>问事</h5><span class="zwi-val">求财</span>'
+                         '<p class="zwi-desc">x</p></article></div></div></div></div></body></html>' % _slug)
+            _err = io.StringIO()
+            _old = sys.stderr
+            sys.stderr = _err
+            try:
+                _out = report_atlas.apply(_min_html, shufa=_slug)
+            finally:
+                sys.stderr = _old
+            _ms = BeautifulSoup(_out, "html.parser")
+            _hit = [c for c in _nf_ids if _ms.select_one("." + c)]
+            ck(f"{_slug} 无新字段零副作用", not _hit, str(_hit))
+        # 归位与合并：新字段组件进对应既有章节（不再堆在盘面影响总表之后）；八字两套神煞合并为一
+        def _prev_h3(el):
+            h = el.find_previous("h3") if el is not None else None
+            return h.get_text(" ", strip=True) if h is not None else ""
+        _nf_pos = {
+            "六爻": ("ly-guati", "1.2"),
+            "小六壬": ("xl-zhangjue", "1.3"),
+            "大六壬": ("lj-xundun", "1.5"),
+            "八字": ("bz-shensha", "1.3"),
+            "紫微": ("zw-zashi", "1.2"),
+            "七政四余": ("qz-dongwei", "1.7"),
+            "金口诀": ("jk-kongma", "1.2"),
+            "风水": ("fs-xk", "1.4"),
+        }
+        for _art, (_cls, _sec) in _nf_pos.items():
+            _node = _soup_of(_art).select_one("." + _cls)
+            ck(f"{_art} .{_cls} 归位 {_sec}", _node is not None and _sec in _prev_h3(_node),
+               _prev_h3(_node)[:40])
+        _nest = {
+            "六爻": (".ly-sum", ".ly-guati"),
+            "小六壬": (".xl-palaces", ".xl-zhangjue"),
+            "大六壬": (".lj-signs", ".lj-xundun"),
+            "金口诀": (".jk-four", ".jk-kongma"),
+        }
+        for _art, (_host, _inner) in _nest.items():
+            _s3 = _soup_of(_art)
+            ck(f"{_art} .{_inner} 并入既有组件 {_host}",
+               bool(_s3.select(_host + " " + _inner)))
+        ck("风水 .fs-xk 紧接 .fs-fly 独立成盘",
+           bool(_soup_of("风水").select_one(".fs-fly + .fs-xk")))
+        ck("七政四余 .qz-dongwei 紧接 .qz-daxian 独立成谱",
+           bool(_soup_of("七政四余").select_one(".qz-daxian + .qz-dongwei")))
+        _bzs = _soup_of("八字")
+        _bznode = _bzs.select_one(".bz-shensha")
+        ck("八字 神煞唯一金标群谱（1.3 bz-shensha.at-ss / 无独立旧块）",
+           len(_bzs.select(".bz-shensha")) == 1 and len(_bzs.select(".at-ss")) == 1
+           and _bznode is not None and "at-ss" in (_bznode.get("class") or [])
+           and len(_bzs.select(".bz-shensha .at-ss-group")) >= 4
+           and len(_bzs.select(".bz-shensha .at-ss-card")) >= 20
+           and len(_bzs.select(".bz-shensha .at-ss-meta2")) >= 20)
+        ck("八字 神煞群谱：命中全量 27 卡 + 未命中 34 清单，旧残缺段落已移除",
+           len(_bzs.select(".bz-shensha .at-ss-card")) == 27
+           and len(_bzs.select(".bz-shensha .bz-ss-miss-list span")) == 34
+           and "未命中（余" not in rendered.get("八字", ""))
+        _bz_variants = [
+            ("06_八字_坤造19920318_报告.md", 19, 42),
+            ("06_八字_坤造20000720_报告.md", 17, 44),
+            ("06_八字_乾造19881103_报告.md", 11, 50),
+            ("06_八字_坤造样例_厚解读.md", 17, 44),
+        ]
+        for _bi, (_bfn, _bcard, _bmiss) in enumerate(_bz_variants):
+            _bsrc = os.path.join(ROOT, "examples", "厚解读_variants", _bfn)
+            _bm, _bh = report_adapter.emit_from_source(
+                "八字", _bsrc, os.path.join(tmp, f"bz_variant_{_bi}"))
+            _bhtml = open(_bh, encoding="utf-8").read()
+            _bsoup = BeautifulSoup(_bhtml, "html.parser")
+            _bnode = _bsoup.select_one(".bz-shensha")
+            ck(f"八字变体「{_bfn}」神煞群谱：命中 {_bcard} 卡 + 未命中 {_bmiss} 清单",
+               _bnode is not None
+               and len(_bsoup.select(".bz-shensha")) == 1
+               and len(_bsoup.select(".bz-shensha .at-ss-card")) == _bcard
+               and len(_bsoup.select(".bz-shensha .bz-ss-miss-list span")) == _bmiss
+               and "未命中（余" not in _bhtml
+               and "未命中（本盘" not in _bhtml)
+        _zws = _soup_of("紫微")
+        _zws_first = _zws.select(".zw-zashi .zw-zs-cell header b")
+        _zws_k = _zws.select(".zw-shier .zw-se-row:not(.zw-se-head) .zw-se-k b")
+        ck("紫微 附曜谱与十二宫同序（命宫居首 / 四组十二神逐行）",
+           len(_zws.select(".zw-zashi .zw-zs-cell")) == 12
+           and bool(_zws_first) and _zws_first[0].get_text(strip=True) == "命宫"
+           and len(_zws.select(".zw-shier .zw-se-row")) == 13
+           and len(_zws.select(".zw-shier .zw-se-head .zw-se-h")) == 5
+           and len(_zws_k) == 12 and _zws_k[0].get_text(strip=True) == "命宫")
+        ck("紫微 杂曜谱/四组十二神谱内容齐全（35 杂曜 / 命身高亮 / 四组题头）",
+           _zws.select_one(".zw-zashi .zw-zs-cap b") is not None
+           and _zws.select_one(".zw-zashi .zw-zs-cap b").get_text(strip=True) == "十二宫杂曜谱"
+           and _zws.select_one(".zw-shier .zw-se-cap b") is not None
+           and _zws.select_one(".zw-shier .zw-se-cap b").get_text(strip=True) == "四组十二神谱"
+           and len(_zws.select(".zw-zashi .zw-zs-tags span")) == 35
+           and len([c for c in _zws.select(".zw-zashi .zw-zs-cell") if "mark" in (c.get("class") or [])]) == 2
+           and len(_zws.select(".zw-shier .zw-se-row.mark")) == 2
+           and len(_zws.select(".zw-shier .zw-se-v")) == 48)
+        for _zg in ("07_紫微.html", "07_紫薇02样例.html"):
+            _zgp = os.path.join(ROOT, "examples", "html", _zg)
+            _zgs = BeautifulSoup(open(_zgp, encoding="utf-8").read(), "html.parser") if os.path.exists(_zgp) else None
+            ck(f"紫微金标「{_zg}」含十二宫杂曜谱 + 四组十二神谱（12 宫 / 35 杂曜）",
+               _zgs is not None
+               and len(_zgs.select(".zw-zashi .zw-zs-cell")) == 12
+               and len(_zgs.select(".zw-zashi .zw-zs-tags span")) == 35
+               and len(_zgs.select(".zw-shier .zw-se-row")) == 13
+               and len(_zgs.select(".zw-shier .zw-se-row.mark")) == 2)
+        _fxs = _soup_of("风水")
+        ck("风水 玄空九宫：中宫单运星 / 星数五行色 / 图例",
+           len(_fxs.select(".fs-xk-cell.center .fs-xk-nums.solo")) == 1
+           and len(_fxs.select(".fs-xk-foot > span")) >= 3
+           and len(_fxs.select(".fs-xk-n[class*='xk-wx-']")) >= 8)
+        ck("风水 玄空盘与流年飞星星号全用汉字（无阿拉伯数字）",
+           not re.search(r"\d", _fxs.select_one(".fs-xk").get_text(" ", strip=True))
+           and not re.search(r"\d", _fxs.select_one(".fs-fly").get_text(" ", strip=True)))
+        _qzs = _soup_of("七政四余")
+        ck("七政四余 洞微百六限谱与大限牌全用汉字数字（无阿拉伯数字）",
+           not re.search(r"\d", _qzs.select_one(".qz-dongwei").get_text(" ", strip=True))
+           and not re.search(r"\d", _qzs.select_one(".qz-daxian").get_text(" ", strip=True)))
+        _xls2 = _soup_of("小六壬")
+        ck("小六壬 掌诀：最终落宫与掌位/口诀同宫 / 口诀分句成行",
+           len(_xls2.select(".xl-zhangjue .xl-zj-gong")) == 1
+           and _xls2.select_one(".xl-zhangjue .xl-zj-gong").get_text(strip=True) == "小吉"
+           and _xls2.select_one(".xl-zhangjue .xl-zj-pos") is not None
+           and _xls2.select_one(".xl-zhangjue .xl-zj-pos").get_text(strip=True) == "无名指根部（子位）"
+           and len(_xls2.select(".xl-zhangjue .xl-zj-verse p")) >= 2)
+        _xl_variants = [
+            ("03_小六壬_爻狐验收_厚解读.md", "速喜", "中指指尖（午位）", "速喜喜来临"),
+            ("03_小六壬_爻狐推广_厚解读.md", "赤口", "无名指指尖（未位）", "赤口主口舌"),
+            ("03_小六壬_爻狐交付_厚解读.md", "大安", "食指根部（寅位）", "大安事事昌"),
+            ("03_小六壬_爻狐打磨_厚解读.md", "赤口", "无名指指尖（未位）", "赤口主口舌"),
+        ]
+        for _vi, (_vfn, _vgong, _vpos, _vjue) in enumerate(_xl_variants):
+            _vsrc = os.path.join(ROOT, "examples", "厚解读_variants", _vfn)
+            _vm, _vh = report_adapter.emit_from_source(
+                "小六壬", _vsrc, os.path.join(tmp, f"xlr_variant_{_vi}"))
+            _vs = BeautifulSoup(open(_vh, encoding="utf-8").read(), "html.parser")
+            _vz = _vs.select_one(".xl-zhangjue")
+            ck(f"小六壬 变体「{_vfn}」落宫掌诀与落宫同宫",
+               _vz is not None
+               and _vz.select_one(".xl-zj-gong") is not None
+               and _vz.select_one(".xl-zj-gong").get_text(strip=True) == _vgong
+               and _vz.select_one(".xl-zj-pos") is not None
+               and _vz.select_one(".xl-zj-pos").get_text(strip=True) == _vpos
+               and _vz.select_one(".xl-zj-verse") is not None
+               and _vjue in _vz.select_one(".xl-zj-verse").get_text(" ", strip=True))
+        _ljx = _soup_of("大六壬").select_one(".lj-xundun")
+        _ljseals = {_s.select_one("span").get_text(strip=True): _s.select_one("b").get_text(strip=True)
+                    for _s in _ljx.select(".lj-xd-seal")} if _ljx else {}
+        ck("大六壬 旬遁：旬首/旬空/三传遁干齐全（主样张）",
+           _ljx is not None and _ljseals.get("旬首") == "甲寅"
+           and _ljseals.get("旬空") in ("子丑", "子、丑")
+           and len(_ljx.select(".lj-xd-c")) == 3
+           and _ljx.select_one(".lj-xd-gan") is not None
+           and _ljx.select_one(".lj-xd-gan").get_text(strip=True) == "乙"
+           and len(_ljx.select(".lj-xd-c.empty")) == 2)
+        _dlr_variants = [
+            ("04_大六壬_生意成交_厚解读.md", "戌、亥",
+             [("初传", "乙", "木"), ("中传", "空亡", None), ("末传", "辛", "金")]),
+            ("04_大六壬_感情心意_厚解读.md", "戌、亥",
+             [("初传", "空亡", None), ("中传", "戊", "土"), ("末传", "空亡", None)]),
+            ("04_大六壬_出行顺利_厚解读.md", "戌、亥",
+             [("初传", "壬", "水"), ("中传", "空亡", None), ("末传", "丙", "火")]),
+        ]
+        for _di, (_dfn, _dxk, _dcs) in enumerate(_dlr_variants):
+            _dsrc = os.path.join(ROOT, "examples", "厚解读_variants", _dfn)
+            _dm, _dh = report_adapter.emit_from_source(
+                "大六壬", _dsrc, os.path.join(tmp, f"dlr_variant_{_di}"))
+            _ds = BeautifulSoup(open(_dh, encoding="utf-8").read(), "html.parser")
+            _dz = _ds.select_one(".lj-xundun")
+            _dseals = {_s.select_one("span").get_text(strip=True): _s.select_one("b").get_text(strip=True)
+                       for _s in _dz.select(".lj-xd-seal")} if _dz else {}
+            _dc = []
+            if _dz is not None:
+                for _c in _dz.select(".lj-xd-c"):
+                    _cno = _c.select_one(".lj-xd-cno").get_text(strip=True)
+                    _cg = _c.select_one(".lj-xd-gan") or _c.select_one(".lj-xd-nil")
+                    _cwx = _c.select_one(".lj-xd-wx")
+                    _dc.append((_cno, _cg.get_text(strip=True) if _cg else None,
+                                _cwx.get_text(strip=True) if _cwx else None))
+            ck(f"大六壬 变体「{_dfn}」旬遁旬首/旬空/三传遁干齐全",
+               _dz is not None and _dseals.get("旬首") == "甲子" and _dseals.get("旬空") == _dxk
+               and len(_dc) == 3
+               and all(_dc[_i][0] == _dcs[_i][0] and _dc[_i][1] == _dcs[_i][1]
+                       and (_dcs[_i][2] is None or _dc[_i][2] == _dcs[_i][2])
+                       for _i in range(3)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

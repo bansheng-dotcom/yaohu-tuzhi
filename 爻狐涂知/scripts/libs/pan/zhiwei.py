@@ -56,6 +56,53 @@ ZIWEI_GROUP = [("紫微", 0), ("天机", 1), ("太阳", 3), ("武曲", 4), ("天
 TIANFU_GROUP = [("天府", 0), ("太阴", 1), ("贪狼", 2), ("巨门", 3),
                 ("天相", 4), ("天梁", 5), ("七杀", 6), ("破军", 10)]
 
+# —— 命主 / 身主（《紫微斗数全书》安命主身主诀）——
+# 命主以命宫地支起；身主以生年支起
+MING_ZHU = {"子": "贪狼", "丑": "巨门", "寅": "禄存", "卯": "文曲", "辰": "廉贞", "巳": "武曲",
+            "午": "破军", "未": "武曲", "申": "廉贞", "酉": "文曲", "戌": "禄存", "亥": "巨门"}
+SHEN_ZHU = {"子": "火星", "丑": "天相", "寅": "天梁", "卯": "天同", "辰": "文昌", "巳": "天机",
+            "午": "火星", "未": "天相", "申": "天梁", "酉": "天同", "戌": "文昌", "亥": "天机"}
+
+# —— 十二神（长生 / 博士 / 岁前 / 将前）——
+CHANGSHENG_SEQ = ["长生", "沐浴", "冠带", "临官", "帝旺", "衰", "病", "死", "墓", "绝", "胎", "养"]
+# 五行局 → 长生起宫（水二局申、木三局亥、金四局巳、土五局申、火六局寅）
+CHANGSHENG_START = {2: "申", 3: "亥", 4: "巳", 5: "申", 6: "寅"}
+BOSHI_SEQ = ["博士", "力士", "青龙", "小耗", "将军", "奏书", "飞廉", "喜神", "病符", "大耗", "伏兵", "官府"]
+SUIQIAN_SEQ = ["岁建", "晦气", "丧门", "贯索", "官符", "小耗", "大耗", "龙德", "白虎", "天德", "吊客", "病符"]
+JIANGQIAN_SEQ = ["将星", "攀鞍", "岁驿", "息神", "华盖", "劫煞", "灾煞", "天煞", "指背", "咸池", "月煞", "亡神"]
+JIANGQIAN_START = {"申": "子", "子": "子", "辰": "子", "寅": "午", "午": "午", "戌": "午",
+                   "巳": "酉", "酉": "酉", "丑": "酉", "亥": "卯", "卯": "卯", "未": "卯"}
+
+# —— 杂曜安星表（对齐 py-iztro 口径）——
+# 出处说明（2026-12-18 回查本地古籍库）：
+#   本地《紫微斗数全书》为节本，可检到「命主/身主/长生/博士/岁前/天姚/天哭/天虚/龙池/凤阁/
+#   三台/八座/恩光/台辅/封诰/解神/蜚廉/天伤/天使/天寿/截路/旬空/孤辰/寡宿/天空」等名目；
+#   「将前、天贵、天官、天福、天厨、天月、天巫、阴煞、天才、破碎、华盖、咸池」在本地节本中
+#   未见安星诀原文，本表按 py-iztro（开源移植《紫微斗数全书》安星诀）口径实现并逐盘对拍，缺原文佐证如实标注。
+TIAN_GUAN = {"甲": "未", "乙": "辰", "丙": "巳", "丁": "寅", "戊": "卯",
+             "己": "酉", "庚": "亥", "辛": "酉", "壬": "戌", "癸": "午"}
+TIAN_FU = {"甲": "酉", "乙": "申", "丙": "子", "丁": "亥", "戊": "卯",
+           "己": "寅", "庚": "午", "辛": "巳", "壬": "午", "癸": "巳"}
+TIAN_CHU = {"甲": "巳", "乙": "午", "丙": "子", "丁": "巳", "戊": "午",
+            "己": "申", "庚": "寅", "辛": "午", "壬": "酉", "癸": "亥"}
+TIAN_YUE = {1: "戌", 2: "巳", 3: "辰", 4: "寅", 5: "未", 6: "卯",
+            7: "亥", 8: "未", 9: "寅", 10: "午", 11: "戌", 12: "寅"}
+TIAN_WU = {1: "巳", 2: "申", 3: "寅", 4: "亥", 5: "巳", 6: "申",
+           7: "寅", 8: "亥", 9: "巳", 10: "申", 11: "寅", 12: "亥"}
+JIE_SHEN = {1: "申", 2: "申", 3: "戌", 4: "戌", 5: "子", 6: "子",
+            7: "寅", 8: "寅", 9: "辰", 10: "辰", 11: "午", 12: "午"}
+FEI_LIAN = {"子": "申", "丑": "酉", "寅": "戌", "卯": "巳", "辰": "午", "巳": "未",
+            "午": "寅", "未": "卯", "申": "辰", "酉": "亥", "戌": "子", "亥": "丑"}
+# 截路空亡（年干）：(截路, 空亡)
+JIELU_KONG = {"甲": ("申", "酉"), "己": ("申", "酉"), "乙": ("午", "未"), "庚": ("午", "未"),
+              "丙": ("辰", "巳"), "辛": ("辰", "巳"), "丁": ("寅", "卯"), "壬": ("寅", "卯"),
+              "戊": ("子", "丑"), "癸": ("子", "丑")}
+# 三合类杂曜（年支 → 落支）：华盖（墓库）、咸池（桃花）
+_SANHE_ZHI_BASE = {"申": "辰", "子": "辰", "辰": "辰", "寅": "戌", "午": "戌", "戌": "戌",
+                   "巳": "丑", "酉": "丑", "丑": "丑", "亥": "未", "卯": "未", "未": "未"}
+_SANHE_TAOHUA = {"申": "酉", "子": "酉", "辰": "酉", "寅": "卯", "午": "卯", "戌": "卯",
+                 "巳": "午", "酉": "午", "丑": "午", "亥": "子", "卯": "子", "未": "子"}
+
 
 def _zhi_palace(zhi_name):
     """地支名 -> 宫位索引（寅=0）"""
@@ -239,11 +286,15 @@ def cast(sy, sm, sd, hour, gender, lon=None, dst=False, fix_leap=True):
     kui, yue = _kuiyue(year_gan)
     add_fu(kui, "天魁"); add_fu(yue, "天钺")
     # 左辅右弼（生月）
-    add_fu((_zhi_palace("辰") + lmonth - 1) % 12, "左辅")
-    add_fu((_zhi_palace("戌") - (lmonth - 1)) % 12, "右弼")
+    zuofu_idx = (_zhi_palace("辰") + lmonth - 1) % 12
+    youbi_idx = (_zhi_palace("戌") - (lmonth - 1)) % 12
+    add_fu(zuofu_idx, "左辅")
+    add_fu(youbi_idx, "右弼")
     # 文昌文曲（时辰）
-    add_fu((_zhi_palace("戌") - shi_idx) % 12, "文昌")
-    add_fu((_zhi_palace("辰") + shi_idx) % 12, "文曲")
+    wenchang_idx = (_zhi_palace("戌") - shi_idx) % 12
+    wenqu_idx = (_zhi_palace("辰") + shi_idx) % 12
+    add_fu(wenchang_idx, "文昌")
+    add_fu(wenqu_idx, "文曲")
     # 火星铃星
     huo, ling = _huoling(year_zhi, shi_idx)
     add_fu(huo, "火星"); add_fu(ling, "铃星")
@@ -270,6 +321,85 @@ def cast(sy, sm, sd, hour, gender, lon=None, dst=False, fix_leap=True):
     xiaoxian_dir = 1 if is_male else -1
     xiaoxian = [(xusui, palace_name((soul + (xusui - 1) * xiaoxian_dir) % 12))
                 for xusui in range(1, 13)]
+
+    # —— 十二神：长生（五行局起，阳男阴女顺行，阴男阳女逆行）——
+    cs_start = _zhi_palace(CHANGSHENG_START[ju])
+    changsheng = {}
+    for k in range(12):
+        idx = (cs_start + k) % 12 if shunxing else (cs_start - k) % 12
+        changsheng[idx] = CHANGSHENG_SEQ[k]
+    # —— 博士十二神（禄存宫起，顺逆同大限方向）——
+    boshi = {}
+    for k in range(12):
+        idx = (lu + k) % 12 if shunxing else (lu - k) % 12
+        boshi[idx] = BOSHI_SEQ[k]
+    # —— 岁前十二神（年支起岁建顺行）——
+    sq_start = _zhi_palace(year_zhi)
+    suiqian = {(sq_start + k) % 12: SUIQIAN_SEQ[k] for k in range(12)}
+    # —— 将前十二神（年支三合将星起，顺行）——
+    jq_start = _zhi_palace(JIANGQIAN_START[year_zhi])
+    jiangqian = {(jq_start + k) % 12: JIANGQIAN_SEQ[k] for k in range(12)}
+
+    # —— 杂曜（《紫微斗数全书》安杂曜诀；表口径与 py-iztro 对齐，见 tests/ziwei_iztro_regression.py）——
+    zashi = {i: [] for i in range(12)}
+
+    def add_za(idx, name):
+        zashi[idx % 12].append(name)
+
+    yz_idx = ZHI.index(year_zhi)
+    add_za((_zhi_palace("丑") + lmonth - 1) % 12, "天姚")
+    add_za(_zhi_palace(ZHI[(6 - yz_idx) % 12]), "天哭")      # 午起子年逆数
+    add_za(_zhi_palace(ZHI[(6 + yz_idx) % 12]), "天虚")      # 午起子年顺数
+    add_za(_zhi_palace(ZHI[(4 + yz_idx) % 12]), "龙池")      # 辰起子年顺数
+    add_za(_zhi_palace(ZHI[(10 - yz_idx) % 12]), "凤阁")     # 戌起子年逆数
+    add_za((zuofu_idx + lday - 1) % 12, "三台")              # 左辅起初一顺数至生日
+    add_za((youbi_idx - (lday - 1)) % 12, "八座")            # 右弼起初一逆数至生日
+    add_za((wenchang_idx + lday - 2) % 12, "恩光")           # 文昌起初一顺数至生日退一位
+    add_za((wenqu_idx + lday - 2) % 12, "天贵")              # 文曲起初一顺数至生日退一位
+    add_za((_zhi_palace("午") + shi_idx) % 12, "台辅")       # 午起子时顺数至生时
+    add_za((_zhi_palace("寅") + shi_idx) % 12, "封诰")       # 寅起子时顺数至生时
+    add_za(_zhi_palace(TIAN_GUAN[year_gan]), "天官")
+    add_za(_zhi_palace(TIAN_FU[year_gan]), "天福")
+    add_za(_zhi_palace(TIAN_CHU[year_gan]), "天厨")
+    add_za(_zhi_palace(TIAN_YUE[lmonth]), "天月")
+    add_za(_zhi_palace(TIAN_WU[lmonth]), "天巫")
+    add_za(_zhi_palace(JIE_SHEN[lmonth]), "解神")
+    add_za(_zhi_palace(ZHI[(10 - yz_idx) % 12]), "年解")
+    add_za(_zhi_palace(FEI_LIAN[year_zhi]), "蜚廉")
+    add_za(_zhi_palace(ZHI[(2 - 2 * (lmonth - 1)) % 12]), "阴煞")   # 寅起正月，每月逆退二位
+    add_za((soul + 5) % 12, "天伤")                                  # 交友宫
+    add_za((soul + 7) % 12, "天使")                                  # 疾厄宫
+    add_za((body + yz_idx) % 12, "天寿")                            # 身宫起子年顺数
+    add_za((soul + yz_idx) % 12, "天才")                            # 命宫起子年顺数
+    # 破碎：子午卯酉→巳、寅申巳亥→酉、辰戌丑未→丑
+    if yz_idx % 3 == 0:
+        add_za(_zhi_palace("巳"), "破碎")
+    elif yz_idx % 3 == 1:
+        add_za(_zhi_palace("丑"), "破碎")
+    else:
+        add_za(_zhi_palace("酉"), "破碎")
+    add_za(_zhi_palace(JIELU_KONG[year_gan][0]), "截路")
+    add_za(_zhi_palace(JIELU_KONG[year_gan][1]), "空亡")
+    # 旬空：iztro 口径取「与生年干同阴阳」的那一支（阳年取阳支、阴年取阴支）
+    _yang_year = GAN.index(year_gan) % 2 == 0
+    _xk_pick = next(z for z in xunkong if (ZHI.index(z) % 2 == 0) == _yang_year)
+    add_za(_zhi_palace(_xk_pick), "旬空")
+    add_za(_zhi_palace(ZHI[(9 + yz_idx) % 12]), "天德")      # 酉起子年顺数
+    add_za(_zhi_palace(ZHI[(5 + yz_idx) % 12]), "月德")      # 巳起子年顺数
+    # 孤辰寡宿：亥子丑→寅/戌，寅卯辰→巳/丑，巳午未→申/辰，申酉戌→亥/未
+    if year_zhi in ("亥", "子", "丑"):
+        _gu, _gua = "寅", "戌"
+    elif year_zhi in ("寅", "卯", "辰"):
+        _gu, _gua = "巳", "丑"
+    elif year_zhi in ("巳", "午", "未"):
+        _gu, _gua = "申", "辰"
+    else:
+        _gu, _gua = "亥", "未"
+    add_za(_zhi_palace(_gu), "孤辰")
+    add_za(_zhi_palace(_gua), "寡宿")
+    add_za(_zhi_palace(_SANHE_ZHI_BASE[year_zhi]), "华盖")
+    add_za(_zhi_palace(_SANHE_TAOHUA[year_zhi]), "咸池")
+    add_za(_zhi_palace(ZHI[(yz_idx + 1) % 12]), "天空")     # 丑起子年顺数
 
     _warn = taiyangshi.jieqi_warning(solar)
     if _warn:
@@ -310,6 +440,8 @@ def cast(sy, sm, sd, hour, gender, lon=None, dst=False, fix_leap=True):
         "性别": "男" if gender else "女",
         "农历": lunar.toString(),
         "命宫": f"{soul_gan}{soul_zhi}",
+        "命主": MING_ZHU[soul_zhi],
+        "身主": SHEN_ZHU[year_zhi],
         "空亡": xunkong,
         "身宫": f"{GAN[(GAN.index(TIGER_RULE[year_gan]) + body) % 10]}{ZHI[(body + 2) % 12]}",
         "五行局": f"{wx}{ju}局",
@@ -329,6 +461,11 @@ def cast(sy, sm, sd, hour, gender, lon=None, dst=False, fix_leap=True):
                 "支": ZHI[(i + 2) % 12],
                 "主星": stars[i],
                 "辅星": fu[i],
+                "杂曜": zashi[i],
+                "长生": changsheng[i],
+                "博士": boshi[i],
+                "岁前": suiqian[i],
+                "将前": jiangqian[i],
                 "大限": daxian.get(i),
                 "空宫": not stars[i],
                 "命": i == soul,
@@ -343,6 +480,8 @@ def print_pan(r):
     """打印命盘"""
     print(f"[紫微斗数] {r['农历']}  四柱: {r['四柱']}")
     print(f"命宫: {r['命宫']}  身宫: {r['身宫']}  五行局: {r['五行局']}  紫微在{r['紫微']}  天府在{r['天府']}")
+    if r.get("命主") or r.get("身主"):
+        print(f"命主: {r.get('命主', '—')}  身主: {r.get('身主', '—')}")
     print(f"四化: {r['四化']}")
     if r.get("四化飞星"):
         fly = "  ".join(f"{f['四化']}入{f['宫']}({f['星']}{f['支']})" for f in r["四化飞星"])
@@ -373,6 +512,14 @@ def print_pan(r):
             tag += "·空"
         dx = f"{p['大限'][0]}-{p['大限'][1]}" if p["大限"] else "—"
         print(f"{p['宫']:<6}{gz:<6}{main:<28}{fu:<30}{dx}  {tag}")
+    # —— 十二神 + 杂曜（逐宫一行）——
+    print()
+    print(f"{'宫':<6}{'干支':<6}{'长生':<5}{'博士':<5}{'岁前':<5}{'将前':<5}{'杂曜'}")
+    for p in r["十二宫"]:
+        gz = p["干"] + p["支"]
+        za = "、".join(p.get("杂曜") or []) or "—"
+        print(f"{p['宫']:<6}{gz:<6}{p.get('长生', '—'):<5}{p.get('博士', '—'):<5}"
+              f"{p.get('岁前', '—'):<5}{p.get('将前', '—'):<5}{za}")
 
 
 def summary(r):

@@ -219,3 +219,236 @@ def polish(soup):
     _summary(soup)
     _risk(soup)
     _blank_fixes(soup)
+    _qz_dongwei(soup)
+
+
+# ==== 七政四余专属：限运谱（qz-daxian）与洞微百六限谱（qz-dongwei）—— 纸本谱牒版式 =====
+import re
+
+from ._common import cards_of, esc, inner, insert_after_impact, pick_card, soup_of, txt
+
+CSS_QZ_DONGWEI = r"""
+/* ===== 七政四余：限运谱（qz-daxian）+ 洞微百六限谱（qz-dongwei）—— 纸本谱牒：左题签 + 右谱条，去卡片墙 ===== */
+body .qz-daxian,body .qz-dongwei{display:flex!important;margin:3mm 0 5.6mm!important;padding:0!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .qz-daxian .qz-dx-rail,body .qz-dongwei .qz-dw-rail{flex:0 0 30mm!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1.6mm!important;padding:3.4mm 3.2mm!important;background:#FCFBF8!important;border-right:.5pt solid var(--line)!important}
+body .qz-daxian .qz-dx-seal,body .qz-dongwei .qz-dw-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:8mm!important;height:8mm!important;background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:11pt!important;font-weight:700!important;line-height:1!important}
+body .qz-dongwei .qz-dw-seal{background:var(--fox-deep)!important}
+body .qz-daxian .qz-dx-rail b,body .qz-dongwei .qz-dw-rail b{font-family:var(--serif)!important;font-size:11pt!important;font-weight:700!important;letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.45!important}
+body .qz-daxian .qz-dx-rail i,body .qz-dongwei .qz-dw-rail i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.65!important}
+body .qz-daxian .qz-dx-list{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-width:0!important}
+body .qz-daxian .qz-dx-row{display:grid!important;grid-template-columns:9mm 32mm 32mm minmax(0,1fr)!important;gap:0 4mm!important;align-items:baseline!important;padding:2.8mm 4mm!important;background:#fff!important;border-bottom:.5pt solid var(--line)!important}
+body .qz-daxian .qz-dx-row:last-child{border-bottom:0!important}
+body .qz-daxian .qz-dx-row.current{background:#FDF8F3!important;box-shadow:inset 2.2pt 0 0 var(--fox-deep)!important}
+body .qz-daxian .qz-dx-no{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:700!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .qz-daxian .qz-dx-age{display:inline-flex!important;align-items:baseline!important;gap:1mm!important;white-space:nowrap!important}
+body .qz-daxian .qz-dx-age b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;color:var(--ink)!important;line-height:1.4!important}
+body .qz-daxian .qz-dx-age span{font-family:var(--sans)!important;font-size:6.2pt!important;color:var(--muted)!important}
+body .qz-daxian .qz-dx-palace{display:flex!important;align-items:baseline!important;gap:1.8mm!important;min-width:0!important}
+body .qz-daxian .qz-dx-palace b{font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:700!important;color:var(--ink)!important;line-height:1.4!important;white-space:nowrap!important}
+body .qz-daxian .qz-dx-star{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--muted)!important;white-space:nowrap!important}
+body .qz-daxian .qz-dx-star i{font-style:normal!important;color:var(--faint)!important;margin-right:.8mm!important}
+body .qz-daxian .qz-dx-now{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;color:#fff!important;background:var(--fox-deep)!important;padding:.1mm 1.2mm!important;margin-left:1.2mm!important;letter-spacing:.06em!important}
+body .qz-daxian .qz-dx-note{margin:0!important;font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;line-height:1.75!important;color:var(--ink2)!important;min-width:0!important}
+body .qz-daxian .qz-dx-note i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.06em!important;color:var(--faint)!important;margin-right:1mm!important}
+body .qz-dongwei .qz-dw-body{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-width:0!important}
+body .qz-dongwei .qz-dw-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;background:#fff!important}
+body .qz-dongwei .qz-dw-row{display:flex!important;flex-direction:column!important;gap:1.7mm!important;min-width:0!important;padding:2.8mm 4mm!important;background:#fff!important;border-bottom:.5pt solid var(--line)!important}
+body .qz-dongwei .qz-dw-row:nth-child(odd){border-right:.5pt solid var(--line)!important}
+body .qz-dongwei .qz-dw-row:nth-last-child(-n+2){border-bottom:0!important}
+body .qz-dongwei .qz-dw-top{display:flex!important;align-items:baseline!important;gap:1.8mm!important;min-width:0!important}
+body .qz-dongwei .qz-dw-no{flex:0 0 auto!important;font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .qz-dongwei .qz-dw-gong{font-family:var(--serif)!important;font-size:10.6pt!important;font-weight:700!important;color:var(--ink)!important;line-height:1.4!important}
+body .qz-dongwei .qz-dw-gong em{font-style:normal!important;margin-left:1.4mm!important;font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:700!important;color:var(--muted)!important;border:.5pt solid var(--line2)!important;padding:0 1.1mm!important;line-height:1.4!important}
+body .qz-dongwei .qz-dw-age{margin-left:auto!important;display:inline-flex!important;align-items:baseline!important;gap:.8mm!important;white-space:nowrap!important}
+body .qz-dongwei .qz-dw-age b{font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:700!important;color:var(--ink2)!important;line-height:1.4!important}
+body .qz-dongwei .qz-dw-age span{font-family:var(--sans)!important;font-size:6pt!important;color:var(--muted)!important}
+body .qz-dongwei .qz-dw-bar{height:1mm!important;background:var(--paper-deep)!important;border:0!important}
+body .qz-dongwei .qz-dw-bar i{display:block!important;height:100%!important;background:var(--fox)!important}
+body .qz-dongwei .qz-dw-stars{display:flex!important;flex-wrap:wrap!important;gap:.8mm 1.6mm!important;min-height:4.4mm!important;align-items:center!important}
+body .qz-dongwei .qz-dw-stars span{font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;line-height:1.5!important;color:var(--ink2)!important;border:.5pt solid var(--line2)!important;padding:.1mm 1.3mm!important;white-space:nowrap!important}
+body .qz-dongwei .qz-dw-stars em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:600!important;color:var(--faint)!important;line-height:1.6!important}
+body .qz-dongwei .qz-dw-maqian{display:grid!important;grid-template-columns:24mm minmax(0,1fr)!important;gap:3mm!important;align-items:start!important;padding:3mm 4mm!important;background:#FCFBF8!important;border-top:.5pt solid var(--line)!important}
+body .qz-dongwei .qz-dw-mq-k{display:inline-flex!important;align-items:center!important;gap:1.5mm!important;font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--fox-deep)!important;line-height:1.8!important}
+body .qz-dongwei .qz-dw-mq-k::before{content:""!important;width:1.4mm!important;height:1.4mm!important;background:var(--fox)!important}
+body .qz-dongwei .qz-dw-mq-list{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important;border:.5pt solid var(--line)!important}
+body .qz-dongwei .qz-dw-mq{display:flex!important;align-items:baseline!important;gap:1mm!important;padding:1.8mm 2mm!important;background:#fff!important;font-family:var(--serif)!important;font-size:7.8pt!important;line-height:1.4!important;color:var(--ink2)!important;white-space:nowrap!important}
+body .qz-dongwei .qz-dw-mq b{font-weight:700!important;color:var(--ink)!important}
+body .qz-dongwei .qz-dw-mq em{font-style:normal!important;font-family:var(--sans)!important;font-size:6pt!important;color:var(--faint)!important;margin-left:auto!important}
+@media (max-width:760px){
+ body .qz-daxian,body .qz-dongwei{flex-direction:column!important}
+ body .qz-daxian .qz-dx-rail,body .qz-dongwei .qz-dw-rail{flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;width:auto!important;border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+ body .qz-daxian .qz-dx-row{grid-template-columns:8mm minmax(0,1fr) 30mm!important;row-gap:1mm!important}
+ body .qz-daxian .qz-dx-note{grid-column:2/-1!important}
+ body .qz-dongwei .qz-dw-list{grid-template-columns:1fr!important}
+ body .qz-dongwei .qz-dw-row:nth-child(odd){border-right:0!important}
+ body .qz-dongwei .qz-dw-row:nth-last-child(-n+2){border-bottom:.5pt solid var(--line)!important}
+ body .qz-dongwei .qz-dw-row:last-child{border-bottom:0!important}
+ body .qz-dongwei .qz-dw-maqian{grid-template-columns:1fr!important;gap:1.6mm!important}
+ body .qz-dongwei .qz-dw-mq-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+"""
+
+_QZ_DW_RE = re.compile(r"^(.+?)\((.+?)\)([\d.]+)\s*[–\-—~]\s*([\d.]+)岁\[(.*)\]$")
+_QZ_MQ_RE = re.compile(r"^(.+?)→(.+?)\((.+?)\)$")
+_CN_DIG = "零一二三四五六七八九"
+
+
+def _cn_int(n):
+    n = int(round(float(n)))
+    if n < 10:
+        return _CN_DIG[n]
+    if n < 20:
+        return "十" + (_CN_DIG[n % 10] if n % 10 else "")
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return _CN_DIG[tens] + "十" + (_CN_DIG[ones] if ones else "")
+    hundreds, rem = divmod(n, 100)
+    out = _CN_DIG[hundreds] + "百"
+    if rem == 0:
+        return out
+    if rem < 10:
+        return out + "零" + _CN_DIG[rem]
+    tens, ones = divmod(rem, 10)
+    return out + _CN_DIG[tens] + "十" + (_CN_DIG[ones] if ones else "")
+
+
+def _cn_num(s):
+    s = str(s).strip()
+    if "." in s:
+        a, b = s.split(".", 1)
+        return _cn_int(int(float(a))) + "点" + "".join(_CN_DIG[int(x)] for x in b if x.isdigit())
+    return _cn_int(int(float(s)))
+
+
+def _qz_numify(soup):
+    for el in soup.select(".qz-daxian .zd-no"):
+        tx = el.get_text(strip=True)
+        if re.fullmatch(r"\d+", tx):
+            el.string = _cn_int(int(tx))
+    for el in soup.select(".qz-daxian .zd-age"):
+        tx = el.get_text(strip=True)
+        m = re.match(r"^(\d+)\s*[–\-—]\s*(\d+)$", tx)
+        if m:
+            el.string = _cn_num(m.group(1)) + "至" + _cn_num(m.group(2))
+    for el in soup.select(".qz-daxian .zd-star"):
+        for node in list(el.find_all(string=True)):
+            tx = node.strip()
+            if re.fullmatch(r"\d+", tx):
+                node.replace_with(_cn_int(int(tx)))
+
+
+def _qz_daxian_redesign(soup):
+    """把既有 1.7 大限起行表重排为「限运谱」（左题签 + 右九条谱行），汉字数字、无阿拉伯数字。"""
+    root = soup.select_one(".qz-daxian")
+    if root is None or root.select_one(".qz-dx-rail") is not None:
+        return
+    steps = root.select(".zd-step")
+    if not steps:
+        return
+    rows = []
+    for st in steps:
+        cur = "current" in (st.get("class") or [])
+        no = txt(st.select_one(".zd-no"))
+        age = txt(st.select_one(".zd-age"))
+        pal = txt(st.select_one(".zd-palace"))
+        star_el = st.select_one(".zd-star")
+        star_html = inner(star_el)
+        note_el = st.select_one(".zd-note")
+        note_html = inner(note_el)
+        now_html = '<em class="qz-dx-now">当前</em>' if cur else ""
+        rows.append(
+            f'<article class="qz-dx-row{" current" if cur else ""}">'
+            f'<span class="qz-dx-no">{esc(no)}</span>'
+            f'<span class="qz-dx-age"><b>{esc(age)}</b><span>岁</span></span>'
+            f'<div class="qz-dx-palace"><b>{esc(pal)}</b>'
+            f'<span class="qz-dx-star">{star_html}</span>{now_html}</div>'
+            f'<p class="qz-dx-note">{note_html}</p></article>')
+    n = len(rows)
+    new_html = (
+        '<div class="qz-daxian"><aside class="qz-dx-rail"><span class="qz-dx-seal">限</span>'
+        '<b>限运</b><i>大限起行 · %s 步<br>起命宫顺行十二宫<br>取地支为准</i></aside>'
+        '<div class="qz-dx-list">%s</div></div>'
+        % (_cn_int(n), "".join(rows)))
+    node = soup_of(new_html)
+    if node is not None:
+        root.replace_with(node)
+
+
+def _qz_dongwei(soup):
+    """解析 F 表「洞微大限」「马前神煞」卡 → 纸本「洞微百六限谱」（左题签 + 右两列谱条）。"""
+    _qz_numify(soup)
+    _qz_daxian_redesign(soup)
+    if soup.select_one(".qz-dongwei"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+    dw = pick_card(cards, "洞微大限")
+    mq = pick_card(cards, "马前神煞")
+    if dw is None and mq is None:
+        return
+    steps = []
+    if dw is not None:
+        for raw in re.split(r"[；;]", dw["val"] or ""):
+            raw = raw.strip()
+            if not raw:
+                continue
+            m = _QZ_DW_RE.match(raw)
+            if not m:
+                continue
+            steps.append({"gong": m.group(1).strip(), "zhi": m.group(2).strip(),
+                          "start": m.group(3).strip(), "end": m.group(4).strip(),
+                          "stars": [x.strip() for x in re.split(r"[、,，]", m.group(5)) if x.strip()]})
+    rows = []
+    if steps:
+        max_span = max(float(s["end"]) - float(s["start"]) for s in steps) or 1.0
+        for i, s in enumerate(steps, 1):
+            span = float(s["end"]) - float(s["start"])
+            pct = max(8, int(round(span / max_span * 100)))
+            stars = s["stars"] if s["stars"] and s["stars"] != ["无星"] else []
+            star_html = ("".join(f'<span>{esc(x)}</span>' for x in stars)
+                         if stars else '<em>无星</em>')
+            rows.append(
+                f'<article class="qz-dw-row"><div class="qz-dw-top">'
+                f'<span class="qz-dw-no">{_cn_int(i)}</span>'
+                f'<b class="qz-dw-gong">{esc(s["gong"])}<em>{esc(s["zhi"])}</em></b>'
+                f'<span class="qz-dw-age"><b>{_cn_num(s["start"])}至{_cn_num(s["end"])}</b>'
+                f'<span>岁</span></span></div>'
+                f'<div class="qz-dw-bar"><i style="width:{pct}%"></i></div>'
+                f'<div class="qz-dw-stars">{star_html}</div></article>')
+    mq_html = ""
+    if mq is not None:
+        chips = []
+        for raw in re.split(r"[、,，]", mq["val"] or ""):
+            raw = raw.strip()
+            if not raw:
+                continue
+            m = _QZ_MQ_RE.match(raw)
+            if m:
+                chips.append(f'<span class="qz-dw-mq"><b>{esc(m.group(1))}</b>'
+                             f'{esc(m.group(2))}<em>{esc(m.group(3))}</em></span>')
+            else:
+                chips.append(f'<span class="qz-dw-mq"><b>{esc(raw)}</b></span>')
+        if chips:
+            mq_html = ('<div class="qz-dw-maqian"><span class="qz-dw-mq-k">马前神煞</span>'
+                       f'<div class="qz-dw-mq-list">{"".join(chips)}</div></div>')
+    if not rows and not mq_html:
+        return
+    total_txt = "一百点五"
+    if steps:
+        total_txt = _cn_num(max(float(s["end"]) for s in steps))
+    body = f'<div class="qz-dw-list">{"".join(rows)}</div>' if rows else ""
+    node = soup_of(
+        '<div class="qz-dongwei"><aside class="qz-dw-rail"><span class="qz-dw-seal">洞</span>'
+        '<b>洞微百六限</b><i>十二限<br>共' + esc(total_txt) + '年<br>《星学大成》起例<br>条宽按年数比例</i></aside>'
+        f'<div class="qz-dw-body">{body}{mq_html}</div></div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".qz-daxian")
+    if anchor is not None:
+        anchor.insert_after(node)
+    else:
+        insert_after_impact(soup, node)
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_QZ_DONGWEI

@@ -240,4 +240,5 @@ def pan_json(r):
     return {"schema": "meihua-panfact-v1", **r, **pan_meta("梅花"),
             "分析": {"体用生克": a["体用"]["judgment"], "卦气旺衰": a["卦气"]["judgment"] if a["卦气"] else None,
                      "概率": a["概率"]["judgment"], "评分": a["评分"], "吉凶": a["吉凶"],
-                     "应期": f"卦数{r['上卦数'] + r['下卦数']}日/周/月"}}
+                     "应期": f"卦数{r['上卦数'] + r['下卦数']}日/周/月",
+                     "外应取象": _GUA_XIANG.get(r["体卦"], {})}}

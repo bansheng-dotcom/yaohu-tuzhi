@@ -148,8 +148,24 @@ def cast(y1, m1, d1, y2, m2, d2, h1=None, h2=None):
     if not hubu_notes:
         hubu_notes.append("双方日主互不补亦不冲（0）")
 
+    # —— 夫妻星（男以财为妻、女以官为夫）：看对方日主五行是否落在自己的财/官星位 ——
+    _fan_ke = {v: k for k, v in _KE.items()}       # 克我者（官杀）
+    qixing_score, qixing_notes = 0, []
+    wife_wx = _KE[w1]                               # 男命我克者为财（妻星）
+    if w2 == wife_wx:
+        qixing_score += 2
+        qixing_notes.append(f"女方日主{w2}正为男方财星（妻星得位，+2）")
+    else:
+        qixing_notes.append(f"女方日主{w2}非男方财星{ wife_wx }（0）")
+    husband_wx = _fan_ke[w2]                        # 女命克我者为官（夫星）
+    if w1 == husband_wx:
+        qixing_score += 2
+        qixing_notes.append(f"男方日主{w1}正为女方官星（夫星得位，+2）")
+    else:
+        qixing_notes.append(f"男方日主{w1}非女方官星{husband_wx}（0）")
+
     # —— 综合 ——
-    total = sx_score + wx_score + gz_score + ny_score + zhucol_score + hubu
+    total = sx_score + wx_score + gz_score + ny_score + zhucol_score + hubu + qixing_score
     if total >= 10:
         grade = "上婚(大吉)"
     elif total >= 6:
@@ -172,6 +188,7 @@ def cast(y1, m1, d1, y2, m2, d2, h1=None, h2=None):
     if not time_known:
         print("  （时柱未知，按午时排，时柱比对已降级省略）")
     print(f"用神互补: {'；'.join(hubu_notes)}（{hubu:+d}）")
+    print(f"夫妻星: {'；'.join(qixing_notes)}（{qixing_score:+d}）")
     print(f"综合: {total} 分 → {grade}")
     print("提示: 生肖六合/三合、日主相生、四柱多合、用神互补为吉；六冲/相刑/相克、四柱多冲、用神相冲宜留意。")
     return {
@@ -188,6 +205,8 @@ def cast(y1, m1, d1, y2, m2, d2, h1=None, h2=None):
             "纳音": {"关系": ny_rel, "分": ny_score},
             "四柱全盘": {"分": zhucol_score, "明细": zhucol},
             "用神互补": {"分": hubu, "说明": hubu_notes},
+            "夫妻星": {"分": qixing_score, "说明": qixing_notes,
+                       "男财星五行": wife_wx, "女官星五行": husband_wx},
         },
         "总分": total, "等级": grade,
     }

@@ -602,6 +602,19 @@ def get_day_summary(year: int, month: int, day: int, event: str = 'general', hou
                 break
         result['当前时辰'] = hour_info
 
+    # —— 日冲生肖 + 日禄（择日恒看项；日禄见《协纪辨方书》日禄条）——
+    _gz = result.get('干支', '')
+    if len(_gz) == 2:
+        _dg, _dz = _gz[0], _gz[1]
+        _chong_zhi = {'子': '午', '丑': '未', '寅': '申', '卯': '酉', '辰': '戌', '巳': '亥',
+                      '午': '子', '未': '丑', '申': '寅', '酉': '卯', '戌': '辰', '亥': '巳'}[_dz]
+        _sx = {'子': '鼠', '丑': '牛', '寅': '虎', '卯': '兔', '辰': '龙', '巳': '蛇',
+               '午': '马', '未': '羊', '申': '猴', '酉': '鸡', '戌': '狗', '亥': '猪'}
+        result['日冲生肖'] = f"{_chong_zhi}{_sx[_chong_zhi]}（冲日支{_dz}）"
+        _rilu = {'甲': '寅', '乙': '卯', '丙': '巳', '丁': '午', '戊': '巳',
+                 '己': '午', '庚': '申', '辛': '酉', '壬': '亥', '癸': '子'}.get(_dg, '')
+        result['日禄'] = _rilu
+
     return result
 
 
@@ -616,6 +629,10 @@ def format_output(result: Dict, event: str = 'general') -> str:
     lines.append(f'• 建除：{result["建除"]}（{result["建除吉凶"]}）')
     lines.append(f'• 黄道：{result["黄道"]}（{result["黄道吉凶"]}）')
     lines.append(f'• 二十八宿：{result["二十八宿"]}（{result["宿吉凶"]}）')
+    if result.get('日冲生肖'):
+        lines.append(f'• 日冲生肖：{result["日冲生肖"]}')
+    if result.get('日禄'):
+        lines.append(f'• 日禄：{result["日禄"]}')
 
     if result['神煞']['吉神']:
         lines.append(f'• 吉神：{", ".join(result["神煞"]["吉神"])}')

@@ -295,7 +295,8 @@
     "zw-cross",
     "zw-future",
     "zw-impact",
-    "zw-six"
+    "zw-six",
+    "bz-shensha"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -352,7 +353,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "双金标：06_八字.html（乾造 庚午 辛巳 庚辰 癸未）与 06_八字02_坤造19920318.html（坤造 壬申 癸卯 癸巳 丁巳，v1.6.41 图纸重出）；归档样例：06_八字03_坤造20000720.html、06_八字04_乾造19881103.html，报告 md 见 examples/厚解读_variants/06_八字_*_报告.md。两份金标均为最低标准，不是上限。",
+  "goldNotes": "双金标：06_八字.html（乾造 庚午 辛巳 庚辰 癸未）与 06_八字02_坤造19920318.html（坤造 壬申 癸卯 癸巳 丁巳，v1.6.41 图纸重出）；归档样例：06_八字03_坤造20000720.html、06_八字04_乾造19881103.html，报告 md 见 examples/厚解读_variants/06_八字_*_报告.md。两份金标均为最低标准，不是上限。；v1.16 视觉层新增新字段专属组件 bz-shensha（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位：bz-shensha 取代 1.3 旧 .tb>.at-ss（两套神煞合并为一块，传统含义吸收为条注）；v1.16.4 学金标 06_八字02：bz-shensha 改用 .at-ss 神煞群谱版式（类别栏 + 双列卡：名/落点/吉凶/传统含义），旧表兜底升级",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -544,7 +545,8 @@
     "bazi-lucky",
     "bazi-avoid",
     "bazi-year-break",
-    "bazi-votes"
+    "bazi-votes",
+    "bz-shensha"
   ],
   "goldSources": [
     "examples/厚解读/06_八字_厚解读版.md",

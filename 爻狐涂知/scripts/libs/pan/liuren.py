@@ -139,6 +139,28 @@ def cast(dt=None):
     r["_神煞"] = hits
     r["_天将"] = {k: liuren_shensha.tianjiang(_TIANJIANG_ALIAS.get(v[1], v[1]))
                   for k, v in t.items() if v}
+
+    # —— 旬首/旬空 + 三传遁干（《六壬大全》旬遁法：以日旬甲首起，顺布十干，空亡二支无遁干）——
+    _G = "甲乙丙丁戊己庚辛壬癸"
+    _Z = "子丑寅卯辰巳午未申酉戌亥"
+    _GWX = {"甲": "木", "乙": "木", "丙": "火", "丁": "火", "戊": "土",
+            "己": "土", "庚": "金", "辛": "金", "壬": "水", "癸": "水"}
+    xun_shou = (_Z.index(day_zhi) - _G.index(day_gan)) % 12
+    r["旬首"] = "甲" + _Z[xun_shou]
+    r["旬空"] = _Z[(xun_shou + 10) % 12] + _Z[(xun_shou + 11) % 12]
+    dungan = {}
+    for label, key in (("初傳", "初傳"), ("中傳", "中傳"), ("末傳", "末傳")):
+        chuan = t.get(key)
+        if not chuan:
+            continue
+        z = chuan[0]
+        off = (_Z.index(z) - xun_shou) % 12
+        if off < 10:
+            g = _G[off]
+            dungan[label] = {"支": z, "遁干": g, "干五行": _GWX[g], "空亡": False}
+        else:
+            dungan[label] = {"支": z, "遁干": "", "干五行": "", "空亡": True}
+    r["三传遁干"] = dungan
     return r
 
 

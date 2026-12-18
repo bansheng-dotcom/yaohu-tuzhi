@@ -1095,7 +1095,6 @@ def _fill_grids(soup):
     for sel, item_cls, cols in [
         (".jk-xc-grid", "jk-xc", 2),
         (".jki-grid", "jki-card", 2),
-        (".jk-wx.jk-panel", "jk-wxc", 3),
         (".jk-proof.jk-panel", "jk-pf", 3),
     ]:
         for cont in soup.select(sel):
@@ -1206,6 +1205,8 @@ def polish(soup):
     _r4_polish(soup)
     _r5_polish(soup)
     _r6_polish(soup)
+    _jkj_kongma(soup)
+    _r7_polish(soup)
 
 
 # ===== R4_DESIGN_PATCH_20261217：第四轮设计整改（金口诀应期候选 / 四维交叉 / 用爻 / at-cert） =====
@@ -1768,3 +1769,260 @@ def _r6_polish(soup):
             first.insert_before(hero)
         else:
             grid.append(hero)
+
+
+# ==== 金口诀专属：空马（jk-kongma）—— 并入 1.2 四位全量表（四位事实层） ====
+from ._common import cards_of, esc, insert_after_impact, pick_card, soup_of
+
+CSS_JK_KONGMA = r"""
+/* ===== 金口诀：空马（jk-kongma）—— 纸本双印 + 四位空马章，并入 1.2 四位全量表内 ===== */
+body .jk-kongma{margin:3mm 0 5.6mm!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .jk-kongma .jk-km-cap{display:block!important;padding:3.2mm 4.4mm 2.8mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-kongma .jk-km-cap b{display:flex!important;align-items:center!important;gap:2mm!important;font-family:var(--serif)!important;font-size:11.2pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.3!important}
+body .jk-kongma .jk-km-cap b::before{content:"空"!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:6.4mm!important;height:6.4mm!important;background:var(--cinnabar)!important;color:#fff!important;font-family:var(--serif)!important;font-size:9.2pt!important;font-weight:700!important;line-height:1!important;letter-spacing:0!important}
+body .jk-kongma .jk-km-cap span{display:block!important;margin:1.4mm 0 0 8.4mm!important;font-family:var(--sans)!important;font-size:6pt!important;font-weight:600!important;letter-spacing:.08em!important;color:var(--faint)!important;line-height:1.5!important;text-align:left!important}
+body .jk-kongma .jk-km-body{display:grid!important;grid-template-columns:58mm minmax(0,1fr)!important;align-items:stretch!important}
+body .jk-kongma .jk-km-seals{display:flex!important;flex-direction:column!important;gap:1px!important;background:var(--line)!important;border-right:.5pt solid var(--line)!important}
+body .jk-kongma .jk-km-seal{display:grid!important;grid-template-columns:16mm minmax(0,1fr)!important;align-items:center!important;gap:2mm!important;padding:3mm 4mm!important;background:#FCFBF8!important;text-align:left!important}
+body .jk-kongma .jk-km-seal span{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .jk-kongma .jk-km-seal b{font-family:var(--serif)!important;font-size:16pt!important;font-weight:700!important;line-height:1.15!important;letter-spacing:.04em!important}
+body .jk-kongma .jk-km-seal em{grid-column:2!important;font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--faint)!important;line-height:1.4!important;margin-top:-.6mm!important}
+body .jk-kongma .jk-km-seal.kong b{color:var(--cinnabar)!important}
+body .jk-kongma .jk-km-seal.ma b{color:var(--jade-deep)!important}
+body .jk-kongma .jk-km-four{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important}
+body .jk-kongma .jk-km-pos{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2mm!important;min-width:0!important;padding:3.6mm 1.6mm!important;background:#fff!important;text-align:center!important}
+body .jk-kongma .jk-km-pos.hit{background:#FDF8F3!important}
+body .jk-kongma .jk-km-pos.hit::before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:1.6pt!important;background:var(--fox-deep)!important}
+body .jk-kongma .jk-km-pos span{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:700!important;line-height:1.3!important;color:var(--ink)!important;letter-spacing:.04em!important}
+body .jk-kongma .jk-km-pos em{font-style:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-family:var(--serif)!important;font-size:8pt!important;font-weight:700!important;line-height:1!important;width:5.4mm!important;height:5.4mm!important;border:.5pt solid var(--line2)!important}
+body .jk-kongma .jk-km-pos em.kong{color:#fff!important;background:var(--cinnabar)!important;border-color:var(--cinnabar)!important}
+body .jk-kongma .jk-km-pos em.ma{color:#fff!important;background:var(--jade-deep)!important;border-color:var(--jade-deep)!important}
+body .jk-kongma .jk-km-pos em.off{color:var(--faint)!important;border-color:var(--line)!important;background:transparent!important}
+body .jk-four .jk-kongma{margin:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;border-top:.5pt solid var(--line2)!important}
+@media (max-width:760px){
+ body .jk-kongma .jk-km-body{grid-template-columns:1fr!important}
+ body .jk-kongma .jk-km-seals{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+}
+"""
+
+_JK_POS = ("人元", "贵神", "将神", "地分")
+
+
+def _jkj_kongma(soup):
+    """解析 F 表「旬空/驿马/四位空马」卡 → 纸本双印 + 四位空马章，并入 1.2 四位全量表。"""
+    if soup.select_one(".jk-kongma"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+    xk = pick_card(cards, "旬空")
+    ym = pick_card(cards, "驿马")
+    sm = pick_card(cards, "四位空马")
+    if not any((xk, ym, sm)):
+        return
+    marks = {}
+    if sm is not None:
+        for raw in re.split(r"[；;]", sm["val"] or ""):
+            raw = raw.strip()
+            if not raw:
+                continue
+            m = re.match(r"^(.+?)[:：](.*)$", raw)
+            if not m:
+                continue
+            pos, mk = m.group(1).strip(), m.group(2).strip()
+            marks.setdefault(pos, {"kong": False, "ma": False})
+            if "空" in mk:
+                marks[pos]["kong"] = True
+            if "马" in mk:
+                marks[pos]["ma"] = True
+    seals = []
+    if xk is not None:
+        seals.append('<div class="jk-km-seal kong"><span>旬空</span>'
+                     f'<b>{esc(xk["val"])}</b><em>日旬空亡</em></div>')
+    if ym is not None:
+        seals.append('<div class="jk-km-seal ma"><span>驿马</span>'
+                     f'<b>{esc(ym["val"])}</b><em>日支三合马</em></div>')
+    pos_order = list(_JK_POS) + [k for k in marks if k not in _JK_POS]
+    four = []
+    for pos in pos_order:
+        it = marks.get(pos) or {}
+        badges = []
+        if it.get("kong"):
+            badges.append('<em class="kong">空</em>')
+        if it.get("ma"):
+            badges.append('<em class="ma">马</em>')
+        badge_html = "".join(badges) if badges else '<em class="off">—</em>'
+        cls = "jk-km-pos" + (" hit" if badges else "")
+        four.append(f'<article class="{cls}"><span>{esc(pos)}</span>{badge_html}</article>')
+    body = ""
+    if seals:
+        body += f'<div class="jk-km-seals">{"".join(seals)}</div>'
+    if marks or sm is not None:
+        body += f'<div class="jk-km-four">{"".join(four)}</div>'
+    sub = "日旬空亡 · 日支驿马 · 四位逐位标空 / 马"
+    node = soup_of(
+        '<div class="jk-kongma"><div class="jk-km-cap"><b>空马 · 旬空与驿马</b>'
+        f'<span>{esc(sub)}</span></div>'
+        f'<div class="jk-km-body">{body}</div></div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".jk-four") or soup.select_one(".jk-tally")
+    if anchor is not None:
+        anchor.append(node)
+    else:
+        insert_after_impact(soup, node)
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_JK_KONGMA
+
+
+# ===== R7_DESIGN_PATCH_20261218：金口诀 1.2 四位式盘 / 空马 / 计数 / 1.6 旺相 / 1.7 四查 纸本重排 =====
+CSS_JK_R7 = r"""
+/* —— 1.2 四位全量表：四位并列式盘 + 通栏空马（无空格） —— */
+body .jk-four.jk-panel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;padding:0!important;background:var(--line)!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .jk-four.jk-panel>.jk-cap{grid-column:1/-1!important;margin:0!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-four.jk-panel>.jk-row{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:1.5mm!important;min-width:0!important;padding:3.2mm 3.4mm 3.4mm!important;background:#fff!important;border:0!important;box-shadow:none!important}
+body .jk-four.jk-panel>.jk-row.yong{background:linear-gradient(180deg,#FEF8F2 0,#fff 72%)!important;box-shadow:inset 0 2.2pt 0 var(--fox-deep)!important}
+body .jk-four.jk-panel>.jk-row.yong::after{content:"用爻"!important;position:absolute!important;top:2mm!important;right:3mm!important;font-family:var(--sans)!important;font-size:5.4pt!important;font-weight:800!important;letter-spacing:.12em!important;line-height:1.2!important;color:#fff!important;background:var(--fox-deep)!important;padding:.35mm 1.1mm!important}
+body .jk-four.jk-panel>.jk-row .jk-row-name{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:1.6mm!important;padding:0 9mm 1.4mm 0!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-four.jk-panel>.jk-row .jk-row-no{font-family:var(--num)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--faint)!important;line-height:1.2!important}
+body .jk-four.jk-panel>.jk-row .jk-row-name b{font-family:var(--serif)!important;font-size:10.6pt!important;font-weight:800!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.3!important}
+body .jk-four.jk-panel>.jk-row .jk-row-char{display:flex!important;align-items:center!important;justify-content:center!important;min-height:18mm!important;margin:0!important;padding:1.6mm 1.4mm!important;font-family:var(--serif)!important;font-size:19pt!important;font-weight:800!important;line-height:1.05!important;letter-spacing:.02em!important;color:var(--jk-el-c,var(--ink))!important;background:#FAF7F1!important;border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line2)!important;box-shadow:inset 2.2pt 0 0 var(--jk-el-c,var(--line2))!important}
+body .jk-four.jk-panel>.jk-row .jk-row-char.jk-longchar{font-size:15.8pt!important;letter-spacing:0!important}
+body .jk-four.jk-panel>.jk-row .jk-row-tags{display:flex!important;flex-wrap:wrap!important;gap:.8mm 1mm!important}
+body .jk-four.jk-panel>.jk-row .jk-row-tags span{font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:700!important;letter-spacing:.02em!important;line-height:1.55!important;color:var(--muted)!important;background:#FCFBF8!important;border:.5pt solid var(--line)!important;padding:.1mm 1.1mm!important;white-space:nowrap!important}
+body .jk-four.jk-panel>.jk-row .jk-row-tags span.role{color:var(--fox-deep)!important;border-color:var(--fox-deep)!important;background:var(--fox-wash)!important}
+body .jk-four.jk-panel>.jk-row .jk-row-why{margin-top:auto!important;padding-top:1.6mm!important;border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;font-size:8pt!important;font-weight:600!important;line-height:1.68!important;color:var(--ink2)!important}
+body .jk-four.jk-panel>.jk-row .jk-row-why i{display:block!important;font-style:normal!important;font-family:var(--sans)!important;font-size:5.6pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--faint)!important;margin:0 0 .5mm!important}
+body .jk-four.jk-panel>.jk-kongma{grid-column:1/-1!important;margin:0!important;border:0!important;border-top:.5pt solid var(--line)!important;border-radius:0!important;background:#FCFBF8!important}
+body .jk-four .jk-row[data-wx="木"],body .jk-wx .jk-wxc[data-wx="木"]{--jk-el-c:var(--wx-mu-c)}
+body .jk-four .jk-row[data-wx="火"],body .jk-wx .jk-wxc[data-wx="火"]{--jk-el-c:var(--wx-huo-c)}
+body .jk-four .jk-row[data-wx="土"],body .jk-wx .jk-wxc[data-wx="土"]{--jk-el-c:var(--wx-tu-c)}
+body .jk-four .jk-row[data-wx="金"],body .jk-wx .jk-wxc[data-wx="金"]{--jk-el-c:var(--wx-jin-c)}
+body .jk-four .jk-row[data-wx="水"],body .jk-wx .jk-wxc[data-wx="水"]{--jk-el-c:var(--wx-shui-c)}
+
+/* —— 空马：通栏题签 + 双印 + 四位空马章（与四位式盘同一纸面） —— */
+body .jk-kongma .jk-km-cap{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:3mm!important;padding:2.2mm 4mm 1.6mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-kongma .jk-km-cap b{display:inline-flex!important;align-items:center!important;gap:1.8mm!important;font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .jk-kongma .jk-km-cap b::before{content:"空"!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:5.2mm!important;height:5.2mm!important;background:var(--cinnabar)!important;color:#fff!important;font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:700!important;line-height:1!important;letter-spacing:0!important}
+body .jk-kongma .jk-km-cap span{display:inline!important;margin:0!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.06em!important;color:var(--faint)!important;line-height:1.5!important;text-align:right!important}
+body .jk-kongma .jk-km-body{display:grid!important;grid-template-columns:64mm minmax(0,1fr)!important;align-items:stretch!important}
+body .jk-kongma .jk-km-seals{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important;border-right:.5pt solid var(--line)!important}
+body .jk-kongma .jk-km-seal{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1mm!important;padding:2.8mm 1.4mm!important;background:#FCFBF8!important;text-align:center!important}
+body .jk-kongma .jk-km-seal span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.16em!important;color:var(--muted)!important;line-height:1.3!important}
+body .jk-kongma .jk-km-seal b{font-family:var(--serif)!important;font-size:17pt!important;font-weight:800!important;line-height:1.1!important;letter-spacing:.04em!important}
+body .jk-kongma .jk-km-seal em{grid-column:auto!important;font-style:normal!important;font-family:var(--sans)!important;font-size:5.5pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--faint)!important;line-height:1.3!important;margin:0!important}
+body .jk-kongma .jk-km-four{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important}
+body .jk-kongma .jk-km-pos{gap:1.4mm!important;padding:2.8mm 1.4mm!important}
+body .jk-kongma .jk-km-pos span{font-size:9.4pt!important}
+body .jk-kongma .jk-km-pos em{width:4.8mm!important;height:4.8mm!important;font-size:7.4pt!important}
+
+/* —— 1.2 五行阴阳计数：双栏账册（题签 + 左签右值 + 纸底注） —— */
+body .jk-tally.jk-panel{display:flex!important;flex-direction:column!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+body .jk-tally.jk-panel>.jk-cap{margin:0!important;background:#FCFBF8!important}
+body .jk-tally-grid{gap:1px!important;background:var(--line)!important}
+body .jk-tally-item{grid-template-columns:22mm minmax(0,1fr)!important;gap:0 3mm!important;align-items:baseline!important;padding:3.2mm 4mm!important;background:#fff!important}
+body .jk-tally-k{display:flex!important;align-items:center!important;gap:1.4mm!important;font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;letter-spacing:.06em!important;color:var(--ink)!important}
+body .jk-tally-k::before{content:""!important;width:1.4mm!important;height:1.4mm!important;background:var(--fox)!important}
+body .jk-tally-v{font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:600!important;line-height:1.75!important;color:var(--ink2)!important}
+body .jk-tally-note{padding:3mm 4mm 3.2mm!important;background:#FCFBF8!important;font-size:8.4pt!important;line-height:1.78!important}
+
+/* —— 1.6 旺相休囚：五行五栏通栏谱（弹性铺满，无空格；状态色顶线 + 方章 + 在位签） —— */
+body .jk-wx.jk-panel{display:flex!important;flex-wrap:wrap!important;gap:1px!important;padding:0!important;background:var(--line)!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .jk-wx.jk-panel>.jk-cap{flex:0 0 100%!important;margin:0!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-wx.jk-panel>.jk-wxc{position:relative!important;flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;padding:3.8mm 2.4mm 3.4mm!important;background:#fff!important;border:0!important;opacity:1!important;text-align:center!important}
+body .jk-wx.jk-panel>.jk-wxc::before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:1.8pt!important;background:var(--jk-st-c,var(--line2))!important}
+body .jk-wx.jk-panel>.jk-wxc.absent{background:#FBF9F4!important}
+body .jk-wx .jk-wxc header{display:flex!important;align-items:center!important;justify-content:center!important;gap:2mm!important;padding-bottom:1.8mm!important;margin-bottom:1.8mm!important;border-bottom:.5pt solid var(--line)!important;width:100%!important}
+body .jk-wx .jk-wxc header b{font-family:var(--serif)!important;font-size:22pt!important;font-weight:800!important;line-height:1.05!important;color:var(--jk-el-c,var(--ink))!important}
+body .jk-wx .jk-wxc-st{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:9mm!important;height:9mm!important;font-style:normal!important;font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important;line-height:1!important;color:var(--jk-st-c,var(--muted))!important;background:#fff!important;border:.6pt solid var(--jk-st-c,var(--line2))!important}
+body .jk-wx .jk-wxc-state{display:inline-flex!important;align-items:center!important;gap:1.2mm!important;margin:0 0 1.8mm!important;padding:.3mm 1.5mm!important;font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:800!important;letter-spacing:.14em!important;line-height:1.4!important;color:var(--muted)!important;background:#FCFBF8!important;border:.5pt solid var(--line)!important}
+body .jk-wx .jk-wxc:not(.absent) .jk-wxc-state{color:var(--jk-st-c,var(--ink))!important;border-color:var(--jk-st-c,var(--line2))!important;background:#fff!important}
+body .jk-wx .jk-wxc-state::before{content:""!important;width:1.2mm!important;height:1.2mm!important;background:var(--jk-st-c,var(--line2))!important}
+body .jk-wx .jk-wxc p{width:100%!important;margin:0!important;padding-top:1.8mm!important;border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;line-height:1.7!important;color:var(--ink2)!important;text-align:left!important}
+body .jk-wx .jk-wxc.absent p{color:var(--muted)!important}
+body .jk-wx .jk-wxc p b{color:var(--ink)!important}
+body .jk-wx .jk-wxc[data-st="wang"]{--jk-st-c:var(--jade-deep)}
+body .jk-wx .jk-wxc[data-st="xiang"]{--jk-st-c:var(--fox-deep)}
+body .jk-wx .jk-wxc[data-st="si"]{--jk-st-c:var(--cinnabar)}
+body .jk-wx .jk-wxc[data-st="qiu"]{--jk-st-c:var(--ochre)}
+body .jk-wx .jk-wxc[data-st="xiu"]{--jk-st-c:var(--muted)}
+
+/* —— 1.7 空亡三合六合聚管：四查账册（2×2 细线 + 左题签轨 + 序号 + 语义色顶线） —— */
+body .jk-void.jk-panel{display:flex!important;flex-direction:column!important;padding:0!important;background:#fff!important;overflow:hidden!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important}
+body .jk-void.jk-panel>.jk-cap{margin:0!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .jk-void-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important;flex:1 1 auto!important;counter-reset:jkvoid!important}
+body .jk-void-item{position:relative!important;display:grid!important;grid-template-columns:21mm minmax(0,1fr)!important;gap:0 3.4mm!important;align-items:stretch!important;min-width:0!important;padding:3.6mm 4mm 3.8mm 3.8mm!important;background:#fff!important;counter-increment:jkvoid!important}
+body .jk-void-item::before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:1.6pt!important;background:var(--jk-void-c,var(--line2))!important}
+body .jk-void-item.jk-v-kong{--jk-void-c:var(--cinnabar)}
+body .jk-void-item.jk-v-he3{--jk-void-c:var(--jade-deep)}
+body .jk-void-item.jk-v-he6{--jk-void-c:var(--fox-deep)}
+body .jk-void-item.jk-v-ju{--jk-void-c:var(--ochre)}
+body .jk-void-k{display:flex!important;flex-direction:column!important;align-items:flex-start!important;align-self:stretch!important;gap:1.2mm!important;padding:0 2.8mm 0 0!important;margin:0!important;border:0!important;border-right:.5pt solid var(--line)!important;font-family:var(--serif)!important;font-size:11.2pt!important;font-weight:800!important;letter-spacing:.14em!important;line-height:1.35!important;color:var(--ink)!important}
+body .jk-void-k::before{content:""!important;flex:0 0 auto!important;width:1.8mm!important;height:1.8mm!important;background:var(--jk-void-c,var(--fox))!important}
+body .jk-void-k::after{content:counter(jkvoid,decimal-leading-zero)!important;margin-top:auto!important;font-family:var(--num)!important;font-size:6.4pt!important;font-weight:700!important;letter-spacing:.08em!important;line-height:1!important;color:var(--faint)!important}
+body .jk-void-v{margin:0!important;font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;line-height:1.78!important;color:var(--ink2)!important}
+body .jk-void-v b{color:var(--ink)!important;font-weight:800!important}
+
+@media screen and (max-width:760px){
+ body .jk-four.jk-panel{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body .jk-kongma .jk-km-body{grid-template-columns:1fr!important}
+ body .jk-kongma .jk-km-seals{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+ body .jk-wx.jk-panel>.jk-wxc{flex:1 1 30%!important}
+ body .jk-void-grid{grid-template-columns:1fr!important}
+ body .jk-tally-grid{grid-template-columns:1fr!important}
+}
+"""
+
+CSS_V2 = CSS_V2 + "\n" + CSS_JK_R7
+
+_JK_EL5 = ("木", "火", "土", "金", "水")
+_JK_ST5 = {"旺": "wang", "相": "xiang", "死": "si", "囚": "qiu", "休": "xiu"}
+
+
+def _r7_polish(soup):
+    """R7：给四位式盘 / 旺相五栏 / 四查账册补语义色钩子，并清掉旧跨列类。"""
+    for row in soup.select(".jk-four .jk-row"):
+        ch = row.select_one(".jk-row-char")
+        if ch is not None and len(txt(ch).strip()) >= 4:
+            _add_cls(ch, "jk-longchar")
+        if row.get("data-wx"):
+            continue
+        for t in row.select(".jk-row-tags span"):
+            s = txt(t)
+            if "五行" not in s:
+                continue
+            for el in _JK_EL5:
+                if el in s:
+                    row["data-wx"] = el
+                    break
+            if row.get("data-wx"):
+                break
+    for card in soup.select(".jk-wx .jk-wxc"):
+        if not card.get("data-wx"):
+            hb = card.select_one("header b")
+            el = txt(hb).strip()[:1]
+            if el in _JK_EL5:
+                card["data-wx"] = el
+        if not card.get("data-st"):
+            st = txt(card.select_one(".jk-wxc-st")).strip()[:1]
+            if st in _JK_ST5:
+                card["data-st"] = _JK_ST5[st]
+        cls = [c for c in (card.get("class") or []) if c != "jk-fill"]
+        card["class"] = cls
+    for item in soup.select(".jk-void .jk-void-item"):
+        key = txt(item.select_one(".jk-void-k"))
+        tone = None
+        if "旬空" in key:
+            tone = "jk-v-kong"
+        elif "三合" in key:
+            tone = "jk-v-he3"
+        elif "六合" in key:
+            tone = "jk-v-he6"
+        elif "聚管" in key:
+            tone = "jk-v-ju"
+        if tone:
+            cls = list(item.get("class") or [])
+            if tone not in cls:
+                cls.append(tone)
+            item["class"] = cls

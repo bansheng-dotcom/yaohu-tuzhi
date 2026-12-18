@@ -411,6 +411,7 @@ def polish(soup):
         _ly_color2(tgt)
     except Exception:
         pass
+    _ly_guati(tgt)
     return tgt
 
 
@@ -438,3 +439,345 @@ body .ly-hero .ly-hex-meta i{color:var(--wxc,var(--muted))!important;border-colo
 """
 
 CSS_V2 = CSS_V2 + CSS_V4
+
+
+# ==== v1.16.6 卦身卦体谱（ly-guati）—— 纸本谱牒版式，内嵌 1.2 卦体档案 .ly-sum 末段 ====
+import re
+
+from ._common import cards_of, esc, pick_card, soup_of
+
+CSS_LY_GUATI = r"""
+/* ===== v1.16.6 六爻专属：卦身卦体谱（ly-guati）—— 内嵌 1.2 卦体档案 .ly-sum 末段 =====
+   题头墨方「身」印 + 左卦身五行方印（hero）｜右卦位八阶谱 + 卦体章｜下日冲旺衰 · 反吟伏吟账条 */
+body .ly-guati{margin:3mm 0 5.6mm!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .ly-sum .ly-guati{margin:0!important;border:0!important;border-top:.5pt solid var(--line2)!important}
+
+body .ly-guati .ly-gt-cap{display:flex!important;align-items:center!important;gap:2.6mm!important;padding:2.4mm 4mm!important;background:linear-gradient(90deg,#FCFBF8 0,#fff 78%)!important;border-bottom:.5pt solid var(--line)!important}
+body .ly-guati .ly-gt-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:7.2mm!important;height:7.2mm!important;background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;line-height:1!important}
+body .ly-guati .ly-gt-ct{display:flex!important;flex-direction:column!important;gap:.5mm!important;min-width:0!important}
+body .ly-guati .ly-gt-ct b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .ly-guati .ly-gt-ct span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+
+body .ly-guati .ly-gt-main{display:grid!important;grid-template-columns:42mm minmax(0,1fr)!important;align-items:stretch!important;background:#fff!important}
+body .ly-guati .ly-gt-main.no-hero{grid-template-columns:minmax(0,1fr)!important}
+body .ly-guati .ly-gt-side{display:flex!important;flex-direction:column!important;min-width:0!important}
+body .ly-guati .ly-gt-side.cols-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .ly-guati .ly-gt-tile{display:flex!important;flex-direction:column!important;gap:1.3mm!important;min-width:0!important;padding:3.2mm 4mm!important;background:#fff!important}
+body .ly-guati .ly-gt-side > .ly-gt-tile{border-bottom:.5pt solid var(--line)!important}
+body .ly-guati .ly-gt-side > .ly-gt-tile:last-child{border-bottom:0!important}
+body .ly-guati .ly-gt-side.cols-2 > .ly-gt-tile:first-child{border-right:.5pt solid var(--line)!important;border-bottom:0!important}
+
+/* 卦身印（hero）：暖纸底 + 五行双线方印 + 五行角章 */
+body .ly-guati .ly-gt-tile.hero{align-items:center!important;justify-content:center!important;text-align:center!important;gap:1.9mm!important;padding:3.4mm 3mm 3.2mm!important;background:linear-gradient(160deg,#FFFEFC 0,#FAF5EC 100%)!important;border-right:.5pt solid var(--line)!important}
+body .ly-guati .ly-gt-hero-h{display:flex!important;align-items:baseline!important;gap:1.6mm!important}
+body .ly-guati .ly-gt-hero-h > i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--faint)!important}
+body .ly-guati .ly-gt-glyph{--gwx-c:var(--fox-deep);--gwx-s:var(--fox-soft);--gwx-b:var(--line2);position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:14.6mm!important;height:14.6mm!important;background:var(--gwx-s)!important;border:1pt solid var(--gwx-c)!important}
+body .ly-guati .ly-gt-tile.wx-mu .ly-gt-glyph{--gwx-c:var(--wx-mu-c);--gwx-s:var(--wx-mu-s);--gwx-b:var(--wx-mu-b)}
+body .ly-guati .ly-gt-tile.wx-huo .ly-gt-glyph{--gwx-c:var(--wx-huo-c);--gwx-s:var(--wx-huo-s);--gwx-b:var(--wx-huo-b)}
+body .ly-guati .ly-gt-tile.wx-tu .ly-gt-glyph{--gwx-c:var(--wx-tu-c);--gwx-s:var(--wx-tu-s);--gwx-b:var(--wx-tu-b)}
+body .ly-guati .ly-gt-tile.wx-jin .ly-gt-glyph{--gwx-c:var(--wx-jin-c);--gwx-s:var(--wx-jin-s);--gwx-b:var(--wx-jin-b)}
+body .ly-guati .ly-gt-tile.wx-shui .ly-gt-glyph{--gwx-c:var(--wx-shui-c);--gwx-s:var(--wx-shui-s);--gwx-b:var(--wx-shui-b)}
+body .ly-guati .ly-gt-glyph::after{content:""!important;position:absolute!important;inset:.9mm!important;border:.5pt solid var(--gwx-b)!important;pointer-events:none!important}
+body .ly-guati .ly-gt-glyph b.big{position:relative!important;z-index:1!important;font-family:var(--serif)!important;font-size:22pt!important;font-weight:700!important;line-height:1!important;color:var(--gwx-c)!important}
+body .ly-guati .ly-gt-glyph b.long{font-size:11pt!important}
+body .ly-guati .ly-gt-glyph em{position:absolute!important;right:-1.9mm!important;bottom:-1.9mm!important;z-index:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:4.4mm!important;height:4.4mm!important;background:var(--gwx-c)!important;color:#fff!important;font-style:normal!important;font-family:var(--serif)!important;font-size:6.2pt!important;font-weight:700!important;line-height:1!important}
+body .ly-guati .ly-gt-note{font-family:var(--serif)!important;font-size:7.6pt!important;font-weight:600!important;line-height:1.5!important;color:var(--muted)!important}
+
+body .ly-guati .ly-gt-k{display:inline-flex!important;align-items:center!important;gap:1.4mm!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--faint)!important;line-height:1.5!important;white-space:nowrap!important}
+body .ly-guati .ly-gt-k::before{content:""!important;flex:0 0 auto!important;width:1.3mm!important;height:1.3mm!important;background:var(--fox)!important}
+body .ly-guati .ly-gt-hero-h .ly-gt-k{color:var(--fox-deep)!important}
+
+/* 卦位：大字 + 八宫卦位阶（本宫 → 归魂，当前阶狐橙亮标） */
+body .ly-guati .ly-gt-rowh{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:3mm!important;min-width:0!important}
+body .ly-guati .ly-gt-val{font-family:var(--serif)!important;font-size:12.4pt!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--ink)!important;line-height:1.25!important}
+body .ly-guati .ly-gt-steps{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;margin-top:1.6mm!important}
+body .ly-guati .ly-gt-steps > span{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:1.1mm!important;min-width:0!important}
+body .ly-guati .ly-gt-steps > span::before{content:""!important;position:absolute!important;top:1.1mm!important;left:0!important;right:0!important;height:.5pt!important;background:var(--line2)!important}
+body .ly-guati .ly-gt-steps > span:first-child::before{left:50%!important}
+body .ly-guati .ly-gt-steps > span:last-child::before{right:50%!important}
+body .ly-guati .ly-gt-steps > span > i{position:relative!important;z-index:1!important;display:block!important;width:2.2mm!important;height:2.2mm!important;border-radius:50%!important;border:.6pt solid var(--line2)!important;background:#fff!important}
+body .ly-guati .ly-gt-steps > span > b{font-family:var(--serif)!important;font-size:6.6pt!important;font-weight:600!important;line-height:1.2!important;color:var(--faint)!important;white-space:nowrap!important}
+body .ly-guati .ly-gt-steps > span.past > i{background:var(--line2)!important;border-color:var(--line2)!important}
+body .ly-guati .ly-gt-steps > span.past > b{color:var(--muted)!important}
+body .ly-guati .ly-gt-steps > span.cur > i{background:var(--fox-deep)!important;border-color:var(--fox-deep)!important;box-shadow:0 0 0 1mm var(--fox-soft)!important}
+body .ly-guati .ly-gt-steps > span.cur > b{color:var(--fox-deep)!important;font-weight:700!important}
+
+/* 卦体章 / 日冲旺衰 / 反吟伏吟：纸本方签，六冲朱砂 · 六合青玉 · 日破朱砂 */
+body .ly-guati .ly-gt-chips{display:flex!important;flex-wrap:wrap!important;gap:1.2mm!important;align-items:center!important}
+body .ly-guati .ly-gt-chip{display:inline-flex!important;align-items:baseline!important;gap:1.1mm!important;padding:.4mm 1.8mm!important;border:.5pt solid var(--line2)!important;background:#fff!important;font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:600!important;line-height:1.55!important;color:var(--ink2)!important;white-space:nowrap!important}
+body .ly-guati .ly-gt-chip b{font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:700!important;color:var(--fox-deep)!important}
+body .ly-guati .ly-gt-chip.chong{color:var(--cinnabar)!important;border-color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .ly-guati .ly-gt-chip.he{color:var(--jade-deep)!important;border-color:var(--jade-deep)!important;background:var(--jade-soft)!important}
+body .ly-guati .ly-gt-chip.chong b{color:inherit!important}
+body .ly-guati .ly-gt-chip.he b{color:inherit!important}
+body .ly-guati .ly-gt-chip em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:700!important;color:var(--muted)!important;padding-left:1.1mm!important;border-left:.5pt solid var(--line2)!important}
+body .ly-guati .ly-gt-chip em.strong{color:var(--jade-deep)!important}
+body .ly-guati .ly-gt-chip em.rest{color:var(--ochre)!important}
+body .ly-guati .ly-gt-chip em.weak{color:var(--cinnabar)!important}
+
+body .ly-guati .ly-gt-foot{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;background:#FCFBF8!important;border-top:.5pt solid var(--line)!important}
+body .ly-guati .ly-gt-foot.cols-1{grid-template-columns:minmax(0,1fr)!important}
+body .ly-guati .ly-gt-cap + .ly-gt-foot{border-top:0!important}
+body .ly-guati .ly-gt-row{display:grid!important;grid-template-columns:20mm minmax(0,1fr)!important;gap:2.6mm!important;align-items:center!important;min-width:0!important;padding:2.6mm 4mm!important}
+body .ly-guati .ly-gt-foot.cols-2 > .ly-gt-row + .ly-gt-row{border-left:.5pt solid var(--line)!important}
+body .ly-guati .ly-gt-row .ly-gt-k{color:var(--fox-deep)!important}
+body .ly-guati .ly-gt-row .ly-gt-k::before{background:var(--fox-deep)!important}
+
+@media (max-width:760px){
+ body .ly-guati .ly-gt-main{grid-template-columns:minmax(0,1fr)!important}
+ body .ly-guati .ly-gt-tile.hero{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+ body .ly-guati .ly-gt-side.cols-2{grid-template-columns:minmax(0,1fr)!important}
+ body .ly-guati .ly-gt-side.cols-2 > .ly-gt-tile:first-child{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+ body .ly-guati .ly-gt-foot{grid-template-columns:minmax(0,1fr)!important}
+ body .ly-guati .ly-gt-foot.cols-2 > .ly-gt-row + .ly-gt-row{border-left:0!important;border-top:.5pt solid var(--line)!important}
+}
+"""
+
+_LY_GS_RE = re.compile(r"^(.+?)（(.*)）$")
+_LY_CHONG_RE = re.compile(r"^(.+?)[:：](.+?)/(.+)$")
+_LY_GW_STEPS = ("本宫", "一世", "二世", "三世", "四世", "五世", "游魂", "归魂")
+_LY_GW_CN = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5}
+_LY_WX_CN = {"mu": "木", "huo": "火", "tu": "土", "jin": "金", "shui": "水"}
+_LY_YAO_IDX = {"初": 1, "二": 2, "三": 3, "四": 4, "五": 5, "上": 6}
+_LY_DAY_GZ_RE = re.compile(r"([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])日")
+_LY_MONTH_RE = re.compile(r"月建\s*([子丑寅卯辰巳午未申酉戌亥])")
+
+
+def _ly_gw_step(val):
+    """「四世卦 / 游魂卦 / 本宫卦（八纯）」→ 八宫卦位阶序（0 本宫 … 7 归魂）；不识别返回 -1。"""
+    v = (val or "").strip()
+    if "归魂" in v:
+        return 7
+    if "游魂" in v:
+        return 6
+    if "本宫" in v or "八纯" in v or "纯卦" in v:
+        return 0
+    m = re.search(r"([一二三四五])世", v)
+    if m:
+        return _LY_GW_CN[m.group(1)]
+    return -1
+
+
+def _ly_fy_is_xiong(val):
+    """反吟伏吟：真正出现（非「无 / 无反吟」）才按朱砂语义着色。"""
+    v = (val or "").strip()
+    if not v or v.startswith("无") or "无反吟" in v or "无伏吟" in v:
+        return False
+    return ("反吟" in v) or ("伏吟" in v)
+
+
+def _ly_gt_chip_tone(val):
+    """卦体章语义色：六冲朱砂 / 六合青玉 / 其余（含「无（非六合非六冲）」）素签。"""
+    t = (val or "").strip()
+    if not t or t.startswith("无") or "非六合" in t or "非六冲" in t:
+        return ""
+    if "六冲" in t:
+        return " chong"
+    if "六合" in t:
+        return " he"
+    return ""
+
+
+def _ly_wx_tone(t):
+    """日冲旺衰的旺衰字语义色：旺相青玉 / 休赭 / 囚死朱砂。"""
+    t = (t or "").strip()
+    if t in ("旺", "相"):
+        return " strong"
+    if t == "休":
+        return " rest"
+    if t in ("囚", "死"):
+        return " weak"
+    return ""
+
+
+def _ly_guati_derive(soup):
+    """旧底稿 / 旧样张未写新字段卡时，从报告 DOM 既有盘面事实确定性反算卦身卦体五值。
+
+    读取 1.1 卦象眼的本卦 / 变卦 / 动爻（.ly-hex-panel 爻画 moving）与 1.2 卦体档案的占时
+    （日干支 · 月建地支），调用 pan.najia.zhuang 同一套纳甲装卦内核重算；任一项取不齐返回 None
+    （宁缺不误，不猜不编盘面值）。
+    """
+    ben = bian = ""
+    for meta in soup.select(".ly-hero .ly-hex-meta"):
+        lab = txt(meta.select_one("i"))
+        nm = txt(meta.select_one("b"))
+        if "变" in lab:
+            bian = bian or nm
+        elif "本" in lab:
+            ben = ben or nm
+    if not ben:
+        lead = soup.select_one(".ly-sum-lead b")
+        if lead is not None:
+            parts = [x.strip() for x in re.split(r"(?:→|->|=>)", txt(lead)) if x.strip()]
+            if len(parts) >= 2:
+                ben, bian = parts[0], parts[1]
+    if not ben:
+        return None
+    if not bian:
+        bian = ben
+    panel = soup.select_one(".ly-hero .ly-hex-panel.left") or soup.select_one(".ly-hero .ly-hex-panel")
+    if panel is None:
+        return None
+    dong = []
+    for row in panel.select(".ly-hex-row"):
+        yao = row.select_one(".ly-hex-yao")
+        if yao is None or "moving" not in (yao.get("class") or []):
+            continue
+        idx = txt(row.select_one(".ly-hex-idx"))
+        n = _LY_YAO_IDX.get(idx[:1] if idx else "")
+        if n and n not in dong:
+            dong.append(n)
+    dong.sort()
+    day_gz = month_zhi = ""
+    for sf in soup.select(".ly-sum .ly-sf"):
+        if txt(sf.select_one("i")) != "占时":
+            continue
+        val = txt(sf.select_one("span"))
+        m = _LY_DAY_GZ_RE.search(val)
+        day_gz = m.group(1) if m else ""
+        m2 = _LY_MONTH_RE.search(val)
+        month_zhi = m2.group(1) if m2 else ""
+        break
+    if not day_gz:
+        return None
+    try:
+        from pan import najia
+        r = najia.zhuang(ben, bian, dong, day_gz, month_zhi)
+    except Exception:
+        return None
+    rc = "；".join("%s:%s/%s" % (x.get("爻", ""), x.get("日冲", ""), x.get("旺衰", ""))
+                   for x in (r.get("六爻") or []) if x.get("日冲"))
+    return {
+        "卦位": r.get("卦位") or "",
+        "卦身": r.get("卦身") or "",
+        "卦体": "、".join(r.get("卦体") or []) or "无（非六合非六冲）",
+        "反吟伏吟": r.get("反吟伏吟") or "无",
+        "日冲旺衰": rc,
+    }
+
+
+def _ly_guati(soup):
+    """解析 F 表「卦位/卦身/卦体/反吟伏吟/日冲旺衰」卡 → 纸本卦身谱，内嵌 1.2 .ly-sum 末段。
+
+    版式：墨方「身」印题头 → 左卦身五行方印（hero，按地支五行着色）+ 右卦位八阶谱 / 卦体章
+    → 日冲旺衰 · 反吟伏吟账条。字段缺省不占位：无卦身则卦位卦体并排、无 footer 字段不出账条。
+    旧底稿没有新字段卡（v1.7–v1.15 之前写的样张）时，按报告盘面事实调纳甲内核反算补齐，
+    保证任何六爻报告都产出同款卦身谱。
+    """
+    if soup.select_one(".ly-guati"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+    gw = pick_card(cards, "卦位")
+    gs = pick_card(cards, "卦身")
+    gt = pick_card(cards, "卦体")
+    fy = pick_card(cards, "反吟伏吟")
+    rc = pick_card(cards, "日冲旺衰")
+    if not any((gw, gs, gt, fy, rc)) or gw is None or gs is None or gt is None:
+        dv = _ly_guati_derive(soup)
+        if dv:
+            if gw is None and dv["卦位"]:
+                gw = {"val": dv["卦位"]}
+            if gs is None and dv["卦身"]:
+                gs = {"val": dv["卦身"]}
+            if gt is None and dv["卦体"]:
+                gt = {"val": dv["卦体"]}
+            if fy is None and dv["反吟伏吟"]:
+                fy = {"val": dv["反吟伏吟"]}
+            if rc is None and dv["日冲旺衰"]:
+                rc = {"val": dv["日冲旺衰"]}
+    if not any((gw, gs, gt, fy, rc)):
+        return
+
+    hero = ""
+    if gs is not None:
+        m = _LY_GS_RE.match(gs["val"])
+        base, note = (m.group(1).strip(), m.group(2).strip()) if m else (gs["val"].strip(), "")
+        wx = _LY_BR_WX.get(base) if len(base) == 1 else None
+        wx_cls = f" wx-{wx}" if wx else ""
+        wx_tag = f"<em>{esc(_LY_WX_CN[wx])}</em>" if wx else ""
+        long_cls = " long" if len(base) > 1 else ""
+        note_html = f'<span class="ly-gt-note">{esc(note)}</span>' if note else ""
+        hero = ('<article class="ly-gt-tile hero' + wx_cls + '">'
+                '<div class="ly-gt-hero-h"><span class="ly-gt-k">卦身</span><i>月卦身</i></div>'
+                f'<div class="ly-gt-glyph"><b class="big{long_cls}">{esc(base)}</b>{wx_tag}</div>'
+                f'{note_html}</article>')
+
+    tiles = []
+    if gw is not None:
+        steps_html = ""
+        step = _ly_gw_step(gw["val"])
+        if step >= 0:
+            cells = []
+            for idx, name in enumerate(_LY_GW_STEPS):
+                scls = "cur" if idx == step else ("past" if idx < step else "")
+                sattr = f' class="{scls}"' if scls else ""
+                cells.append(f"<span{sattr}><i></i><b>{esc(name)}</b></span>")
+            steps_html = f'<div class="ly-gt-steps">{"".join(cells)}</div>'
+        tiles.append('<article class="ly-gt-tile gw">'
+                     '<div class="ly-gt-rowh"><span class="ly-gt-k">卦位</span>'
+                     f'<b class="ly-gt-val">{esc(gw["val"])}</b></div>{steps_html}</article>')
+    if gt is not None:
+        chips = "".join(f'<span class="ly-gt-chip{_ly_gt_chip_tone(x)}">{esc(x.strip())}</span>'
+                        for x in re.split(r"[、,，/]", gt["val"]) if x.strip())
+        tiles.append('<article class="ly-gt-tile gt">'
+                     '<span class="ly-gt-k">卦体</span>'
+                     f'<div class="ly-gt-chips">{chips}</div></article>')
+
+    rows = []
+    if rc is not None:
+        chips = []
+        for raw in re.split(r"[；;]", rc["val"] or ""):
+            raw = raw.strip()
+            if not raw:
+                continue
+            m = _LY_CHONG_RE.match(raw)
+            if m:
+                st = m.group(2).strip()
+                st_tone = " chong" if "破" in st else ""
+                wxt = m.group(3).strip()
+                wxt_tone = _ly_wx_tone(wxt).strip()
+                em_attr = f' class="{wxt_tone}"' if wxt_tone else ""
+                chips.append(f'<span class="ly-gt-chip{st_tone}"><b>{esc(m.group(1).strip())}</b>'
+                             f'<span>{esc(st)}</span><em{em_attr}>{esc(wxt)}</em></span>')
+            else:
+                chips.append(f'<span class="ly-gt-chip"><b>{esc(raw)}</b></span>')
+        if chips:
+            rows.append('<div class="ly-gt-row"><span class="ly-gt-k">日冲旺衰</span>'
+                        f'<div class="ly-gt-chips">{"".join(chips)}</div></div>')
+    if fy is not None:
+        val = fy["val"].strip()
+        tone = " chong" if _ly_fy_is_xiong(val) else ""
+        rows.append('<div class="ly-gt-row fy"><span class="ly-gt-k">反吟伏吟</span>'
+                    f'<div class="ly-gt-chips"><span class="ly-gt-chip{tone}">'
+                    f'<b>{esc(val)}</b></span></div></div>')
+
+    main_html = ""
+    if hero or tiles:
+        main_cls = "ly-gt-main" + ("" if hero else " no-hero")
+        side_cls = "ly-gt-side" + (" cols-2" if (not hero and len(tiles) == 2) else "")
+        main_html = (f'<div class="{main_cls}">{hero}'
+                     f'<div class="{side_cls}">{"".join(tiles)}</div></div>')
+    foot_html = ""
+    if rows:
+        fcls = "ly-gt-foot" + (" cols-1" if len(rows) == 1 else " cols-2")
+        foot_html = f'<div class="{fcls}">{"".join(rows)}</div>'
+    sub = "八宫卦位 · 月卦身 · 六合六冲 · 反吟伏吟（暗动日破见日冲行）"
+    node = soup_of(
+        '<div class="ly-guati">'
+        '<div class="ly-gt-cap"><span class="ly-gt-seal">身</span>'
+        f'<div class="ly-gt-ct"><b>卦身卦体 · 卦位与反吟</b><span>{esc(sub)}</span></div></div>'
+        f'{main_html}{foot_html}</div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".ly-sum")
+    if anchor is not None:
+        anchor.append(node)
+    else:
+        from ._common import insert_after_impact
+        insert_after_impact(soup, node)
+
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_LY_GUATI

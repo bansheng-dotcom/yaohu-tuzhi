@@ -562,6 +562,25 @@ def _liuyao_rows(pan, question=""):
     add(_r("引擎吉凶", ana.get("吉凶", ""), "—",
            note="待判：仅作校对；与盘面事实不一致时以盘面为准"))
     add(_r_missing("神煞", "—", "盘面未输出神煞"))
+    # —— v1.14 接线：新装卦字段（卦位/卦身/卦体/反吟伏吟/日冲旺衰）进 F 表 ——
+    _z = pan.get("装卦") or pan
+    if _z.get("卦位"):
+        add(_r("卦位", _s(_z.get("卦位", "")), "簇5",
+               note="八宫本宫/一世…/游魂/归魂；游魂归魂主变动迁徙"))
+    if _z.get("卦身"):
+        add(_r("卦身", _s(_z.get("卦身", "")), "簇5",
+               note="《易隐》起月卦身法；卦身现/伏须与世应合看"))
+    if _z.get("卦体") is not None:
+        add(_r("卦体", "、".join(_s(x) for x in (_z.get("卦体") or [])) or "常卦", "簇5"))
+    if _z.get("反吟伏吟"):
+        add(_r("反吟伏吟", _s(_z.get("反吟伏吟", "")), "簇5",
+               note="卦变反吟主反复变动，伏吟主停滞呻吟"))
+    _yao = _z.get("六爻") or []
+    if _yao and any(x.get("日冲") for x in _yao):
+        add(_r("日冲旺衰", "；".join(
+            "%s:%s/%s" % (_s(x.get("爻", "")), _s(x.get("日冲") or "—"), _s(x.get("旺衰") or "—"))
+            for x in _yao if x.get("日冲")), "簇3",
+            note="静爻旺相被日冲为暗动、休囚为日破；旺衰以月建定"))
     add(_r("纳音", "本术不取", "—", "无", "不适用", "", "六爻不取纳音，不作象"))
     add(_r("六亲分布", _liuqin_count(pan), "簇1"))
     return rowz
@@ -782,6 +801,11 @@ def _xiaoliuren_rows(pan, question=""):
     add(_r("吉凶", pan.get("吉凶", ""), "—",
            note="待判：口诀吉凶属传承层，须与盘面事实分开标来源"))
     add(_r("断", pan.get("断", ""), "—"))
+    if pan.get("掌位"):
+        add(_r("掌位", _s(pan.get("掌位", "")), "簇2"))
+    if pan.get("口诀"):
+        add(_r("口诀", _s(pan.get("口诀", "")), "簇2",
+               note="六宫口诀原文，断语须回扣口诀字面"))
     return rowz
 
 
@@ -909,6 +933,22 @@ def _bazi_rows(pan, question=""):
     add(_r("综合评分", "总分%s／等级%s" % (_s(score.get("总分", "")),
                                          _s(score.get("等级", ""))), "—",
            note="待判：只作参考档，不得当结论依据（须写明这一条）"))
+    # —— v1.14 接线：61 神煞全量进 F 表（此前 manifest 无神煞行）——
+    _ss = pan.get("神煞") or {}
+    for _cat in ("贵人吉神", "文星学业", "禄财", "婚姻感情", "动迁出行", "特殊格局", "凶煞"):
+        _items = _ss.get(_cat) or []
+        if _items:
+            _parts = []
+            for it in _items:
+                loc = it.get("所在", "")
+                if isinstance(loc, list):
+                    loc = "、".join(loc)
+                _parts.append("%s〔%s〕%s" % (_s(it.get("神煞", "")), _s(it.get("吉凶", "")), _s(loc)))
+            add(_r("神煞·%s" % _cat, "；".join(_parts), "神煞",
+                   note="待判：神煞只作取象与辅助，落柱须与本柱十神合参"))
+    if _ss.get("未命中"):
+        add(_r("神煞未命中", _s("、".join(_ss.get("未命中") or [])), "神煞",
+               note="不现不等于没有，不得拿「未中」当反证"))
     return rowz
 
 
@@ -935,18 +975,25 @@ def _ziwei_rows(pan, question=""):
     add(_r("紫微", pan.get("紫微", ""), "元局", note="待判：紫微落宫定全盘骨架"))
     add(_r("天府", pan.get("天府", ""), "元局"))
     add(_r("空亡", "、".join(_s(x) for x in (pan.get("空亡") or [])) or "无", "元局"))
+    if pan.get("命主") or pan.get("身主"):
+        add(_r("命主", pan.get("命主", "—"), "元局", note="待判：命主为命宫地支所主之星，与生年四化对照"))
+        add(_r("身主", pan.get("身主", "—"), "元局", note="待判：身主为生年支所主之星，主后天着力处"))
 
     # 簇 十二宫
     for g in gongs:
         stars = "、".join("%s%s" % (_s(s[0]), ("·" + _s(s[1])) if len(s) > 1 and s[1] else "")
                           for s in (g.get("主星") or []))
         fu = "、".join(_s(x) for x in (g.get("辅星") or []))
+        za = "、".join(_s(x) for x in (g.get("杂曜") or []))
+        shier = "｜长生%s·博士%s·岁前%s·将前%s" % (
+            _s(g.get("长生", "")), _s(g.get("博士", "")), _s(g.get("岁前", "")),
+            _s(g.get("将前", ""))) if g.get("长生") else ""
         dx = g.get("大限") or []
         tag = "".join(x for x, k in (("命", g.get("命")), ("身", g.get("身"))) if k)
         add(_r("%s%s" % (_s(g.get("宫", "")), ("【%s】" % tag) if tag else ""),
-               "干%s支%s｜主星%s｜辅星%s｜大限%s%s" % (
+               "干%s支%s｜主星%s｜辅星%s｜杂曜%s%s｜大限%s%s" % (
                    _s(g.get("干", "")), _s(g.get("支", "")),
-                   stars or "无主星（空宫）", fu or "无",
+                   stars or "无主星（空宫）", fu or "无", za or "无", shier,
                    "%s–%s" % (dx[0], dx[1]) if len(dx) >= 2 else "—",
                    "｜空宫" if g.get("空宫") else ""),
                "十二宫", must=True,
@@ -1094,7 +1141,19 @@ def _liuren_rows(pan, question=""):
             _s(v.get("出处", ""))[:24]), "天将神煞"))
     add(_r_missing("类神", "天将神煞", "盘面未输出类神（须按所问之事取类神）"))
     # 簇 课体长生
-    add(_r_missing("旬空", "课体长生", "盘面未输出旬空（四课三传落空另核）"))
+    if pan.get("旬首") or pan.get("旬空"):
+        add(_r("旬首", _s(pan.get("旬首", "")), "课体长生"))
+        add(_r("旬空", _s(pan.get("旬空", "")), "课体长生",
+               note="旬空两支落四课三传为落空，须逐传核"))
+    else:
+        add(_r_missing("旬空", "课体长生", "盘面未输出旬空（四课三传落空另核）"))
+    _dg = pan.get("三传遁干") or {}
+    if _dg:
+        add(_r("三传遁干", "；".join(
+            "%s%s%s" % (_s(k), ("遁" + _s(v.get("遁干", "")) + "(" + _s(v.get("干五行", "")) + ")") if v.get("遁干") else "空亡无遁干",
+                        "" if not v.get("空亡") else "·空")
+            for k, v in _dg.items()), "课体长生", must=True,
+            note="《六壬大全》旬遁法：遁干与六亲/天将合参，空亡支无遁干"))
     add(_r_manual("五行长生", "课体长生",
                   "待判：逐传核长生十二宫（长生／沐浴／冠带…），以定气之盛衰"))
     return rowz
@@ -1212,6 +1271,11 @@ def _zeri_rows(pan, question=""):
     add(_r("吉神", _zh(ss.get("吉神")), "神煞"))
     add(_r("凶煞", _zh(ss.get("凶煞")), "神煞",
            note="待判：凶煞落空或受制可解，须写可不可解"))
+    if pan.get("日冲生肖"):
+        add(_r("日冲生肖", _s(pan.get("日冲生肖", "")), "神煞",
+               note="日课冲生肖者，该生肖人不宜用此日"))
+    if pan.get("日禄"):
+        add(_r("日禄", _s(pan.get("日禄", "")), "神煞"))
     add(_r("综合评分", pan.get("综合评分", ""), "—",
            note="待判：只作参考档，不得当结论依据"))
     add(_r("等级", pan.get("等级", ""), "—"))
@@ -1238,24 +1302,45 @@ def _qizheng_rows(pan, question=""):
     add(_r("农历四柱", pan.get("农历四柱", ""), "元", must=True))
     add(_r("地点", pan.get("地点", ""), "元"))
     mj = pan.get("命宫") or {}
-    add(_r("命宫", "%s（地支%s，星座%s）" % (_s(mj.get("宫名", "")),
-                                          _s(mj.get("地支", "")),
-                                          _s(mj.get("星座", ""))), "元", must=True))
+    add(_r("命宫", "%s（地支%s，星座%s，宫主%s）" % (_s(mj.get("宫名", "")),
+                                                 _s(mj.get("地支", "")),
+                                                 _s(mj.get("星座", "")),
+                                                 _s(mj.get("宫主", ""))), "元", must=True))
+    if pan.get("命主"):
+        mz = pan.get("命主") or {}
+        add(_r("命主", "%s（落%s·%s，%s，%s）" % (
+            _s(mz.get("命宫主星", "")), _s(mz.get("命主落宫", "")), _s(mz.get("命主地支", "")),
+            _s(mz.get("命主庙旺", "")), _s(mz.get("命主状态", ""))), "元", must=True,
+            note="待判：命宫主星落宫与庙旺，是全盘「命之所在」"))
+    if pan.get("身宫"):
+        sg = pan.get("身宫") or {}
+        add(_r("身宫", "%s（地支%s，宫主/身主%s）" % (_s(sg.get("宫名", "")), _s(sg.get("地支", "")),
+                                                   _s(sg.get("宫主", ""))), "元",
+            note="待判：月为身宫，身宫落宫与宫主定后天处境"))
+    if pan.get("命度"):
+        md = pan.get("命度") or {}
+        add(_r("命度", "黄经%s｜入宿%s｜度主%s" % (_s(md.get("黄经", "")), _s(md.get("入宿", "")),
+                                               _s(md.get("度主", ""))), "元", must=True,
+            note="待判：命度取天文上升点，与子平命宫整宫口径并存；度主为命度所入宿之主星"))
+    if pan.get("昼夜"):
+        add(_r("昼夜", pan.get("昼夜", ""), "元",
+            note="待判：昼生/夜生影响太阳、土星等星曜力用"))
     for g in (pan.get("十二宫") or []):
-        add(_r("十二宫·%s" % _s(g.get("宫名", "")), "地支%s｜星座%s" % (
-            _s(g.get("地支", "")), _s(g.get("星座", ""))), "十二宫", must=True))
+        add(_r("十二宫·%s" % _s(g.get("宫名", "")), "地支%s｜星座%s｜宫主%s" % (
+            _s(g.get("地支", "")), _s(g.get("星座", "")), _s(g.get("宫主", ""))), "十二宫", must=True))
     for name, v in (pan.get("七政") or {}).items():
-        add(_r("七政·%s" % _s(name), "黄经%s｜恒星黄经%s｜宫%s（%s）｜地支%s｜星座%s｜宿%s｜庙旺%s｜五行%s｜吉凶%s" % (
+        add(_r("七政·%s" % _s(name), "黄经%s｜恒星黄经%s｜宫%s（%s）｜地支%s｜星座%s｜宿%s｜庙旺%s｜状态%s｜五行%s｜吉凶%s" % (
             _s(v.get("黄经", "")), _s(v.get("恒星黄经", "")), _s(v.get("宫位", "")),
             _s(v.get("宫名", "")), _s(v.get("地支", "")), _s(v.get("星座", "")),
-            _s(v.get("宿", "")), _s(v.get("庙旺", "")), _s(v.get("五行", "")),
-            _s(v.get("吉凶", ""))), "七政", must=True,
+            _s(v.get("宿度", v.get("宿", ""))), _s(v.get("庙旺", "")), _s(v.get("状态", "")),
+            _s(v.get("五行", "")), _s(v.get("吉凶", ""))), "七政", must=True,
             note="待判：庙旺落陷 + 所落宫位，缺一条即断不实"))
     for name, v in (pan.get("四余") or {}).items():
-        add(_r("四余·%s" % _s(name), "黄经%s｜恒星黄经%s｜宫%s（%s）｜地支%s｜星座%s｜宿%s｜五行%s｜吉凶%s" % (
+        add(_r("四余·%s" % _s(name), "黄经%s｜恒星黄经%s｜宫%s（%s）｜地支%s｜星座%s｜宿%s｜状态%s｜五行%s｜吉凶%s" % (
             _s(v.get("黄经", "")), _s(v.get("恒星黄经", "")), _s(v.get("宫位", "")),
             _s(v.get("宫名", "")), _s(v.get("地支", "")), _s(v.get("星座", "")),
-            _s(v.get("宿", "")), _s(v.get("五行", "")), _s(v.get("吉凶", ""))), "四余"))
+            _s(v.get("宿度", v.get("宿", ""))), _s(v.get("状态", "")),
+            _s(v.get("五行", "")), _s(v.get("吉凶", ""))), "四余"))
     ph = pan.get("相位分析") or {}
     add(_r("相位总数", "%s（吉相数量%s／凶相数量%s）" % (
         _s(ph.get("相位总数", "")), _s(ph.get("吉相数量", "")),
@@ -1268,6 +1353,17 @@ def _qizheng_rows(pan, question=""):
         add(_r("相位详解·%s" % _s(str(it)[:6]), _s(it), "相位"))
     add(_r("相位综合判断", ph.get("综合判断", ""), "相位",
            note="待判：吉凶相数相当时须写取舍，不许各说一半"))
+    if pan.get("马前神煞"):
+        add(_r("马前神煞", "、".join("%s→%s(%s)" % (_s(m.get("神煞", "")), _s(m.get("地支", "")),
+                                                   _s(m.get("宫名", ""))) for m in pan["马前神煞"]),
+               "神煞", note="出自《神峰通考》马前神煞：年支三合驿马起顺行十二神"))
+    if pan.get("洞微大限"):
+        dw = pan["洞微大限"] or {}
+        add(_r("洞微大限", "；".join("%s(%s)%g–%g岁[%s]" % (
+            _s(r.get("限宫", "")), _s(r.get("地支", "")), r.get("起岁", 0), r.get("止岁", 0),
+            "、".join(r.get("宫内星") or []) or "无星") for r in (dw.get("限序") or [])),
+            "运限", must=True,
+            note="《星学大成》洞微百六限起例：命15貌10福11妻11官15迁8疾7财5兄5田/子/奴各4.5，共100.5年"))
     add(_r("格局", "、".join(_s(x) for x in (pan.get("格局") or [])) or "盘面未出格局",
            "相位", note="待判：有格局则逐格核成破，无则明写无格"))
     add(_r("断语", "；".join(_s(x) for x in (pan.get("断语") or [])) or "—", "—",
@@ -1325,6 +1421,16 @@ def _jinkoujue_rows(pan, question=""):
                note="待判：用爻所属五行的旺衰档决定力大小"))
     add(_r("聚管", fmt_value(pan.get("聚管")) if pan.get("聚管") else "（空：本盘无聚管）",
            "用爻与旺衰"))
+    if pan.get("旬空"):
+        add(_r("旬空", _s(pan.get("旬空", "")), "用爻与旺衰",
+               note="用爻/将神/地分落旬空则事多虚，须逐位看空亡标记"))
+    if pan.get("驿马"):
+        add(_r("驿马", _s(pan.get("驿马", "")), "用爻与旺衰"))
+    _four = pan.get("四位") or {}
+    _marks = [("%s:%s%s" % (_s(k), _s(v.get("空亡") or ""), _s(v.get("驿马") or "")))
+              for k, v in _four.items() if isinstance(v, dict) and (v.get("空亡") or v.get("驿马"))]
+    if _marks:
+        add(_r("四位空马", "；".join(_marks), "用爻与旺衰"))
     return rowz
 
 
@@ -1409,6 +1515,16 @@ def _fengshui_rows(pan, question=""):
         add(_r("今年凶方", "、".join(_s(x) for x in lay["今年凶方"]), "布局"))
     for it in (lay.get("注意事项") or []):
         add(_r("注意事项·%s" % _s(str(it)[:8]), _s(it), "布局", must=True))
+    xk = pan.get("玄空飞星") or {}
+    if xk.get("可用"):
+        add(_r("玄空元运", "%s（%s）" % (_s(xk.get("元运", "")), _s(xk.get("公历年", ""))), "飞星",
+               note="三元九运下卦；1975/1990/2000 等不同元运飞星盘不同"))
+        add(_r("玄空坐向", "坐%s·向%s" % (_s(xk.get("坐山", "")), _s(xk.get("向首", ""))), "飞星", must=True))
+        add(_r("玄空格局", _s(xk.get("格局", "")), "飞星", must=True,
+               note="旺山旺向/上山下水/双星到向到坐；须与山星到坐、向星到向并看"))
+        add(_r("玄空山星", "；".join("%s%s" % (_s(k), _s(v)) for k, v in (xk.get("山盘") or {}).items()), "飞星"))
+        add(_r("玄空向星", "；".join("%s%s" % (_s(k), _s(v)) for k, v in (xk.get("向盘") or {}).items()), "飞星"))
+        add(_r("玄空运星", "；".join("%s%s" % (_s(k), _s(v)) for k, v in (xk.get("运盘") or {}).items()), "飞星"))
     return rowz
 
 

@@ -285,12 +285,38 @@ def cast(dt=None, difen=None):
     sign = "".join(f"{w}{wxs.count(w)}" for w in ("木", "火", "土", "金", "水") if wxs.count(w))
     julu = _JULU.get(sign)
 
+    # —— 旬空（日旬空亡）+ 驿马（日支三合）逐位标记（《六壬神课金口诀古本》旬空/驿马条）——
+    _G = "甲乙丙丁戊己庚辛壬癸"
+    _Z = "子丑寅卯辰巳午未申酉戌亥"
+    _xs = (_Z.index(day_gz[1]) - _G.index(day_gz[0])) % 12
+    xunkong_z = {_Z[(_xs + 10) % 12], _Z[(_xs + 11) % 12]}
+    _yima_map = {"申": "寅", "子": "寅", "辰": "寅", "寅": "申", "午": "申", "戌": "申",
+                 "巳": "亥", "酉": "亥", "丑": "亥", "亥": "巳", "卯": "巳", "未": "巳"}
+    yima_z = _yima_map[day_gz[1]]
+
+    def _branch_of(item):
+        sym = str(item.get("符号", ""))
+        if sym in _Z:
+            return sym
+        nm = str(item.get("名", ""))
+        for ch in nm:
+            if ch in _Z:
+                return ch
+        return ""
+
+    for _k, _v in four.items():
+        _z = _branch_of(_v)
+        _v["空亡"] = "空" if _z in xunkong_z else ""
+        _v["驿马"] = "马" if _z == yima_z else ""
+
     return {
         "时间": dt, "农历": lunar.toString(), "节气": jieqi,
         "日干支": day_gz, "时干支": hour_gz, "月将": f"{_JIANGSHEN[yuejiang_zhi][0]}（{yuejiang_zhi}）",
         "昼夜": day_or_night, "贵人支": guiren_zhi, "顺逆": "顺" if shun else "逆",
         "四位": four, "五动": wudong, "三动": sandong, "生克断": shengke,
         "总断": zong, "用爻": yongyao, "季节": season, "旺相休囚": wx_wangxiu,
+        "旬空": _Z[(_xs + 10) % 12] + _Z[(_xs + 11) % 12],
+        "驿马": yima_z,
         "聚管": julu,
         "_四个五行": wxs,
     }

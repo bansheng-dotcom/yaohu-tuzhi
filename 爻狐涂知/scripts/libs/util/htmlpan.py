@@ -154,7 +154,7 @@ def _shensha_html(result):
             continue
         parts = []
         for it in items:
-            loc = "".join(it.get("所在", [])) if isinstance(it.get("所在"), list) else it.get("所在", "")
+            loc = "、".join(it.get("所在", [])) if isinstance(it.get("所在"), list) else it.get("所在", "")
             parts.append(f"{it['神煞']}（{it['吉凶']}）{loc}")
         out.append(f"<div class='small' style='margin:4px 0'><b>{_esc(label)}</b>：{_esc('　'.join(parts))}</div>")
     return "".join(out) if out else "—"

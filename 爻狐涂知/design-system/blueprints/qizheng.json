@@ -299,7 +299,8 @@
     "zw-impact",
     "zw-retro",
     "zw-scores",
-    "zw-six"
+    "zw-six",
+    "qz-dongwei"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -355,7 +356,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "七政四余 v2 专属图鉴（2026-12-16）：22 项 qz-* 组件统一题头 .qz-cap 与墨线框，重设计星盘盘图、读法图例三行、七政落宫档案、四余落宫、相位全表、十二宫强弱、星盘格局、大限起行、四余四问、七级评级/分项评分、提降档、六维、逐星强弱、四余分述、三处口径分歧、限段、流年与观察刻度、前事反推、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / zw-daxian / zw-scores / zw-six / zw-future / zw-retro / div.tb 残留。08_七政四余.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "七政四余 v2 专属图鉴（2026-12-16）：22 项 qz-* 组件统一题头 .qz-cap 与墨线框，重设计星盘盘图、读法图例三行、七政落宫档案、四余落宫、相位全表、十二宫强弱、星盘格局、大限起行、四余四问、七级评级/分项评分、提降档、六维、逐星强弱、四余分述、三处口径分歧、限段、流年与观察刻度、前事反推、趋吉行动、避凶红线、风险边界；清理 def-list / art-ledger / zw-daxian / zw-scores / zw-six / zw-future / zw-retro / div.tb 残留。08_七政四余.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。；v1.16 视觉层新增新字段专属组件 qz-dongwei（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位：qz-dongwei 紧接 1.7 qz-daxian，改三列限卡；v1.16.4 重做：qz-dongwei 独立纸本两列百六限谱（汉字序/汉字岁段），不再嵌套 qz-daxian；qz-daxian 限牌亦改汉字数字",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -596,7 +597,8 @@
     "qizheng-retro",
     "qizheng-actions",
     "qizheng-avoid",
-    "qizheng-bound"
+    "qizheng-bound",
+    "qz-dongwei"
   ],
   "samples": [
     "examples/html/08_七政四余.html"

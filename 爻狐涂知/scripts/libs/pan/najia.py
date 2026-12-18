@@ -41,6 +41,21 @@ KE = {"木": "土", "土": "水", "水": "火", "火": "金", "金": "木"}
 CHONG = {"子": "午", "午": "子", "丑": "未", "未": "丑", "寅": "申", "申": "寅",
          "卯": "酉", "酉": "卯", "辰": "戌", "戌": "辰", "巳": "亥", "亥": "巳"}
 
+# 地支六合（六合卦判定）
+LIUHE = {"子": "丑", "丑": "子", "寅": "亥", "亥": "寅", "卯": "戌", "戌": "卯",
+         "辰": "酉", "酉": "辰", "巳": "申", "申": "巳", "午": "未", "未": "午"}
+
+# 八宫卦序名（本宫/一世…/游魂/归魂）
+GONG_POS = ["本宫首卦", "一世卦", "二世卦", "三世卦", "四世卦", "五世卦", "游魂卦", "归魂卦"]
+
+# 卦变反吟（《易隐·反吟卦》：谦↔剥、归妹↔随、小畜↔姤、既济↔未济；并补八纯互变反吟）
+FANYIN_PAIRS = {
+    frozenset(("乾为天", "巽为风")), frozenset(("坎为水", "离为火")),
+    frozenset(("艮为山", "坤为地")), frozenset(("震为雷", "兑为泽")),
+    frozenset(("地山谦", "山地剥")), frozenset(("雷泽归妹", "泽雷随")),
+    frozenset(("风天小畜", "天风姤")), frozenset(("水火既济", "火水未济")),
+}
+
 LIUSHEN = ["青龙", "朱雀", "勾陈", "腾蛇", "白虎", "玄武"]
 # 日干 -> 初爻六神起始索引
 LIUSHEN_START = {"甲": 0, "乙": 0, "丙": 1, "丁": 1, "戊": 2, "己": 3, "庚": 4, "辛": 4, "壬": 5, "癸": 5}
@@ -153,37 +168,94 @@ def zhuang(ben_name, bian_name, dong, day_gz, month_gz=""):
     month_zhi = month_gz[-1] if month_gz else ""
     day_zhi = day_gz[1] if day_gz else ""
 
+    # —— 卦位（本宫/一世/…/游魂/归魂）——
+    gong_pos = GONG_POS[GONG[gong][1].index(ben_name)]
+
+    # —— 卦身（《易隐·起月卦身法》：阳世从子月起、阴世从午月起，俱从初爻数至世爻）——
+    shi_zhi = ben_lines[shi - 1][-1]
+    _yang_shi = ZHI.index(shi_zhi) % 2 == 0
+    _gs_zhi = ZHI[((0 if _yang_shi else 6) + shi - 1) % 12]
+    _gs_at = [i + 1 for i in range(6) if ben_lines[i][-1] == _gs_zhi]
+    guashen = f"{_gs_zhi}（{'现于第' + str(_gs_at[0]) + '爻' if _gs_at else '不上卦（伏）'}）"
+
+    # —— 卦体：六合卦 / 六冲卦 ——
+    _br = [x[-1] for x in ben_lines]
+    guati = []
+    if all(LIUHE[_br[a]] == _br[b] for a, b in ((0, 3), (1, 4), (2, 5))):
+        guati.append("六合卦")
+    if all(CHONG[_br[a]] == _br[b] for a, b in ((0, 3), (1, 4), (2, 5))):
+        guati.append("六冲卦")
+
+    # —— 反吟 / 伏吟（本卦与变卦六爻纳甲地支逐爻比较）——
+    _bbr = [x[-1] for x in bian_lines]
+    fanyin = ""
+    if _br != _bbr:
+        if frozenset((ben_name, bian_name)) in FANYIN_PAIRS:
+            fanyin = "反吟（卦变反吟：《易隐》反吟卦目）"
+        elif all(a == b for a, b in zip(_br, _bbr)):
+            fanyin = "伏吟（卦变六爻地支全同）"
+        elif all(CHONG[a] == b for a, b in zip(_br, _bbr)):
+            fanyin = "反吟（卦变六爻地支全冲）"
+
+    # —— 月建旺衰（用于日冲动爻/静爻判暗动或日破）——
+    def _wx_state(zhi):
+        if not month_zhi:
+            return ""
+        yw, mw = ZHI_WX[zhi], ZHI_WX[month_zhi]
+        if yw == mw:
+            return "旺"
+        if SHENG[mw] == yw:
+            return "相"
+        if SHENG[yw] == mw:
+            return "休"
+        if KE[yw] == mw:
+            return "囚"
+        return "死"
+
+    lines = []
+    for i in range(6):
+        z = ben_lines[i][-1]
+        is_dong = (i + 1) in dong
+        ri_chong = "" if is_dong or not (day_zhi and z == CHONG.get(day_zhi)) else (
+            "暗动" if _wx_state(z) in ("旺", "相") else ("日破" if month_zhi else "日冲"))
+        lines.append({
+            "爻": ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][i],
+            "六神": shen[i],
+            "本卦": f"{ben_qin[i]} {ben_lines[i]}",
+            "变卦": f"{bian_qin[i]} {bian_lines[i]}" if is_dong else "",
+            "世应": ("世" if (i + 1) == shi else ("应" if (i + 1) == ying else "")),
+            "动": "动" if is_dong else "",
+            "空": "空" if z in kong_set else "",
+            "破": "破" if (month_zhi and z == CHONG.get(month_zhi)) else "",
+            "冲": "冲" if (day_zhi and z == CHONG.get(day_zhi)) else "",
+            "日冲": ri_chong,
+            "旺衰": _wx_state(z),
+            "化": _huajin_tui(z, bian_lines[i][-1]) if is_dong else "",
+        })
+
     return {
         "宫": f"{gong}宫({gong_wx})",
         "宫五行": gong_wx,
+        "卦位": gong_pos,
+        "卦身": guashen,
+        "卦体": guati,
+        "反吟伏吟": fanyin,
         "世爻": shi,
         "应爻": ying,
         "日辰": day_zhi,
         "月建": month_zhi,
         "旬空": kong,
         "伏神": fushen(ben_name, gong, gong_wx, ben_lines),
-        "六爻": [
-            {
-                "爻": ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][i],
-                "六神": shen[i],
-                "本卦": f"{ben_qin[i]} {ben_lines[i]}",
-                "变卦": f"{bian_qin[i]} {bian_lines[i]}" if (i + 1) in dong else "",
-                "世应": ("世" if (i + 1) == shi else ("应" if (i + 1) == ying else "")),
-                "动": "动" if (i + 1) in dong else "",
-                "空": "空" if ben_lines[i][-1] in kong_set else "",
-                "破": "破" if (month_zhi and ben_lines[i][-1] == CHONG.get(month_zhi)) else "",
-                "冲": "冲" if (day_zhi and ben_lines[i][-1] == CHONG.get(day_zhi)) else "",
-                "化": _huajin_tui(ben_lines[i][-1], bian_lines[i][-1]) if (i + 1) in dong else "",
-            }
-            for i in range(6)
-        ],
+        "六爻": lines,
     }
 
 
 def print_zhuang(r, yaos=None):
     """打印装卦表。yaos 为爻画列表（1=阳,0=阴，自下而上）；None 则据纳甲地支兜底。"""
     print(f"[装卦] {r['宫']}  月建:{r['月建'] or '—'}  日辰:{r['日辰']}  旬空:{r['旬空']}")
-    print(f"       世爻:第{r['世爻']}爻  应爻:第{r['应爻']}爻")
+    print(f"       世爻:第{r['世爻']}爻  应爻:第{r['应爻']}爻  卦位:{r.get('卦位', '—')}  卦身:{r.get('卦身', '—')}")
+    if r.get("卦体") or r.get("反吟伏吟"):
+        print(f"       卦体:{'、'.join(r.get('卦体') or []) or '常卦'}  反吟伏吟:{r.get('反吟伏吟') or '无'}")
     if r.get("伏神"):
         fs = "；".join(f"{f['六亲']}{f['干支']}伏{f['伏爻']}(飞{f['飞神']})" for f in r["伏神"])
         print(f"       伏神: {fs}")
@@ -196,7 +268,9 @@ def print_zhuang(r, yaos=None):
         else:
             yang = b.split()[1][-1] in "子寅辰午申戌"
         hua = ("━━━" if yang else "━ ━") + ("○" if x["动"] else " ")
-        tag = x["世应"] + x["动"] + x["空"] + x["破"] + x["冲"] + x["化"]
+        tag = x["世应"] + x["动"] + x["空"] + x["破"] + x["冲"] + x.get("日冲", "") + x["化"]
+        if x.get("旺衰"):
+            tag += f"({x['旺衰']})"
         print(f"{x['六神']:<5}{x['爻']:<5}{hua:<6}{b:<16}{v:<16}{tag}")
 
 

@@ -96,6 +96,15 @@ def _liuren_segments(pan):
     else:
         v, d = "中", "缺末传，类神段无法定"
     segs.append({"name": "类神", "verdict": v, "detail": d})
+    # 段四：旬遁（旬首/旬空/三传遁干，新盘面字段）
+    dg = pan.get("三传遁干") or {}
+    if dg or pan.get("旬空"):
+        kong = [k for k, v2 in dg.items() if v2.get("空亡")]
+        dungan = "；".join("%s%s%s" % (k, v2.get("遁干") or "空", "/空" if v2.get("空亡") else "")
+                          for k, v2 in dg.items())
+        d = f"旬首{pan.get('旬首', '—')} 旬空{pan.get('旬空', '—')} · {dungan or '无遁干'}"
+        segs.append({"name": "旬遁", "verdict": "凶" if len(kong) >= 2 else ("中" if kong else "吉"),
+                     "detail": d})
     return segs, chuan
 
 
@@ -172,6 +181,16 @@ def _ziwei_segments(pan):
     else:
         v, d = "中", "缺四化，第三段降级"
     segs.append({"name": "四化", "verdict": v, "detail": d})
+    # 段四：命主/身主 + 命宫杂曜/十二神（新盘面字段）
+    if pan.get("命主") or pan.get("身主"):
+        mgong = next((g for g in (gongs or []) if isinstance(g, dict) and g.get("命")), {})
+        za = "、".join(mgong.get("杂曜") or []) or "无"
+        shier = "/".join(x for x in (mgong.get("长生"), mgong.get("博士"),
+                                     mgong.get("岁前"), mgong.get("将前")) if x)
+        d = f"命主{pan.get('命主', '—')} 身主{pan.get('身主', '—')}；命宫杂曜：{za}"
+        if shier:
+            d += f"；命宫十二神：{shier}"
+        segs.append({"name": "命主杂曜", "verdict": "中", "detail": d})
     return segs, {"ji": ji, "xiong": xiong, "chong": chong}
 
 
@@ -233,6 +252,11 @@ def _meihua_segments(pan):
     else:
         v, d = "中", "缺变卦或体五行，第三段降级"
     segs.append({"name": "变卦", "verdict": v, "detail": d})
+    # 段四：外应取象（体卦八卦取象，新盘面字段）
+    wa = (pan.get("分析") or {}).get("外应取象") or {}
+    if wa:
+        segs.append({"name": "外应", "verdict": "中",
+                     "detail": f"体卦取象：方位{wa.get('方位', '—')}／颜色{wa.get('颜色', '—')}／人物{wa.get('人物', '—')}"})
     return segs, {"rel": rel, "hu": hu_low, "bian": bian_low, "ti": ti}
 
 
@@ -396,6 +420,18 @@ def _liuyao_segments(pan):
     else:
         v, d = "中", f"动爻 {len(dong)} 个，无进退"
     segs.append({"name": "动变", "verdict": v, "detail": d})
+    # 段四：卦身/卦体/反吟伏吟/暗动日破（新盘面字段）
+    if z.get("卦身") or z.get("卦体") is not None or z.get("反吟伏吟"):
+        guati = "、".join(z.get("卦体") or []) or "常卦"
+        an_dong = [y.get("爻") for y in yao if isinstance(y, dict) and y.get("日冲") == "暗动"]
+        ri_po = [y.get("爻") for y in yao if isinstance(y, dict) and y.get("日冲") == "日破"]
+        d = f"卦位{z.get('卦位', '—')}；卦身{z.get('卦身', '—')}；{guati}"
+        if z.get("反吟伏吟"):
+            d += f"；{z.get('反吟伏吟')}"
+        if an_dong or ri_po:
+            d += f"；暗动{'、'.join(map(str, an_dong)) or '无'}；日破{'、'.join(map(str, ri_po)) or '无'}"
+        v4 = "凶" if (z.get("反吟伏吟") or "六冲卦" in guati or ri_po) else ("吉" if an_dong else "中")
+        segs.append({"name": "卦身卦体", "verdict": v4, "detail": d})
     return segs, {"grade": grade, "sx": s0, "dong": len(dong), "jin": jin, "tui": tui}
 
 
@@ -451,6 +487,11 @@ def _qimen_segments(pan):
                      "detail": f"三吉门 {len(ji_men)} 个（{('、'.join(ji_men)) or '无'}）"})
     else:
         segs.append({"name": "三吉门", "verdict": "中", "detail": "缺八门，第三段降级"})
+    # 段四：暗干（值使加时干九宫飞干，新盘面字段）
+    ag = sj.get("暗干") or {}
+    if ag:
+        segs.append({"name": "暗干", "verdict": "中",
+                     "detail": "暗干九宫 " + "、".join(f"{g}{v}" for g, v in ag.items() if v)})
     return segs, {"ji_men": len(ji_men), "men": _norm_men(men), "men_gong": men_gong,
                   "xing": xing, "sj": sj}
 
@@ -514,6 +555,9 @@ def _xiaoliuren_segments(pan):
     duan = str(pan.get("断") or "").strip()
     segs.append({"name": "断语", "verdict": "中" if duan else "中",
                  "detail": duan or "缺断语，第三段降级"})
+    if pan.get("掌位") or pan.get("口诀"):
+        segs.append({"name": "掌诀", "verdict": "中",
+                     "detail": f"掌位{pan.get('掌位', '—')}；口诀「{(pan.get('口诀') or '')[:20]}…」"})
     return segs, {"gong": gong, "jx": jx, "pace": pace, "duan": duan}
 
 
@@ -549,6 +593,14 @@ def _jinkoujue_segments(pan):
     df = four.get("地分") or {}
     segs.append({"name": "地分", "verdict": "中",
                  "detail": f"地分「{df.get('符号', '—')}」（{df.get('五行', '—')}）"})
+    # 段四：旬空/驿马/四位空马（新盘面字段）
+    if pan.get("旬空") or pan.get("驿马"):
+        marks = [f"{k}{v.get('空亡') or ''}{v.get('驿马') or ''}" for k, v in four.items()
+                 if isinstance(v, dict) and (v.get("空亡") or v.get("驿马"))]
+        if pan.get("旬空"):
+            segs.append({"name": "空马", "verdict": "中" if not any("空" in m for m in marks) else "凶",
+                         "detail": f"旬空{pan.get('旬空', '—')} 驿马{pan.get('驿马', '—')}"
+                                   + ("；四位命中：" + "、".join(marks) if marks else "；四位未落空马")})
     return segs, {"g": gjx, "has_ke": has_ke, "txt": txt}
 
 
@@ -625,6 +677,22 @@ def _bazi_segments(pan):
     ji = (an.get("喜忌") or {}).get("忌") or []
     segs.append({"name": "调候", "verdict": "中",
                  "detail": f"喜{'、'.join(xi) or '缺'}；忌{'、'.join(ji) or '缺'}"})
+    # 段四：61 神煞（新盘面字段）——吉神/凶煞计数 + 重点神煞点名
+    ss = pan.get("神煞") or {}
+    if ss:
+        good = len(ss.get("贵人吉神") or []) + len(ss.get("文星学业") or []) + len(ss.get("禄财") or [])
+        bad = len(ss.get("凶煞") or [])
+        names = []
+        for cat in ("贵人吉神", "文星学业", "禄财", "特殊格局", "凶煞"):
+            for it in (ss.get(cat) or []):
+                names.append(it.get("神煞", ""))
+        key = [n for n in names if n in ("天乙贵人", "天德贵人", "月德贵人", "禄神", "文昌",
+                                         "学堂", "将星", "羊刃", "桃花", "驿马", "劫煞", "空亡")]
+        d = f"命中 {ss.get('总数', len(names))} 条（吉神 {good} / 凶煞 {bad}）"
+        if key:
+            d += "；重点：" + "、".join(key[:8])
+        segs.append({"name": "神煞", "verdict": "吉" if good > bad else ("凶" if bad > good + 2 else "中"),
+                     "detail": d})
     return segs, {"ws": ws, "gj": gj, "xi": xi, "ji": ji}
 
 
@@ -664,6 +732,29 @@ def _qizheng_segments(pan):
     n = len(hits) if isinstance(hits, list) else 0
     segs.append({"name": "格局", "verdict": "吉" if n else "中",
                  "detail": f"命中格局 {n} 个" if n else "未见具名格局"})
+    # 段四：命主/身宫/命度/昼夜/马前神煞/洞微大限（新盘面字段）
+    if pan.get("命主") or pan.get("身宫") or pan.get("命度"):
+        parts = []
+        mz = pan.get("命主") or {}
+        if mz:
+            parts.append(f"命主{mz.get('命宫主星', '—')}落{mz.get('命主落宫', '—')}（{mz.get('命主庙旺', '—')}/{mz.get('命主状态', '—')}）")
+        md = pan.get("命度") or {}
+        if md:
+            parts.append(f"命度入{md.get('入宿', '—')}（度主{md.get('度主', '—')}）")
+        sg = pan.get("身宫") or {}
+        if sg:
+            parts.append(f"身宫{sg.get('宫名', '—')}（身主{sg.get('宫主', '—')}）")
+        if pan.get("昼夜"):
+            parts.append(pan.get("昼夜"))
+        mq = pan.get("马前神煞") or []
+        if mq:
+            key = [f"{m.get('神煞')}{m.get('地支')}" for m in mq
+                   if m.get("神煞") in ("驿马", "劫煞", "亡神", "华盖", "将星")]
+            parts.append("马前：" + "、".join(key))
+        dw = (pan.get("洞微大限") or {}).get("限序") or []
+        if dw:
+            parts.append(f"洞微首限{dw[0].get('限宫')}1–{dw[0].get('止岁')}岁/共{(pan.get('洞微大限') or {}).get('总年')}年")
+        segs.append({"name": "命主限度", "verdict": "中", "detail": "；".join(parts)})
     return segs, {"miao": miao, "xian": xian, "ge": n}
 
 
@@ -699,6 +790,14 @@ def _fengshui_segments(pan):
     wh = fw.get("五黄方") if isinstance(fw, dict) else None
     segs.append({"name": "流年", "verdict": "中",
                  "detail": f"流年五黄到「{wh}」，宜避动土" if wh else "缺流年方位，第三段降级"})
+    # 段四：玄空飞星（三元九运下卦，新盘面字段）
+    xk = pan.get("玄空飞星") or {}
+    if xk.get("可用"):
+        geju = str(xk.get("格局") or "")
+        v = "吉" if "旺山旺向" in geju else ("凶" if "上山下水" in geju else "中")
+        segs.append({"name": "玄空", "verdict": v,
+                     "detail": f"{xk.get('元运')}{xk.get('坐山')}／{xk.get('向首')} → {geju}"
+                               f"（山星到坐{xk.get('山星到坐')}／向星到向{xk.get('向星到向')}）"})
     return segs, {"pei": pei, "ji": ji, "xiong": xiong, "wh": wh}
 
 
@@ -738,6 +837,9 @@ def _zeri_segments(pan):
     if raw is None:
         d += "（缺评分，该段降级）"
     segs.append({"name": "评分", "verdict": v, "detail": d})
+    if pan.get("日冲生肖") or pan.get("日禄"):
+        segs.append({"name": "日冲日禄", "verdict": "中",
+                     "detail": f"日冲{pan.get('日冲生肖', '—')} · 日禄{pan.get('日禄', '—')}"})
     return segs, {"jc": segs[0]["verdict"], "hd": segs[1]["verdict"], "score": score}
 
 

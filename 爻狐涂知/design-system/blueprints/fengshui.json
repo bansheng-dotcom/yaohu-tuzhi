@@ -278,7 +278,8 @@
     "fengshui-basis",
     "fengshui-advice",
     "fengshui-todo",
-    "fengshui-bound"
+    "fengshui-bound",
+    "fs-xk"
   ],
   "requiredComponents": [
     "brand-cover",
@@ -327,7 +328,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "v2 专属图鉴（2026-12-16）：17 项 fs-* 专用组件（fs-pan / fs-legend / fs-you / fs-fly / fs-sha / fs-impact / fs-sects / fs-diffs / fs-overlay / fs-grade / fs-scores / fs-certs / fs-stages / fs-basis / fs-advice / fs-todo / fs-bound），覆盖九宫盘图、读法图例、游年九星、流年飞星、煞气、盘面影响总表、两派并列、起法分歧、叠加总断、七级评级、分项评分、确定性标注、宅运三段、判定依据、趋吉避凶、今日一小步、风险边界；def-list / art-ledger / at-grades / at-stages / zw-impact / div.tb 旧壳已清零，保留签名类 fs-you / fs-fly / fs-ycell。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：17 项 fs-* 专用组件（fs-pan / fs-legend / fs-you / fs-fly / fs-sha / fs-impact / fs-sects / fs-diffs / fs-overlay / fs-grade / fs-scores / fs-certs / fs-stages / fs-basis / fs-advice / fs-todo / fs-bound），覆盖九宫盘图、读法图例、游年九星、流年飞星、煞气、盘面影响总表、两派并列、起法分歧、叠加总断、七级评级、分项评分、确定性标注、宅运三段、判定依据、趋吉避凶、今日一小步、风险边界；def-list / art-ledger / at-grades / at-stages / zw-impact / div.tb 旧壳已清零，保留签名类 fs-you / fs-fly / fs-ycell。样例产出（非金标），待用户验收并补第二真实案例后再定金标。；v1.16 视觉层新增新字段专属组件 fs-xk（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位改版：fs-xk 紧接 1.4 fs-fly，中宫单运星 + 九星五行着色 + 图例；v1.16.4 重做：fs-xk 独立纸本玄空盘（汉字星号/大格疏排/图例），不再嵌套 fs-fly；fs-fly 飞星号改汉字",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -490,6 +491,7 @@
     "fengshui-basis",
     "fengshui-advice",
     "fengshui-todo",
-    "fengshui-bound"
+    "fengshui-bound",
+    "fs-xk"
   ]
 }

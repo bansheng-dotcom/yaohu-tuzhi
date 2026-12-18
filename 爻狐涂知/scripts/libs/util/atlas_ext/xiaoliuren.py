@@ -2116,6 +2116,7 @@ def polish(soup):
         cap(el, title, sub, "xl-cap")
 
     _polish_tb(soup)
+    _xlr_zhangjue(soup)
 
 
 # ================= 色彩升级（v3）：六宫环/卡片全五行三色（浅底+字色+边框）+ 暖纸层次 =================
@@ -2157,3 +2158,107 @@ body .xl-legend .xl-lg-node.hit b{color:var(--ink)!important}
 """
 
 CSS_V2 = CSS_V2 + CSS_V3
+
+
+# ==== v1.16 新字段视觉层：落宫掌诀（xl-zhangjue / id xlr-zhangjue）—— 1.3 六宫全表之后 ====
+from ._common import cards_of, esc, pick_card, soup_of, txt
+
+CSS_XL_ZHANGJUE = r"""
+/* ===== v1.16 小六壬专属：落宫掌诀（xl-zhangjue）—— 放在 1.3 六宫全表 xl-palaces 之后 ===== */
+body .xl-zhangjue{margin:3mm 0 5.6mm!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .xl-zhangjue .xl-zj-cap{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:3mm!important;padding:2.2mm 4mm 1.6mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .xl-zhangjue .xl-zj-cap b{display:inline-flex!important;align-items:center!important;gap:1.8mm!important;font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .xl-zhangjue .xl-zj-cap b::before{content:""!important;flex:0 0 auto!important;width:1.6mm!important;height:1.6mm!important;background:var(--fox)!important}
+body .xl-zhangjue .xl-zj-cap span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.06em!important;color:var(--faint)!important;line-height:1.5!important;text-align:right!important}
+body .xl-zhangjue .xl-zj-body{display:grid!important;grid-template-columns:46mm minmax(0,1fr)!important;align-items:stretch!important}
+body .xl-zhangjue .xl-zj-side{display:flex!important;flex-direction:column!important;gap:2.2mm!important;padding:3.2mm 3.6mm!important;background:#FBF9F4!important;border-right:.5pt solid var(--line)!important}
+body .xl-zhangjue .xl-zj-badge{display:flex!important;align-items:center!important;gap:1.8mm!important;flex-wrap:wrap!important}
+body .xl-zhangjue .xl-zj-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:7.6mm!important;height:7.6mm!important;background:var(--fox-deep)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;line-height:1!important}
+body .xl-zhangjue .xl-zj-gong{flex:1 1 100%!important;font-family:var(--serif)!important;font-size:22pt!important;font-weight:700!important;line-height:1.1!important;letter-spacing:.06em!important;color:var(--ink)!important}
+body .xl-zhangjue .xl-zj-row{display:flex!important;flex-direction:column!important;gap:.8mm!important;padding-top:2mm!important;border-top:.5pt solid var(--line)!important}
+body .xl-zhangjue .xl-zj-k{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .xl-zhangjue .xl-zj-pos{font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:700!important;line-height:1.5!important;color:var(--ink)!important}
+body .xl-zhangjue .xl-zj-jue{display:flex!important;flex-direction:column!important;gap:2mm!important;margin:0!important;padding:3.2mm 4.2mm!important;background:#fff!important;border:0!important;border-radius:0!important}
+body .xl-zhangjue .xl-zj-jk{display:inline-flex!important;align-items:center!important;gap:1.4mm!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .xl-zhangjue .xl-zj-jk::before{content:""!important;width:1.4mm!important;height:1.4mm!important;background:var(--fox)!important}
+body .xl-zhangjue .xl-zj-verse{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.4mm 5mm!important}
+body .xl-zhangjue .xl-zj-verse p{display:flex!important;align-items:baseline!important;gap:1.8mm!important;margin:0!important;font-family:var(--serif)!important;font-size:9.4pt!important;font-weight:600!important;line-height:1.85!important;color:var(--ink)!important}
+body .xl-zhangjue .xl-zj-no{font-style:normal!important;font-family:var(--num)!important;font-size:6.4pt!important;font-weight:700!important;color:var(--faint)!important;letter-spacing:.04em!important;flex:0 0 auto!important}
+@media (max-width:760px){
+ body .xl-zhangjue .xl-zj-body{grid-template-columns:1fr!important}
+ body .xl-zhangjue .xl-zj-side{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+ body .xl-zhangjue .xl-zj-verse{grid-template-columns:1fr!important}
+}
+"""
+
+
+def _xlr_zhangjue(soup):
+    """解析 F 表「掌位/口诀」卡（落宫可缺省，回退采自 1.3 落宫卡）→ 挂在 1.3 xl-palaces 之后。
+body .xl-palaces .xl-zhangjue,body .xl-steps .xl-zhangjue{margin:0!important;border:0!important;border-top:.5pt solid var(--line2)!important}
+"""
+    if soup.select_one(".xl-zhangjue"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+    zw = pick_card(cards, "掌位")
+    kj = pick_card(cards, "口诀")
+    if zw is None and kj is None:
+        return
+    # 落宫取「最终落宫 / 时宫 / 落宫名」卡；1.3 多宫同亮时不能盲取第一张 hit 卡
+    lg_val = ""
+    for want in ("最终落宫", "时宫", "落宫名", "落宫"):
+        hit = next((c for c in cards if c["val"] and (
+            c["title"] == want or (want == "最终落宫" and want in c["title"]))), None)
+        if hit is not None:
+            lg_val = hit["val"]
+            break
+    if not lg_val:
+        hits = soup.select(".xl-palaces .xl-card.hit")
+        for h in hits:
+            ht = txt(h)
+            if "★" in ht or "最终" in ht or "时宫" in ht:
+                lg_val = txt(h.select_one("header b"))
+                break
+        if not lg_val:
+            hit = (soup.select_one(".xl-palaces .xl-card.hit header b")
+                   or soup.select_one(".xl-orbit .xl-on.hit .xl-on-name"))
+            lg_val = txt(hit)
+    side = []
+    if lg_val:
+        side.append('<div class="xl-zj-badge"><span class="xl-zj-seal">诀</span>'
+                    '<span class="xl-zj-k">落宫</span>'
+                    f'<b class="xl-zj-gong">{esc(lg_val)}</b></div>')
+    else:
+        side.append('<div class="xl-zj-badge"><span class="xl-zj-seal">诀</span>'
+                    '<span class="xl-zj-k">掌诀</span></div>')
+    if zw is not None:
+        side.append('<div class="xl-zj-row"><span class="xl-zj-k">掌位</span>'
+                    f'<b class="xl-zj-pos">{esc(zw["val"])}</b></div>')
+    jue_html = ""
+    if kj is not None:
+        lines = [x.strip() for x in re.findall(r"[^。]+。?", kj["val"] or "") if x.strip()]
+        if len(lines) <= 1:
+            lines = [kj["val"]]
+        ps = "".join(f'<p><em class="xl-zj-no">{i:02d}</em>{esc(x)}</p>'
+                     for i, x in enumerate(lines, 1))
+        jue_html = ('<blockquote class="xl-zj-jue"><span class="xl-zj-jk">口诀 · 六宫原文</span>'
+                    f'<div class="xl-zj-verse">{ps}</div></blockquote>')
+    sub = "掌位 · 落宫口诀原文（断语须回扣口诀字面）"
+    node = soup_of(
+        '<div class="xl-zhangjue"><div class="xl-zj-cap"><b>落宫掌诀 · 六宫口诀</b>'
+        f'<span>{esc(sub)}</span></div>'
+        f'<div class="xl-zj-body"><div class="xl-zj-side">{"".join(side)}</div>'
+        f'{jue_html}</div></div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".xl-palaces") or soup.select_one(".xl-steps")
+    if anchor is not None:
+        anchor.append(node)
+    else:
+        from ._common import insert_after_impact
+        insert_after_impact(soup, node)
+
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_XL_ZHANGJUE

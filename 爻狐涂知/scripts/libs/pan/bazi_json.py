@@ -79,9 +79,13 @@ def cast_json(y, mo, d, hh=12, mi=0, ss=0, gender=1, lon=None, dst=False, zishi=
 
     ws = main["旺衰"]
     from pan.panmeta import pan_meta
+    import shensha as _shensha
+    _ss = _shensha.analyze(ec, "男" if gender == 1 else "女")
+    _ss_clean = {k: v for k, v in _ss.items() if isinstance(v, (list, int))}
     return {
         "schema": "bazi-panfact-v1",
         **pan_meta("八字"),
+        "神煞": _ss_clean,
         "元信息": {
             "公历": raw.strftime("%Y-%m-%d %H:%M:%S"),
             "校正后": corr.strftime("%Y-%m-%d %H:%M:%S") if (notes or lon) else None,

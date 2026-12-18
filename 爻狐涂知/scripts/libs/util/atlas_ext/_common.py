@@ -221,3 +221,59 @@ def risk_html(entries, root_cls="", disclaimer="", head="逐句落到本盘"):
     if disclaimer:
         out += f'<blockquote class="quote md-quote art-note-line">{disclaimer}</blockquote>'
     return out
+
+
+# ==========================================================================
+# v1.16 新字段视觉层公用：盘面影响总表 F 表卡读取 + 挂载位置
+# ==========================================================================
+
+_CARD_SEL = ".zwi-card, .fs-imp-card, .xl-iw-card, .jki-card"
+_VAL_SEL = ".zwi-val, .fs-imp-val, .xl-iw-val, .jki-val"
+_DESC_SEL = ".zwi-desc, .fs-imp-desc, .xl-iw-desc, .jki-desc"
+_TAG_SEL = ".zwi-tag, .fs-imp-tag, .xl-iw-tag, .jki-tag"
+_IMPACT_SEL = ".zw-impact, .fs-impact, .xl-impact, .jk-impact"
+
+
+def cards_of(soup):
+    """取盘面影响总表全部 F 表卡（主表 + details.imp-more 余项）：title / val / desc / tag。"""
+    out = []
+    for el in soup.select(_CARD_SEL):
+        h5 = el.find("h5")
+        if h5 is None:
+            continue
+        out.append({
+            "el": el,
+            "title": txt(h5),
+            "val": txt(el.select_one(_VAL_SEL)),
+            "desc": txt(el.select_one(_DESC_SEL)),
+            "tag": txt(el.select_one(_TAG_SEL)),
+        })
+    return out
+
+
+def pick_card(cards, *titles):
+    """按卡标题精确取第一张有盘面值的卡；取不到返回 None。"""
+    for t in titles:
+        for c in cards:
+            if c["title"] == t and c["val"]:
+                return c
+    return None
+
+
+def insert_after_impact(soup, node):
+    """把组件插到主盘面影响总表（非 details.imp-more 内的那份）之后。"""
+    if node is None:
+        return
+    main = None
+    for imp in soup.select(_IMPACT_SEL):
+        if imp.find_parent("details", class_="imp-more") is None:
+            main = imp
+            break
+    if main is None:
+        imp_list = soup.select(_IMPACT_SEL)
+        main = imp_list[0] if imp_list else None
+    if main is not None:
+        main.insert_after(node)
+    else:
+        page = soup.select_one(".page") or soup.body or soup
+        page.append(node)

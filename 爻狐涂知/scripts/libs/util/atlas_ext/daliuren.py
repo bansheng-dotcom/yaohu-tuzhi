@@ -245,6 +245,7 @@ def polish(soup):
     _signs(soup)
     _timing(soup)
     polish_v6(soup)
+    _lr_xundun(soup)
     return soup
 
 
@@ -2451,3 +2452,143 @@ body .lj-plate-wrap .lj-rc-marks b{color:var(--ink)!important}
 """
 
 CSS_V2 = CSS_V2 + CSS_V9
+
+
+# ==== v1.16 新字段视觉层：旬遁三传（lj-xundun / id lr-xundun）—— 1.5 课体、旬空、神煞之后 ====
+from ._common import cards_of, esc, pick_card, soup_of
+
+CSS_LJ_XUNDUN = r"""
+/* ===== v1.16 大六壬专属：旬遁三传（lj-xundun）—— 放在 1.5 lj-signs 之后，格局志同款纸本 ===== */
+body .lj-xundun{margin:3mm 0 5.6mm!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .lj-xundun .lj-xd-cap{display:flex!important;align-items:center!important;gap:3mm!important;padding:2.4mm 4mm!important;background:linear-gradient(90deg,#FCFAF6 0,#fff 72%)!important;border-bottom:.5pt solid var(--line)!important}
+body .lj-xundun .lj-xd-mark{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:6.8mm!important;height:6.8mm!important;background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:700!important;line-height:1!important}
+body .lj-xundun .lj-xd-hb{display:flex!important;flex-direction:column!important;gap:.8mm!important;min-width:0!important}
+body .lj-xundun .lj-xd-hb b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:700!important;letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .lj-xundun .lj-xd-hb i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .lj-xundun .lj-xd-body{display:grid!important;grid-template-columns:54mm minmax(0,1fr)!important;align-items:stretch!important}
+body .lj-xundun .lj-xd-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important;border-right:.5pt solid var(--line)!important}
+body .lj-xundun .lj-xd-seal{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1.2mm!important;padding:3.4mm 2mm!important;background:#FCFBF8!important;text-align:center!important}
+body .lj-xundun .lj-xd-seal span{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .lj-xundun .lj-xd-seal b{font-family:var(--serif)!important;font-size:15pt!important;font-weight:700!important;line-height:1.2!important;color:var(--fox-deep)!important}
+body .lj-xundun .lj-xd-seal.kong b{color:var(--cinnabar)!important}
+body .lj-xundun .lj-xd-chuan{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important}
+body .lj-xundun .lj-xd-c{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1.2mm!important;min-width:0!important;padding:3.2mm 2mm!important;background:#fff!important;text-align:center!important}
+body .lj-xundun .lj-xd-c.empty{background:#FCFBF8!important}
+body .lj-xundun .lj-xd-cno{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .lj-xundun .lj-xd-gan{font-family:var(--serif)!important;font-size:22pt!important;font-weight:700!important;line-height:1.05!important;color:var(--ink)!important}
+body .lj-xundun .lj-xd-nil{font-family:var(--serif)!important;font-size:13pt!important;font-weight:700!important;line-height:1.2!important;color:var(--cinnabar)!important}
+body .lj-xundun .lj-xd-wx{font-style:normal!important;font-family:var(--sans)!important;font-size:6.8pt!important;font-weight:700!important;line-height:1.5!important;color:var(--muted)!important;border:.5pt solid var(--line2)!important;padding:0 1.2mm!important}
+body .lj-xundun .lj-xd-wx.wu-mu{color:var(--wx-mu-c)!important;border-color:var(--wx-mu-b)!important}
+body .lj-xundun .lj-xd-wx.wu-huo{color:var(--wx-huo-c)!important;border-color:var(--wx-huo-b)!important}
+body .lj-xundun .lj-xd-wx.wu-tu{color:var(--wx-tu-c)!important;border-color:var(--wx-tu-b)!important}
+body .lj-xundun .lj-xd-wx.wu-jin{color:var(--wx-jin-c)!important;border-color:var(--wx-jin-b)!important}
+body .lj-xundun .lj-xd-wx.wu-shui{color:var(--wx-shui-c)!important;border-color:var(--wx-shui-b)!important}
+body .lj-xundun .lj-xd-tag{font-family:var(--sans)!important;font-size:6pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--faint)!important;line-height:1.4!important}
+@media (max-width:760px){
+ body .lj-xundun .lj-xd-body{grid-template-columns:1fr!important}
+ body .lj-xundun .lj-xd-meta{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+}
+"""
+
+_LR_GAN_WX = {"甲": "木", "乙": "木", "丙": "火", "丁": "火", "戊": "土",
+              "己": "土", "庚": "金", "辛": "金", "壬": "水", "癸": "水"}
+_LR_ALIAS = {"初": "初传", "中": "中传", "末": "末传",
+             "初传": "初传", "中传": "中传", "末传": "末传",
+             "初傳": "初传", "中傳": "中传", "末傳": "末传"}
+_LR_WX_CLS = {"木": "wu-mu", "火": "wu-huo", "土": "wu-tu", "金": "wu-jin", "水": "wu-shui"}
+_LR_ORDER = ("初传", "中传", "末传")
+_LR_BLANK = ("—", "-", "－", "不适用", "待判")
+
+
+def _lr_parse_dungans(val):
+    """「三传遁干」卡值 → {初传/中传/末传: {gan, wx, empty}}。
+
+    兼容规范格式「初传遁乙(木)；中传空亡无遁干；末传空亡无遁干」与旧稿格式
+    「初丑遁乙（比肩）；中戌旬空无遁干；末未遁辛（乙木之官鬼）」；
+    括号内不是五行时按天干补五行（乙→木、辛→金）。
+    """
+    out = {}
+    for raw in re.split(r"[；;]", val or ""):
+        raw = raw.strip()
+        if not raw:
+            continue
+        m = re.match(r"^(初传|中传|末传|初傳|中傳|末傳|初|中|末)", raw)
+        if not m:
+            continue
+        name = _LR_ALIAS[m.group(1)]
+        mg = re.search(r"遁([甲乙丙丁戊己庚辛壬癸])", raw)
+        if mg is None:
+            out[name] = {"gan": "", "wx": "", "empty": True}
+            continue
+        gan = mg.group(1)
+        mwx = re.search(r"[（(]([木火土金水])[^)）]*[)）]", raw)
+        wx = mwx.group(1) if mwx else _LR_GAN_WX.get(gan, "")
+        out[name] = {"gan": gan, "wx": wx, "empty": False}
+    return out
+
+
+def _lr_xundun(soup):
+    """解析 F 表「旬首/旬空/三传遁干」卡 → 1.5 lj-signs 之后「旬遁」纸本。旧稿仅旬空不触发。
+body .lj-signs .lj-xundun,body .lj-three .lj-xundun{margin:0!important;border:0!important;border-top:.5pt solid var(--line2)!important}
+"""
+    if soup.select_one(".lj-xundun"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+
+    def _card(title):
+        for c in cards:
+            if c["title"] == title and c["val"] and c["val"] not in _LR_BLANK:
+                return c
+        return None
+
+    xs = _card("旬首")
+    xk = _card("旬空")
+    dg = _card("三传遁干")
+    if xs is None and dg is None:
+        return
+    chuan = _lr_parse_dungans(dg["val"]) if dg is not None else {}
+    seals = []
+    if xs is not None:
+        seals.append('<div class="lj-xd-seal"><span>旬首</span>'
+                     f'<b>{esc(xs["val"])}</b></div>')
+    if xk is not None:
+        seals.append('<div class="lj-xd-seal kong"><span>旬空</span>'
+                     f'<b>{esc(xk["val"])}</b></div>')
+    cs = []
+    for name in _LR_ORDER:
+        if name not in chuan:
+            continue
+        it = chuan[name]
+        if it["empty"] or not it["gan"]:
+            cs.append(f'<article class="lj-xd-c empty"><span class="lj-xd-cno">{name}</span>'
+                      '<b class="lj-xd-nil">空亡</b><em class="lj-xd-wx">无遁干</em></article>')
+        else:
+            wx_cls = _LR_WX_CLS.get(it["wx"], "")
+            wx_html = f'<em class="lj-xd-wx {wx_cls}">{esc(it["wx"])}</em>' if it["wx"] else ""
+            cs.append(f'<article class="lj-xd-c"><span class="lj-xd-cno">{name}</span>'
+                      f'<b class="lj-xd-gan">{esc(it["gan"])}</b>{wx_html}'
+                      '<span class="lj-xd-tag">遁干</span></article>')
+    body = ""
+    if seals:
+        body += f'<div class="lj-xd-meta">{"".join(seals)}</div>'
+    if cs:
+        body += f'<div class="lj-xd-chuan">{"".join(cs)}</div>'
+    sub = "旬首 · 旬空 · 三传逐传遁干（空亡支无遁干）"
+    node = soup_of(
+        '<div class="lj-xundun"><div class="lj-xd-cap"><span class="lj-xd-mark">遁</span>'
+        f'<div class="lj-xd-hb"><b>旬遁 · 三传遁干</b><i>{esc(sub)}</i></div></div>'
+        f'<div class="lj-xd-body">{body}</div></div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".lj-signs") or soup.select_one(".lj-three")
+    if anchor is not None:
+        anchor.append(node)
+    else:
+        from ._common import insert_after_impact
+        insert_after_impact(soup, node)
+
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_LJ_XUNDUN

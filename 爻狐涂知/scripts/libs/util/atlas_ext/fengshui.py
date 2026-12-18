@@ -760,3 +760,262 @@ def polish(soup):
     _summary(soup)
     _bound(soup)
     _unwrap_tb(soup)
+    _fs_xk(soup)
+
+
+# ==== 风水专属：流年飞星盘（fs-fly）与玄空飞星盘（fs-xk）—— 九宫纸本罗盘版式 =====
+from ._common import cards_of, esc, inner, insert_after_impact, pick_card, soup_of, txt
+
+CSS_FS_XK = r"""
+/* ===== 风水：流年飞星盘（fs-fly）+ 玄空飞星盘（fs-xk）—— 同一套九宫纸本：题签 + 宫格 + 水印星号 ===== */
+body .fs-fly{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;margin:3mm 0 5.6mm!important;overflow:hidden!important}
+body .fs-fly .fs-fly-cap{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:2.6mm!important;padding:2.4mm 4mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .fs-fly .fs-fl-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:7.2mm!important;height:7.2mm!important;background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;line-height:1!important}
+body .fs-fly .fs-fl-ct{display:flex!important;flex-direction:column!important;gap:.7mm!important;min-width:0!important}
+body .fs-fly .fs-fl-ct b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .fs-fly .fs-fl-ct span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .fs-fly .fs-fcell{position:relative!important;display:flex!important;flex-direction:column!important;gap:1.5mm!important;min-width:0!important;min-height:32mm!important;padding:3.6mm 4mm 3.4mm!important;background:#fff!important;border:0!important;overflow:hidden!important}
+body .fs-fly .fs-fcell.ji{box-shadow:inset 0 1.6pt 0 var(--jade-deep)!important}
+body .fs-fly .fs-fcell.xiong{box-shadow:inset 0 1.6pt 0 var(--cinnabar)!important}
+body .fs-fly .fs-fcell.center{background:#FCFBF8!important;box-shadow:inset 0 1.6pt 0 var(--ochre)!important}
+body .fs-fly .fs-fcell-wm{position:absolute!important;right:2mm!important;bottom:-2.6mm!important;font-family:var(--serif)!important;font-size:24pt!important;font-weight:700!important;line-height:1!important;color:rgba(28,25,22,.055)!important;pointer-events:none!important}
+body .fs-fly .fs-fcell-h{position:relative!important;z-index:1!important;display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:1.6mm!important}
+body .fs-fly .fs-fcell-h b{font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .fs-fly .fs-fcell-h span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.06em!important;color:var(--faint)!important;line-height:1.4!important}
+body .fs-fly .fs-fcell-star{position:relative!important;z-index:1!important;display:flex!important;align-items:baseline!important;gap:1.4mm!important}
+body .fs-fly .fs-fcell-star b{font-family:var(--serif)!important;font-size:20pt!important;font-weight:700!important;line-height:1!important;color:var(--ink)!important}
+body .fs-fly .fs-fcell.ji .fs-fcell-star b{color:var(--jade-deep)!important}
+body .fs-fly .fs-fcell.xiong .fs-fcell-star b{color:var(--cinnabar)!important}
+body .fs-fly .fs-fcell.center .fs-fcell-star b{color:var(--ochre)!important}
+body .fs-fly .fs-fcell-star span{font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;letter-spacing:.03em!important;color:var(--ink2)!important;line-height:1.4!important}
+body .fs-fly .fs-fcell-wx{position:relative!important;z-index:1!important;display:flex!important;align-items:baseline!important;gap:1.6mm!important}
+body .fs-fly .fs-fcell-wx em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;letter-spacing:.04em!important;padding:.1mm 1.2mm!important;border:.5pt solid var(--line2)!important;color:var(--muted)!important;line-height:1.5!important}
+body .fs-fly .fs-fcell.ji .fs-fcell-wx em{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important}
+body .fs-fly .fs-fcell.xiong .fs-fcell-wx em{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important}
+body .fs-fly .fs-fcell.center .fs-fcell-wx em{border-color:var(--ochre)!important;color:var(--ochre)!important}
+body .fs-fly .fs-fcell-wx span{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:600!important;color:var(--muted)!important;line-height:1.5!important}
+body .fs-fly .fs-fcell p{position:relative!important;z-index:1!important;margin:auto 0 0!important;font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:600!important;line-height:1.7!important;color:var(--ink2)!important}
+body .fs-xk{margin:3mm 0 5.6mm!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;background:#fff!important;overflow:hidden!important}
+body .fs-xk .fs-xk-cap{display:flex!important;align-items:center!important;gap:2.6mm!important;padding:2.4mm 4mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .fs-xk .fs-xk-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:7.2mm!important;height:7.2mm!important;background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;line-height:1!important}
+body .fs-xk .fs-xk-ct{display:flex!important;flex-direction:column!important;gap:.7mm!important;min-width:0!important}
+body .fs-xk .fs-xk-ct b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .fs-xk .fs-xk-ct span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .fs-xk .fs-xk-meta{display:flex!important;flex-wrap:wrap!important;gap:2mm 5mm!important;align-items:baseline!important;padding:2.8mm 4mm!important;background:#fff!important;border-bottom:.5pt solid var(--line)!important}
+body .fs-xk .fs-xk-tag{display:inline-flex!important;align-items:baseline!important;gap:1.8mm!important;font-family:var(--serif)!important;font-size:9pt!important;line-height:1.5!important;color:var(--ink)!important;white-space:nowrap!important}
+body .fs-xk .fs-xk-tag i{font-style:normal!important;font-family:var(--sans)!important;font-size:6pt!important;font-weight:700!important;letter-spacing:.14em!important;color:var(--faint)!important}
+body .fs-xk .fs-xk-tag b{font-weight:700!important;color:var(--ink)!important;border:.5pt solid var(--line2)!important;padding:.1mm 1.8mm!important}
+body .fs-xk .fs-xk-tag.ji b{color:var(--jade-deep)!important;border-color:var(--jade-deep)!important;background:var(--jade-soft)!important}
+body .fs-xk .fs-xk-tag.xiong b{color:var(--cinnabar)!important;border-color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .fs-xk .fs-xk-tag.zhong b{color:var(--ochre)!important;border-color:var(--ochre)!important;background:var(--ochre-soft)!important}
+body .fs-xk .fs-xk-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;background:var(--line)!important}
+body .fs-xk .fs-xk-cell{position:relative!important;display:flex!important;flex-direction:column!important;gap:3.6mm!important;min-width:0!important;min-height:32mm!important;padding:4mm 4.2mm 3.8mm!important;background:#fff!important}
+body .fs-xk .fs-xk-cell.center{background:#FCFBF8!important}
+body .fs-xk .fs-xk-cell.zuo{box-shadow:inset 0 1.8pt 0 var(--fox-deep)!important}
+body .fs-xk .fs-xk-cell.xiang{box-shadow:inset 0 1.8pt 0 var(--jade-deep)!important}
+body .fs-xk .fs-xk-cell.zuo.xiang{box-shadow:inset 0 1.8pt 0 var(--fox-deep)!important}
+body .fs-xk .fs-xk-hd{display:flex!important;align-items:baseline!important;gap:1.6mm!important;min-width:0!important}
+body .fs-xk .fs-xk-pal{font-family:var(--serif)!important;font-size:12.4pt!important;font-weight:700!important;line-height:1.25!important;color:var(--ink)!important}
+body .fs-xk .fs-xk-sub{font-family:var(--serif)!important;font-size:7pt!important;font-weight:600!important;letter-spacing:.08em!important;color:var(--muted)!important;line-height:1.4!important}
+body .fs-xk .fs-xk-badge{font-style:normal!important;margin-left:auto!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;line-height:1.5!important;color:#fff!important;padding:.1mm 1.2mm!important;letter-spacing:.08em!important}
+body .fs-xk .fs-xk-badge.zuo{background:var(--fox-deep)!important}
+body .fs-xk .fs-xk-badge.xiang{background:var(--jade-deep)!important}
+body .fs-xk .fs-xk-nums{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;background:transparent!important;border:0!important;border-top:.5pt solid var(--line)!important;border-bottom:.5pt solid var(--line)!important}
+body .fs-xk .fs-xk-nums.solo{grid-template-columns:minmax(0,1fr)!important}
+body .fs-xk .fs-xk-n{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1mm!important;padding:2.2mm 0 2mm!important;background:transparent!important;border-left:.5pt solid var(--line)!important}
+body .fs-xk .fs-xk-n:first-child{border-left:0!important}
+body .fs-xk .fs-xk-n i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;letter-spacing:.1em!important;color:var(--faint)!important;line-height:1.2!important}
+body .fs-xk .fs-xk-n b{font-family:var(--serif)!important;font-size:16pt!important;font-weight:700!important;line-height:1.05!important;color:var(--ink2)!important}
+body .fs-xk .fs-xk-n.xk-wx-shui b{color:var(--wx-shui-c)!important}
+body .fs-xk .fs-xk-n.xk-wx-mu b{color:var(--wx-mu-c)!important}
+body .fs-xk .fs-xk-n.xk-wx-huo b{color:var(--wx-huo-c)!important}
+body .fs-xk .fs-xk-n.xk-wx-tu b{color:var(--wx-tu-c)!important}
+body .fs-xk .fs-xk-n.xk-wx-jin b{color:var(--wx-jin-c)!important}
+body .fs-xk .fs-xk-n.hot{background:var(--fox-soft)!important}
+body .fs-xk .fs-xk-n.hot b{color:var(--fox-deep)!important}
+body .fs-xk .fs-xk-n.xiang.hot{background:var(--jade-soft)!important}
+body .fs-xk .fs-xk-n.xiang.hot b{color:var(--jade-deep)!important}
+body .fs-xk .fs-xk-foot{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:1.6mm 5mm!important;padding:2.6mm 4mm!important;background:#FCFBF8!important;border-top:.5pt solid var(--line)!important}
+body .fs-xk .fs-xk-foot span{display:inline-flex!important;align-items:center!important;gap:1.4mm!important;font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .fs-xk .fs-xk-foot i{display:inline-block!important;width:1.8mm!important;height:1.8mm!important;background:var(--line2)!important}
+body .fs-xk .fs-xk-foot .lg-yun i{background:var(--ink)!important}
+body .fs-xk .fs-xk-foot .lg-shan i{background:var(--fox-deep)!important}
+body .fs-xk .fs-xk-foot .lg-xiang i{background:var(--jade-deep)!important}
+body .fs-xk .fs-xk-foot .lg-hot{color:var(--fox-deep)!important}
+body .fs-xk .fs-xk-foot .lg-hot i{background:var(--fox)!important}
+@media (max-width:760px){
+ body .fs-fly .fs-fcell,body .fs-xk .fs-xk-cell{padding:2.8mm 2.6mm!important;min-height:0!important;gap:1.8mm!important}
+ body .fs-fly .fs-fcell-star b{font-size:16pt!important}
+ body .fs-xk .fs-xk-pal{font-size:10.6pt!important}
+ body .fs-xk .fs-xk-n b{font-size:12.4pt!important}
+}
+"""
+
+_XK_MAP_RE = re.compile(r"([乾兑艮离坎坤震巽中])\s*(\d)")
+_XK_ORDER = ("巽", "离", "坤", "震", "中", "兑", "艮", "坎", "乾")
+_XK_DIR = {"巽": "东南", "离": "正南", "坤": "西南", "震": "正东", "中": "中宫",
+           "兑": "正西", "艮": "东北", "坎": "正北", "乾": "西北"}
+_XK_STAR_WX = {"1": "shui", "2": "tu", "3": "mu", "4": "mu", "5": "tu",
+               "6": "jin", "7": "jin", "8": "tu", "9": "huo"}
+_XK_ZHI = "子丑寅卯辰巳午未申酉戌亥"
+_XK_ZHI2PAL = {"子": "坎", "丑": "艮", "寅": "艮", "卯": "震", "辰": "巽", "巳": "巽",
+               "午": "离", "未": "坤", "申": "坤", "酉": "兑", "戌": "乾", "亥": "乾"}
+_XK_CN = {"0": "〇", "1": "一", "2": "二", "3": "三", "4": "四",
+          "5": "五", "6": "六", "7": "七", "8": "八", "9": "九"}
+
+
+def _xk_cn(s):
+    return "".join(_XK_CN.get(c, c) for c in str(s))
+
+
+def _xk_map(text):
+    return {m.group(1): m.group(2) for m in _XK_MAP_RE.finditer(text or "")}
+
+
+def _xk_tone(geju):
+    if any(k in geju for k in ("旺山旺向", "双星到坐")):
+        return "ji"
+    if "上山下水" in geju:
+        return "xiong"
+    return "zhong"
+
+
+def _xk_zhi_palace(text):
+    for ch in text or "":
+        if ch in _XK_ZHI:
+            return _XK_ZHI2PAL.get(ch, "")
+    return ""
+
+
+def _fs_fly_redesign(soup):
+    """把既有 1.4 流年飞星重排为「九宫纸本罗盘」：题签 + 宫格 + 大汉字水印 + 星名分行；星号汉字。"""
+    root = soup.select_one(".fs-fly")
+    if root is None or root.select_one(".fs-fly-cap") is not None:
+        return
+    cells = root.select(".fs-fcell")
+    if not cells:
+        return
+    cap_b = root.select_one(".fs-cap b")
+    cap_s = root.select_one(".fs-cap span")
+    title = txt(cap_b) or "流年飞星 · 当年动态盘"
+    sub = txt(cap_s) or "玄空九星飞布九宫 · 一白至九紫 · 吉凶逐年换位"
+    out = ['<div class="fs-fly-cap"><span class="fs-fl-seal">飞</span>'
+           f'<div class="fs-fl-ct"><b>{esc(title)}</b><span>{esc(sub)}</span></div></div>']
+    for cell in cells:
+        cls = [c for c in (cell.get("class") or []) if c != "fs-fcell"]
+        place = txt(cell.select_one(".fs-fcell-h b"))
+        star_raw = txt(cell.select_one(".fs-fcell-star"))
+        m = re.match(r"^([一二三四五六七八九十]+)(.*)$", star_raw)
+        num, rest = (m.group(1), m.group(2)) if m else ("", star_raw)
+        wx_em = txt(cell.select_one(".fs-fcell-wx em"))
+        wx_sp = txt(cell.select_one(".fs-fcell-wx span"))
+        meaning = inner(cell.find("p"))
+        wm = num[:1] if num else ""
+        out.append(
+            f'<article class="fs-fcell {" ".join(cls)}">'
+            + (f'<span class="fs-fcell-wm">{esc(wm)}</span>' if wm else "")
+            + f'<div class="fs-fcell-h"><b>{esc(place)}</b>'
+              f'<span>飞星 {esc(num)}</span></div>'
+              f'<div class="fs-fcell-star"><b>{esc(num)}</b><span>{esc(rest)}</span></div>'
+              f'<div class="fs-fcell-wx"><em>{esc(wx_em)}</em><span>{esc(wx_sp)}</span></div>'
+              f'<p>{meaning}</p></article>')
+    node = soup_of('<div class="fs-fly">%s</div>' % "".join(out))
+    if node is not None:
+        root.replace_with(node)
+
+
+def _fs_xk(soup):
+    """解析 F 表玄空六卡 → 九宫纸本「玄空飞星盘」，放在 1.4 fs-fly 之后（独立成盘，不嵌套）。"""
+    _fs_fly_redesign(soup)
+    if soup.select_one(".fs-xk"):
+        return
+    cards = cards_of(soup)
+    if not cards:
+        return
+    yy = pick_card(cards, "玄空元运")
+    zx = pick_card(cards, "玄空坐向")
+    gj = pick_card(cards, "玄空格局")
+    yun = pick_card(cards, "玄空运星")
+    shan = pick_card(cards, "玄空山星")
+    xiang = pick_card(cards, "玄空向星")
+    if not any((yun, shan, xiang)):
+        return
+    m_yun = _xk_map(yun["val"]) if yun else {}
+    m_shan = _xk_map(shan["val"]) if shan else {}
+    m_xiang = _xk_map(xiang["val"]) if xiang else {}
+    dang = ""
+    if yy is not None:
+        m = re.search(r"([一二三四五六七八九1-9])运", yy["val"])
+        if m:
+            dang = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
+                    "六": "6", "七": "7", "八": "8", "九": "9"}.get(m.group(1), m.group(1))
+    zuo_pal = _xk_zhi_palace(zx["val"].split("向")[0] if zx and "向" in zx["val"] else "") if zx else ""
+    xiang_pal = _xk_zhi_palace(zx["val"].split("向", 1)[1] if zx and "向" in zx["val"] else "") if zx else ""
+    cells = []
+    for pal in _XK_ORDER:
+        y = m_yun.get(pal, "")
+        s = m_shan.get(pal, "")
+        x = m_xiang.get(pal, "")
+        cls = ["fs-xk-cell"]
+        badge = ""
+        if pal == "中":
+            cls.append("center")
+        else:
+            if pal == zuo_pal:
+                cls.append("zuo")
+                badge += '<em class="fs-xk-badge zuo">坐</em>'
+            if pal == xiang_pal:
+                cls.append("xiang")
+                badge += '<em class="fs-xk-badge xiang">向</em>'
+
+        def _pair(label, val, kind):
+            if not val:
+                return f'<span class="fs-xk-n {kind}"><i>{label}</i><b>—</b></span>'
+            hot = " hot" if val == dang else ""
+            wx = " xk-wx-" + _XK_STAR_WX.get(val, "") if _XK_STAR_WX.get(val) else ""
+            return (f'<span class="fs-xk-n {kind}{wx}{hot}"><i>{label}</i>'
+                    f'<b>{_XK_CN.get(val, val)}</b></span>')
+        if pal == "中":
+            nums = '<div class="fs-xk-nums solo">' + _pair("运星入中", y, "yun") + '</div>'
+        else:
+            nums = ('<div class="fs-xk-nums">'
+                    f'{_pair("运", y, "yun")}{_pair("山", s, "shan")}{_pair("向", x, "xiang")}'
+                    '</div>')
+        cells.append(
+            f'<article class="{" ".join(cls)}">'
+            f'<div class="fs-xk-hd"><span class="fs-xk-pal">{pal}</span>'
+            f'<span class="fs-xk-sub">{_XK_DIR.get(pal, "")}</span>{badge}</div>{nums}</article>')
+    meta = []
+    if yy is not None:
+        meta.append(f'<span class="fs-xk-tag"><i>元运</i><b>{esc(_xk_cn(yy["val"]))}</b></span>')
+    if zx is not None:
+        meta.append(f'<span class="fs-xk-tag"><i>坐向</i><b>{esc(zx["val"])}</b></span>')
+    if gj is not None:
+        meta.append(f'<span class="fs-xk-tag {_xk_tone(gj["val"])}"><i>格局</i>'
+                    f'<b>{esc(gj["val"])}</b></span>')
+    foot = ['<span class="lg-yun"><i></i>运盘 · 九星入中顺飞</span>',
+            '<span class="lg-shan"><i></i>山盘 · 坐山宫起</span>',
+            '<span class="lg-xiang"><i></i>向盘 · 向首宫起</span>']
+    if dang:
+        foot.append(f'<span class="lg-hot"><i></i>当令星 {_XK_CN.get(dang, dang)}</span>')
+    if zuo_pal:
+        foot.append(f'<span>坐山 · {esc(zuo_pal)}宫</span>')
+    if xiang_pal:
+        foot.append(f'<span>向首 · {esc(xiang_pal)}宫</span>')
+    sub = "三元九运下卦 · 运盘 / 山盘 / 向盘"
+    node = soup_of(
+        '<div class="fs-xk"><div class="fs-xk-cap"><span class="fs-xk-seal">玄</span>'
+        f'<div class="fs-xk-ct"><b>玄空飞星 · 三元九运盘</b><span>{esc(sub)}</span></div></div>'
+        f'<div class="fs-xk-meta">{"".join(meta)}</div>'
+        f'<div class="fs-xk-grid">{"".join(cells)}</div>'
+        f'<div class="fs-xk-foot">{"".join(foot)}</div></div>')
+    if node is None:
+        return
+    anchor = soup.select_one(".fs-fly")
+    if anchor is not None:
+        anchor.insert_after(node)
+    else:
+        insert_after_impact(soup, node)
+
+
+CSS_V2 = CSS_V2 + "\n" + CSS_FS_XK

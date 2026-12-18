@@ -268,6 +268,18 @@ def _gate_structure(shufa, md_text, html_text):
     if shufa == "八字" and 'class="sz-grid"' not in html_text:
         fails.append("八字盘图未渲染为四柱卡（盘图须照抄骨架的四列字符画；"
                      "带左侧标签列的五列写法会退化成残表）")
+    if shufa == "小六壬" and "掌位" in md_text and 'class="xl-zhangjue"' not in html_text:
+        fails.append("小六壬落宫掌诀组件未渲染（底稿含掌位/口诀，须产出 .xl-zhangjue）")
+    if shufa == "大六壬" and "三传遁干" in md_text and 'class="lj-xundun"' not in html_text:
+        fails.append("大六壬旬遁组件未渲染（底稿含三传遁干，须产出 .lj-xundun）")
+    if shufa == "八字" and "神煞" in md_text and 'class="at-ss bz-shensha"' not in html_text:
+        fails.append("八字神煞群谱组件未渲染（底稿含神煞，须产出 .bz-shensha）")
+    if shufa == "紫微" and "杂曜" in md_text and "将前" in md_text:
+        _zw_miss = [c for c in ("zw-zashi", "zw-shier")
+                    if ('class="%s"' % c) not in html_text]
+        if _zw_miss:
+            fails.append("紫微杂曜谱/四组十二神谱未渲染：缺 %s（底稿含杂曜与四组十二神字段）"
+                         % "、".join(_zw_miss))
     # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
     try:
         from util import report_art as _art
