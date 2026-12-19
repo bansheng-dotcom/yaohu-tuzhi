@@ -2149,7 +2149,7 @@ def _art_jinkoujue(pan):
     four = pan.get("四位") or {}
     if not four:
         return None
-    order = ("贵神", "将神", "人元", "地分")
+    order = ("人元", "贵神", "将神", "地分")
     w = 8
     out = ["┌" + "─" * (w * 2 + 20) + "┐"]
     for pos in order:
@@ -2163,7 +2163,7 @@ def _art_jinkoujue(pan):
         if isinstance(it, list) and len(it) >= 3:
             out.append("动·%s（%s）：%s" % (_s(it[0]), _s(it[1]), _s(it[2])))
     out.append("用爻：%s" % _s(pan.get("用爻", "")))
-    out.append("图例：四位自下而上为 地分→人元→将神→贵神（本图自上而下倒排）")
+    out.append("图例：四位自上而下为 人元→贵神→将神→地分（起课自下而上：地分→将神→贵神→人元）")
     return "\n".join(_clamp(out))
 
 

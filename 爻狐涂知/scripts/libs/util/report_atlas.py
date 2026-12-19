@@ -10217,15 +10217,15 @@ def _jinkoujue(soup):
                 f'<div class="zs-track"><i style="width:{pct}%"></i></div>'
                 f'<p class="zs-note">{why}</p></div>')
         replace(el, f'<div class="zw-scores">{"".join(rows)}</div>')
-    # 分歧 M1/M2/M3/M4 → 方案比选卡
-    el = _sec(soup, "M1", "fc-grid")
-    _render_says(el, _fc_items(el))
-    el = _sec(soup, "M2", "rec-list")
-    _render_says(el, _rec_items(el))
-    el = _sec(soup, "M3", "rec-list")
-    _render_says(el, _rec_items(el))
-    el = _sec(soup, "M4", "fc-grid")
-    _render_says(el, _fc_items(el))
+    # 分歧 M1–M4 → 方案比选卡（表型按列数与长度可落 fc-grid 或 rec-list，两者都收）
+    for _kw in ("M1", "M2", "M3", "M4"):
+        el = _sec(soup, _kw, "fc-grid")
+        if el is not None:
+            _render_says(el, _fc_items(el))
+            continue
+        el = _sec(soup, _kw, "rec-list")
+        if el is not None:
+            _render_says(el, _rec_items(el))
     # 确定性标注 → zw-cross
     el = _sec(soup, "确定性标注", "tb-vds")
     if el is not None:

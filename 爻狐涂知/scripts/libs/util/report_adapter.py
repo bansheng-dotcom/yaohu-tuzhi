@@ -97,8 +97,83 @@ TERMS = {
     "岁运": "八字里的流年与大运",
 }
 
-def find_terms(text, facts=None):
+_JKJ_TERMS = {
+    "人元": ("四位最上一格，主外、来客、事之始", lambda text, facts: _fact_val(facts, "人元")),
+    "贵神": ("十二贵神之一，为「主」，主中间人、尊长与贵气", lambda text, facts: _fact_val(facts, "贵神")),
+    "将神": ("月将，为「相」，主事体与财位", lambda text, facts: _fact_val(facts, "将神")),
+    "地分": ("四位最下一格，主事之成、方位与落点", lambda text, facts: _fact_val(facts, "地分")),
+    "用爻": ("四位中定事体的那一格，决定全盘落点", lambda text, facts: _jkj_yongyao(text)),
+    "五动": ("妻动/官动/贼动/财动/鬼动，四位相克成型的五种动象", lambda text, facts: _jkj_moves(text, "五动")),
+    "三动": ("父母动/子孙动/兄弟动，四位相生同行的三种旁动", lambda text, facts: _jkj_moves(text, "三动")),
+    "旺相休囚": ("五行在当季的旺、相、死、囚、休五态，定力度", lambda text, facts: _jkj_wangxiu(text)),
+    "旬空": ("日旬轮空的两支；落空者事多虚、失物难寻", lambda text, facts: _jkj_table_val(text, "旬空")),
+    "驿马": ("日支三合马星；入课主迁动、迅速，走失则去远难获", lambda text, facts: _jkj_table_val(text, "驿马")),
+    "四位": ("金口诀的人元/贵神/将神/地分四格，定一时一事", lambda text, facts: "／".join(
+        x for x in (_fact_val(facts, "人元"), _fact_val(facts, "贵神"),
+                    _fact_val(facts, "将神"), _fact_val(facts, "地分")) if x) or "四格立盘"),
+    "聚管": ("四位五行组合成型的课名断，12 条；无专条不套近似", lambda text, facts: "本盘无专条"),
+}
+_JKJ_TERM_ORDER = ["人元", "贵神", "将神", "地分", "用爻", "五动", "三动", "旺相休囚", "旬空", "驿马"]
+
+
+def _fact_val(facts, name):
+    for f in facts or []:
+        if (f.get("name") or "").strip() == name:
+            return str(f.get("value") or "").strip()
+    return ""
+
+
+def _jkj_yongyao(text):
+    m = re.search(r"用爻\s*[＝=]\s*\*{0,2}([^*\n，。；]+)", text or "")
+    return m.group(1).strip() if m else ""
+
+
+def _jkj_moves(text, kind):
+    names = ("妻动", "官动", "贼动", "财动", "鬼动") if kind == "五动" else ("父母动", "子孙动", "兄弟动")
+    hit = [n for n in names if re.search(r"\|\s*" + n + r"\s*\|[^\n]*命中", text or "")]
+    if hit:
+        return "命中「" + "、".join(hit) + "」"
+    if re.search(r"\|\s*" + kind + r"\s*\|[^\n]*命中", text or ""):
+        m = re.search(r"\|\s*" + kind + r"\s*\|[^|]*\|\s*\*{0,2}([^|*（(]+)", text or "")
+        return "命中「" + (m.group(1).strip() if m else kind) + "」"
+    return "本课未中"
+
+
+def _jkj_wangxiu(text):
+    out = []
+    for wx in ("水", "木", "火", "土", "金"):
+        m = re.search(r"\|\s*" + wx + r"\s*\|\s*\*{0,2}(旺|相|死|囚|休)\*{0,2}\s*\|", text or "")
+        if m:
+            out.append(wx + m.group(1))
+    return " ".join(out)
+
+
+def _jkj_table_val(text, key):
+    m = re.search(r"\|\s*" + re.escape(key) + r"\s*\|\s*([^|\n]+?)\s*\|", text or "")
+    return m.group(1).strip() if m else ""
+
+
+def _find_terms_jkj(text, facts=None):
+    out = []
+    for term in _JKJ_TERM_ORDER:
+        if term not in (text or ""):
+            continue
+        meaning, getter = _JKJ_TERMS[term]
+        try:
+            val = (getter(text, facts) or "").strip()[:40]
+        except Exception:
+            val = ""
+        out.append({"词": term, "义": meaning, "盘": val})
+    out.sort(key=lambda x: (not x["盘"],))
+    withv = [x for x in out if x["盘"]]
+    nov = [x for x in out if not x["盘"]][:2] if withv else [x for x in out if not x["盘"]][:4]
+    return (withv + nov)[:6]
+
+
+def find_terms(text, facts=None, shufa=""):
     """从底稿里挑出真出现的术语，并尽量带出它在盘面上的取值。"""
+    if shufa == "金口诀":
+        return _find_terms_jkj(text, facts)
     out = []
     for term, mean in TERMS.items():
         if term not in (text or ""):
@@ -1401,6 +1476,24 @@ def _pan_essence(shufa, sections):
                                 value = re.split(r"[，。《]", value, maxsplit=1)[0]
                             stops.append(f"{_block_plain(row[0])}{value}")
                     add("三停", " · ".join(stops), priority)
+                # 投影后的盘面影响总表（项目/盘面事实/影响/说明）是写作者索引，不进盘眼取值
+                if head and head[0] in ("项目", "编号") and any(
+                        k in "".join(head) for k in ("盘面事实", "影响", "盘面值")):
+                    continue
+                # 金口诀四位全量表：合成 读者版盘眼值（如「乙（木·阴）」）
+                if shufa == "金口诀" and head and "内容" in head:
+                    for row in body:
+                        if not row:
+                            continue
+                        fmap = {head[i]: row[i] for i in range(min(len(head), len(row)))}
+                        content = _block_plain(fmap.get("内容", row[1] if len(row) > 1 else ""))
+                        content = re.sub(r"[（(]([^）)]+)[）)]", r"\1", content)
+                        wx = _block_plain(fmap.get("五行", ""))
+                        yy = _block_plain(fmap.get("阴阳", ""))
+                        jx = _block_plain(fmap.get("吉凶", ""))
+                        extra = "·".join(x for x in (wx, yy, jx if jx not in ("—", "-", "") else "") if x)
+                        if content and extra:
+                            add(_block_plain(row[0]), f"{content}（{extra}）", priority)
                 for row in body:
                     if len(row) >= 2:
                         add(row[0], row[1], priority)
@@ -1595,7 +1688,7 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
 
     hl = summary_bits[:3] or [f"{facts[0]['name']}：{facts[0]['value']}" if facts
                               else (doc_title or f"{shufa}本次解读")]
-    term_items = find_terms(raw, facts)
+    term_items = find_terms(raw, facts, shufa)
     term_summary = "；".join(f"{x['词']}：{x['义']}" for x in term_items[:2]) \
         or "本盘术语与取值见「术语小抄」。"
     question_summary = "；".join(summary_bits[:2]) or "；".join(hl[:2]) \
@@ -1621,6 +1714,10 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
         patterns = list(dict.fromkeys(_essence_value(x) for x in patterns if _essence_value(x)))
         if patterns:
             set_essence("格局", " · ".join(patterns[:3]))
+    elif shufa == "金口诀":
+        m = re.search(r"用爻\s*[＝=]\s*\*{0,2}([^*\n，。；]+)", raw)
+        if m:
+            set_essence("用爻", m.group(1))
     elif shufa == "风水":
         zhai = re.search(r"(?m)^\|\s*宅型\s*\|\s*([^|\n]*宅[^|\n]*)", raw)
         if zhai:

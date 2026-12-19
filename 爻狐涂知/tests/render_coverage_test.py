@@ -437,6 +437,47 @@ def main():
            and "body.jk-void-item{position:relative!important;display:grid!important;grid-template-columns:21mmminmax(0,1fr)!important" in _jkc
            and "counter-increment:jkvoid!important" in _jkc
            and "content:counter(jkvoid,decimal-leading-zero)!important" in _jkc)
+        ck("金口诀 v3 四位式盘：左四位立盘 + 右 SVG 生克图 + 盘面提要",
+           bool(_jks.select_one(".jk-pan-v3 .jk-vp .jk-vp-stack"))
+           and len(_jks.select(".jk-pan-v3 .jk-vt")) == 4
+           and len(_jks.select(".jk-pan-v3 .jk-rel-svg .jk-rel-node")) == 4
+           and len(_jks.select(".jk-pan-v3 .jk-rel-svg path[marker-end]")) >= 2
+           and bool(_jks.select_one(".jk-pan-v3 .jk-pan-meta .jk-pm"))
+           and bool(_jks.select_one(".jk-pan-v3 .jk-vt.yong")))
+        ck("金口诀 v3 纸本白底 + 五动谱横行 + 生克账单列",
+           "body.jk-cap{background:#fff!important" in _jkc
+           and "body.jk-dongs.jk-dong{display:grid!important" in _jkc
+           and "body.jk-ke.jk-panel{display:block!important;padding:0!important;background:#fff!important" in _jkc)
+        ck("金口诀 v6 五动谱账册（表头 + 序号 + 汇总条）",
+           bool(_jks.select_one(".jk-dongs .jk-dongs-head"))
+           and bool(_jks.select_one(".jk-dongs .jk-dongs-foot"))
+           and len([c for c in _jks.select(".jk-dongs .jk-dong")
+                    if any(x in (c.get("class") or []) for x in ("ji", "xiong", "san", "qing"))]) >= 4)
+        ck("金口诀 v6 生克账（关系箭头 + 单列铺满 + 无灰块）",
+           len(_jks.select(".jk-ke .jk-kec")) >= 4
+           and len(_jks.select(".jk-ke .jk-ke-rel")) >= 1
+           and "grid-template-areas:\"hdrelmain\"!important" in _jkc)
+        ck("金口诀 v6 应期候选（首选标注 + 2×2 牙版）",
+           len(_jks.select(".jk-cands .jk-cand")) >= 2
+           and len(_jks.select(".jk-cands .jk-cand.first")) == 1
+           and bool(_jks.select_one(".jk-cands .jk-cand-rank"))
+           and "body.jk-cands.jk-cand-rank" in _jkc)
+        _xc_rows = _jks.select(".jk-xc-grid > article.jk-xc.jk-xc-row")
+        ck("金口诀 v8 三径核验谱（谱头分布条 + 通栏六列谱表）",
+           "body.jk-cross.jk-panel.jk-xc-grid{display:block!important;background:#fff!important;padding:0!important;gap:0!important" in _jkc
+           and len(_xc_rows) >= 4
+           and all(r.select_one(".jk-xc-no") is not None
+                   and r.select_one(".jk-xcr-head b") is not None
+                   and len(r.select(".jk-xc-lanes .jk-xc-lane")) == 3
+                   and r.select_one(".jk-xc-verdict") is not None for r in _xc_rows)
+           and bool(_jks.select_one(".jk-xc-hero .jk-xc-seal"))
+           and len(_jks.select(".jk-xc-hero .jk-xc-key")) == 3
+           and bool(_jks.select_one(".jk-xcr-cols"))
+           and len(_jks.select(".jk-xc-hero .jk-xcr-bar span")) == 3
+           and "jk-xcr-cols" in _jkc)
+        ck("金口诀 v6 四查账（末项通栏，无灰块）",
+           "body.jk-void-grid>.jk-void-item:last-child:nth-child(odd){grid-column:1/-1!important" in _jkc
+           and "body.jk-pan-meta{display:flex!important" in _jkc)
 
         _xls = _soup_of("小六壬")
         _xlc = _css_flat("小六壬")
