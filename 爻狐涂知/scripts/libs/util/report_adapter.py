@@ -282,6 +282,8 @@ def _gate_structure(shufa, md_text, html_text):
                          % "、".join(_zw_miss))
     if shufa == "紫微" and re.search(r"\d{4}\s*年具体怎么读", md_text) and 'class="zw-yread"' not in html_text:
         fails.append("紫微流年读法谱未渲染：底稿含「XXXX 年具体怎么读」段落，须产出 .zw-yread 图版")
+    if shufa == "七政四余" and re.search(r"\d{4}\s*年具体怎么读", md_text) and 'class="qz-yread"' not in html_text:
+        fails.append("七政流年读法谱未渲染：底稿含「XXXX 年具体怎么读」段落，须产出 .qz-yread 图版")
     # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
     try:
         from util import report_art as _art

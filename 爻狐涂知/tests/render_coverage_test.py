@@ -979,6 +979,114 @@ def main():
         ck("七政四余 洞微百六限谱与大限牌全用汉字数字（无阿拉伯数字）",
            not re.search(r"\d", _qzs.select_one(".qz-dongwei").get_text(" ", strip=True))
            and not re.search(r"\d", _qzs.select_one(".qz-daxian").get_text(" ", strip=True)))
+        # 七政 v3 典藏重设计断言（2026-12-19）：星盘 4×4 环 + 盘眼 / 五行星曜签 / 限段账册 / 流年与刻度谱
+        _qz_pan = _qzs.select_one("figure.qz-pan")
+        ck("七政四余 星盘：4×4 十二宫环 + 中央盘眼（12 宫格 + 命/身章 + 盘眼胶囊）",
+           _qz_pan is not None
+           and len(_qz_pan.select(".qz-pc-grid > .qz-pc-cell")) == 12
+           and len(_qz_pan.select(".qz-pc-grid > .qz-pc-center")) == 1
+           and len({c.get("data-branch") for c in _qz_pan.select(".qz-pc-cell")}) == 12
+           and len(_qz_pan.select(".qz-pc-cell.is-ming")) == 1
+           and len(_qz_pan.select(".qz-pc-cell.is-body")) == 1
+           and len(_qz_pan.select(".qz-pc-tag--ming")) == 1
+           and len(_qz_pan.select(".qz-pc-tag--body")) == 1
+           and len(_qz_pan.select(".qz-pc-center .qz-pc-chip")) >= 4
+           and len(_qz_pan.select(".qz-pc-star[class*='qz-wx-']")) >= 5)
+        ck("七政四余 七政/四余档案：五行方章 + 庙旺印 + 命主/身宫章 + 4 列满铺",
+           len(_qzs.select(".qz-planets .qz-planet")) == 7
+           and len(_qzs.select(".qz-remainders .qz-planet")) == 4
+           and all(h.get("data-elem") for h in _qzs.select(".qz-planets .qz-planet header"))
+           and all(h.get("data-elem") for h in _qzs.select(".qz-remainders .qz-planet header"))
+           and len(_qzs.select(".qz-planets .qz-planet[class*='qz-wx-']")) == 7
+           and len(_qzs.select(".qz-remainders .qz-planet[class*='qz-wx-']")) == 4
+           and len(_qzs.select(".qz-planets .qz-planet-tag")) >= 2)
+        ck("七政四余 十二宫图鉴：命宫/身宫高亮章 + 五行星曜签 + 空宫虚签",
+           len(_qzs.select(".qz-palaces .qz-pal")) == 12
+           and len(_qzs.select(".qz-palaces .qz-pal.is-ming .qz-pal-mark--ming")) == 1
+           and len(_qzs.select(".qz-palaces .qz-pal.is-body .qz-pal-mark--body")) == 1
+           and len(_qzs.select(".qz-palaces .qz-pst[class*='qz-wx-']")) >= 10
+           and len(_qzs.select(".qz-palaces .qz-pst--void")) >= 3
+           and len(_qzs.select(".qz-palaces .qz-pal[class*='strong'],.qz-palaces .qz-pal[class*='weak']")) == 12)
+        ck("七政四余 格局/逐星强弱：成立印 + 四件齐 + 五行方章",
+           len(_qzs.select(".qz-geju .qz-gj")) >= 2
+           and len(_qzs.select(".qz-geju .qz-gj-stamp")) >= 2
+           and len(_qzs.select(".qz-strength .qz-st")) == 7
+           and all(h.get("data-elem") for h in _qzs.select(".qz-strength .qz-st header"))
+           and len(_qzs.select(".qz-strength .qz-st-sum")) == 7
+           and len(_qzs.select(".qz-four .qz-fc header[data-elem]")) == 4)
+        ck("七政四余 限段账册：九限一行一限 + 当前行高亮（无卡片墙）",
+           len(_qzs.select(".qz-limits .qz-lm")) == 9
+           and len(_qzs.select(".qz-limits .qz-lm.current")) == 1
+           and "body .qz-limits .qz-lm{position:relative!important;display:grid!important" in rendered.get("七政四余", ""))
+        ck("七政四余 流年与后事刻度：近三年走向 + 后事观察刻度（at-years 已转专属刻度谱）",
+           len(_qzs.select(".qz-future.qz-future--years .qz-fyears .qz-fy-row")) == 5
+           and len(_qzs.select(".qz-future.qz-future--obs .zwf-col")) >= 4
+           and not _qzs.select(".at-years"))
+        ck("七政四余 洞微百六限谱 12 限 + 马前神煞 12 神",
+           len(_qzs.select(".qz-dongwei .qz-dw-row")) == 12
+           and len(_qzs.select(".qz-dongwei .qz-dw-mq")) == 12)
+        # 七政 v4（2026-12-19 第二轮反馈）：流年读法谱 / 近三年走向 / 九限岁序谱 / 逐星强弱自适应 / 洞微寿限谱
+        _qzyr = _qzs.select_one(".qz-yread")
+        ck("七政四余 流年读法谱 qz-yread：读印 + 年份干支 + 一年定调 + 分类读法卡（替代裸段落）",
+           _qzyr is not None
+           and not _qzs.select(".source-p.point[data-k*='年具体怎么读']")
+           and len(_qzyr.select(".qz-yr-seal")) == 1
+           and len(_qzyr.select(".qz-yr-yr b")) == 1
+           and len(_qzyr.select(".qz-yr-lead .qz-yr-lseal")) == 1
+           and len(_qzyr.select(".qz-yr-notes .qz-yr-note")) >= 2
+           and len(_qzyr.select(".qz-yr-nie")) >= 2)
+        _qzy_tbl = _qzs.select_one(".qz-fpages .qz-fyears")
+        if _qzy_tbl is None:
+            _qzy_tbl = _qzs.select_one(".qz-future--years .qz-fyears")
+        _qzy_rows = _qzs.select(".qz-future--years .qz-fy-row")
+        ck("七政四余 近三年走向：横向对齐流年对照表（年份头 + 大限/小限/流年星/判读四行，无大小不齐）",
+           _qzy_tbl is not None and "qz-fy-col-3" in (_qzy_tbl.get("class") or [])
+           and len(_qzy_rows) == 5
+           and all(len(r.find_all(recursive=False)) == 4 for r in _qzy_rows)
+           and len(_qzs.select(".qz-future--years .qz-fy-headrow .qz-fy-year")) == 3
+           and all(y.select_one("span") is not None and y.select_one("span").get_text(strip=True)
+                   for y in _qzs.select(".qz-future--years .qz-fy-headrow .qz-fy-year"))
+           and len(_qzs.select(".qz-future--years .qz-fy-xxrow .qz-fy-cell")) == 3
+           and all("&lt;b&gt;" not in str(x) and x.get_text(strip=True) for x in _qzs.select(".qz-future--years .qz-fy-xxrow .qz-fy-xx"))
+           and len(_qzs.select(".qz-future--years .qz-fy-starrow .qz-fs")) >= 5
+           and len(_qzs.select(".qz-future--years .qz-fy-readrow .qz-rd-t")) == 3
+           and "body .qz-future--years .qz-fy-col-3 .qz-fy-row{grid-template-columns:22mm repeat(3,minmax(0,1fr))!important}" in rendered.get("七政四余", ""))
+        _qzlim = _qzs.select_one(".qz-limits")
+        ck("七政四余 九限岁序谱：九限时间轴（竖轨节点 + 当前节点）+ 宫星五行签",
+           _qzlim is not None
+           and len(_qzlim.select(".qz-lm")) == 9
+           and len(_qzlim.select(".qz-lm.current")) == 1
+           and len(_qzlim.select(".qz-lm-pst[class*='qz-wx-']")) >= 5
+           and "body .qz-limits .qz-lm::before" in rendered.get("七政四余", ""))
+        _qzst = _qzs.select_one(".qz-strength")
+        ck("七政四余 逐星强弱：七行等高台账（左星印+5格力阶 / 中四件 2×2 / 右判词，无跨列大小格）",
+           _qzst is not None
+           and len(_qzst.select(".qz-st")) == 7
+           and len(_qzst.select(".qz-st .qz-st-body")) == 7
+           and all(len(b.select(".qz-st-row")) == 4 for b in _qzst.select(".qz-st-body"))
+           and len(_qzst.select(".qz-st .qz-st-gauge")) == 7
+           and all(len(g.select("i")) == 5 for g in _qzst.select(".qz-st-gauge"))
+           and "body .qz-strength .qz-st{position:relative!important;display:grid!important" in rendered.get("七政四余", "")
+           and "grid-template-columns:42mm minmax(0,1fr) 50mm!important" in rendered.get("七政四余", ""))
+        _qzdw = _qzs.select_one(".qz-dongwei")
+        ck("七政四余 洞微百六限：十二行寿限梯阶图（共同横轴 + 阶梯条 + 当前限高亮，非卡片墙）",
+           _qzdw is not None and "qz-dw3" in (_qzdw.get("class") or [])
+           and len(_qzdw.select(".qz-dw-ticks span")) == 6
+           and len(_qzdw.select(".qz-dw-ladder .qz-dw-row")) == 12
+           and len(_qzdw.select(".qz-dw-ladder .qz-dw-row.current")) == 1
+           and len(_qzdw.select(".qz-dw-ladder .qz-dw-bar i")) == 12
+           and all("%" in (i.get("style") or "") for i in _qzdw.select(".qz-dw-ladder .qz-dw-bar i"))
+           and not _qzdw.select(".qz-dw-grid")
+           and _qzdw.select_one(".qz-dw-now") is not None
+           and _qzdw.select_one(".qz-dw-head .qz-dw-rail") is not None
+           and len(_qzdw.select(".qz-dw-maqian")) == 1)
+        ck("七政四余 七政/四余逐星档案：等高台账行（左星印 / 落宫 / 四格黄经宿度 / 右吉凶，无大小格）",
+           len(_qzs.select(".qz-planets .qz-planet")) == 7
+           and len(_qzs.select(".qz-remainders .qz-planet")) == 4
+           and all(len(p.select(".qz-meta span")) == 4 for p in _qzs.select(".qz-planets .qz-planet"))
+           and all(len(p.select(".qz-meta span")) == 3 for p in _qzs.select(".qz-remainders .qz-planet"))
+           and "body .qz-planets .qz-planet, body .qz-remainders .qz-planet{display:grid!important" in rendered.get("七政四余", "")
+           and "grid-template-columns:43mm 27mm minmax(0,1fr) 43mm!important" in rendered.get("七政四余", ""))
         _xls2 = _soup_of("小六壬")
         ck("小六壬 掌诀：最终落宫与掌位/口诀同宫 / 口诀分句成行",
            len(_xls2.select(".xl-zhangjue .xl-zj-gong")) == 1

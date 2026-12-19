@@ -558,7 +558,7 @@
       "semanticCoverage": 0.794
     },
     "qizheng": {
-      "hash": "6cac5482831b7ad67ab9",
+      "hash": "06db608eb9fc8ac7ddc9",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -579,10 +579,10 @@
         "h3": 52,
         "verdictCards": 32,
         "tables": 0,
-        "pointRows": 123,
+        "pointRows": 122,
         "semanticKeys": {
           "evidence": 13,
-          "default": 24,
+          "default": 23,
           "plain": 7,
           "landing": 52,
           "counter": 27
@@ -637,7 +637,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.805
+      "semanticCoverage": 0.811
     },
     "jinkoujue": {
       "hash": "0666140898181694c8e2",
