@@ -384,8 +384,58 @@ def main():
            len(_zrs.select(".zr-src-grid > .zr-src")) == 15
            and "body.zr-src-grid>.zr-src:last-child:nth-child(odd){grid-column:auto!important}"
            in _css_flat("择日"))
-        ck("择日 at-cert 状态签置顶",
-           "flex-direction:column-reverse!important" in _css_flat("择日"))
+        _zrcss = _css_flat("择日")
+        ck("择日 v5 典藏重设计 CSS 已注入（谱头墨印/留说笺/判词帖）",
+           "择日v5典藏重设计" in _zrcss
+           and "content:attr(data-seal)!important" in _zrcss
+           and "content:\"留\"!important" in _zrcss)
+        ck("择日 at-cert 三鉴录：征信头 + 竖排双框章 + 三类统计",
+           len(_zrs.select(".at-cert .zr-cert-head .zr-cert-stats > span")) == 3
+           and len(_zrs.select(".at-cert .ac-item .zr-cert-rail .ac-stamp")) == 3
+           and len(_zrs.select(".at-cert .zr-cert-main[data-wm]")) == 3)
+        ck("择日 盘图：十二时辰刻漏条 + 盘头五格 + 三列图注",
+           len(_zrs.select(".zr-pan .zr-clock > .zr-ck")) == 12
+           and len(_zrs.select(".zr-pan .zr-phead .zr-ph-f")) == 5
+           and len(_zrs.select(".zr-pan .zr-pfoot .zr-pf")) == 3
+           and all(c.select_one(".zr-ck-t") is not None for c in _zrs.select(".zr-pan .zr-clock > .zr-ck")))
+        ck("择日 日课全量：四柱牌（干支分列）+ 历法 2+5 格",
+           len(_zrs.select(".zr-dayu .zr-pillars .zr-pill .zr-gzpair")) == 4
+           and len(_zrs.select(".zr-dayu .zr-dy-top > .zr-fact")) == 2
+           and len(_zrs.select(".zr-dayu .zr-dy-five > .zr-fact")) == 5)
+        ck("择日 时空四件：九宫方位谱 + 五件账",
+           len(_zrs.select(".zr-four .zr-compass > .zr-cp-cell")) == 9
+           and len(_zrs.select(".zr-four .zr-fc-list > .zr-fc")) == 5
+           and len(_zrs.select(".zr-four .zr-dt")) >= 7)
+        ck("择日 口径校准双轨对照 + 同/异裁定",
+           len(_zrs.select(".zr-cal .zr-cal-card")) == 5
+           and len(_zrs.select(".zr-cal .zr-cal-card.same .zr-cal-tag")) >= 1
+           and len(_zrs.select(".zr-cal .zr-cal-card.diff .zr-cal-tag")) >= 1)
+        ck("择日 评分瀑布账：盘头总分 + 9 行瀑布轨",
+           len(_zrs.select(".zr-score .zr-sc-head .zr-sc-gauge")) == 1
+           and len(_zrs.select(".zr-score .zr-srow")) == 9
+           and all(s.has_attr("style") and "--a:" in s.get("style", "")
+                   for s in _zrs.select(".zr-score .zr-srow .zr-wf")))
+        ck("择日 层次精讲：五层净分徽章 + 两条边界辨证",
+           len(_zrs.select(".zr-rubric .zr-rub-net")) >= 5
+           and len(_zrs.select(".zr-rubric .zr-rub-asides .zr-rub.aside")) == 2)
+        ck("择日 神煞签谱：勘验总览 + 吉/凶两谱 + 三列竖名签牌 15 张",
+           len(_zrs.select(".zr-sources .zrs-ov .zrs-ov-c > span")) == 4
+           and len(_zrs.select(".zr-sources .zrs-ov-bar > i")) == 4
+           and len(_zrs.select(".zr-sources .zrs-plate")) == 2
+           and len(_zrs.select(".zr-sources .zr-src-gh.zrs-ph .zrs-gseal")) == 2
+           and len(_zrs.select(".zr-sources .zr-src-grid > .zr-src")) == 15
+           and len(_zrs.select(".zr-sources .zr-src-h b")) == 15
+           and len(_zrs.select(".zr-sources .zr-src-f.zrs-f-act")) == 15
+           and "writing-mode:vertical-rl!important" in _zrcss
+           and "body.zr-sources.zrs-ov-bar.zrs-t-good" in _zrcss)
+        ck("择日 应期三笺 / 时辰取舍芯片 / 判词置信三档",
+           len(_zrs.select(".zr-timing .zr-tm-date")) == 3
+           and len(_zrs.select(".zr-window .zr-wch")) >= 3
+           and len(_zrs.select(".zr-vcard .zr-conf-gauge")) >= 1)
+        ck("择日 神煞签谱弹性网格（data-n 自适应任意张数铺满）",
+           all(g.has_attr("data-n") for g in _zrs.select(".zr-sources .zr-src-grid"))
+           and "flex-basis:calc(50%-1px)!important" in _zrcss
+           and "flex-wrap:wrap!important" in _zrcss)
 
         _jks = _soup_of("金口诀")
         nested_b = [1 for hb in _jks.select(".jk-cands .jk-cand header b") if hb.find("b")]

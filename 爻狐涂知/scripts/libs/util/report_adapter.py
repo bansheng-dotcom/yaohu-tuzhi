@@ -1043,6 +1043,8 @@ def _hours_block(bands, foot):
     mark_line = next((t for t in texts if re.match(r"^吉凶", t)), "")
     if not hour_line or not mark_line:
         return None
+    # 容忍「吉凶」行尾的括注（如「（F12–F23）」），避免尾注吞掉最后一个 mark 导致整块盘图降级
+    mark_line = re.sub(r"[（(][^）)]*[）)]", " ", mark_line)
     names = [x for x in hour_line.replace("时辰", " ").split() if x]
     marks = [x for x in mark_line.replace("吉凶", " ").split() if x]
     if len(names) < 8 or len(marks) != len(names):

@@ -3,7 +3,7 @@
   "note": "20 术基线结构快照；改设计/渲染后需人工确认并 --update",
   "arts": {
     "liuyao": {
-      "hash": "11a6f916d6d488e8a08a",
+      "hash": "8b301ca466bf8b80f96b",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -77,7 +77,7 @@
       "semanticCoverage": 0.892
     },
     "meihua": {
-      "hash": "cbc079c275cf42a02501",
+      "hash": "c282ee194063bc505430",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -152,7 +152,7 @@
       "semanticCoverage": 0.831
     },
     "xiaoliuren": {
-      "hash": "33ae447909b0c76dc759",
+      "hash": "a7873884c82f660b8f0a",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -227,7 +227,7 @@
       "semanticCoverage": 0.797
     },
     "daliuren": {
-      "hash": "dcd79ce3fa3d49abebe5",
+      "hash": "2699b385f3cb5101f9ea",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -310,7 +310,7 @@
       "semanticCoverage": 0.836
     },
     "qimen": {
-      "hash": "3838765c0cbabba8144d",
+      "hash": "ecb157c6ac70770b2955",
       "h2_titles": [
         "术语小抄",
         "一眼摘要",
@@ -389,7 +389,7 @@
       "semanticCoverage": 0.786
     },
     "bazi": {
-      "hash": "1382eb75d50cdec5681c",
+      "hash": "a46f8d82ec5323dfaa6a",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -475,7 +475,7 @@
       "semanticCoverage": 0.735
     },
     "ziwei": {
-      "hash": "ed2a4d858c16d049495f",
+      "hash": "672aed7e3f67c015a190",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -558,7 +558,7 @@
       "semanticCoverage": 0.794
     },
     "qizheng": {
-      "hash": "06db608eb9fc8ac7ddc9",
+      "hash": "b75e3146bae36a69eeca",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -640,14 +640,13 @@
       "semanticCoverage": 0.811
     },
     "jinkoujue": {
-      "hash": "0666140898181694c8e2",
+      "hash": "8d58ec06448e5b66fe6d",
       "h2_titles": [
         "术语小抄",
-        "一眼摘要",
         "盘面事实",
-        "四位解读",
+        "盘面解读",
         "原文依据",
-        "结论摘要",
+        "一眼摘要",
         "分歧并列",
         "专项断事",
         "确定性标注",
@@ -658,7 +657,7 @@
         "免责声明"
       ],
       "metrics": {
-        "h2": 14,
+        "h2": 13,
         "h3": 45,
         "verdictCards": 22,
         "tables": 0,
@@ -730,7 +729,7 @@
       "semanticCoverage": 0.785
     },
     "zeri": {
-      "hash": "b7d4cbfc19896cbb9db1",
+      "hash": "b984216c33b850c01993",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -818,7 +817,7 @@
       "semanticCoverage": 0.694
     },
     "fengshui": {
-      "hash": "02358c28db7cb7e2e96c",
+      "hash": "1a75a783a7916e748961",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -891,7 +890,7 @@
       "semanticCoverage": 0.862
     },
     "touzi": {
-      "hash": "e35a8de582383ca188e4",
+      "hash": "f135474de18649dd73c0",
       "h2_titles": [
         "术语小抄",
         "白话解读",
@@ -985,7 +984,7 @@
       "semanticCoverage": 0.667
     },
     "taiyi": {
-      "hash": "03860b8e254f2ae33bda",
+      "hash": "59ec42ff96a4ac198145",
       "h2_titles": [
         "术语小抄",
         "一眼摘要",
@@ -1062,7 +1061,7 @@
       "semanticCoverage": 0.825
     },
     "hehun": {
-      "hash": "7a1618484e9efb6cae12",
+      "hash": "b2ff9535a2e38a3a7da9",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1144,7 +1143,7 @@
       "semanticCoverage": 0.843
     },
     "shefu": {
-      "hash": "3ac39b0fdcdb05acb2f7",
+      "hash": "d335cf9fe38329c67ca1",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1295,7 +1294,7 @@
       "semanticCoverage": 0.885
     },
     "cezi": {
-      "hash": "6fd85c3701783040a78f",
+      "hash": "370bfdd160604a823535",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1372,7 +1371,7 @@
       "semanticCoverage": 0.651
     },
     "xiangshu": {
-      "hash": "31c19ffe2764d926bb21",
+      "hash": "fc7316935db23ed77aa3",
       "h2_titles": [
         "术语小抄",
         "〇、结构化事实表",
@@ -1529,7 +1528,7 @@
       "semanticCoverage": 0.83
     },
     "qita": {
-      "hash": "28b1a2a2e810fb452d65",
+      "hash": "f129f320b9d951ff0a43",
       "h2_titles": [
         "术语小抄",
         "盘面事实",

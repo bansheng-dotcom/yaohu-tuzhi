@@ -578,7 +578,7 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
     <div class="kpi-row">
       <div class="kpi"><div class="l">适用</div><div class="v">20 术用户版报告</div><div class="s">紫微 / 八字双金标为最低标准（非上限）；其余 18 术为样例产出（非金标）</div></div>
       <div class="kpi"><div class="l">金标</div><div class="v">紫微 / 八字 双金标（四份）</div><div class="s">六爻 / 奇门 / 大六壬 / 梅花 / 七政四余 / 小六壬 / 金口诀 / 择日 / 风水 / 投资占验 / 太乙神数 / 合婚 / 射覆 / 失物寻人 / 测字 / 相术 / 天文占 / 其他为样例产出（非金标）· 已冻结蓝图 4 术 · 全部 20 术已完成专属图鉴 · 小六壬四份真实案例样例、金口诀两份实测案例样例已归档</div></div>
-      <div class="kpi"><div class="l">版本</div><div class="v">v1.61</div><div class="s">2026-12-20 · 金口诀 v3–v8 典藏重设计与实测案例归档（v1.16.27–v1.16.28）：四位式盘（左立盘 + 右 SVG 五行生克图 + 三栏盘面提要）、白纸墨线去细边框、五动谱账册、生克关系账、四查账末项通栏、应期候选 2×2 牙版、三径核验谱（朱印谱头 + 判定分布条 + 通栏六列谱表）；examples/html/09_金口诀.html 重出，09_金口诀02_求财.html / 09_金口诀03_失物.html 与报告/底稿 md 归档</div></div>
+      <div class="kpi"><div class="l">版本</div><div class="v">v1.64</div><div class="s">2026-12-20 · 择日 v5 典藏重设计（v1.16.30）：统一墨方印谱头；十二时辰刻漏谱（盘头五格 + 十二列时辰/时柱/时段/吉凶章 + 三列图注）；九宫方位谱（南上北下 · 吉神/胎神/煞方同盘）；双轨对校谱；评分瀑布账；五层净分账；神煞签谱（勘验总览 + 吉/凶两谱 + 三列竖名签牌，v1.16.31）；日课征信 · 三鉴；判词帖；留说笺 / 应期三笺 / 时辰取舍进退两议 / 品第阶梯；底层 atlas_ext/zeri.py 仅择日注入、未来全部择日报告自动生效。</div></div>
     </div>
   </div>
 
@@ -2066,6 +2066,31 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
 <p class="prose"><b>归档：</b><code>examples/html/09_金口诀.html</code> 重出；实测案例 <code>examples/html/09_金口诀02_求财.html</code>、<code>09_金口诀03_失物.html</code>；报告文档 <code>examples/厚解读_variants/09_金口诀_求财_报告.md</code>、<code>09_金口诀_失物_报告.md</code>；底稿 <code>09_金口诀_求财_厚解读.md</code>、<code>09_金口诀_失物_厚解读.md</code>；<code>tests/render_coverage_test.py</code> v3/v6/v8 断言全绿。</p>
 </section>
 
+
+  <h3 class="sec"><span class="n">6.38</span><span class="t">择日 v5 典藏重设计 · v1.62–v1.64</span><span class="s">刻漏谱 · 九宫方位谱 · 双轨对校谱 · 评分瀑布账 · 五层净分账 · 神煞签谱 · 日课征信三鉴 · 判词帖</span></h3>
+  <div class="cols">
+    <div class="panel tone-orange"><div class="ph">画图与版式</div>
+      <p><b>盘图</b>：1.1 十二时辰刻漏谱——盘头 48mm 日课大字 + 建除/黄道/值神/宿/评分五格（吉青玉、凶朱砂、评分 15/100 大字）+ 十二列刻漏条（时辰 + 时柱 + 时段 + 平/凶/吉方章）+ 三列读法 / 符号 / 冲煞图注。</p>
+      <p><b>方位与台账</b>：1.4 九宫方位谱（南上北下，吉神 / 胎神 / 煞方同盘，中宫日柱，南位阳贵与煞同格朱砂框）+ 右侧五件台账；1.5 双轨对校谱（一致青玉 / 分歧狐橙自动裁定）；1.8 评分瀑布账（0–100 刻度尺 + 逐行累计区间轨 `--a/--b` + 加分/扣分统计）；5.2 神煞签谱（v1.16.31 二次重做）：勘验总览（四态计数 + 状态比例条）+ 吉神 / 凶煞两谱（8mm 方印「吉」/「凶」+ 汉字位数）+ 三列发丝签牌（左 15mm 暖纸竖排神煞名 + 状态签，右栏主事 9.2pt 大字 / 本日成立否语义色 / 出自小字；不成立狐橙、泛煞赭金、硬忌朱砂 1.8mm 左轨 + 浅红底，成立无轨留白）。</p></div>
+    <div class="panel tone-jade"><div class="ph">谱头与证词</div>
+      <p><b>统一谱头</b>：<code>.zr-cap</code> 墨方印 <code>data-seal</code>（盘/读/课/方/校/裁/评/阶/分/柱/源/留/期/候…）+ 10.6pt 衬线题 + 发丝引线 + 右副标。</p>
+      <p><b>确定性标注</b>：<code>at-cert</code> 日课征信 · 三鉴——朱砂「鉴」印题头 + 三类统计；三段纵向横展：左 26mm 竖排双框状态章（定青玉 / 疑赭石 / 辨朱砂）+ 状态短横 + 证词 / 菱形或朱砂「×」方点条款 + 右缘 34pt 淡状态水印。</p>
+      <p><b>5.3 判词卡</b>：判词帖——朱砂「判」印 + 狐橙左脊 + 23mm 标签账行；置信行改「置信度：高——」实章 + 高/中/低三档刻度 + 证词。</p></div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="t">
+      <thead><tr><th style="width:24%">底层层级</th><th>职责与代码落点</th></tr></thead>
+      <tbody>
+        <tr><td>数据入口</td><td><code>report_adapter</code> / <code>report_atlas._zeri</code>：生成 <code>.zr-pan/.zr-dayu/.zr-four/.zr-cal/.zr-score/.zr-rubric/.zr-pillars4/.zr-sources/.zr-timing/.zr-window/.zr-vcard</code> 旧壳；盘图从 <code>.hr-head/.hr-axis/.zr-hours .zr-hc/.pan-foot</code> 取六格与十二时辰细目</td></tr>
+        <tr><td>结构转换</td><td><code>report_atlas._zeri</code> → <code>TRANSFORMS</code> → <code>report_art.enrich</code>；<code>at-cert</code> 由 <code>_r4_polish</code> 之前生成三栏证据</td></tr>
+        <tr><td>后置视觉链</td><td><code>atlas_ext/zeri.py</code> 末尾包装 <code>polish</code>：<code>_zr_v4_polish → polish_v5</code>（<code>zeri.py</code> 中 <code>_cap_seals → _polish_pan → _polish_dayu → _polish_four → _polish_cal → _polish_score → _polish_rubric → _polish_pillars → _polish_sources → _polish_timing → _polish_window → _polish_cert → _polish_vcard</code>，幂等 <code>body[data-zr5-done]</code>）</td></tr>
+        <tr><td>样式与调用序</td><td><code>zeri.py</code>：<code>CSS_V2 = CSS_V2 + CSS_ZR_V5</code>（<code>_inject_css</code> 追加在 <code>ART_CSS</code> 之后）；规则全部 <code>body .zr-*</code> / <code>body .at-cert</code> 作用域；只改 <code>zeri.py</code> 即可让未来全部择日报告自动生效</td></tr>
+        <tr><td>契约与验收</td><td>保留 <code>.zr-cap b[data-seal]</code>、<code>.zr-pan .zr-clock &gt; .zr-ck</code>、<code>.zr-four .zr-compass &gt; .zr-cp-cell</code>、<code>.zr-score .zr-wf[style*="--a"]</code>、<code>.zr-src-gh</code> + <code>.zr-src-meta{display:contents}</code>、<code>.at-cert .zr-cert-main[data-wm]</code>、<code>.zr-vcard .zr-conf-gauge</code>；<code>render_coverage_test</code> 择日 v5 断言 13 条；<code>design_system.audit_html</code> / <code>report_art.audit</code> / <code>css_clean.scan</code> 全绿</td></tr>
+      </tbody>
+    </table>
+  </div>
+<p class="prose"><b>重出：</b><code>examples/html/10_择日.html</code>（<code>cast.py zeri --report-from examples/厚解读/10_择日_厚解读.md</code>）；规范 §7.5.22 与《报告设计升级总方案》§三十五同步。</p>
+</section>
 </main>
 </body>
 </html>

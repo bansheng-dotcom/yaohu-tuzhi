@@ -74,6 +74,7 @@ def t_shensha(heads, rows, cell, cap):
             name = cell(r[i_item]) if i_item < len(r) else ""
             if not _plain(name):
                 continue
+            explicit_cat = 0 <= i_tone < len(heads)
             if 0 <= i_tone < len(r) and _plain(r[i_tone]):
                 tone = _tone(r[i_tone])
             elif 0 <= i_ok < len(r) and _plain(r[i_ok]):
@@ -93,7 +94,8 @@ def t_shensha(heads, rows, cell, cap):
             pos = ""
             if 0 <= i_pos < len(r) and _plain(r[i_pos]):
                 pos = f'<em class="tb-ss-pos">{cell(r[i_pos])}</em>'
-            items.append(f'<div class="tb-ss-item {tone}"><i></i>'
+            cat_cls = " cat" if explicit_cat else ""
+            items.append(f'<div class="tb-ss-item {tone}{cat_cls}"><i></i>'
                          f'<span class="tb-ss-name">{name}</span>'
                          f'<div class="tb-ss-meta">{pos}{"".join(metas)}</div></div>')
         if not items:

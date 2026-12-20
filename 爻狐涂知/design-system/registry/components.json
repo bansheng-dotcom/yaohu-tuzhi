@@ -17611,11 +17611,17 @@
       "requiredParts": [
         "pan-cap",
         "zr-cap",
-        "zr-head"
+        "zr-head",
+        "zr-phead",
+        "zr-clock",
+        "zr-pfoot",
+        "zr-ck"
       ],
       "optionalParts": [
         "pan-foot",
-        "hr-h"
+        "zr-ph-date",
+        "zr-ph-facts",
+        "zr-pf"
       ],
       "contentContract": {
         "minText": 1
@@ -17634,7 +17640,7 @@
         "--cinnabar",
         "--cin-wash"
       ],
-      "notes": "figure.pan-card.zr-pan：题头 zr-cap + 栏头 zr-head（日课/建除/黄道/值神/宿/评分六格）+ 十二时辰吉凶轴 + 图后三行脚注；凶时朱砂浅底、吉时青玉浅底。",
+      "notes": "择日 v5 十二时辰刻漏谱：墨印谱头 + 盘头（日课大字 + 建除/黄道/值神/宿/评分五格）+ 十二时辰刻漏条（时辰/时柱/时段/吉凶方章）+ 三列读法图注。",
       "usedBy": [
         "zeri"
       ]
@@ -17665,7 +17671,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "读法 / 符号 / 谁避·哪方避 三行：狐橙方点题签 + 衬线释义（第三行从盘图脚注注入）。",
+      "notes": "择日 v5 三注图例：读 / 符 / 避 三列共享边框，方形题章（狐橙 / 墨 / 朱砂）+ 衬线释义。",
       "usedBy": [
         "zeri"
       ]
@@ -17682,10 +17688,16 @@
         "zr-cap",
         "zr-pillars",
         "zr-pill",
-        "zr-dayu-grid",
+        "zr-gzpair",
+        "zr-dy-top",
+        "zr-dy-five",
         "zr-fact"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "zr-gz-c",
+        "zr-fv",
+        "zr-fn"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -17698,7 +17710,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "四柱牌位（日柱狐橙）+ 两列历法档案（公历/农历/月建/建除/黄道/值神/宿）。",
+      "notes": "择日 v5 日课牌谱：四柱牌（干/支分列 + 本日朱印）+ 历法档案 2 大格（公历/农历）与 5 小格（月建/建除/黄道/值神/宿，吉凶语义色）。",
       "usedBy": [
         "zeri"
       ]
@@ -17751,12 +17763,19 @@
       "rootClass": "zr-four",
       "requiredParts": [
         "zr-cap",
+        "zr-fc-body",
+        "zr-compass",
+        "zr-cp-cell",
+        "zr-fc-list",
         "zr-fc",
         "zr-fc-lead",
         "zr-fc-row"
       ],
       "optionalParts": [
-        "bad"
+        "bad",
+        "zr-dt",
+        "zr-cp-center",
+        "zr-zuo-legend"
       ],
       "contentContract": {
         "minText": 1
@@ -17770,7 +17789,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "自适应四卡共享边框：彭祖（干/支）/ 吉神方位 / 胎神 / 冲煞；直撞本问者为朱砂顶条 + 朱砂卦辞。",
+      "notes": "择日 v5 时空四件：左侧九宫方位谱（南上北下，吉神/胎神/煞方同盘，中宫日柱）+ 右侧五件台账（彭祖干/支、吉神方位、胎神、冲煞），行高自动铺满。",
       "usedBy": [
         "zeri"
       ]
@@ -17786,13 +17805,19 @@
       "requiredParts": [
         "zr-cap",
         "zr-cal-card",
+        "zr-cal-no",
         "zr-cal-head",
-        "zr-cal-pair",
+        "zr-cal-side",
         "zr-cal-a",
         "zr-cal-b",
+        "zr-cal-tag",
+        "zr-cal-v",
         "zr-cal-d"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "same",
+        "diff"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -17806,7 +17831,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "逐字段两栏对撞（盘面口径 / 原文口径）+ 差在哪一行；左栏灰、右栏狐橙浅底，不替任何一边圆场。",
+      "notes": "择日 v5 双轨对校谱：序号 + 事项 + 盘面口径 / 原文口径双轨（原文狐橙左条）+ 差在哪；同/异自动裁定口径一致（青玉）/ 口径分歧（狐橙）。",
       "usedBy": [
         "zeri"
       ]
@@ -17840,7 +17865,7 @@
         "--line",
         "--num"
       ],
-      "notes": "编号 + 条目 + 处置正文，斑马浅底；替代 art-ledger，不丢序号与条目名。",
+      "notes": "择日 v5 处置轴：编号方章沿竖轨串联，标题 + 处置正文；末节点收线。",
       "usedBy": [
         "zeri"
       ]
@@ -17931,17 +17956,21 @@
       "rootClass": "zr-score",
       "requiredParts": [
         "zr-cap",
+        "zr-sc-head",
         "zr-srow",
-        "zr-sh",
+        "zr-sc-no",
+        "zr-sc-lab",
         "zr-delta",
-        "zr-track",
+        "zr-wf",
         "zr-sn",
         "zr-sw"
       ],
       "optionalParts": [
         "up",
         "down",
-        "total"
+        "total",
+        "zr-sc-gauge",
+        "zr-sc-stats"
       ],
       "contentContract": {
         "minText": 1
@@ -17958,7 +17987,7 @@
         "--line2",
         "--num"
       ],
-      "notes": "逐项加减 + 累计条 + 累计值 + 依据，末行合计狐橙浅底；分项合计与总分对得上。",
+      "notes": "择日 v5 评分瀑布账：盘头总分 + 0–100 刻度尺 + 加分/扣分统计；逐行编号 + 分项 + 依据 + 增减 + 瀑布轨（前后累计区间）+ 累计值，合计行狐橙描轨。",
       "usedBy": [
         "zeri"
       ]
@@ -18063,7 +18092,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "五档阶梯逐行（名称/标准/备注），当前档赭金浅底、本日档狐橙浅底 + 狐橙左条。替代 at-grades。",
+      "notes": "择日 v5 品第阶梯：五档沿竖轨编号，左列档名 + 右列判据与备注；当前档赭金左条、本日档狐橙左条 + 狐橙实心序号与「本日」实印。",
       "usedBy": [
         "zeri"
       ]
@@ -18080,13 +18109,17 @@
         "zr-cap",
         "zr-rub-list",
         "zr-rub",
+        "zr-rub-no",
         "zr-rub-k",
-        "zr-rub-v"
+        "zr-rub-v",
+        "zr-rub-net"
       ],
       "optionalParts": [
         "zr-rub-h",
         "total",
-        "aside"
+        "aside",
+        "zr-rub-scale",
+        "zr-rub-asides"
       ],
       "contentContract": {
         "minText": 1
@@ -18101,7 +18134,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "逐项打分分组头 + 五层净分 + 合计（狐橙浅底）+ 为什么不是上一档/下一档（朱砂小标题）。替代 def-list。",
+      "notes": "择日 v5 五层净分账：逐项编号 + 层名 + 推导 + 净分徽章（±5 档刻度尺）；合计行狐橙浅底；两条「为什么不是」移入底部朱砂「辨」章双栏。",
       "usedBy": [
         "zeri"
       ]
@@ -18117,12 +18150,15 @@
       "requiredParts": [
         "zr-cap",
         "zr-p4",
+        "zr-p4-role",
         "zr-p4-gz",
+        "zr-gz-c",
         "zr-p4-rd",
         "zr-p4-ji"
       ],
       "optionalParts": [
-        "day"
+        "day",
+        "zr-p4-txt"
       ],
       "contentContract": {
         "minText": 1
@@ -18137,7 +18173,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "四柱共享边框：柱名 + 19pt 干支 + 一句读法 + 与事项合忌；日柱狐橙顶条 + 浅底。",
+      "notes": "择日 v5 四柱牌：柱名 + 干/支分列 21pt 干支 + 一句读法 + 与事项合忌；日柱狐橙顶条 + 浅底 +「本日」实印。",
       "usedBy": [
         "zeri"
       ]
@@ -18152,8 +18188,13 @@
       "rootClass": "zr-sources",
       "requiredParts": [
         "zr-cap",
+        "zrs-ov",
+        "zrs-plate",
+        "zr-src-gh",
+        "zrs-gseal",
         "zr-src-grid",
         "zr-src",
+        "zr-src-no",
         "zr-src-h",
         "zr-src-tag",
         "zr-src-meta",
@@ -18163,7 +18204,12 @@
         "good",
         "bad",
         "xiong",
-        "warn"
+        "warn",
+        "zrs-ov-bar",
+        "zrs-f-act",
+        "zrs-f-verdict",
+        "zrs-f-src",
+        "zrs-ov-c"
       ],
       "contentContract": {
         "minText": 1
@@ -18180,7 +18226,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "两列档案卡：神煞名 + 成立章（成立/硬忌/泛煞/不成立）+ 出自 / 主什么事 / 本日成立否 三行；替代 at-ss。",
+      "notes": "择日 v5.1 神煞签谱：墨印谱头 + 勘验总览（四态计数 + 状态比例条，按实际 tag 实时统计）+ 吉神/凶煞两谱（方印「吉」/「凶」+ 汉字位数十位 + tag 汇总）；每谱三列发丝签牌，左 15mm 暖纸竖排神煞名（writing-mode:vertical-rl）+ 状态签，右栏 主什么事（大字）/ 本日成立否（语义色 + 点线上边）/ 出自（小字）；异常状态左缘细轨（不成立狐橙 / 泛煞赭金 / 硬忌朱砂 1.8mm + 浅底）。",
       "usedBy": [
         "zeri"
       ]
@@ -18283,7 +18329,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "两说并列共享边框：标题 + 说章（狐橙）+ 正文；替代 art-compare 与另一说卷宗。",
+      "notes": "择日 v5 留说笺：双笺顶条（狐橙 / 墨）+ 方形说章 + 标题 + 正文 +「留」字淡印；自动两列铺满。",
       "usedBy": [
         "zeri"
       ]
@@ -18405,11 +18451,16 @@
       "requiredParts": [
         "zr-cap",
         "zr-win",
+        "zr-win-side",
         "zr-win-no",
+        "zr-win-seal",
         "zr-win-b",
         "zr-win-v"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "zr-win-chips",
+        "zr-wch"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -18421,7 +18472,7 @@
         "--line2",
         "--num"
       ],
-      "notes": "编号 + 标题 + 取舍正文；替代 8.1 art-ledger。",
+      "notes": "择日 v5 时辰取舍两议：左列序号 + 否/取实印（朱砂 / 狐橙），右列标题 + 正文；正文中可取/须避时辰自动抽成时段芯片（取青玉 / 避朱砂）。",
       "usedBy": [
         "zeri"
       ]
@@ -18511,11 +18562,13 @@
       "requiredParts": [
         "zr-cap",
         "zr-tm",
+        "zr-tm-rail",
         "zr-tm-no",
         "zr-tm-b",
         "zr-tm-v"
       ],
       "optionalParts": [
+        "zr-tm-date",
         "zr-tm-tag"
       ],
       "contentContract": {
@@ -18530,7 +18583,7 @@
         "--line2",
         "--num"
       ],
-      "notes": "编号 + 「条件」章 + 应期与验证边界正文，斑马浅底；替代 8.3 art-ledger--conditions。",
+      "notes": "择日 v5 应期三笺：左列编号 + 候选日期大字（从正文自动抽取）+ 右列条件章与应期边界正文。",
       "usedBy": [
         "zeri"
       ]

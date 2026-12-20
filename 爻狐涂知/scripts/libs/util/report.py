@@ -600,7 +600,9 @@ def _head_text(s, sub=False):
     # 标题后半截常是写作指令（「每句＝结论＋依据半句」「逐号落实」），不是标题
     m = re.match(r"^(.{2,}?)\s+(?:每|逐|只|仅|须|按|依|全部|一律|决定级|不许).{0,32}$", t)
     # 「（日干宫 vs 时干宫 vs 用神宫）」里的“用”不是写作指令；括号未闭合前不截。
-    if m and not re.search(r"[（(][^）)]*$", m.group(1)):
+    # 并列题名（如「结论 / 依据 / 置信度」）里的「 依据」不是写作指令，斜杠/间隔号收尾时不截。
+    if m and not re.search(r"[（(][^）)]*$", m.group(1)) \
+            and not m.group(1).rstrip().endswith(("/", "／", "·", "|", "｜")):
         return m.group(1).rstrip(" ，,、")
     return t
 

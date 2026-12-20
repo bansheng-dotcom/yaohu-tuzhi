@@ -29,6 +29,10 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
   python cast.py fengshui [出生年] [坐向] [性别]       风水·八宅/玄空飞星
   python cast.py zeri [事项]                          择日·建除黄道神煞(可 --time)
   python cast.py zeri-month 2026-10 婚嫁 [数量]       择日·按月推荐吉日(月份 事项)
+  择日底稿预检: python scripts/zeri_preflight.py <底稿.md> [--manifest <骨架.md>] [--strict]
+                (模板见 docs/templates/择日_厚解读_模板.md；cast.py 择日 --report-from 会自动先跑)
+  九术底稿预检: python scripts/draft_preflight.py <六爻|梅花|小六壬|大六壬|奇门|八字|紫微|七政|金口诀> <底稿.md> [--manifest <骨架.md>] [--strict]
+                (模板见 docs/templates/<术法>_厚解读_模板.md；cast.py <术法> --report-from 自动先跑)
   python cast.py hehun 1990 5 15 1992 8 20          八字合婚(男女各年 月 日, 可加 [男时 女时])
   python cast.py bazi-liunian 2000 1 1 1 2026 10    八字·流年深度(出生年 月 日 性别 起始年 年数; 合冲刑害+岁运+喜忌+评分)
   python cast.py liuyue 2000 1 1 1 2026             八字·流月深度(出生年 月 日 性别 流年; 同上)
@@ -951,6 +955,33 @@ def _report_from_source(cmd, src, out, gate=True, skeleton=None):
     from util import report_adapter
 
     shufa = report_adapter.shufa_of(cmd)
+    if gate and shufa == "择日":
+        # 择日底稿契约预检：模板与硬规则见 docs/templates/择日_厚解读_模板.md 与 docs/择日.md
+        from util import zeri_preflight
+        rep = zeri_preflight.check_file(src)
+        if rep["errors"] or rep["warnings"]:
+            print(zeri_preflight.format_report(rep, os.path.basename(src)))
+        if not rep["ok"]:
+            print("【拒绝出报告】择日底稿契约预检未通过（按上方 ✗ 项修正；模板：docs/templates/择日_厚解读_模板.md）")
+            raise SystemExit(1)
+        if rep["warnings"]:
+            print(f"【预检】择日底稿契约通过（警告 {len(rep['warnings'])} 项，不阻断出报告）")
+        else:
+            print(f"【预检】择日底稿契约通过（{len(rep['passed'])} 项全绿）")
+    elif gate:
+        # 其他 9 术：通用底稿契约预检（模板见 docs/templates/<术法>_厚解读_模板.md）
+        from util import draft_preflight
+        if draft_preflight.profile_of(shufa) is not None:
+            rep = draft_preflight.check_file(shufa, src)
+            if rep["errors"] or rep["warnings"]:
+                print(draft_preflight.format_report(rep, f"{shufa} · {os.path.basename(src)}"))
+            if not rep["ok"]:
+                print(f"【拒绝出报告】{shufa} 底稿契约预检未通过（按上方 ✗ 项修正；模板：docs/templates/）")
+                raise SystemExit(1)
+            if rep["warnings"]:
+                print(f"【预检】{shufa} 底稿契约通过（警告 {len(rep['warnings'])} 项，不阻断出报告）")
+            else:
+                print(f"【预检】{shufa} 底稿契约通过（{len(rep['passed'])} 项全绿）")
     try:
         md_p, html_p = report_adapter.emit_from_source(shufa, src, out, gate=gate, skeleton=skeleton)
     except report_adapter.ReportGateError as e:

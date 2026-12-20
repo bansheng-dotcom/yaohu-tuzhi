@@ -1253,10 +1253,12 @@ def do_ss(soup):
             cat = txt(cat_el) if cat_el else ""
             cards = []
             for it in grp.select(".tb-ss-item"):
+                item_cls = it.get("class") or []
                 tone = "zhong"
                 for t in ("ji", "xiong", "zhong"):
-                    if t in (it.get("class") or []):
+                    if t in item_cls:
                         tone = t
+                cat_cls = " cat" if "cat" in item_cls else ""
                 nm = it.select_one(".tb-ss-name")
                 pos_el = it.select_one(".tb-ss-pos")
                 pos = txt(pos_el) if pos_el else ""
@@ -1271,7 +1273,7 @@ def do_ss(soup):
                 if not nm:
                     continue
                 cards.append(
-                    f'<article class="at-ss-card {tone}"><h5>{esc(txt(nm))}</h5>'
+                    f'<article class="at-ss-card {tone}{cat_cls}"><h5>{esc(txt(nm))}</h5>'
                     f'{f"<em class=at-ss-pos2>{esc(pos)}</em>" if pos else ""}'
                     f'<div class="at-ss-meta2">{"".join(metas)}</div></article>')
             if not cards:
@@ -11143,6 +11145,12 @@ def _zeri(soup):
     el = _sec(soup, "5.1", "fc-grid")
     items = _fc_items(el)
     if items:
+        event = "本事项"
+        stand_txt = txt(soup.select_one(".stand")) or txt(soup.select_one(".cover-verdict"))
+        for ev in ("婚嫁", "开业", "动土", "出行", "搬家", "考试", "求医", "祭祀", "安葬", "签约"):
+            if ev in stand_txt:
+                event = ev
+                break
         cards = []
         for title, fields in items:
             name = strip_tags(title).strip()
@@ -11154,7 +11162,7 @@ def _zeri(soup):
                 f'<article class="zr-p4{day}"><header><b>{esc(name)}</b></header>'
                 f'<div class="zr-p4-gz">{esc(gz)}</div>'
                 f'<div class="zr-p4-rd"><i>一句读法</i>{rd}</div>'
-                f'<p class="zr-p4-ji"><i>与婚嫁的合忌</i>{ji}</p></article>')
+                f'<p class="zr-p4-ji"><i>与{esc(event)}的合忌</i>{ji}</p></article>')
         replace(el, f'<div class="zr-pillars4">{"".join(cards)}</div>')
     # 6.1 三套口径打架
     el = _sec(soup, "6.1", "tb-kv")
