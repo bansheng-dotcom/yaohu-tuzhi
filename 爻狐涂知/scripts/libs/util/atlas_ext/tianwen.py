@@ -14,7 +14,8 @@ tw-rems / tw-plate 原样保留。
 import re
 from bs4 import BeautifulSoup
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 19 天文占：v2 专属图鉴（仅天文占注入；统一题头 / 观象图版 / 读图三行 / 黄道星位图 / 七政落位谱 / 四余虚星 / 相位吉凶谱 / 断语等级阶梯 / 逐条拆解 / 流派分歧 / 断语三说 / 多维五件套 / 分项评分 / 条件加乘 / 趋吉避凶（GOLD_UI_CSS 双翼行动盘）/ 盘面影响总表 / 无盘图声明 / 应期 / 风险边界） ===== */
@@ -1104,3 +1105,152 @@ def polish(soup):
     _tails(soup)
     _bound(soup)
     _tb(soup)
+
+
+# ===== v3 典藏重设计（2026-12-20）：天象象目谱 + 墨印题头 =====
+_TW_V3_SEAL = {
+    "tw-legend": "读", "tw-wrap": "盘", "tw-rems": "余", "tw-aspects": "相",
+    "tw-clauses": "条", "tw-tiers": "档", "tw-divs": "歧", "tw-says": "语",
+    "tw-dims": "维", "tw-rates": "评", "tw-conds": "界", "tw-actions": "趋",
+    "tw-avoid": "避", "tw-impact": "表", "tw-gaps": "缺", "tw-timing": "期",
+    "tw-bound": "界", "tw-plate": "曜", "tw-sky": "天",
+}
+_TW_V3_TONE = {"ji": ("吉", "jade", "v-ji"), "xiong": ("凶", "cin", "v-xiong"),
+               "mix": ("半", "ochre", "v-mix")}
+
+
+def _tw_v3_caps(soup):
+    for el in list(soup.select(".tw-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _TW_V3_SEAL:
+                    seal = _TW_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "天"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _tw_v3_pan(soup):
+    """1.4 关键天象特征 → 天象象目谱：按吉/凶/半/平分色，2×3 满铺谱格。"""
+    fig = soup.select_one("figure.pan-card.tw-pan")
+    if fig is None or fig.get("data-twv3") == "1":
+        return
+    items = fig.select(".tw-item")
+    if not items:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "象目"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    cards = []
+    counts = {"吉": 0, "凶": 0, "半": 0, "平": 0}
+    for it in items:
+        cls = it.get("class") or []
+        tone_key = next((c for c in cls if c in _TW_V3_TONE), "")
+        seal_ch, seal_tone, tcls = _TW_V3_TONE.get(tone_key, ("平", "line", "v-plain"))
+        counts[seal_ch] += 1
+        no = txt(it.select_one(".tw-no"))
+        body_el = it.select_one(".tw-body") or it
+        head_el = body_el.find("b")
+        head = txt(head_el)
+        notes = [txt(sp) for sp in body_el.find_all("span") if txt(sp)]
+        t_main, _, t_sub = head.partition("——")
+        t_main = t_main.strip()
+        t_sub = t_sub.strip()
+        if not t_main:
+            t_main, t_sub = head, ""
+        note_html = "".join(f'<p>{esc(n)}</p>' for n in notes if n)
+        cards.append(
+            f'<article class="twv-item {tcls}">'
+            f'<header><i class="xv-seal xv-seal--{seal_tone}">{esc(seal_ch)}</i>'
+            f'<span class="twv-no">{esc(no)}</span><em>象目</em></header>'
+            f'<b class="twv-head">{esc(t_main)}</b>'
+            + (f'<span class="twv-sub">{esc(t_sub)}</span>' if t_sub else "")
+            + (f'<div class="twv-notes">{note_html}</div>' if note_html else "")
+            + '</article>')
+    summary = ('<div class="twv-sum"><b>象目总览</b>'
+               + "".join(f'<span class="twv-sc twv-sc--{k}"><i>{k}</i><em>{v}</em></span>'
+                         for k, v in counts.items() if v)
+               + f'<em class="twv-total">共 {len(cards)} 目</em></div>')
+    new = soup_of(
+        '<figure class="pan-card pn-xiang tw-pan twv-pan" data-twv3="1">'
+        f'<figcaption class="pan-cap tw-cap xv-cap"><b>{xv_seal("象", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        + summary + f'<div class="twv-grid">{"".join(cards)}</div></figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _tw_v3(soup):
+    _tw_v3_pan(soup)
+    _tw_v3_caps(soup)
+
+
+_tw_v3_prev_polish = polish
+
+
+def polish(soup):
+    if soup is not None:
+        _tw_v3_prev_polish(soup)
+        _tw_v3(soup)
+    return soup
+
+
+CSS_TW_V3 = r"""
+/* ===== 19 天文占 v3 典藏重设计：天象象目谱 + 墨印题头 ===== */
+body figure.pan-card.twv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .twv-sum{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:1.4mm 2.6mm!important;
+  padding:2.4mm 4.2mm 2.2mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .twv-sum>b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--ink)!important;line-height:1.4!important}
+body .twv-sc{display:inline-flex!important;align-items:center!important;gap:1mm!important;
+  font-family:var(--serif)!important;line-height:1.4!important}
+body .twv-sc i{font-style:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5mm!important;height:5mm!important;font-size:7.4pt!important;font-weight:800!important;color:#fff!important;background:var(--ink)!important}
+body .twv-sc em{font-style:normal!important;font-family:var(--num)!important;font-size:9pt!important;
+  font-weight:800!important;color:var(--ink)!important}
+body .twv-sc--吉 i{background:var(--jade-deep)!important}
+body .twv-sc--凶 i{background:var(--cinnabar)!important}
+body .twv-sc--半 i{background:var(--ochre)!important}
+body .twv-sc--平 i{background:var(--ink)!important}
+body .twv-total{margin-left:auto!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:5.9pt!important;font-weight:800!important;letter-spacing:.08em!important;color:var(--muted)!important}
+body .twv-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important}
+body .twv-item{display:flex!important;flex-direction:column!important;gap:1.4mm!important;min-width:0!important;
+  padding:3.2mm 3.8mm 3.4mm!important;background:#fff!important;border-top:2pt solid var(--line2)!important}
+body .twv-item.v-ji{border-top-color:var(--jade-deep)!important}
+body .twv-item.v-xiong{border-top-color:var(--cinnabar)!important}
+body .twv-item.v-mix{border-top-color:var(--ochre)!important}
+body .twv-item header{display:flex!important;align-items:center!important;gap:1.8mm!important}
+body .twv-no{font-family:var(--serif)!important;font-size:12pt!important;font-weight:800!important;
+  color:var(--ink)!important;line-height:1.2!important}
+body .twv-item header>em{margin-left:auto!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:5.8pt!important;font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important}
+body .twv-head{font-family:var(--serif)!important;font-size:10.8pt!important;font-weight:800!important;
+  line-height:1.55!important;color:var(--ink)!important;letter-spacing:.02em!important;overflow-wrap:anywhere!important}
+body .twv-sub{font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;
+  line-height:1.7!important;color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .twv-notes{display:flex!important;flex-direction:column!important;gap:1mm!important;
+  margin-top:auto!important;padding-top:1.6mm!important;border-top:.5pt dotted var(--line2)!important}
+body .twv-notes p{margin:0!important;font-family:var(--serif)!important;font-size:8pt!important;
+  font-weight:600!important;line-height:1.72!important;color:var(--muted)!important}
+@media (max-width:760px){
+  body .twv-grid{grid-template-columns:1fr!important}
+  body .twv-total{margin-left:0!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TW_V3

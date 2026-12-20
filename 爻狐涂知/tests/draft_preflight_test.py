@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""九术底稿契约预检回归：9 份金标全过 + 9 份模板锚点 + 关键坑位拦截 + CLI 退出码。"""
+"""十术底稿契约预检回归：10 份金标全过 + 10 份模板锚点 + 关键坑位拦截 + CLI 退出码。"""
 import io
 import os
 import re
@@ -29,6 +29,7 @@ CASES = [
     ("紫微斗数", "紫微", "07_紫微_厚解读.md", "ziwei"),
     ("七政四余", "七政", "08_七政四余_厚解读.md", "qizheng"),
     ("金口诀", "金口诀", "09_金口诀_厚解读.md", "jinkoujue"),
+    ("风水", "风水", "11_风水_厚解读.md", "fengshui"),
 ]
 
 
@@ -88,14 +89,18 @@ def main():
         if os.path.exists(tp):
             tpl = read(tp)
             ck(f"模板头部占位 {short}", "{{事项}}" in tpl and "问事" in tpl and "{{原文" in tpl)
-            ck(f"模板 1.1 字符画 {short}", "### 1.1" in tpl and "```text" in tpl)
+            code_sec = dp.PROFILES[art].get("code_sec", "1.1")
+            ck(f"模板 {code_sec} 字符画 {short}", f"### {code_sec}" in tpl and "```text" in tpl)
             ck(f"模板八列总表表头 {short}", "| 编号 | 字段 | 盘面值 | 簇 | 通道 | 程度 | 落段 | 说明 |" in tpl)
             miss_h2 = [k for k in dp.PROFILES[art]["h2_required"] if k not in tpl]
             ck(f"模板 H2 槽位齐 {short}", not miss_h2, "、".join(miss_h2))
             miss_1x = [k for k in range(1, dp.PROFILES[art]["n1"] + 1) if f"### 1.{k}" not in tpl]
             ck(f"模板 1.x 齐 {short}", not miss_1x, str(miss_1x))
             ck(f"模板预检命令 {short}", f"draft_preflight.py {art}" in tpl)
-            ck(f"模板附六 {short}", "## 附六" in tpl and "## 附一" in tpl)
+            if dp.PROFILES[art].get("appendix_mode") == "letter":
+                ck(f"模板附录 A–E {short}", "## 附录 A" in tpl and "## 附录 E" in tpl)
+            else:
+                ck(f"模板附六 {short}", "## 附六" in tpl and "## 附一" in tpl)
 
     # ——— 反例拦截 ———
     gold = gold_texts["六爻"]
@@ -138,6 +143,9 @@ def main():
     # 11) 8.x 缺小节
     r = dp.check_text("小六壬", gold_texts["小六壬"].replace("### 8.3", "### 8.9"))
     ck("拦 8.x 缺小节", not r["ok"] and "E_8X" in codes(r), codes(r))
+    # 12) 风水 1.3 游年八行不准少
+    r = dp.check_text("风水", mutate_remove_row(gold_texts["风水"], "1.3", "游年九星"))
+    ck("拦 风水 1.3 游年行数≠8", not r["ok"] and "E_1X_TABLES" in codes(r), codes(r))
 
     # CLI 烟测
     cli = os.path.join(ROOT, "scripts", "draft_preflight.py")

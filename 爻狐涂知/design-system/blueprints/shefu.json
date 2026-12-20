@@ -384,7 +384,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "射覆 v2 专属图鉴（2026-12-16）：27 项 sf-* 组件统一题头 .sf-cap 与墨线框 .sf-panel，重设计三传天将盘图、读法图例三行、三传牌、六维画像、盲区警示、盘面影响总表（含 details 内第二处）、起例条件核对、2.x 画像解读六牌、3.x 原文卷宗九卷、4.1 总断牌、4.2 七级分带尺与层次精讲卷、4.3 六维一句话、5.1–5.6 候选剖面（保留 sf-cands / sf-cand 签名，六候选按节归位、多面并列不押单一）、5.7 概率分层、5.8 不确定边界、6.1–6.5 分歧并列五牌、7 四层交叉验证与结论分流、8.1/8.3 应期即验、8.2 交互三阶段与辨识两问、9.1 趋吉行动、9.2 避凶红线、9.3 白话总结、9.4 今日一小步、⑩ 风险边界；清理 def-list / art-ledger / art-ledger--conditions / art-ledger--tiers / zw-impact / zw-six / at-bands / at-actions / at-cert / step-line / div.tb 残留，verdict-card / art-quote 原文与数量不减。15_射覆.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "射覆 v2 专属图鉴（2026-12-16）：27 项 sf-* 组件统一题头 .sf-cap 与墨线框 .sf-panel，重设计三传天将盘图、读法图例三行、三传牌、六维画像、盲区警示、盘面影响总表（含 details 内第二处）、起例条件核对、2.x 画像解读六牌、3.x 原文卷宗九卷、4.1 总断牌、4.2 七级分带尺与层次精讲卷、4.3 六维一句话、5.1–5.6 候选剖面（保留 sf-cands / sf-cand 签名，六候选按节归位、多面并列不押单一）、5.7 概率分层、5.8 不确定边界、6.1–6.5 分歧并列五牌、7 四层交叉验证与结论分流、8.1/8.3 应期即验、8.2 交互三阶段与辨识两问、9.1 趋吉行动、9.2 避凶红线、9.3 白话总结、9.4 今日一小步、⑩ 风险边界；清理 def-list / art-ledger / art-ledger--conditions / art-ledger--tiers / zw-impact / zw-six / at-bands / at-actions / at-cert / step-line / div.tb 残留，verdict-card / art-quote 原文与数量不减。15_射覆.html 为样例产出（非金标）；待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`sfv-pan` 三传取象盘（三传权重牌 + 六维 3×2 谱 + 盲区签）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
   "sectionIndex": [
     {
       "no": "1.1",

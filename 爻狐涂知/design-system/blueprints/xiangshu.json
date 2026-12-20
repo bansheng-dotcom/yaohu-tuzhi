@@ -414,7 +414,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "v2 专属图鉴（2026-12-16）：27 项 xs-* 专属组件接入 atlas_ext/xiangshu.py（仅相术注入 CSS_V2 并挂 polish），蓝图 requiredComponents 44 项（17 共享 + 27 专属），golds 清空、samples 指向 examples/html/18_相术.html，status 保持 draft-pending-migration。覆盖：术语小抄 / 结构化事实表 / 面相分区盘图 / 读法图例三行 / 盘面影响总表 / 观相次第 / 三停 / 五行 / 五官成器谱 / 十二宫 / 原文五步（含逐句白话）/ 分歧两说与取谁 / 多维五件套 / 七级评级 / 逐项打分 / 提降档 / 六维白话 / 四维交叉验证 / 确定性三态 / 能断与断不了的时间 / 行动建议 / 风险边界 / 典籍未收录 / 趋吉避凶；签名类 xs-organs / xs-palaces / xs-facts 保留；def-list / art-ledger（含 --conditions / --tiers）/ zw-impact / zw-six / zw-cross / fs-scores / st-list / at-actions / div.tb 全部清零。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：27 项 xs-* 专属组件接入 atlas_ext/xiangshu.py（仅相术注入 CSS_V2 并挂 polish），蓝图 requiredComponents 44 项（17 共享 + 27 专属），golds 清空、samples 指向 examples/html/18_相术.html，status 保持 draft-pending-migration。覆盖：术语小抄 / 结构化事实表 / 面相分区盘图 / 读法图例三行 / 盘面影响总表 / 观相次第 / 三停 / 五行 / 五官成器谱 / 十二宫 / 原文五步（含逐句白话）/ 分歧两说与取谁 / 多维五件套 / 七级评级 / 逐项打分 / 提降档 / 六维白话 / 四维交叉验证 / 确定性三态 / 能断与断不了的时间 / 行动建议 / 风险边界 / 典籍未收录 / 趋吉避凶；签名类 xs-organs / xs-palaces / xs-facts 保留；def-list / art-ledger（含 --conditions / --tiers）/ zw-impact / zw-six / zw-cross / fs-scores / st-list / at-actions / div.tb 全部清零。样例产出（非金标），待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`xsv-pan` 面相三停分区盘（左三停纵带 + 右已给/未给/断点三栏）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
   "sectionIndex": [
     {
       "no": "1.1",

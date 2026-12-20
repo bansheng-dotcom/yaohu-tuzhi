@@ -1785,7 +1785,10 @@
         "action",
         "next",
         "actnext",
-        "data"
+        "data",
+        "one",
+        "sev-2",
+        "sev-3"
       ],
       "variants": [
         "judge",
@@ -6952,20 +6955,24 @@
       "selector": ".cz-pan",
       "rootClass": "cz-pan",
       "requiredParts": [
-        "cz-pan",
+        "pan-card",
         "pan-cap",
         "cz-cap",
-        "zi-wrap",
-        "zi-ge",
-        "zi-lines",
-        "cz-pan-row",
-        "cz-pan-k",
-        "cz-pan-v"
+        "cz-pan",
+        "czv-pan",
+        "czv-body",
+        "czv-char",
+        "czv-mige",
+        "czv-ledger",
+        "czv-row",
+        "czv-k",
+        "czv-v"
       ],
       "optionalParts": [
-        "pn-zi",
-        "cz-pan-body",
-        "zi-row"
+        "czv-diag",
+        "czv-seal",
+        "czv-char-cap",
+        "pn-zi"
       ],
       "contentContract": {
         "minText": 1
@@ -6982,7 +6989,7 @@
         "--paper-deep",
         "--card-wash"
       ],
-      "notes": "仅测字注入；保留 pan-card / pan-cap 原类，图题换共享 cz-cap 题头；zi-ge 米字格加中心十字线，五栏(问事/笔/拆/义/格)原文逐条保留。",
+      "notes": "仅测字注入；保留 pan-card / pan-cap 原类，图题换共享 cz-cap 题头；zi-ge 米字格加中心十字线，五栏(问事/笔/拆/义/格)原文逐条保留；v3 典藏重设计（2026-12-20）：纸本米字格测字帖——48mm 米字格大字 + 五栏账册（问事/笔/拆/义/格，语义色）；墨方印题头。",
       "usedBy": [
         "cezi"
       ]
@@ -7797,7 +7804,7 @@
       "name": "九宫飞星盘图",
       "family": "fengshui",
       "status": "frozen",
-      "role": "盘面图框：figure.pan-card 加 fs-pan 专属类与 fs-cap 题头，九宫双层（游年九星 × 流年飞星）+ 盘脚三行",
+      "role": "盘面图框：figure.pan-card.fs-pan.fs-luopan，九宫双层罗盘（题头墨印 + 五格盘眼 + 3×3 逐宫游年/流年双层 + 三列图注）",
       "selector": ".fs-pan",
       "rootClass": "fs-pan",
       "requiredParts": [
@@ -7806,12 +7813,40 @@
         "fs-cap",
         "palace-grid",
         "palace",
-        "pan-foot"
+        "pan-foot",
+        "fs-luopan",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-lp-meta",
+        "fs-lp-grid",
+        "fs-lp-cell",
+        "fs-lp-hd",
+        "fs-lp-layer",
+        "fs-lp-center",
+        "fs-lp-cseal",
+        "fs-lp-cmatch",
+        "fs-pan-foot"
       ],
       "optionalParts": [
         "fs-pan-foot",
         "ji",
-        "xiong"
+        "xiong",
+        "fs-lp-m",
+        "fs-lp-wm",
+        "fs-lp-you",
+        "fs-lp-fly",
+        "fs-lp-k",
+        "fs-lp-star",
+        "fs-lp-jx",
+        "fs-lp-pin",
+        "fs-lp-extra",
+        "fs-lp-f",
+        "fs-lp-cfly",
+        "fs-wx",
+        "mix",
+        "zuo",
+        "xiang"
       ],
       "contentContract": {
         "minText": 1
@@ -7826,9 +7861,14 @@
         "--fox-deep",
         "--jade-deep",
         "--cinnabar",
-        "--paper"
+        "--paper",
+        "--wx-mu-c",
+        "--wx-huo-c",
+        "--wx-tu-c",
+        "--wx-jin-c",
+        "--wx-shui-c"
       ],
-      "notes": "仅风水注入；保留 pan-card / pan-cap 原类，图题换共享 fs-cap 题头；九宫格共享边框、吉青玉顶条、凶朱砂顶条。",
+      "notes": "v3 典藏重设计（2026-12-20）：九宫双层罗盘——墨方印题头 + 盘眼五格（坐向/宅型/命卦/宅命/方位，取自 F 表与盘脚）+ 3×3 洛书宫格（每宫方位大字/卦宫/坐向章 + 「游年」「流年」双层：星名、五行彩签、大吉/吉/凶/大凶方章，冲突宫狐橙顶线）+ 中宫墨印「宅」+ 宅型大字 + 宅命相配章 + 中宫流年 + 三列图注（盘眼/读法/符号）。保留 pan-card / pan-cap / fs-cap / palace-grid / palace / pan-foot。",
       "usedBy": [
         "fengshui"
       ]
@@ -7846,9 +7886,14 @@
         "fs-cap",
         "fs-lg",
         "fs-lg-k",
-        "fs-lg-v"
+        "fs-lg-v",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "fs-lg-k"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -7861,7 +7906,7 @@
         "--fox-deep",
         "--paper"
       ],
-      "notes": "前两行保留原 def-list 文本，第三行「本术要点」按宅命→游年→流年→形峦的阅读顺序注入。",
+      "notes": "v3：统一墨印题头「读」+ 三行读法（读/符/要方章：墨方印 + 衬线题 + 副标），三行墨签视效；保留原 def-list 读法两行 + 本术要点。",
       "usedBy": [
         "fengshui"
       ]
@@ -7881,11 +7926,28 @@
         "fs-ycell-h",
         "fs-ycell-star",
         "fs-ycell-meta",
-        "fs-center"
+        "fs-center",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-ycell-wm",
+        "fs-ycell-jx",
+        "fs-center-seal",
+        "fs-center-k"
       ],
       "optionalParts": [
         "ji",
-        "xiong"
+        "xiong",
+        "fs-wx",
+        "fs-wx-mu",
+        "fs-wx-huo",
+        "fs-wx-tu",
+        "fs-wx-jin",
+        "fs-wx-shui",
+        "jx-daji",
+        "jx-ji",
+        "jx-xiong",
+        "jx-daxiong"
       ],
       "contentContract": {
         "minText": 1
@@ -7900,9 +7962,14 @@
         "--fox",
         "--jade-deep",
         "--cinnabar",
-        "--paper"
+        "--paper",
+        "--wx-mu-c",
+        "--wx-huo-c",
+        "--wx-tu-c",
+        "--wx-jin-c",
+        "--wx-shui-c"
       ],
-      "notes": "保留签名类 fs-ycell；共享边框 3×3 宫格，吉方青玉顶条、凶方朱砂顶条，中宫为宅型牌。",
+      "notes": "v3：八宅纸本盘——墨印题头「宅」+ 3×3 共享发丝格；每宫水印卦字 + 方位/卦宫 + 吉凶方章（大吉实底/吉描边/凶描边/大凶实底）+ 16pt 星名 + 含义 + 五行彩签 + 依据；中宫暖纸内框 + 墨印「宅」+ 宅型大字。保留签名类 fs-ycell。",
       "usedBy": [
         "fengshui"
       ]
@@ -7912,7 +7979,7 @@
       "name": "流年飞星九宫图",
       "family": "fengshui",
       "status": "frozen",
-      "role": "1.4 流年飞星全量：九方飞星宫格，星号 / 星名 / 五行 / 吉凶 / 含义",
+      "role": "1.4 流年飞星全量：九方星曜宫格（星名 / 星官雅称 / 五行 / 吉凶 / 含义；不显示星号数字）",
       "selector": ".fs-fly",
       "rootClass": "fs-fly",
       "requiredParts": [
@@ -7921,12 +7988,31 @@
         "fs-fcell",
         "fs-fcell-h",
         "fs-fcell-star",
-        "fs-fcell-wx"
+        "fs-fcell-wx",
+        "fs-fly-cap",
+        "fs-fl-seal",
+        "fs-fl-ct",
+        "fs-fcell-wm",
+        "fs-fly-foot"
       ],
       "optionalParts": [
         "ji",
         "xiong",
-        "center"
+        "center",
+        "fs-fcell-tag",
+        "t-sha",
+        "t-bing",
+        "t-wang",
+        "t-wen",
+        "t-quan",
+        "fs-fly-huo",
+        "fs-fly-mu",
+        "fs-fly-tu",
+        "fs-fly-jin",
+        "fs-fly-shui",
+        "fs-fcell-epi",
+        "fs-fcell-flymark",
+        "fs-fcell-wxlabel"
       ],
       "contentContract": {
         "minText": 1
@@ -7943,7 +8029,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "与 fs-you 同构的九宫共享边框；中央一白格保留 center 标记。",
+      "notes": "v4（2026-12-20，v1.16.38）：去星号数字、改「星曜星谱」——每格以星名大字（贪狼/巨门/禄存/文曲/廉贞/武曲/破军/左辅/右弼）为纲，旁缀星官雅称（天枢/天璇/天玑/天权/玉衡/开阳/摇光/洞明/隐元，细线分隔）；星名末字作大号水印（狼/门/存/曲/贞/武/军/辅/弼）；五行彩签 + 吉凶 + 旺星/大煞/病符/文昌/权星方签；底栏三栏图注（盘/读/符，读=九星名录，全文无星号数字）。",
       "usedBy": [
         "fengshui"
       ]
@@ -7962,7 +8048,14 @@
         "fs-sha-c",
         "fs-sh-res"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "is-li",
+        "is-xing",
+        "fs-sha-kind",
+        "fs-sha-dir",
+        "fs-sha-no",
+        "fs-sha-basis"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -7979,7 +8072,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "共享边框三列；每卡朱砂顶条，化解行用青玉标签；形煞项保留「未勘不作断」。",
+      "notes": "v3：煞气全录——墨印题头「煞」；理煞朱砂顶线 / 形煞赭金顶线；每卡类章（理煞/形煞）+ 煞名 + 方位 + 含义 + 青玉「化解」行 + 依据；右下大号淡序号水印。",
       "usedBy": [
         "fengshui"
       ]
@@ -8011,7 +8104,10 @@
       "optionalParts": [
         "foxt",
         "jade",
-        "mute"
+        "mute",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
       "contentContract": {
         "minText": 1
@@ -8029,7 +8125,7 @@
         "--paper",
         "--paper-deep"
       ],
-      "notes": "接管 zw-impact（含 details.imp-more 内第二处）；原 zwi-* 层级重命名为 fs-imp-*，序号 / 标签 / 字段值 / 说明全保留。",
+      "notes": "接管 zw-impact（含 details.imp-more 内第二处）；原 zwi-* 层级重命名为 fs-imp-*，序号 / 标签 / 字段值 / 说明全保留。；v3 统一墨印题头「权」+ 纸本墨线框。",
       "usedBy": [
         "fengshui"
       ]
@@ -8052,7 +8148,10 @@
       "optionalParts": [
         "take",
         "part",
-        "off"
+        "off",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
       "contentContract": {
         "minText": 1
@@ -8069,7 +8168,7 @@
         "--jade-deep",
         "--paper"
       ],
-      "notes": "取狐橙顶条、部分取青玉顶条、不取淡墨顶条；保留「取谁」脚注。",
+      "notes": "取狐橙顶条、部分取青玉顶条、不取淡墨顶条；保留「取谁」脚注。；v3 统一墨印题头「派」+ 纸本墨线框。",
       "usedBy": [
         "fengshui"
       ]
@@ -8090,7 +8189,10 @@
         "fs-dwhy"
       ],
       "optionalParts": [
-        "alt"
+        "alt",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
       "contentContract": {
         "minText": 1
@@ -8105,7 +8207,7 @@
         "--fox-deep",
         "--paper"
       ],
-      "notes": "三列共享边框；排盘行淡墨签、另派行狐橙签，差在哪作卡脚。",
+      "notes": "三列共享边框；排盘行淡墨签、另派行狐橙签，差在哪作卡脚。；v3 统一墨印题头「异」+ 纸本墨线框。",
       "usedBy": [
         "fengshui"
       ]
@@ -8124,12 +8226,21 @@
         "fs-ov",
         "fs-ov-row",
         "fs-ov-sum",
-        "fs-ov-use"
+        "fs-ov-use",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-ov-cell",
+        "fs-ov-hub",
+        "fs-ov-stats",
+        "fs-ov-seal"
       ],
       "optionalParts": [
         "good",
         "bad",
-        "mid"
+        "mid",
+        "fs-ov-wm",
+        "fs-ov-tag"
       ],
       "contentContract": {
         "minText": 1
@@ -8147,7 +8258,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "四列共享边框：吉青玉顶条、凶朱砂顶条、吉凶冲突狐橙顶条；取用依原文保留。",
+      "notes": "v3：方位叠断 · 九宫合盘——墨印题头「断」+ 八方位按洛书九宫排成 3×3（东南/正南/西南 · 正东/[盘眼]/正西 · 东北/正北/西北）+ 中宫盘眼（墨印「断」+ 吉/平/凶计数）；吉青玉、凶朱砂、平/冲突狐橙；每宫水印卦字 + 游年/流年行 + 叠加结论 + 取用；平位归中（不再误染成吉）。",
       "usedBy": [
         "fengshui"
       ]
@@ -8157,7 +8268,7 @@
       "name": "七级评级刻度",
       "family": "fengshui",
       "status": "frozen",
-      "role": "4.3 七级评级：上上至下下七档标尺，当前档狐橙实底",
+      "role": "4.3 七级评级：七阶品第谱（吉凶轴 + 台阶七档自左至右上上→下下逐阶降高 + 当前档狐橙实底与「本档」章）",
       "selector": ".fs-grade",
       "rootClass": "fs-grade",
       "requiredParts": [
@@ -8166,11 +8277,17 @@
         "fs-grade-bar",
         "fs-gr",
         "fs-gr-crit",
-        "fs-gr-now",
-        "fs-gr-note"
+        "fs-gr-now"
       ],
       "optionalParts": [
-        "current"
+        "current",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-grade-axis",
+        "fs-ga-side",
+        "fs-ga-mid",
+        "fs-gr-idx"
       ],
       "contentContract": {
         "minText": 1
@@ -8187,7 +8304,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "接管 at-grades；每档保留档名、判定条件、本档标记；题头副标从当前档生成。",
+      "notes": "v5（2026-12-21，v1.16.39）：七级评级改「七阶品第谱」——吉凶轴（上·吉 / 下·凶 + 宅运品第·七阶对照发丝线）+ 台阶式七档（nth-child 1–7 最小高度 50→20mm，align-end 形成阶梯剪影；上吉青玉、下凶朱砂字色）+ 档名 15.6pt 衬线 + 淡序号 01–07 + 判据细线；当前档（中上）狐橙实底白字 + 墨色顶条 + 白底「本档」章；「✓ 本档」重复注记已去重（不再需要 fs-gr-note）；≤760px 改横排账行（序号 / 档名 + 本档 / 判据三列）。",
       "usedBy": [
         "fengshui"
       ]
@@ -8210,7 +8327,10 @@
         "fs-snote"
       ],
       "optionalParts": [
-        "raw"
+        "raw",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
       "contentContract": {
         "minText": 1
@@ -8226,7 +8346,7 @@
         "--jade-deep",
         "--paper"
       ],
-      "notes": "题头补齐；保留分值、百分比刻度条与依据句，形峦未勘档用 raw 行。",
+      "notes": "v3：墨印题头「分」+ 编号行账（01–04 序号轨）+ 刻度条百分格 + 18pt 分值；宅命青玉 / 游年狐橙 / 流年赭金；形峦未勘 raw 行朱砂档差。",
       "usedBy": [
         "fengshui"
       ]
@@ -8236,7 +8356,7 @@
       "name": "确定性标注清单",
       "family": "fengshui",
       "status": "frozen",
-      "role": "确定性标注：逐项列「主路径 / 排盘差异或另一法」，按确定 / 不确定 / 矛盾分色",
+      "role": "确定性标注：三鉴谱（三格统计总览 + 定 / 疑 / 辨 三组台账；逐项序号轨 + 墨印 + 主路径 / 排盘差异两行证词）",
       "selector": ".fs-certs",
       "rootClass": "fs-certs",
       "requiredParts": [
@@ -8248,7 +8368,22 @@
       "optionalParts": [
         "ok",
         "pending",
-        "doubt"
+        "doubt",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-certs-sum",
+        "fs-cs",
+        "fs-cs-seal",
+        "fs-cs-lb",
+        "fs-certs-body",
+        "fs-ct-group",
+        "fs-ct-gh",
+        "fs-ct-gseal",
+        "fs-ct-gdesc",
+        "fs-ct-list",
+        "fs-ct-body",
+        "fs-ct-val"
       ],
       "contentContract": {
         "minText": 1
@@ -8265,7 +8400,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "两列共享边框：确定青玉、不确定狐橙、矛盾朱砂顶条。",
+      "notes": "v5（2026-12-21，v1.16.39）：确定性标注由 2 列卡片墙改「三鉴谱」——三格总览（定 18 / 疑 4 / 辨 1，墨方印 + 21pt 计数 + 说明）+ 三组台账（确定 / 不确定 / 矛盾，组头墨印 + 项数 + 描述）；每项为通栏账行：左侧序号轨（01–18 每组重置）+ 2.2pt 语义左条（定青玉 / 疑狐橙 / 辨朱砂）+ 定宽 44mm 墨印题名栏（data-seal）+ 右侧两行证词（主路径 / 排盘差异·另一法；「—」淡色）；≤760px 单列上下排。",
       "usedBy": [
         "fengshui"
       ]
@@ -8275,7 +8410,7 @@
       "name": "宅运三段",
       "family": "fengshui",
       "status": "frozen",
-      "role": "8.1 已发生 / 现在 / 将发生：宅运时间轴三段，飞星组合 + 读法",
+      "role": "8.1 宅运三段：宅运时序谱（横向时序轨 + 菱形节点 + 19pt 大年份 + 过去 / 现在 / 将发生三态色纸 + 昔/今/来水印）",
       "selector": ".fs-stages",
       "rootClass": "fs-stages",
       "requiredParts": [
@@ -8288,7 +8423,14 @@
         "fs-stg-body"
       ],
       "optionalParts": [
-        "current"
+        "current",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-stg-wm",
+        "fs-stg-track",
+        "fs-stg-phase",
+        "fs-stg-years"
       ],
       "contentContract": {
         "minText": 1
@@ -8305,7 +8447,7 @@
         "--paper",
         "--paper-deep"
       ],
-      "notes": "接管 at-stages；三段共享边框，当前段（现在）狐橙浅底 + 顶条；序号 01–03。",
+      "notes": "v5（2026-12-21，v1.16.39）：宅运三段改「宅运时序谱」——每段时间轨贯通卡宽 + 菱形节点（过去空心 / 现在狐橙实心带光晕 / 将发生青玉描边虚线轨）；header 拆「段号 + 阶段名 + 19pt 大年份」（2024–2025 / 2026 / 2027–2028）；飞星组合改左侧语义竖线暖纸条；body 底对齐细点线；三态色纸（过去素纸 / 现在暖橙 #FDF8F4 / 将发生青绿 #FAFDFC），右上「昔 / 今 / 来」大号淡墨水印；≤760px 单列。",
       "usedBy": [
         "fengshui"
       ]
@@ -8329,7 +8471,10 @@
       "optionalParts": [
         "fs-bs-k",
         "ji",
-        "xiong"
+        "xiong",
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct"
       ],
       "contentContract": {
         "minText": 1
@@ -8347,7 +8492,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "保留原序号 01–04 与吉 / 凶内层强调；吉行青玉左条、凶行朱砂左条。",
+      "notes": "保留原序号 01–04 与吉 / 凶内层强调；吉行青玉左条、凶行朱砂左条。；v3 统一墨印题头「据」+ 纸本墨线框。",
       "usedBy": [
         "fengshui"
       ]
@@ -8389,7 +8534,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "同一根类两处使用：趋吉青玉顶条 / 避凶朱砂顶条，题头由所在章标题区分；保留摆物胶囊与化解行。",
+      "notes": "同一根类两处使用：趋吉青玉顶条 / 避凶朱砂顶条，题头由所在章标题区分；保留摆物胶囊与化解行。；v3 沿用金标同款双翼行动盘 / 风险边界（未改动）。",
       "usedBy": [
         "fengshui"
       ]
@@ -8399,7 +8544,7 @@
       "name": "今日一小步行动清单",
       "family": "fengshui",
       "status": "frozen",
-      "role": "9.3 今日可行的一小步：说明标签 + 序号方章 + 逐条动作（替代 art-ledger--conditions）",
+      "role": "9.4 今日可行的一小步：行动帖（step-line 收编为墨印卷首 + 三步行动笺：第一事·行动签 / 完成后打勾 / 壹贰叁水印）",
       "selector": ".fs-todo",
       "rootClass": "fs-todo",
       "requiredParts": [
@@ -8411,7 +8556,21 @@
         "fs-td-tag",
         "fs-td-v"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "fs-bd-cap",
+        "fs-bd-seal",
+        "fs-bd-ct",
+        "fs-td-grid",
+        "fs-td-wm",
+        "fs-td-top",
+        "fs-td-check",
+        "fs-step",
+        "fs-step-seal",
+        "fs-step-body",
+        "fs-step-k",
+        "fs-td-foot",
+        "fs-td-fin"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -8425,7 +8584,7 @@
         "--fox-deep",
         "--paper"
       ],
-      "notes": "狐橙方章序号 + 说明标签章 + 动作句；保留原 01–03 序号。",
+      "notes": "v6（2026-12-21，v1.16.40）：用户指出每笺顶部「橙块 01 + 照做块 + 孤立方块」观感差，重做签条——① 去橙块：改为衬线「第 一 事」序数（第/事 6pt 灰 sans、一二三 25pt 墨色衬线），不再用狐橙大字；② 去「照做」方框签：按行动文自动归一两字行动签（先查 / 悬挂 / 安放，回落原文或「照做」），作狐橙小字 + 5mm 发丝引导线，无边框底色；③ 去顶部孤立方块：勾选框移入笺脚「完成后打勾」条（3.6mm 细线方框 + 5.8pt 灰字，点线上边、底对齐）；④ 卷首去重复（删 kicker 与重复「行」印，墨印改「步」），保留 16pt 狐橙底线「30 分钟」与正文；⑤ 壹/贰/叁 30pt 淡墨水印保留；≤760px 单列。",
       "usedBy": [
         "fengshui"
       ]
@@ -8460,7 +8619,7 @@
         "--cinnabar",
         "--paper"
       ],
-      "notes": "左标右文两栏卷宗；末条形峦声明标题用朱砂警示；保留原字段名与加粗强调。",
+      "notes": "左标右文两栏卷宗；末条形峦声明标题用朱砂警示；保留原字段名与加粗强调。；v3 沿用金标同款双翼行动盘 / 风险边界（未改动）。",
       "usedBy": [
         "fengshui"
       ]
@@ -8474,17 +8633,26 @@
       "selector": "figure.pan-card.hh-pan",
       "rootClass": "hh-pan",
       "requiredParts": [
-        "hh-cap",
+        "pan-card",
         "pan-cap",
-        "cp-tbl",
-        "pan-foot"
+        "hh-cap",
+        "hh-pan",
+        "hhv-pan",
+        "hhv-stage",
+        "hhv-side",
+        "hhv-pillars",
+        "hhv-pillar",
+        "hhv-mid",
+        "hhv-info",
+        "hhv-irow",
+        "hhv-metrics",
+        "hhv-total"
       ],
       "optionalParts": [
-        "hh-pr",
-        "hh-assume",
-        "hh-tr-info",
-        "hh-tr-metric",
-        "cp-total"
+        "hhv-sh",
+        "hhv-mc",
+        "hhv-assume",
+        "hhv-hpin"
       ],
       "contentContract": {
         "minText": 1
@@ -8503,7 +8671,7 @@
         "--paper-deep",
         "--paper-warm"
       ],
-      "notes": "figure.pan-card 叠加 hh-pan；图题 pan-cap 叠加 hh-cap 并以两造干支自动生成副题；年/月/日/时行为 hh-pr、时为 hh-assume 降级标灰、六维两行为 hh-tr-metric。",
+      "notes": "figure.pan-card 叠加 hh-pan；图题 pan-cap 叠加 hh-cap 并以两造干支自动生成副题；年/月/日/时行为 hh-pr、时为 hh-assume 降级标灰、六维两行为 hh-tr-metric；v3 典藏重设计（2026-12-20）：两造合婚双盘（左男右女四柱立牌 + 中轴对看 + 三行对看 + 六维 6 格 + 合计），彻底替换旧 cp-tbl 表格；六维得分表加 `hhv-dmeter` 分尺。",
       "usedBy": [
         "hehun"
       ]
@@ -10465,12 +10633,27 @@
       "selector": "figure.pan-card.qt-pan",
       "rootClass": "qt-pan",
       "requiredParts": [
+        "pan-card",
+        "pan-cap",
         "qt-cap",
-        "pan-cap"
+        "qt-pan",
+        "qtv-pan",
+        "qtv-body",
+        "qtv-board",
+        "qtv-hex",
+        "qtv-hline",
+        "qtv-ledger",
+        "qtv-row",
+        "qtv-lq"
       ],
       "optionalParts": [
-        "yao-chart",
-        "yao-row"
+        "qtv-bname",
+        "qtv-hpin",
+        "qtv-head",
+        "qtv-mk",
+        "qtv-pos",
+        "qtv-shen",
+        "chart-yao"
       ],
       "contentContract": {
         "minText": 1
@@ -10487,7 +10670,7 @@
         "--paper",
         "--paper-warm"
       ],
-      "notes": "figure.pan-card 叠加 qt-pan；pan-cap 叠加 qt-cap 题头；保留原 yao-chart 六爻盘绘制与世应标记。",
+      "notes": "figure.pan-card 叠加 qt-pan；pan-cap 叠加 qt-cap 题头；保留原 yao-chart 六爻盘绘制与世应标记；v3 典藏重设计（2026-12-20）：易林卦象盘——左大卦画立牌（世应方印）+ 右六爻账册（六亲五行色）；墨方印题头。",
       "usedBy": [
         "qita"
       ]
@@ -11333,18 +11516,24 @@
       "selector": ".sf-pan",
       "rootClass": "sf-pan",
       "requiredParts": [
-        "sf-pan",
         "pan-card",
         "pan-cap",
         "sf-cap",
-        "pan-foot"
+        "sf-pan",
+        "sfv-pan",
+        "sfv-chuans",
+        "sfv-ch",
+        "sfv-dims",
+        "sfv-dim",
+        "sfv-line",
+        "sfv-blind"
       ],
       "optionalParts": [
-        "sx-chuans",
-        "sx-dims",
-        "sx-blind",
-        "sx-chuan",
-        "sx-tag"
+        "sfv-sh",
+        "sfv-bchips",
+        "sfv-bnote",
+        "sfv-wbar",
+        "sfv-wval"
       ],
       "contentContract": {
         "minText": 1
@@ -11367,7 +11556,7 @@
         "--paper",
         "--paper-deep"
       ],
-      "notes": "保留 pan-card / pan-cap 原类并叠加 sf-cap；初传狐橙主色、中末传墨色；盲区朱砂底色，全面去圆角。",
+      "notes": "保留 pan-card / pan-cap 原类并叠加 sf-cap；初传狐橙主色、中末传墨色；盲区朱砂底色，全面去圆角；v3 典藏重设计（2026-12-20）：三传取象盘——三传权重牌 + 六维 3×2 谱（高/中/低方章）+ 盲区签；墨方印题头。",
       "usedBy": [
         "shefu"
       ]
@@ -12373,17 +12562,33 @@
       "selector": "figure.pan-card.sw-pan",
       "rootClass": "sw-pan",
       "requiredParts": [
-        "sw-pan",
         "pan-card",
         "pan-cap",
         "sw-cap",
-        "pan-foot"
+        "sw-pan",
+        "swv-pan",
+        "swv-fw",
+        "swv-grid",
+        "swv-cell",
+        "swv-chain",
+        "swv-step",
+        "swv-yao",
+        "swv-y-hex",
+        "swv-hline",
+        "swv-jk",
+        "swv-jk-board",
+        "swv-jk-cell"
       ],
       "optionalParts": [
+        "swv-cpin",
+        "swv-irow",
+        "swv-y-ledger",
+        "swv-row",
+        "swv-jk-note",
+        "swv-jk-side",
         "sw-pan-fw",
         "sw-pan-yao",
-        "sw-pan-jk",
-        "sw-pan-foot"
+        "sw-pan-jk"
       ],
       "contentContract": {
         "minText": 1
@@ -12399,7 +12604,7 @@
         "--fox-deep",
         "--paper"
       ],
-      "notes": "仅失物寻人注入；三张盘图共用根类 sw-pan，按 pn-fangwei / chart-yao / pn-four 加 sw-pan-fw / sw-pan-yao / sw-pan-jk 变体；图题换共享 sw-cap 题头并保留原图题文字。",
+      "notes": "仅失物寻人注入；三张盘图共用根类 sw-pan，按 pn-fangwei / chart-yao / pn-four 加 sw-pan-fw / sw-pan-yao / sw-pan-jk 变体；图题换共享 sw-cap 题头并保留原图题文字；v3 典藏重设计（2026-12-20）：三术盘图重做——九宫寻物盘（方位标 + 落宫章 + 四步链）、六爻卦象盘（大卦画 + 六爻账册）、金口诀四位立盘（2×2 五行色大字 + 五位判断侧栏）。",
       "usedBy": [
         "shiwu"
       ]
@@ -13039,21 +13244,25 @@
       "selector": "figure.pan-card.ty-pan",
       "rootClass": "ty-pan",
       "requiredParts": [
-        "ty-pan",
         "pan-card",
         "pan-cap",
         "ty-cap",
-        "rn-grid",
-        "rn-cell",
-        "rn-center",
-        "rn-plaque",
-        "pan-foot"
+        "ty-pan",
+        "tyv-pan",
+        "tyv-body",
+        "tyv-plate",
+        "tyv-grid",
+        "tyv-cell",
+        "tyv-core",
+        "tyv-side",
+        "tyv-lg"
       ],
       "optionalParts": [
-        "rn-c-cap",
-        "rn-c-name",
-        "rn-c-rule",
-        "rn-c-sub",
+        "tyv-br",
+        "tyv-mk",
+        "tyv-ckpis",
+        "tyv-ck",
+        "tyv-lgs",
         "hot",
         "corner"
       ],
@@ -13074,7 +13283,7 @@
         "--fox",
         "--fox-wash"
       ],
-      "notes": "保留 pan-card / pan-cap / pn-ring 原类与原盘脚文字；太乙 / 文昌 / 始击 / 计神所落之宫标 hot 狐橙顶条，四维也标 corner 浅底，中央局牌留白细线。",
+      "notes": "保留 pan-card / pan-cap / pn-ring 原类与原盘脚文字；太乙 / 文昌 / 始击 / 计神所落之宫标 hot 狐橙顶条，四维也标 corner 浅底，中央局牌留白细线；v3 典藏重设计（2026-12-20）：十六宫纸本罗盘——5×5 发丝格 16 宫 + 中宫 3×3 盘眼（三算 KPI）+ 右神煞落宫谱 + 三列图注；墨方印题头。",
       "usedBy": [
         "taiyi"
       ]
@@ -13973,17 +14182,22 @@
       "selector": "figure.pan-card.tw-pan",
       "rootClass": "tw-pan",
       "requiredParts": [
-        "tw-cap",
+        "pan-card",
         "pan-cap",
-        "tw-list",
-        "tw-item",
-        "tw-no",
-        "tw-body"
+        "tw-cap",
+        "tw-pan",
+        "twv-pan",
+        "twv-sum",
+        "twv-grid",
+        "twv-item"
       ],
       "optionalParts": [
-        "ji",
-        "xiong",
-        "mix"
+        "twv-no",
+        "twv-head",
+        "twv-sub",
+        "twv-notes",
+        "twv-sc",
+        "twv-total"
       ],
       "contentContract": {
         "minText": 1
@@ -14004,7 +14218,7 @@
         "--serif",
         "--sans"
       ],
-      "notes": "figure.pan-card.pn-xiang 叠加 tw-pan；图题 pan-cap 叠加 tw-cap；每条 tw-item 按标题判吉/凶/吉凶同条三色左标，原文与原序号照录。",
+      "notes": "figure.pan-card.pn-xiang 叠加 tw-pan；图题 pan-cap 叠加 tw-cap；每条 tw-item 按标题判吉/凶/吉凶同条三色左标，原文与原序号照录；v3 典藏重设计（2026-12-20）：天象象目谱——总览计数 + 2×3 象目格（吉/凶/半顶线分色）；既有 tw-sky 黄道星位图保留。",
       "usedBy": [
         "tianwen"
       ]
@@ -14767,22 +14981,27 @@
         "pan-card",
         "pan-cap",
         "tz-cap",
-        "tz-top",
-        "tz-grid",
-        "tz-data"
+        "tzv-pan",
+        "tzv-kpis",
+        "tzv-kpi",
+        "tzv-body",
+        "tzv-hex",
+        "tzv-hex-rows",
+        "tzv-hrow",
+        "tzv-mei",
+        "tzv-guas",
+        "tzv-gua"
       ],
       "optionalParts": [
-        "tz-title",
-        "tz-metrics",
-        "tz-metric",
-        "tz-panel",
-        "tz-hex",
-        "tz-mei",
-        "tz-ph",
-        "tz-line",
-        "tz-bar",
-        "tz-gua",
-        "tz-mp",
+        "tzv-title",
+        "tzv-sec-h",
+        "tzv-bar",
+        "tzv-tag",
+        "tzv-hshen",
+        "tzv-hnote",
+        "tzv-glines",
+        "tzv-mp",
+        "tzv-data",
         "pn-touzi"
       ],
       "contentContract": {
@@ -14800,7 +15019,7 @@
         "--serif",
         "--sans"
       ],
-      "notes": "figure.pan-card.pn-touzi.tz-pan：图题 pan-cap 叠统一题头 tz-cap（狐橙方点 + 衬线标题 + 疏排副标），保留六爻自下而上六爻位、梅花本互变三卦与行情锚点行；墨线框（上/下 1pt ink）。",
+      "notes": "figure.pan-card.pn-touzi.tz-pan：图题 pan-cap 叠统一题头 tz-cap（狐橙方点 + 衬线标题 + 疏排副标），保留六爻自下而上六爻位、梅花本互变三卦与行情锚点行；墨线框（上/下 1pt ink）；v3 典藏重设计（2026-12-20）：主判盘重建为顶栏 4 格 KPI + 左六爻纳甲谱（带六神/六亲五行色/世应动空签）+ 右梅花三卦；墨方印题头 `xv-cap`。",
       "usedBy": [
         "touzi"
       ]
@@ -16033,19 +16252,24 @@
       "selector": ".xs-pan",
       "rootClass": "xs-pan",
       "requiredParts": [
-        "xs-pan",
         "pan-card",
-        "pn-santing",
         "pan-cap",
         "xs-cap",
-        "st-col",
-        "st-band",
-        "st-tag",
-        "st-body",
-        "pan-foot"
+        "xs-pan",
+        "xsv-pan",
+        "xsv-body",
+        "xsv-face",
+        "xsv-bands",
+        "xsv-band",
+        "xsv-obs",
+        "xsv-side",
+        "xsv-sb"
       ],
       "optionalParts": [
-        "xs-cap"
+        "xsv-band-tag",
+        "xsv-organs",
+        "xsv-sb-items",
+        "pn-santing"
       ],
       "contentContract": {
         "minText": 1
@@ -16060,7 +16284,7 @@
         "--line2",
         "--paper-deep"
       ],
-      "notes": "仅相术注入；pan-cap 保留并叠加 xs-cap，中停带浅底，三停共享边框，盘脚两列排布。",
+      "notes": "仅相术注入；pan-cap 保留并叠加 xs-cap，中停带浅底，三停共享边框，盘脚两列排布；v3 典藏重设计（2026-12-20）：面相三停分区盘——左三停纵带（部位 + ✓/○/✕/未 方标观察）+ 右已给/未给/断点三栏；墨方印题头。",
       "usedBy": [
         "xiangshu"
       ]
@@ -19500,7 +19724,7 @@
       "name": "风水玄空飞星九宫盘",
       "family": "fengshui",
       "status": "draft-pending-migration",
-      "role": "玄空飞星九宫：元运 / 坐向 / 格局 三签 + 3×3 九宫（运/山/向三星同宫，当令星狐橙、坐山狐橙顶缘、向首青玉顶缘）",
+      "role": "玄空飞星九宫：元运 / 坐向 / 格局 三签 + 3×3 九宫（运/山/向同宫皆书星名，当令星带「令」章、坐山狐橙、向首青玉）",
       "selector": ".fs-xk",
       "rootClass": "fs-xk",
       "requiredParts": [
@@ -19533,7 +19757,9 @@
         "xk-wx-shui",
         "xk-wx-tu",
         "zhong",
-        "zuo"
+        "zuo",
+        "fs-bd-cap",
+        "fs-xk-dang"
       ],
       "variants": [],
       "contentContract": [
@@ -19573,7 +19799,7 @@
         "--wx-shui-c",
         "--wx-shui-b"
       ],
-      "notes": "v1.16.5 重做：1.4 节内独立九宫纸本罗盘（题签「玄」+ 坐/向角标 + 汉字星号按五行着色 + 宫格水印感），流年飞星同步改题签「飞」+ 大汉字星号 + 水印；两盘均无阿拉伯数字不嵌套。"
+      "notes": "v4（2026-12-20，v1.16.38）：运/山/向三宫数字全部改书星名（贪狼…右弼），按五行着色；当令星加狐橙「令」方章；中宫单列运星入中；坐山狐橙暖纸、向首青玉冷纸；三元/坐向/格局签与六项图注（当令星改书星名）保留；无星号数字。"
     }
   ],
   "forbiddenForZiwei": [

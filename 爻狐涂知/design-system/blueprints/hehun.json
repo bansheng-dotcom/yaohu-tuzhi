@@ -387,7 +387,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "合婚 v2 专属图鉴（2026-12-16）：27 项 hh-* 组件统一题头 .hh-cap 与墨线框 .hh-panel，重设计两造对照盘图（hh-pan）、盘图读法三行（hh-legend）、双方四柱全量表（hh-pillars）、两造底色（hh-notes）、六维得分表（hh-dims）、四柱逐柱比对（hh-compare）、读表三件事（hh-reads）、盘面影响总表（hh-impact）、口径冲突（hh-clash）、盘面解读牌（hh-pos）、经文卷宗（hh-classic / hh-clauses / hh-checks）、吉凶总断（hh-verdict）、七级评级尺（hh-ranks）、层次精讲（hh-why）、六维一句话（hh-six）、三法并列与分歧卷宗（hh-three / hh-argue / hh-caveat）、四维交叉验证（hh-cross）、确定性三档（hh-cert）、婚事窗口（hh-years）、摩擦观察点（hh-triggers）、趋吉（hh-actions）、避凶（hh-avoid）、风险边界（hh-bound）；清理 def-list / art-ledger（含 --tiers、--conditions）/ div.why / at-bands / at-actions / zw-impact / zw-six / zw-cross / st-list / div.tb 残留。examples/html/14_合婚.html 为样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "合婚 v2 专属图鉴（2026-12-16）：27 项 hh-* 组件统一题头 .hh-cap 与墨线框 .hh-panel，重设计两造对照盘图（hh-pan）、盘图读法三行（hh-legend）、双方四柱全量表（hh-pillars）、两造底色（hh-notes）、六维得分表（hh-dims）、四柱逐柱比对（hh-compare）、读表三件事（hh-reads）、盘面影响总表（hh-impact）、口径冲突（hh-clash）、盘面解读牌（hh-pos）、经文卷宗（hh-classic / hh-clauses / hh-checks）、吉凶总断（hh-verdict）、七级评级尺（hh-ranks）、层次精讲（hh-why）、六维一句话（hh-six）、三法并列与分歧卷宗（hh-three / hh-argue / hh-caveat）、四维交叉验证（hh-cross）、确定性三档（hh-cert）、婚事窗口（hh-years）、摩擦观察点（hh-triggers）、趋吉（hh-actions）、避凶（hh-avoid）、风险边界（hh-bound）；清理 def-list / art-ledger（含 --tiers、--conditions）/ div.why / at-bands / at-actions / zw-impact / zw-six / zw-cross / st-list / div.tb 残留。examples/html/14_合婚.html 为样例产出（非金标），待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`hhv-pan` 两造合婚双盘（男/女四柱 + 三行对看 + 六维格 + 合计），旧 `cp-tbl` 表格下线（tables 1→0）；六维卡加 `hhv-dmeter` 分尺；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
   "sectionIndex": [
     {
       "no": "1.1",

@@ -5,7 +5,8 @@ import re
 from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_cap_html, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 13 太乙神数：v2 专属图鉴（仅太乙注入；统一题头 / 十六宫盘图 / 读法图例 / 影响总表 / 主客定算 / 三才五福 / 八宫旺衰 / 主客评级 / 分档论证 / 扣分构成 / 七格详判 / 五维五件套 / 分类占断 / 事态三段 / 自检 12 问 / 病药 / 趋吉避凶 / 今日一小步 / 存疑 / 边界清点 / 风险边界） ===== */
@@ -1210,3 +1211,284 @@ body .ty-cure .ty-cure-note{
   font-weight:800!important;letter-spacing:.12em!important;color:var(--fox-deep)!important;
   padding:.2mm 1.6mm!important;border:.5pt solid var(--fox-deep)!important;background:#fff!important}
 """
+
+
+# ===== v3 典藏重设计（2026-12-20）：十六宫纸本罗盘 + 墨印题头 =====
+_TY_V3_SEAL = {
+    "ty-legend": "读", "ty-impact": "表", "ty-suan": "算", "ty-wufu": "福",
+    "ty-gongs": "宫", "ty-duel": "评", "ty-score": "分", "ty-reason": "辨",
+    "ty-deduct": "扣", "ty-gates": "格", "ty-dims": "维", "ty-cats": "类",
+    "ty-stages": "段", "ty-checks": "检", "ty-cures": "药", "ty-uncertain": "疑",
+    "ty-limit": "界", "ty-gloss": "词", "ty-bound": "界",
+}
+_TY_V3_MK = {"太乙": ("乙", "fox"), "文昌": ("昌", "jade"), "始击": ("击", "cin"),
+             "计神": ("计", "ochre"), "天乙": ("贵", "ink"),
+             "掩": ("掩", "cin"), "囚": ("囚", "cin"), "关": ("关", "cin"),
+             "迫": ("迫", "cin"), "击": ("击", "cin"), "格": ("格", "cin"),
+             "对": ("对", "cin")}
+
+
+def _ty_v3_caps(soup):
+    """统一墨方印题头（跳过盘图自身题头，盘图在 _ty_v3_pan 内重建）。"""
+    for el in list(soup.select(".ty-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _TY_V3_SEAL:
+                    seal = _TY_V3_SEAL[c]
+                    break
+        if not seal:
+            bt = el.find("b")
+            t = txt(bt) if bt is not None else ""
+            seal = t[:1] or "乙"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _ty_split_marks(line):
+    parts = [x.strip() for x in re.split(r"(?=[○●▲★△⊗])", line or "") if x.strip()]
+    out = []
+    for p in parts:
+        sym = p[0]
+        body = p[1:].strip()
+        if not body:
+            continue
+        out.append((sym, body))
+    return out
+
+
+def _ty_v3_pan(soup):
+    """1.1 十六宫盘图 → 纸本罗盘：外圈十六宫 + 中宫盘眼（三算）+ 右侧神煞落宫谱。"""
+    fig = soup.select_one("figure.pan-card.ty-pan")
+    if fig is None or fig.get("data-tyv3") == "1":
+        return
+    cells = fig.select(".rn-cell")
+    if len(cells) < 16:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "太乙十六宫"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    foot = [txt(x) for x in fig.select(".pan-foot span") if txt(x)]
+    all_foot = " ｜ ".join(foot)
+
+    # 三算
+    tri = []
+    for m in re.finditer(r"(主算|客算|定算)\s*(\d+)\s*[（(]([^）)]*)[）)]", all_foot):
+        tri.append((m.group(1), m.group(2), m.group(3).strip()))
+    # 局式 / 计式 / 积年法
+    meta = []
+    for k, pat in (("局式", r"局式[：:]\s*(\S+)"), ("计式", r"计式[：:]\s*(\S+)"),
+                   ("积年法", r"积年法[：:]\s*([^\s｜]+)")):
+        m = re.search(pat, all_foot)
+        if m:
+            meta.append((k, m.group(1)))
+    # 读法 / 符号
+    read = next((re.sub(r"^\s*读法\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*读法\s*[：:]", x)), "")
+    symbol = next((re.sub(r"^\s*符号\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*符号\s*[：:]", x)), "")
+    # 神煞落宫（前两行）
+    marks = []
+    for x in foot:
+        if re.match(r"^\s*[○●▲★△⊗]", x):
+            marks.extend(_ty_split_marks(x))
+
+    grid_html = []
+    for cell in cells:
+        name = txt(cell.find("b"))
+        st = cell.get("style") or ""
+        mr = re.search(r"--r:(\d+)", st)
+        mc = re.search(r"--c:(\d+)", st)
+        rr = mr.group(1) if mr else "1"
+        cc = mc.group(1) if mc else "1"
+        cls = cell.get("class") or []
+        corner = " corner" if "corner" in cls else ""
+        mks = [txt(e) for e in cell.select("em") if txt(e)]
+        hot = " hot" if mks else ""
+        mk_html = []
+        for m in mks:
+            ch, tone = "◇", "ochre"
+            for key, val in _TY_V3_MK.items():
+                if key in m:
+                    ch, tone = val
+                    break
+            mk_html.append(f'<span class="tyv-mk tyv-mk--{tone}"><i>{esc(ch)}</i>{esc(m)}</span>')
+        grid_html.append(
+            f'<div class="tyv-cell{corner}{hot}" style="--r:{rr};--c:{cc}">'
+            f'<b class="tyv-br">{esc(name)}</b>'
+            + (f'<div class="tyv-mks">{"".join(mk_html)}</div>' if mk_html else "")
+            + '</div>')
+
+    kpi_html = "".join(
+        f'<div class="tyv-ck{" zhu" if k == "主算" else (" ke" if k == "客算" else " ding")}">'
+        f'<i>{esc(k)}</i><b>{esc(v)}</b><em>{esc(d)}</em></div>'
+        for k, v, d in tri[:3])
+    meta_line = " · ".join(v for _, v in meta) if meta else ""
+    core = (
+        '<div class="tyv-core">'
+        f'<i class="xv-seal xv-seal--fox tyv-core-seal">乙</i>'
+        '<span class="tyv-core-cap">太 乙 十 六 宫</span>'
+        f'<b class="tyv-core-name">{esc(title)}</b>'
+        '<i class="tyv-core-rule"></i>'
+        + (f'<span class="tyv-core-sub">{esc(meta_line)}</span>' if meta_line else "")
+        + (f'<div class="tyv-ckpis">{kpi_html}</div>' if kpi_html else "")
+        + '</div>')
+
+    # 右侧落宫谱
+    lg_html = []
+    for sym, body in marks[:9]:
+        ch, tone = "·", "ink"
+        head = body.split(" ")[0]
+        for key, val in _TY_V3_MK.items():
+            if body.startswith(key):
+                ch, tone, head = val[0], val[1], key
+                break
+        rest = body[len(head):].strip() or "—"
+        lg_html.append(
+            f'<div class="tyv-lg tyv-lg--{tone}"><i>{esc(ch)}</i>'
+            f'<b>{esc(head)}</b><span>{esc(rest)}</span></div>')
+    side = ('<aside class="tyv-side">'
+            '<div class="tyv-sh"><b>神煞落宫</b><span>太乙监将 · 主客五将</span></div>'
+            + (f'<div class="tyv-lgs">{"".join(lg_html)}</div>' if lg_html else "")
+            + '</aside>')
+
+    foot_items = []
+    if read:
+        foot_items.append(("读法", read))
+    if symbol:
+        foot_items.append(("符号", symbol))
+    if meta:
+        foot_items.append(("局式", " · ".join(f"{k} {v}" for k, v in meta)))
+    foot_html = xv_foot(foot_items)
+
+    new = soup_of(
+        '<figure class="pan-card pn-ring ty-pan tyv-pan" data-tyv3="1">'
+        f'<figcaption class="pan-cap ty-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        f'<div class="tyv-body"><div class="tyv-plate"><div class="tyv-grid">'
+        + "".join(grid_html) + core + '</div></div>' + side + '</div>'
+        + foot_html + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _ty_v3(soup):
+    _ty_v3_pan(soup)
+    _ty_v3_caps(soup)
+
+
+_ty_v3_prev_polish = polish
+
+
+def polish(soup):
+    _ty_v3_prev_polish(soup)
+    _ty_v3(soup)
+
+
+CSS_TY_V3 = r"""
+/* ===== 13 太乙神数 v3 典藏重设计：十六宫纸本罗盘 + 墨印题头 ===== */
+body figure.pan-card.tyv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .tyv-body{display:grid!important;grid-template-columns:minmax(0,1.42fr) minmax(0,.58fr)!important;
+  gap:0!important;align-items:stretch!important;border-bottom:.5pt solid var(--line2)!important}
+body .tyv-plate{min-width:0!important;padding:4mm 4.4mm 4mm!important;background:#FCFBF8!important}
+body .tyv-grid{position:relative!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:repeat(5,minmax(15mm,auto))!important;gap:1px!important;background:var(--line2)!important;
+  border:.6pt solid var(--ink)!important;border-radius:0!important;overflow:hidden!important}
+body .tyv-cell{grid-row:var(--r)!important;grid-column:var(--c)!important;position:relative!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:.8mm!important;min-width:0!important;min-height:15mm!important;padding:1.6mm 1mm!important;
+  background:#fff!important;border:0!important;overflow:hidden!important}
+body .tyv-cell::before{content:"";position:absolute!important;left:0!important;right:0!important;top:0!important;
+  height:1.6pt!important;background:transparent!important}
+body .tyv-cell.corner{background:#F8F5EE!important}
+body .tyv-cell.hot{background:#FFFCF7!important}
+body .tyv-cell.hot::before{background:var(--fox-deep)!important}
+body .tyv-cell.corner.hot::before{background:var(--cinnabar)!important}
+body .tyv-br{position:relative!important;z-index:1!important;font-family:var(--serif)!important;
+  font-size:14pt!important;font-weight:800!important;line-height:1.1!important;color:var(--ink)!important;
+  letter-spacing:.02em!important}
+body .tyv-cell.corner .tyv-br{font-size:11.6pt!important;color:var(--fox-deep)!important;letter-spacing:.08em!important}
+body .tyv-cell.hot .tyv-br{color:var(--fox-deep)!important}
+body .tyv-mks{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;gap:.5mm!important;width:100%!important}
+body .tyv-mk{display:inline-flex!important;align-items:center!important;gap:1mm!important;
+  font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;line-height:1.4!important;color:var(--ink2)!important;
+  white-space:nowrap!important}
+body .tyv-mk i{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:4mm!important;height:4mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:6.2pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;
+  background:var(--ink)!important}
+body .tyv-mk--fox i{background:var(--fox-deep)!important}
+body .tyv-mk--jade i{background:var(--jade-deep)!important}
+body .tyv-mk--cin i{background:var(--cinnabar)!important}
+body .tyv-mk--ochre i{background:var(--ochre)!important}
+body .tyv-core{grid-row:2 / span 3!important;grid-column:2 / span 3!important;position:relative!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1.4mm!important;min-width:0!important;padding:4mm 4.4mm!important;background:#FCF9F2!important;text-align:center!important}
+body .tyv-core::before{content:""!important;position:absolute!important;inset:1.6mm!important;
+  border:.5pt solid var(--line2)!important;pointer-events:none!important}
+body .tyv-core-seal{width:8mm!important;height:8mm!important;font-size:11pt!important;transform:rotate(-3deg)!important}
+body .tyv-core-cap{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.38em!important;text-indent:.38em!important;color:var(--muted)!important;line-height:1.4!important}
+body .tyv-core-name{font-family:var(--serif)!important;font-size:16pt!important;font-weight:800!important;
+  letter-spacing:.06em!important;line-height:1.2!important;color:var(--ink)!important}
+body .tyv-core-rule{display:block!important;width:18mm!important;height:0!important;
+  border-top:.5pt solid var(--line2)!important}
+body .tyv-core-sub{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:600!important;
+  color:var(--muted)!important;line-height:1.5!important}
+body .tyv-ckpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+  width:100%!important;margin-top:1mm!important;background:var(--line2)!important;border:.5pt solid var(--line2)!important}
+body .tyv-ck{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.4mm!important;
+  min-width:0!important;padding:1.8mm 1mm!important;background:#fff!important}
+body .tyv-ck i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.6pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .tyv-ck b{font-family:var(--num)!important;font-size:15pt!important;font-weight:800!important;
+  line-height:1.15!important;color:var(--ink)!important}
+body .tyv-ck em{font-style:normal!important;font-family:var(--sans)!important;font-size:5.4pt!important;
+  font-weight:700!important;line-height:1.35!important;color:var(--muted)!important;overflow-wrap:anywhere!important}
+body .tyv-ck.zhu b{color:var(--fox-deep)!important}
+body .tyv-ck.ke b{color:var(--cinnabar)!important}
+body .tyv-ck.ding b{color:var(--jade-deep)!important}
+body .tyv-side{min-width:0!important;display:flex!important;flex-direction:column!important;
+  border-left:.5pt solid var(--line2)!important;background:#fff!important}
+body .tyv-sh{display:flex!important;flex-direction:column!important;gap:.8mm!important;
+  padding:3mm 3.6mm 2.2mm!important;border-bottom:.5pt solid var(--line)!important;background:#FCFBF8!important}
+body .tyv-sh b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .tyv-sh span{font-family:var(--sans)!important;font-size:5.7pt!important;font-weight:700!important;
+  letter-spacing:.05em!important;color:var(--muted)!important;line-height:1.5!important}
+body .tyv-lgs{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+body .tyv-lg{display:grid!important;grid-template-columns:6mm 17mm minmax(0,1fr)!important;
+  align-items:center!important;gap:1.6mm!important;padding:2.2mm 3.4mm!important;
+  border-bottom:.5pt solid var(--line)!important;min-width:0!important}
+body .tyv-lg:last-child{border-bottom:0!important}
+body .tyv-lg i{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5.2mm!important;height:5.2mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:7.4pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;background:var(--ink)!important}
+body .tyv-lg--fox i{background:var(--fox-deep)!important}
+body .tyv-lg--jade i{background:var(--jade-deep)!important}
+body .tyv-lg--cin i{background:var(--cinnabar)!important}
+body .tyv-lg--ochre i{background:var(--ochre)!important}
+body .tyv-lg b{font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:800!important;
+  color:var(--ink)!important;line-height:1.4!important;white-space:nowrap!important}
+body .tyv-lg span{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:600!important;
+  color:var(--ink2)!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+body figure.pan-card.tyv-pan .pan-foot{display:none!important}
+@media (max-width:860px){
+  body .tyv-body{grid-template-columns:1fr!important}
+  body .tyv-side{border-left:0!important;border-top:.5pt solid var(--line2)!important}
+  body .tyv-grid{grid-template-rows:repeat(5,minmax(13mm,auto))!important}
+  body .tyv-br{font-size:12pt!important}
+  body .tyv-core-name{font-size:13pt!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TY_V3

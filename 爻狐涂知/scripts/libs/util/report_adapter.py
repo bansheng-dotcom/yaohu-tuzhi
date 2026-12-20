@@ -359,6 +359,42 @@ def _gate_structure(shufa, md_text, html_text):
         fails.append("紫微流年读法谱未渲染：底稿含「XXXX 年具体怎么读」段落，须产出 .zw-yread 图版")
     if shufa == "七政四余" and re.search(r"\d{4}\s*年具体怎么读", md_text) and 'class="qz-yread"' not in html_text:
         fails.append("七政流年读法谱未渲染：底稿含「XXXX 年具体怎么读」段落，须产出 .qz-yread 图版")
+    if shufa == "风水":
+        _fs_need = ("fs-pan", "fs-lp-grid", "fs-lp-cell", "fs-bd-cap", "fs-you",
+                    "fs-fly", "fs-overlay", "fs-ov-cell", "fs-sha", "fs-imp-card")
+        _fs_miss = [c for c in _fs_need
+                    if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
+        if _fs_miss:
+            fails.append("风水必需专属图鉴缺失：%s（v3 九宫纸本罗盘最低标准）" % "、".join(_fs_miss))
+        _fs_bad = [c for c in ("at-mosaic", "at-dossiers", "art-ledger", "chart-cols",
+                               "ch-grid", "art-fallback")
+                   if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
+        if _fs_bad:
+            fails.append("风水报告出现通用兜底外观：%s" % "、".join(_fs_bad))
+    # 12–20 九术 v3 典藏重设计硬门（2026-12-20）：盘图 v3 专属类 + 必看图鉴在位，禁通用兜底外观
+    _v3_need = {
+        "投资占验": ("tzv-pan", "tzv-kpis", "tzv-hex-rows", "tzv-guas", "tzv-hrow", "tzv-kpi"),
+        "太乙神数": ("tyv-pan", "tyv-grid", "tyv-core", "tyv-side", "tyv-lg"),
+        "合婚": ("hhv-pan", "hhv-stage", "hhv-pillars", "hhv-irow", "hhv-metrics"),
+        "射覆": ("sfv-pan", "sfv-ch", "sfv-dims", "sfv-dim", "sfv-blind"),
+        "失物寻人": ("swv-fw", "swv-grid", "swv-chain", "swv-yao", "swv-y-hex", "swv-jk", "swv-jk-board"),
+        "测字": ("czv-pan", "czv-mige", "czv-ledger", "czv-row"),
+        "相术": ("xsv-pan", "xsv-bands", "xsv-band", "xsv-obs", "xsv-side", "xsv-sb"),
+        "天文占": ("twv-pan", "twv-grid", "twv-item", "twv-sum"),
+        "其他": ("qtv-pan", "qtv-board", "qtv-hex", "qtv-ledger", "qtv-row"),
+    }
+    if shufa in _v3_need:
+        _need = _v3_need[shufa]
+        _miss = [c for c in _need
+                 if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
+        if _miss:
+            fails.append("%s报告必需 v3 典藏图鉴缺失：%s（12–20 九术 v3 盘图最低标准）"
+                         % (shufa, "、".join(_miss)))
+        _bad = [c for c in ("at-mosaic", "at-dossiers", "art-ledger", "chart-cols",
+                            "ch-grid", "art-fallback")
+                if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
+        if _bad:
+            fails.append("%s报告出现通用兜底外观：%s" % (shufa, "、".join(_bad)))
     # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
     try:
         from util import report_art as _art

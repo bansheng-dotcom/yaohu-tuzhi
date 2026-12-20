@@ -5,7 +5,8 @@ import re
 from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 17 测字：v2 专属图鉴（仅测字注入；统一题头 / 字卡盘图 / 读法三行 / 测字总览 / 影响总表 / 拆字法卡 / 六维字象 / 七级评级 / 评级上界 / 疏解 / 注疏 / 可证伪条件 / 三处分歧 / 应期 / 白话卡 / 前后事三段 / 趋吉避凶 / 今日一小步 / 判断停在哪 / 已知分歧 / 已知风险） ===== */
@@ -1043,3 +1044,173 @@ def polish(soup):
     _unwrap_tb(soup)
     _limits(soup)
     _risk(soup)
+
+
+# ===== v3 典藏重设计（2026-12-20）：纸本米字格测字帖 + 墨印题头 =====
+_CZ_V3_SEAL = {
+    "cz-legend": "读", "cz-sum": "总", "cz-impact": "表", "cz-method": "法",
+    "cz-dim": "维", "cz-grade": "阶", "cz-tiers": "档", "cz-basis": "据",
+    "cz-notes": "注", "cz-rebut": "难", "cz-risk": "险", "cz-sects": "派",
+    "cz-split": "歧", "cz-ges": "格", "cz-when": "期", "cz-thesis": "断",
+    "cz-stages": "段", "cz-advice": "趋", "cz-limits": "界", "cz-step": "步",
+    "cz-bound": "界", "cz-gloss": "词",
+}
+
+
+def _cz_v3_caps(soup):
+    for el in list(soup.select(".cz-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _CZ_V3_SEAL:
+                    seal = _CZ_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "字"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _cz_v3_pan(soup):
+    """1.1 字卡盘图 → 纸本米字格测字帖：左米字格大字 + 右五栏账册。"""
+    fig = soup.select_one("figure.pan-card.cz-pan")
+    if fig is None or fig.get("data-czv3") == "1":
+        return
+    ge = fig.select_one(".zi-ge b")
+    char = txt(ge)
+    if not char:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "字卡"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    rows = []
+    for r in fig.select(".cz-pan-row, .zi-row"):
+        k_el = r.select_one(".cz-pan-k") or r.find("i")
+        k = txt(k_el)
+        v_el = r.select_one(".cz-pan-v")
+        if v_el is None:
+            sp = r.find("span")
+            v_el = sp if (sp is not None and sp is not k_el) else None
+        v = txt(v_el) if v_el is not None else ""
+        if k:
+            rows.append((k.rstrip("：:"), v))
+    if not rows:
+        return
+    key_cls = {"问事": "ask", "笔": "bi", "拆": "chai", "义": "yi", "格": "ge"}
+    row_html = []
+    for k, v in rows:
+        kc = key_cls.get(k, "other")
+        tone = ""
+        if re.search(r"待定|争议|分歧", v):
+            tone = " tone-ochre"
+        elif re.search(r"吉格|上吉|吉", v):
+            tone = " tone-jade"
+        elif re.search(r"凶格|凶", v):
+            tone = " tone-cin"
+        seal_ch = k[:1]
+        row_html.append(
+            f'<div class="czv-row czv-row--{kc}{tone}">'
+            f'<i class="czv-k"><em class="xv-seal{" xv-seal--fox" if kc == "ask" else " xv-seal--line"}">'
+            f'{esc(seal_ch)}</em><b>{esc(k)}</b></i>'
+            f'<div class="czv-v">{esc(v)}</div></div>')
+
+    new = soup_of(
+        '<figure class="pan-card pn-zi cz-pan czv-pan" data-czv3="1">'
+        f'<figcaption class="pan-cap cz-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="czv-body">'
+        '<div class="czv-char"><div class="czv-mige">'
+        '<i class="czv-diag czv-diag--a" aria-hidden="true"></i>'
+        '<i class="czv-diag czv-diag--b" aria-hidden="true"></i>'
+        f'<b>{esc(char)}</b><em class="czv-seal">字</em></div>'
+        '<div class="czv-char-cap"><b>所测之字</b><span>测字无盘 · 以字为盘</span></div></div>'
+        f'<div class="czv-ledger">{"".join(row_html)}</div>'
+        '</div></figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _cz_v3(soup):
+    _cz_v3_pan(soup)
+    _cz_v3_caps(soup)
+
+
+_cz_v3_prev_polish = polish
+
+
+def polish(soup):
+    _cz_v3_prev_polish(soup)
+    _cz_v3(soup)
+    return soup
+
+
+CSS_CZ_V3 = r"""
+/* ===== 17 测字 v3 典藏重设计：纸本米字格测字帖 + 墨印题头 ===== */
+body figure.pan-card.czv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .czv-body{display:grid!important;grid-template-columns:64mm minmax(0,1fr)!important;gap:0!important;
+  align-items:stretch!important}
+body .czv-char{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2.6mm!important;padding:5mm 4mm 4mm!important;background:#FCFBF8!important;
+  border-right:.5pt solid var(--line2)!important}
+body .czv-mige{position:relative!important;width:48mm!important;height:48mm!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:#fff!important;border:1pt solid var(--ink)!important;
+  box-shadow:inset 0 0 0 1.4mm #fff,inset 0 0 0 1.8mm var(--line2)!important;overflow:hidden!important}
+body .czv-mige::before{content:""!important;position:absolute!important;left:50%!important;top:0!important;bottom:0!important;
+  width:.5pt!important;background:repeating-linear-gradient(180deg,var(--line2) 0 3mm,transparent 3mm 4.2mm)!important}
+body .czv-mige::after{content:""!important;position:absolute!important;top:50%!important;left:0!important;right:0!important;
+  height:.5pt!important;background:repeating-linear-gradient(90deg,var(--line2) 0 3mm,transparent 3mm 4.2mm)!important}
+body .czv-diag{position:absolute!important;left:50%!important;top:50%!important;width:130%!important;height:.5pt!important;
+  background:repeating-linear-gradient(90deg,var(--line2) 0 2.4mm,transparent 2.4mm 3.6mm)!important;
+  transform-origin:center!important}
+body .czv-diag--a{transform:translate(-50%,-50%) rotate(45deg)!important}
+body .czv-diag--b{transform:translate(-50%,-50%) rotate(-45deg)!important}
+body .czv-mige b{position:relative!important;z-index:1!important;display:block!important;
+  font-family:var(--serif)!important;font-size:46pt!important;font-weight:800!important;line-height:1!important;
+  color:var(--ink)!important;text-align:center!important}
+body .czv-seal{position:absolute!important;right:1.6mm!important;bottom:1.4mm!important;z-index:2!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:7mm!important;height:7mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:9pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;
+  background:var(--cinnabar)!important;transform:rotate(-3deg)!important}
+body .czv-char-cap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.8mm!important;text-align:center!important}
+body .czv-char-cap b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;color:var(--ink)!important;line-height:1.4!important}
+body .czv-char-cap span{font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:700!important;
+  letter-spacing:.06em!important;color:var(--muted)!important;line-height:1.5!important}
+body .czv-ledger{display:flex!important;flex-direction:column!important;min-width:0!important;background:#fff!important}
+body .czv-row{display:grid!important;grid-template-columns:22mm minmax(0,1fr)!important;align-items:stretch!important;
+  flex:1 1 0!important;min-width:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body .czv-row:last-child{border-bottom:0!important}
+body .czv-k{display:flex!important;align-items:center!important;gap:1.6mm!important;padding:2.4mm 3mm 2.4mm 4mm!important;
+  border-right:.5pt solid var(--line)!important;background:#FCFBF8!important}
+body .czv-k b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .czv-row--ask .czv-k b{color:var(--fox-deep)!important}
+body .czv-v{display:flex!important;align-items:center!important;min-width:0!important;padding:2.4mm 4mm!important;
+  font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:600!important;
+  line-height:1.72!important;color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .czv-row.tone-jade .czv-v{color:var(--jade-deep)!important;font-weight:700!important}
+body .czv-row.tone-ochre .czv-v{color:var(--ochre)!important;font-weight:700!important}
+body .czv-row.tone-cin .czv-v{color:var(--cinnabar)!important;font-weight:700!important}
+body figure.pan-card.czv-pan .pan-foot{display:none!important}
+@media (max-width:760px){
+  body .czv-body{grid-template-columns:1fr!important}
+  body .czv-char{border-right:0!important;border-bottom:.5pt solid var(--line2)!important;padding:4mm!important}
+  body .czv-mige{width:40mm!important;height:40mm!important}
+  body .czv-mige b{font-size:38pt!important}
+  body .czv-row{grid-template-columns:20mm minmax(0,1fr)!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_CZ_V3

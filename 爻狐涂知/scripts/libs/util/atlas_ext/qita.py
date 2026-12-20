@@ -30,7 +30,8 @@
 import re
 from bs4 import BeautifulSoup
 from ._common import (txt, inner, esc, cap, soup_of, frag,
-                      GOLD_UI_CSS, board_html, summary_html, risk_html)
+                      GOLD_UI_CSS, board_html, summary_html, risk_html,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 20 其他：v2 专属图鉴（仅其他注入；查表型卦卡 / 四栏查辞 / 读法三行 / 经句拆解 / 五件套 / 评级置信 / 无应期边界） ===== */
@@ -1433,3 +1434,192 @@ def polish(soup):
     _polish_actions(soup)
     _polish_bound(soup)
     _unwrap_tb(soup)
+
+
+# ===== v3 典藏重设计（2026-12-20）：易林卦象盘 + 墨印题头 =====
+_QT_V3_SEAL = {
+    "qt-legend": "读", "qt-board": "档", "qt-lookup": "查", "qt-impact": "表",
+    "qt-dims": "维", "qt-rating": "评", "qt-rates": "评", "qt-whys": "辨",
+    "qt-gap": "距", "qt-ops": "行", "qt-certs": "鉴", "qt-notime": "期",
+    "qt-actions": "趋", "qt-avoid": "避", "qt-bound": "界", "qt-gloss": "词",
+    "qt-scope": "界", "qt-diverge": "歧", "qt-ruling": "断", "qt-chant": "辞",
+    "qt-chain": "链", "qt-images": "象", "qt-sum": "总",
+}
+_QT_V3_QIN = (("妻财", "ochre"), ("财", "ochre"), ("官鬼", "cin"), ("鬼", "cin"),
+              ("子孙", "jade"), ("父母", "blue"), ("兄弟", "ink"))
+
+
+def _qt_v3_caps(soup):
+    for el in list(soup.select(".qt-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _QT_V3_SEAL:
+                    seal = _QT_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "易"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _qt_v3_pan(soup):
+    """1.1 卦象盘 → 易林卦象盘：左大卦画立牌 + 右六爻账册。"""
+    fig = soup.select_one("figure.pan-card.qt-pan")
+    if fig is None or fig.get("data-qtv3") == "1":
+        return
+    rows = fig.select(".yao-row")
+    if not rows:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "卦象盘图"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    m = re.search(r"·\s*(.+)$", title)
+    gname = (m.group(1).strip() if m else title)
+
+    hex_lines, led_rows = [], []
+    for r in rows:
+        pos = txt(r.select_one(".yao-pos"))
+        glyph = r.select_one(".yao-glyph")
+        solid = glyph is not None and "solid" in (glyph.get("class") or [])
+        lq = txt(r.select_one(".yao-lq"))
+        shen = txt(r.select_one(".yao-shen"))
+        mks = [txt(x) for x in r.select(".yao-mk") if txt(x)]
+        tone = "ink"
+        for key, val in _QT_V3_QIN:
+            if lq.startswith(key):
+                tone = val
+                break
+        row_cls = []
+        if "shiy" in (r.get("class") or []):
+            row_cls.append("q-shiy")
+        if "ying" in (r.get("class") or []):
+            row_cls.append("q-ying")
+        bar_html = ('<span class="qtv-bar"><b></b></span>' if solid
+                    else '<span class="qtv-bar qtv-bar--broken"><b></b><b></b></span>')
+        mark_pin = next((x for x in mks if x in ("世", "应")), "")
+        hex_lines.append(
+            f'<div class="qtv-hline{" qtv-hsolid" if solid else " qtv-hbroken"}{" q-shiy" if "q-shiy" in row_cls else ""}">'
+            f'<span class="qtv-hpos">{esc(pos)}</span>'
+            + ('<span class="qtv-hbar"><b></b></span>' if solid
+               else '<span class="qtv-hbar qtv-hbar--broken"><b></b><b></b></span>')
+            + (f'<em class="qtv-hpin{" ying" if mark_pin == "应" else ""}">{esc(mark_pin)}</em>' if mark_pin else "")
+            + '</div>')
+        mk_html = "".join(
+            f'<em class="qtv-mk{(" cin" if x in ("破", "冲", "空") else (" ying" if x == "应" else (" shi" if x == "世" else "")))}">{esc(x)}</em>'
+            for x in mks)
+        led_rows.append(
+            f'<div class="qtv-row{" q-shiy" if "q-shiy" in row_cls else ""}">'
+            f'<span class="qtv-pos">{esc(pos)}</span>'
+            + bar_html +
+            f'<span class="qtv-lq qtv-lq--{tone}">{esc(lq)}</span>'
+            f'<span class="qtv-shen">{esc(shen)}</span>'
+            f'<span class="qtv-mks">{mk_html}</span></div>')
+
+    new = soup_of(
+        '<figure class="pan-card pn-yao6 qt-pan qtv-pan" data-qtv3="1">'
+        f'<figcaption class="pan-cap qt-cap xv-cap"><b>{xv_seal("卦", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="qtv-body"><div class="qtv-board">'
+        f'<div class="qtv-bname"><span>本卦</span><b>{esc(gname)}</b></div>'
+        f'<div class="qtv-hex">{"".join(hex_lines)}</div>'
+        '<div class="qtv-bnote">自上而下：上爻 → 初爻 · 世应标于卦画右侧</div>'
+        '</div><div class="qtv-ledger">'
+        '<div class="qtv-head"><span>爻位</span><span>卦画</span><span>六亲 · 干支</span>'
+        '<span>六神</span><span>标记</span></div>'
+        f'{"".join(led_rows)}</div></div></figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _qt_v3(soup):
+    _qt_v3_pan(soup)
+    _qt_v3_caps(soup)
+
+
+_qt_v3_prev_polish = polish
+
+
+def polish(soup):
+    if soup is not None:
+        _qt_v3_prev_polish(soup)
+        _qt_v3(soup)
+    return soup
+
+
+CSS_QT_V3 = r"""
+/* ===== 20 其他 v3 典藏重设计：易林卦象盘 + 墨印题头 ===== */
+body figure.pan-card.qtv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .qtv-body{display:grid!important;grid-template-columns:62mm minmax(0,1fr)!important;gap:0!important;
+  align-items:stretch!important}
+body .qtv-board{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3mm!important;min-width:0!important;padding:4.4mm 3.6mm!important;background:#FCFBF8!important;
+  border-right:.5pt solid var(--line2)!important}
+body .qtv-bname{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.8mm!important;text-align:center!important}
+body .qtv-bname span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.24em!important;text-indent:.24em!important;color:var(--muted)!important;line-height:1.4!important}
+body .qtv-bname b{font-family:var(--serif)!important;font-size:13.4pt!important;font-weight:800!important;
+  letter-spacing:.06em!important;color:var(--ink)!important;line-height:1.35!important}
+body .qtv-hex{display:flex!important;flex-direction:column!important;gap:2.4mm!important;width:100%!important}
+body .qtv-hline{display:flex!important;align-items:center!important;gap:2mm!important;min-height:4mm!important}
+body .qtv-hpos{flex:0 0 8mm!important;font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--muted)!important;text-align:right!important}
+body .qtv-hbar{flex:1 1 auto!important;display:flex!important;gap:4.4mm!important;height:2.8mm!important}
+body .qtv-hbar b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .qtv-hline.q-shiy .qtv-hbar b{background:var(--fox-deep)!important}
+body .qtv-hpin{flex:0 0 5mm!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5mm!important;height:5mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:6.8pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;background:var(--fox-deep)!important}
+body .qtv-hpin.ying{background:var(--jade-deep)!important}
+body .qtv-bnote{font-family:var(--sans)!important;font-size:5.7pt!important;font-weight:700!important;
+  letter-spacing:.03em!important;color:var(--muted)!important;line-height:1.55!important;text-align:center!important}
+body .qtv-ledger{display:flex!important;flex-direction:column!important;min-width:0!important;background:#fff!important}
+body .qtv-head,body .qtv-row{display:grid!important;grid-template-columns:13mm 20mm minmax(0,1fr) 22mm 26mm!important;
+  align-items:center!important;gap:0 2.4mm!important;min-width:0!important;padding:0 4mm!important}
+body .qtv-head{padding-top:2.4mm!important;padding-bottom:1.8mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line2)!important}
+body .qtv-head span{font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important}
+body .qtv-row{flex:1 1 0!important;border-bottom:.5pt solid var(--line)!important;padding-top:2mm!important;padding-bottom:2mm!important}
+body .qtv-row:last-child{border-bottom:0!important}
+body .qtv-row.q-shiy{background:#FFFCF7!important;box-shadow:inset 2pt 0 0 var(--fox-deep)!important}
+body .qtv-pos{font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:700!important;color:var(--muted)!important}
+body .qtv-row.q-shiy .qtv-pos{color:var(--fox-deep)!important}
+body .qtv-bar{display:flex!important;gap:3.4mm!important;height:2.4mm!important;width:16mm!important}
+body .qtv-bar b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .qtv-lq{font-family:var(--serif)!important;font-size:10pt!important;font-weight:800!important;
+  letter-spacing:.04em!important;line-height:1.5!important;color:var(--ink)!important}
+body .qtv-lq--ochre{color:var(--ochre)!important}
+body .qtv-lq--cin{color:var(--cinnabar)!important}
+body .qtv-lq--jade{color:var(--jade-deep)!important}
+body .qtv-lq--blue{color:var(--blue)!important}
+body .qtv-shen{font-family:var(--serif)!important;font-size:8.4pt!important;font-weight:600!important;color:var(--ink2)!important}
+body .qtv-mks{display:flex!important;flex-wrap:wrap!important;gap:1mm!important;justify-content:flex-end!important}
+body .qtv-mk{font-style:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:4.8mm!important;height:4.8mm!important;padding:0 1mm!important;font-family:var(--serif)!important;
+  font-size:6.8pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;background:var(--ink)!important}
+body .qtv-mk.shi{background:var(--fox-deep)!important}
+body .qtv-mk.ying{background:var(--jade-deep)!important}
+body .qtv-mk.cin{background:var(--cinnabar)!important}
+body figure.pan-card.qtv-pan .pan-foot{display:none!important}
+@media (max-width:760px){
+  body .qtv-body{grid-template-columns:1fr!important}
+  body .qtv-board{border-right:0!important;border-bottom:.5pt solid var(--line2)!important}
+  body .qtv-hex{max-width:70mm!important}
+  body .qtv-head{display:none!important}
+  body .qtv-row{grid-template-columns:12mm 18mm minmax(0,1fr) 20mm!important;row-gap:1mm!important;padding:2.4mm 4mm!important}
+  body .qtv-mks{grid-column:4!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_QT_V3

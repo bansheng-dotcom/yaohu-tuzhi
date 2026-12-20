@@ -11360,12 +11360,16 @@ def _fengshui(soup):
             mean = _fget(fm, "含义")
             fix = _fget(fm, "化解")
             basis = strip_tags(_fget(fm, "依据")).strip().strip("；; ")
+            kind = strip_tags(_fget(fm, "类")).strip() or ("形煞" if "未勘" in (sha + mean) else "理煞")
+            tone = "is-xing" if "形" in kind else "is-li"
+            basis_html = (f'<span class="fs-sha-basis">{esc(basis)}</span>' if basis else "")
             cards.append(
-                f'<article class="fs-sha-c"><header><b>{esc(sha)}</b>'
-                f'<em>{esc(place)}</em></header>'
+                f'<article class="fs-sha-c {tone}" data-kind="{esc(kind)}">'
+                f'<header><em class="fs-sha-kind">{esc(kind)}</em><b>{esc(sha)}</b>'
+                f'<em class="fs-sha-dir">{esc(place)}</em></header>'
                 f'<p>{mean}</p>'
                 f'<div class="fs-sh-res"><i>化解</i>{fix}</div>'
-                f'{f"<span>{esc(basis)}</span>" if basis else ""}</article>')
+                f'{basis_html}</article>')
         replace(el, f'<div class="fs-sha">{"".join(cards)}</div>')
     # 5.1 四派并行
     el = _sec(soup, "5.1", "fc-grid")
@@ -11389,7 +11393,7 @@ def _fengshui(soup):
             footer = f'<div class="fs-sec-take"><i>取谁</i>{take}</div>' if take else ""
             st = f'<em>{esc(stamp)}</em>' if stamp else ""
             cards.append(
-                f'<article class="fs-sec {tone}"><header><b>{title}</b>{st}</header>'
+                f'<article class="fs-sec {tone}"><header><b>{esc(strip_tags(title))}</b>{st}</header>'
                 f'{rows}{footer}</article>')
         replace(el, f'<div class="fs-sects">{"".join(cards)}</div>')
     # 5.2 流年飞星起法分歧
@@ -11402,7 +11406,7 @@ def _fengshui(soup):
             b = _fget(fields, "另一派")
             d = _fget(fields, "差在哪")
             cards.append(
-                f'<article class="fs-diff"><header><b>{title}</b></header>'
+                f'<article class="fs-diff"><header><b>{esc(strip_tags(title))}</b></header>'
                 f'<div class="fs-drow"><i>排盘</i><span>{a}</span></div>'
                 f'<div class="fs-drow alt"><i>另派</i><span>{b}</span></div>'
                 f'<p class="fs-dwhy"><i>差在哪</i>{d}</p></article>')

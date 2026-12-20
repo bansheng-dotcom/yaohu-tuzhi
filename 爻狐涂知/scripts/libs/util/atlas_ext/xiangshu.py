@@ -16,7 +16,8 @@ import re
 from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 
 CSS_V2 = GOLD_UI_CSS + r"""
@@ -1170,3 +1171,218 @@ def polish(soup):
     _gold_risk(body)
     _gold_reorder(body)
     _sync_toc(soup)
+
+
+# ===== v3 典藏重设计（2026-12-20）：面相三停分区盘 + 已给/未给/断点三栏 + 墨印题头 =====
+_XS_V3_SEAL = {
+    "xs-legend": "读", "xs-impact": "表", "xs-order": "次", "xs-santing": "停",
+    "xs-wuxing": "形", "xs-organs": "官", "xs-palaces": "宫", "xs-canon": "典",
+    "xs-pairs": "歧", "xs-sects": "派", "xs-pick": "取", "xs-five": "件",
+    "xs-scores": "分", "xs-why": "辨", "xs-six": "六", "xs-cross": "校",
+    "xs-certs": "鉴", "xs-times": "期", "xs-cannot": "止", "xs-miss": "缺",
+    "xs-actions": "行", "xs-advice": "趋", "xs-bound": "界", "xs-terms": "词",
+    "xs-facts": "实", "xs-gloss": "词",
+}
+
+
+def _xs_v3_caps(soup):
+    for el in list(soup.select(".xs-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _XS_V3_SEAL:
+                    seal = _XS_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "相"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _xs_v3_pan(soup):
+    """1.1 形相盘 → 面相三停分区盘：左三停纵带（部位/观察），右已给/未给/断点三栏。"""
+    fig = soup.select_one("figure.pan-card.xs-pan")
+    if fig is None or fig.get("data-xsv3") == "1":
+        return
+    bands = fig.select(".st-band")
+    if not bands:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "形相盘"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    foot = [txt(x) for x in fig.select(".pan-foot span") if txt(x)]
+
+    def _grab(prefix):
+        for x in foot:
+            if re.match(r"^\s*" + prefix + r"\s*[：:]", x):
+                return re.sub(r"^\s*" + prefix + r"\s*[：:]\s*", "", x)
+        return ""
+
+    given, miss, dots = _grab("已给"), _grab("未给"), _grab("断点")
+    read, symbol = _grab("读法"), _grab("符号")
+
+    band_html = []
+    for i, b in enumerate(bands[:3]):
+        tag = txt(b.select_one(".st-tag"))
+        seal_ch = tag[:1] or ["上", "中", "下"][i]
+        body_el = b.select_one(".st-body") or b
+        organs = txt(body_el.find("b", recursive=False)) if body_el.find("b", recursive=False) is not None else ""
+        anatomy, obs = [], []
+        for li in body_el.select("li"):
+            t = txt(li)
+            if not t:
+                continue
+            if re.match(r"^" + re.escape(tag) + r"\s*[·・]", t):
+                rest = re.sub(r"^" + re.escape(tag) + r"\s*[·・]\s*", "", t)
+                if rest:
+                    anatomy.append(rest)
+                continue
+            mark, tone = "·", "plain"
+            if "未提供" in t:
+                mark, tone = "未", "none"
+            elif "✓" in t:
+                mark, tone = "✓", "ji"
+            elif "○" in t:
+                mark, tone = "○", "ochre"
+            elif "✕" in t or "×" in t:
+                mark, tone = "✕", "cin"
+            clean = re.sub(r"[（(][✓○✕×][）)]", "", t).strip()
+            obs.append((mark, tone, clean))
+        obs_html = "".join(
+            f'<div class="xsv-obs xsv-obs--{tone}"><i>{esc(mark)}</i><b>{esc(clean)}</b></div>'
+            for mark, tone, clean in obs)
+        band_html.append(
+            f'<section class="xsv-band xsv-band--{i}">'
+            f'<div class="xsv-band-tag"><i class="xv-seal{" xv-seal--fox" if i == 1 else " xv-seal--line"}">{esc(seal_ch)}</i>'
+            f'<b>{esc(tag)}</b>'
+            + (f'<em>{esc(" · ".join(anatomy))}</em>' if anatomy else "")
+            + '</div><div class="xsv-band-main">'
+            + (f'<div class="xsv-organs">{esc(organs)}</div>' if organs else "")
+            + (f'<div class="xsv-obs-list">{obs_html}</div>' if obs_html else "")
+            + '</div></section>')
+
+    def _block(label, seal, tone, text):
+        if not text:
+            return ""
+        parts = [p.strip() for p in re.split(r"\s*[·・]\s*", text) if p.strip()]
+        chips = "".join(f'<em>{esc(p)}</em>' for p in parts)
+        return (f'<div class="xsv-sb xsv-sb--{tone}"><header>'
+                f'{xv_seal(seal, tone)}<b>{esc(label)}</b></header>'
+                f'<div class="xsv-sb-items">{chips}</div></div>')
+
+    side = ('<aside class="xsv-side">'
+            + _block("已给", "已", "jade", given)
+            + _block("未给", "缺", "line", miss)
+            + _block("断点", "断", "fox", dots)
+            + '</aside>')
+
+    foot_items = []
+    if read:
+        foot_items.append(("读法", read))
+    if symbol:
+        foot_items.append(("符号", symbol))
+    foot_items.append(("一图三读", "上停 → 中停 → 下停；已给 → 未给 → 断点，未给部位一律不猜"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-santing xs-pan xsv-pan" data-xsv3="1">'
+        f'<figcaption class="pan-cap xs-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="xsv-body"><div class="xsv-face">'
+        '<div class="xsv-face-h"><b>三停分区盘</b><span>自上而下 · 上停 / 中停 / 下停</span></div>'
+        f'<div class="xsv-bands">{"".join(band_html)}</div></div>'
+        + side + '</div>' + xv_foot(foot_items) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _xs_v3(soup):
+    _xs_v3_pan(soup)
+    _xs_v3_caps(soup)
+
+
+_xs_v3_prev_polish = polish
+
+
+def polish(soup):
+    _xs_v3_prev_polish(soup)
+    _xs_v3(soup)
+    return soup
+
+
+CSS_XS_V3 = r"""
+/* ===== 18 相术 v3 典藏重设计：面相三停分区盘 + 已给/未给/断点三栏 + 墨印题头 ===== */
+body figure.pan-card.xsv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .xsv-body{display:grid!important;grid-template-columns:minmax(0,1.34fr) minmax(0,.66fr)!important;
+  gap:0!important;align-items:stretch!important;border-bottom:.5pt solid var(--line2)!important}
+body .xsv-face{min-width:0!important;padding:4mm 4.2mm 4.2mm!important;background:#FCFBF8!important}
+body .xsv-face-h{display:flex!important;align-items:baseline!important;gap:2.4mm!important;
+  margin-bottom:2.6mm!important;padding-bottom:1.8mm!important;border-bottom:.5pt solid var(--line)!important}
+body .xsv-face-h b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .xsv-face-h span{font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:700!important;
+  letter-spacing:.05em!important;color:var(--muted)!important;line-height:1.5!important}
+body .xsv-bands{display:flex!important;flex-direction:column!important;gap:1px!important;
+  background:var(--line2)!important;border:.5pt solid var(--line2)!important}
+body .xsv-band{display:grid!important;grid-template-columns:22mm minmax(0,1fr)!important;
+  min-width:0!important;background:#fff!important}
+body .xsv-band-tag{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1.2mm!important;padding:2.6mm 1mm!important;background:#FCFBF8!important;
+  border-right:.5pt solid var(--line)!important;text-align:center!important}
+body .xsv-band-tag b{font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .xsv-band-tag em{font-style:normal!important;font-family:var(--sans)!important;font-size:5.7pt!important;
+  font-weight:700!important;line-height:1.5!important;color:var(--muted)!important;
+  writing-mode:vertical-rl!important;letter-spacing:.04em!important}
+body .xsv-band-main{display:flex!important;flex-direction:column!important;gap:1.4mm!important;
+  min-width:0!important;padding:3mm 3.8mm 3.2mm!important}
+body .xsv-organs{font-family:var(--serif)!important;font-size:9.4pt!important;font-weight:800!important;
+  letter-spacing:.04em!important;color:var(--fox-deep)!important;line-height:1.55!important}
+body .xsv-obs-list{display:flex!important;flex-direction:column!important;gap:1.2mm!important}
+body .xsv-obs{display:grid!important;grid-template-columns:5.2mm minmax(0,1fr)!important;gap:1.8mm!important;
+  align-items:start!important;min-width:0!important}
+body .xsv-obs i{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5mm!important;height:5mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:7.4pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;
+  background:var(--ink)!important}
+body .xsv-obs b{font-family:var(--serif)!important;font-size:9pt!important;font-weight:600!important;
+  line-height:1.7!important;color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .xsv-obs--ji i{background:var(--jade-deep)!important}
+body .xsv-obs--ochre i{background:var(--ochre)!important}
+body .xsv-obs--cin i{background:var(--cinnabar)!important}
+body .xsv-obs--none i{background:#fff!important;color:var(--muted)!important;border:.6pt dashed var(--line2)!important}
+body .xsv-obs--none b{color:var(--muted)!important;font-style:italic!important}
+body .xsv-side{min-width:0!important;display:flex!important;flex-direction:column!important;
+  border-left:.5pt solid var(--line2)!important;background:#fff!important}
+body .xsv-sb{padding:3mm 3.6mm 3.2mm!important;border-bottom:.5pt solid var(--line)!important;flex:1 1 auto!important}
+body .xsv-sb:last-child{border-bottom:0!important}
+body .xsv-sb header{display:flex!important;align-items:center!important;gap:1.8mm!important;
+  margin-bottom:1.8mm!important;padding-bottom:1.4mm!important;border-bottom:.5pt dotted var(--line2)!important}
+body .xsv-sb header b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .xsv-sb-items{display:flex!important;flex-wrap:wrap!important;gap:1.2mm 1.4mm!important}
+body .xsv-sb-items em{font-style:normal!important;font-family:var(--serif)!important;font-size:7.8pt!important;
+  font-weight:700!important;line-height:1.5!important;color:var(--ink2)!important;
+  padding:.6mm 1.8mm!important;border:.5pt solid var(--line2)!important;background:#fff!important;
+  overflow-wrap:anywhere!important}
+body .xsv-sb--jade .xsv-sb-items em{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important;background:#F6FBF9!important}
+body .xsv-sb--fox .xsv-sb-items em{border-color:var(--fox)!important;color:var(--fox-deep)!important;background:var(--fox-wash)!important}
+body .xsv-sb--line .xsv-sb-items em{border-style:dashed!important;color:var(--muted)!important}
+body figure.pan-card.xsv-pan .pan-foot{display:none!important}
+@media (max-width:860px){
+  body .xsv-body{grid-template-columns:1fr!important}
+  body .xsv-side{border-left:0!important;border-top:.5pt solid var(--line2)!important}
+  body .xsv-sb{border-bottom:.5pt solid var(--line)!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_XS_V3

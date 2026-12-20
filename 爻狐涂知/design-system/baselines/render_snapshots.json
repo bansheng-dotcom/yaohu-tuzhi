@@ -817,7 +817,7 @@
       "semanticCoverage": 0.694
     },
     "fengshui": {
-      "hash": "1a75a783a7916e748961",
+      "hash": "2e8d387cae72d457b882",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -890,7 +890,7 @@
       "semanticCoverage": 0.862
     },
     "touzi": {
-      "hash": "f135474de18649dd73c0",
+      "hash": "308f11667325bb4f0ed4",
       "h2_titles": [
         "术语小抄",
         "白话解读",
@@ -984,7 +984,7 @@
       "semanticCoverage": 0.667
     },
     "taiyi": {
-      "hash": "59ec42ff96a4ac198145",
+      "hash": "d31d8743858fb4401feb",
       "h2_titles": [
         "术语小抄",
         "一眼摘要",
@@ -1061,7 +1061,7 @@
       "semanticCoverage": 0.825
     },
     "hehun": {
-      "hash": "b2ff9535a2e38a3a7da9",
+      "hash": "c38a08af325e911d100b",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1081,7 +1081,7 @@
         "h2": 13,
         "h3": 41,
         "verdictCards": 27,
-        "tables": 1,
+        "tables": 0,
         "pointRows": 83,
         "semanticKeys": {
           "plain": 9,
@@ -1143,7 +1143,7 @@
       "semanticCoverage": 0.843
     },
     "shefu": {
-      "hash": "d335cf9fe38329c67ca1",
+      "hash": "97d3b70df807afc0e523",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1225,7 +1225,7 @@
       "semanticCoverage": 0.956
     },
     "shiwu": {
-      "hash": "14430adb93484ef9da15",
+      "hash": "0dfcb9eeed0e7793b804",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1294,7 +1294,7 @@
       "semanticCoverage": 0.885
     },
     "cezi": {
-      "hash": "370bfdd160604a823535",
+      "hash": "5a638e4f2b7c835bd5ff",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1371,7 +1371,7 @@
       "semanticCoverage": 0.651
     },
     "xiangshu": {
-      "hash": "fc7316935db23ed77aa3",
+      "hash": "1b815264476bb9fea5e4",
       "h2_titles": [
         "术语小抄",
         "〇、结构化事实表",
@@ -1455,7 +1455,7 @@
       "semanticCoverage": 0.886
     },
     "tianwen": {
-      "hash": "b726c82c504b6a7fa1d4",
+      "hash": "42c813015b4a9c7f2e0d",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1477,12 +1477,12 @@
         "h3": 27,
         "verdictCards": 13,
         "tables": 0,
-        "pointRows": 47,
+        "pointRows": 48,
         "semanticKeys": {
+          "evidence": 6,
           "default": 8,
           "counter": 14,
-          "landing": 20,
-          "evidence": 5
+          "landing": 20
         },
         "components": [
           "art-note-line",
@@ -1525,10 +1525,10 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.83
+      "semanticCoverage": 0.833
     },
     "qita": {
-      "hash": "f129f320b9d951ff0a43",
+      "hash": "56a7e8f18191ec2a43af",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1550,11 +1550,11 @@
         "h3": 24,
         "verdictCards": 16,
         "tables": 0,
-        "pointRows": 54,
+        "pointRows": 55,
         "semanticKeys": {
+          "evidence": 10,
           "landing": 22,
           "default": 9,
-          "evidence": 9,
           "counter": 14
         },
         "components": [
@@ -1600,7 +1600,7 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.833
+      "semanticCoverage": 0.836
     }
   }
 }

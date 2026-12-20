@@ -5,7 +5,8 @@ import re
 from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 15 射覆：v2 专属图鉴（仅射覆注入；统一题头 / 盘图 / 读法图例 / 三传 / 六维 / 盲区 / 影响总表 / 起例条件 / 画像牌 / 原文卷宗 / 总断 / 分带尺 / 层次精讲 / 六维一句话 / 候选剖面 / 分层 / 边界 / 分歧 / 交叉验证 / 应期交互 / 趋吉避凶 / 风险边界） ===== */
@@ -1129,3 +1130,228 @@ def polish(soup):
     for el in soup.select(".sf-pan,.sf-panel"):
         _unwrap_nested_b(el)
     return soup
+
+
+# ===== v3 典藏重设计（2026-12-20）：三传取象盘 + 六维画像谱 + 墨印题头 =====
+_SF_V3_SEAL = {
+    "sf-legend": "读", "sf-chuans": "传", "sf-profile": "面", "sf-blind": "盲",
+    "sf-conds": "核", "sf-summary": "断", "sf-rank": "阶", "sf-why": "辨",
+    "sf-six": "六", "sf-cands": "选", "sf-tiers": "层", "sf-bound": "界",
+    "sf-diverge": "歧", "sf-timing": "期", "sf-flow": "流", "sf-qs": "问",
+    "sf-actions": "趋", "sf-avoid": "避", "sf-classic": "典", "sf-pos": "盘",
+    "sf-impact": "表", "sf-cross": "校", "sf-risk": "险",
+}
+
+
+def _sf_v3_caps(soup):
+    for el in list(soup.select(".sf-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _SF_V3_SEAL:
+                    seal = _SF_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "覆"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _sf_v3_pan(soup):
+    """1.1 三传天将盘 → 取象盘：三传权重牌 + 六维画像格 + 盲区签。"""
+    fig = soup.select_one("figure.pan-card.sf-pan")
+    if fig is None or fig.get("data-sfv3") == "1":
+        return
+    chuans = fig.select(".sx-chuan")
+    dims = fig.select(".sx-dim")
+    if len(chuans) < 3 or not dims:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "三传天将盘"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+
+    ch_html = []
+    for i, ch in enumerate(chuans[:3]):
+        pos = txt(ch.find("i"))
+        name = txt(ch.find("b"))
+        wt = txt(ch.find("em"))
+        u = ch.select_one(".sx-bar u")
+        wstyle = (u.get("style") if u is not None else "") or ""
+        m = re.search(r"width:\s*(\d+)%", wstyle)
+        pct = int(m.group(1)) if m else 60
+        main = " main" if "main" in (ch.get("class") or []) else ""
+        seal_ch = ["初", "中", "末"][i] if i < 3 else str(i + 1)
+        ch_html.append(
+            f'<div class="sfv-ch{main}">'
+            f'<header><i class="xv-seal{" xv-seal--fox" if main else " xv-seal--line"}">{seal_ch}</i>'
+            f'<span>{esc(pos)}</span><em>权重 {esc(wt)}</em></header>'
+            f'<b class="sfv-ch-name">{esc(name)}</b>'
+            f'<span class="sfv-wbar"><u style="width:{pct}%"></u></span>'
+            f'<span class="sfv-wval">{pct}%</span></div>')
+
+    # 六维：i 为空者归入上一维
+    grouped = []
+    for d in dims:
+        label = txt(d.find("i"))
+        b = d.find("b")
+        tag_el = b.select_one(".sx-tag") if b is not None else None
+        tag_t = txt(tag_el) if tag_el is not None else ""
+        if b is not None:
+            bt = txt(b)
+            if tag_t and bt.endswith(tag_t):
+                bt = bt[:-len(tag_t)].strip()
+        else:
+            bt = ""
+        extra = " ".join(txt(sp) for sp in d.select("span") if txt(sp))
+        lvl = tag_t or ""
+        tone = "ji" if lvl == "高" else ("ochre" if lvl == "中" else ("flat" if lvl == "低" else "flat"))
+        if label or not grouped:
+            grouped.append({"label": label or "取象", "lines": []})
+        grouped[-1]["lines"].append((bt, lvl, tone, extra))
+    if not dims:
+        return
+    dim_html = []
+    for g in grouped[:8]:
+        rows = []
+        for bt, lvl, tone, extra in g["lines"]:
+            rows.append(
+                f'<div class="sfv-line sfv-line--{tone}">'
+                + (f'<span class="sfv-lv">{esc(lvl)}</span>' if lvl else "")
+                + f'<b>{esc(bt)}</b>'
+                + (f'<em>{esc(extra)}</em>' if extra else "") + '</div>')
+        dim_html.append(
+            f'<div class="sfv-dim"><header><i>{esc(g["label"])}</i>'
+            f'<span>{len(g["lines"])} 说</span></header>'
+            f'<div class="sfv-lines">{"".join(rows)}</div></div>')
+    n = len(dim_html)
+    grid_cls = "sfv-dims sfv-dims--%d" % n
+
+    blind_el = fig.select_one(".sx-blind")
+    blind_txt = txt(blind_el) if blind_el is not None else ""
+    blind_clean = re.sub(r"^盲区\s*[：:]\s*", "", blind_txt)
+    blind_html = ""
+    if blind_clean:
+        chips = [x.strip() for x in re.split(r"[·・、，,]", blind_clean) if x.strip()]
+        blind_html = ('<div class="sfv-blind"><i class="xv-seal xv-seal--cin">盲</i>'
+                      '<b>盲区</b><span class="sfv-bchips">'
+                      + "".join(f'<em>{esc(x)}</em>' for x in chips)
+                      + '</span><span class="sfv-bnote">盲区不是「没有」，是「分不出」</span></div>')
+
+    foot = [txt(x) for x in fig.select(".pan-foot span") if txt(x)]
+    read = next((re.sub(r"^\s*读法\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*读法\s*[：:]", x)), "")
+    sym = next((re.sub(r"^\s*符号\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*符号\s*[：:]", x)), "")
+    foot_items = []
+    if read:
+        foot_items.append(("读法", read))
+    if sym:
+        foot_items.append(("符号", sym))
+    foot_items.append(("取象原则", "初传为主取象，中末传降权辅看；六维并列，不押单一物名"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-sanxiang sf-pan sfv-pan" data-sfv3="1">'
+        f'<figcaption class="pan-cap sf-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        f'<div class="sfv-chuans">{"".join(ch_html)}</div>'
+        '<div class="sfv-sh"><i class="xv-seal">象</i><b>六维画像</b>'
+        '<span>五行 · 功能 · 形态 · 性质 · 材质 · 颜色 —— 每维并列多面，不裁一</span></div>'
+        f'<div class="{grid_cls}">{"".join(dim_html)}</div>'
+        + blind_html + xv_foot(foot_items) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _sf_v3(soup):
+    _sf_v3_pan(soup)
+    _sf_v3_caps(soup)
+
+
+_sf_v3_prev_polish = polish
+
+
+def polish(soup):
+    _sf_v3_prev_polish(soup)
+    _sf_v3(soup)
+    return soup
+
+
+CSS_SF_V3 = r"""
+/* ===== 15 射覆 v3 典藏重设计：三传取象盘 + 六维画像谱 + 墨印题头 ===== */
+body figure.pan-card.sfv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .sfv-chuans{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important;border-bottom:.5pt solid var(--line2)!important}
+body .sfv-ch{position:relative!important;display:flex!important;flex-direction:column!important;gap:1.8mm!important;
+  min-width:0!important;padding:3.4mm 4mm 3.2mm!important;background:#fff!important;border-top:2pt solid var(--line2)!important}
+body .sfv-ch.main{background:#FFFCF7!important;border-top-color:var(--fox-deep)!important}
+body .sfv-ch header{display:flex!important;align-items:center!important;gap:1.8mm!important}
+body .sfv-ch header>span{font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;color:var(--muted)!important;line-height:1.4!important}
+body .sfv-ch header>em{font-style:normal!important;margin-left:auto!important;font-family:var(--num)!important;
+  font-size:7.6pt!important;font-weight:700!important;color:var(--fox-deep)!important;letter-spacing:.02em!important}
+body .sfv-ch-name{font-family:var(--serif)!important;font-size:17pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;line-height:1.2!important;color:var(--ink)!important}
+body .sfv-ch.main .sfv-ch-name{color:var(--fox-deep)!important}
+body .sfv-wbar{display:block!important;height:2.4mm!important;background:var(--paper-deep)!important;
+  overflow:hidden!important;border:.5pt solid var(--line)!important}
+body .sfv-wbar u{display:block!important;height:100%!important;background:var(--line2)!important;text-decoration:none!important}
+body .sfv-ch.main .sfv-wbar u{background:var(--fox-deep)!important}
+body .sfv-wval{font-family:var(--num)!important;font-size:9pt!important;font-weight:800!important;
+  color:var(--ink2)!important;line-height:1.2!important;text-align:right!important}
+body .sfv-sh{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:1mm 2.4mm!important;
+  padding:2.6mm 4.2mm 2mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .sfv-sh b{font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .sfv-sh span{font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:700!important;
+  letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .sfv-dims{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important}
+body .sfv-dim{display:flex!important;flex-direction:column!important;gap:1.6mm!important;min-width:0!important;
+  padding:3.2mm 3.6mm 3.4mm!important;background:#fff!important}
+body .sfv-dim header{display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+  gap:2mm!important;padding-bottom:1.4mm!important;border-bottom:.5pt solid var(--line)!important}
+body .sfv-dim header i{font-style:normal!important;font-family:var(--serif)!important;font-size:11.4pt!important;
+  font-weight:800!important;letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.35!important}
+body .sfv-dim header span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.06em!important;color:var(--muted)!important;line-height:1.5!important}
+body .sfv-lines{display:flex!important;flex-direction:column!important;gap:1.4mm!important}
+body .sfv-line{display:flex!important;align-items:flex-start!important;gap:1.6mm!important;min-width:0!important}
+body .sfv-lv{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:5mm!important;height:5mm!important;padding:0 1mm!important;font-style:normal!important;
+  font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:800!important;line-height:1!important;
+  color:#fff!important;background:var(--ink)!important}
+body .sfv-line--ji .sfv-lv{background:var(--jade-deep)!important}
+body .sfv-line--ochre .sfv-lv{background:var(--ochre)!important}
+body .sfv-line--flat .sfv-lv{background:var(--muted)!important}
+body .sfv-line b{flex:1 1 auto!important;min-width:0!important;font-family:var(--serif)!important;
+  font-size:9.6pt!important;font-weight:700!important;line-height:1.65!important;color:var(--ink)!important;
+  overflow-wrap:anywhere!important}
+body .sfv-line em{flex:0 0 auto!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6.4pt!important;color:var(--muted)!important;line-height:1.8!important}
+body .sfv-blind{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:1.4mm 2.4mm!important;
+  padding:2.8mm 4.2mm!important;background:#FDF9F8!important;border-top:.5pt solid var(--line2)!important}
+body .sfv-blind>b{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--cinnabar)!important;line-height:1.4!important}
+body .sfv-bchips{display:inline-flex!important;flex-wrap:wrap!important;gap:1.4mm!important}
+body .sfv-bchips em{font-style:normal!important;font-family:var(--serif)!important;font-size:8.8pt!important;
+  font-weight:700!important;line-height:1.4!important;color:var(--cinnabar)!important;
+  padding:.3mm 2.2mm!important;border:.5pt solid var(--cinnabar)!important;background:#fff!important}
+body .sfv-bnote{margin-left:auto!important;font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:700!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body figure.pan-card.sfv-pan .pan-foot{display:none!important}
+@media (max-width:860px){
+  body .sfv-chuans,body .sfv-dims{grid-template-columns:1fr!important}
+  body .sfv-ch-name{font-size:14pt!important}
+  body .sfv-bnote{margin-left:0!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_SF_V3

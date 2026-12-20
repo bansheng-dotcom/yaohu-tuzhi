@@ -11,7 +11,9 @@
   "sample": "examples/厚解读/07_紫微_厚解读.md",
   "golds": [
     "examples/html/07_紫微.html",
-    "examples/html/07_紫薇02样例.html"
+    "examples/html/07_紫薇02样例.html",
+    "examples/html/07_紫微03_坤造19900914.html",
+    "examples/html/07_紫微04_乾造19780327.html"
   ],
   "dedicatedSignatures": [
     "zw-palaces",
@@ -381,7 +383,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "紫微双金标（07_紫微.html 与 07_紫薇02样例.html）均为最低标准，不是上限；其余术法金标应不低于同等级别，待逐术迁移冻结。；v1.16 视觉层新增新字段专属组件 zw-zashi/zw-shier（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位：zw-zashi + zw-shier 紧接 1.2 zw-palaces，按十二宫同序；十二神改 12 行×4 组对照表",
+  "goldNotes": "紫微双金标（07_紫微.html 与 07_紫薇02样例.html）均为最低标准，不是上限；其余术法金标应不低于同等级别，待逐术迁移冻结。；v1.16 视觉层新增新字段专属组件 zw-zashi/zw-shier（挂盘面影响总表之后，不删 F 表原卡）；v1.16.3 归位：zw-zashi + zw-shier 紧接 1.2 zw-palaces，按十二宫同序；十二神改 12 行×4 组对照表；金标增补（2026-12-21，v1.16.43，用户点名 11 术冻结）：已归档实测案例 07_紫微03_坤造19900914.html、07_紫微04_乾造19780327.html 纳入 golds（现有金标 4 份），均为最低标准、不是上限。",
   "requiredClasses": [
     "pn-ziwei",
     "zw-gloss",

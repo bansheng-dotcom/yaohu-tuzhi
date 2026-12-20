@@ -334,7 +334,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "v2 专属图鉴（2026-12-16）：22 项 ty-* 专用组件（ty-pan / ty-legend / ty-impact / ty-suan / ty-wufu / ty-gongs / ty-duel / ty-score / ty-reason / ty-deduct / ty-gates / ty-dims / ty-cats / ty-stages / ty-checks / ty-cures / ty-actions / ty-donts / ty-step / ty-uncertain / ty-limit / ty-bound），覆盖十六宫环盘图、读法图例、盘面影响总表（F 字段权重图谱）、主客定算、三才五福、八宫旺衰、主客评级、分档论证（为什么是 66 / 不是上吉 / 不是中平）、客方扣分构成、七格详判、五维五件套、分类占断、事态三段、断法自检 12 问、病药、趋吉、避凶、今日一小步、不确定存疑、本盘边界清点、风险边界；def-list / art-ledger（含 --tiers / --conditions）/ why / at-stages / at-actions / zw-impact / zwi-* / div.tb 旧壳已清零，保留签名类 ty-gongs / ty-gong，保留共享 at-cert / at-gloss / art-note-line / verdict-card / gloss。样例产出（非金标），待用户验收并补第二真实案例后再定金标。",
+  "goldNotes": "v2 专属图鉴（2026-12-16）：22 项 ty-* 专用组件（ty-pan / ty-legend / ty-impact / ty-suan / ty-wufu / ty-gongs / ty-duel / ty-score / ty-reason / ty-deduct / ty-gates / ty-dims / ty-cats / ty-stages / ty-checks / ty-cures / ty-actions / ty-donts / ty-step / ty-uncertain / ty-limit / ty-bound），覆盖十六宫环盘图、读法图例、盘面影响总表（F 字段权重图谱）、主客定算、三才五福、八宫旺衰、主客评级、分档论证（为什么是 66 / 不是上吉 / 不是中平）、客方扣分构成、七格详判、五维五件套、分类占断、事态三段、断法自检 12 问、病药、趋吉、避凶、今日一小步、不确定存疑、本盘边界清点、风险边界；def-list / art-ledger（含 --tiers / --conditions）/ why / at-stages / at-actions / zw-impact / zwi-* / div.tb 旧壳已清零，保留签名类 ty-gongs / ty-gong，保留共享 at-cert / at-gloss / art-note-line / verdict-card / gloss。样例产出（非金标），待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`tyv-pan` 十六宫纸本罗盘（16 宫 + 中宫三算盘眼 + 神煞落宫谱）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
   "notes": "（基线渲染未观测到 art-quote，已在 2026-12-16 迁移校准中移出必需组件；如后续模板补齐可恢复）",
   "sectionIndex": [
     {

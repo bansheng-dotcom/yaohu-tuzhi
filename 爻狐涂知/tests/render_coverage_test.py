@@ -1066,6 +1066,144 @@ def main():
         ck("风水 玄空盘与流年飞星星号全用汉字（无阿拉伯数字）",
            not re.search(r"\d", _fxs.select_one(".fs-xk").get_text(" ", strip=True))
            and not re.search(r"\d", _fxs.select_one(".fs-fly").get_text(" ", strip=True)))
+        # —— 风水 v3 典藏重设计（2026-12-20）：九宫纸本罗盘 × 双层合盘 ——
+        _fsp = _fxs.select_one("figure.fs-pan.fs-luopan")
+        ck("风水 v3 九宫双层罗盘（墨印题头 + 五格盘眼 + 3×3 双层宫格 + 三列图注）",
+           _fsp is not None
+           and _fsp.select_one(".fs-bd-cap .fs-bd-seal") is not None
+           and len(_fsp.select(".fs-lp-meta .fs-lp-m")) >= 4
+           and len(_fsp.select(".fs-lp-grid > .palace.fs-lp-cell")) == 9
+           and len(_fsp.select(".fs-lp-cell .fs-lp-layer.fs-lp-you")) == 8
+           and len(_fsp.select(".fs-lp-cell .fs-lp-layer.fs-lp-fly")) == 8
+           and len(_fsp.select(".fs-lp-center .fs-lp-cfly")) == 1
+           and len(_fsp.select(".fs-lp-center .fs-lp-cmatch")) == 1
+           and len(_fsp.select(".fs-pan-foot .fs-lp-f")) == 3
+           and len(_fsp.select(".fs-lp-cell .fs-lp-jx.jx-daji")) >= 4
+           and _fsp.select_one('.fs-lp-cell[data-dir="正南"] .fs-lp-you .fs-lp-star').get_text(strip=True) == "延年"
+           and _fsp.select_one('.fs-lp-cell[data-dir="正南"] .fs-lp-fly .fs-lp-star').get_text(strip=True) == "廉贞")
+        ck("风水 v3 游年九星纸本盘（水印卦字 + 五行彩签 + 中宫墨印）",
+           len(_fxs.select(".fs-you > .fs-bd-cap .fs-bd-seal")) == 1
+           and len(_fxs.select(".fs-you .fs-ycell[data-fs3]")) == 8
+           and len(_fxs.select(".fs-you .fs-ycell-wm")) == 8
+           and len(_fxs.select(".fs-you .fs-ycell-meta .fs-wx")) == 8
+           and len(_fxs.select(".fs-you .fs-center .fs-center-seal")) == 1)
+        ck("风水 v3 流年飞星盘（旺/煞方签 + 三栏图注）",
+           len(_fxs.select(".fs-fly .fs-fcell-tag")) >= 4
+           and _fxs.select_one(".fs-fly .fs-fcell-tag.t-sha") is not None
+           and len(_fxs.select(".fs-fly .fs-fly-foot span")) == 3)
+        # —— 风水 v4（2026-12-20）：两张飞星图去星号数字，改星名为纲 ——
+        _fs_names = {"贪狼", "巨门", "禄存", "文曲", "廉贞", "武曲", "破军", "左辅", "右弼"}
+        _fly_stars = [x.get_text(strip=True) for x in _fxs.select(".fs-fly .fs-fcell-star b")]
+        _xk_stars = [x.get_text(strip=True) for x in _fxs.select(".fs-xk .fs-xk-n b")]
+        _ov_flow = " ".join(x.get_text(" ", strip=True) for x in _fxs.select(".fs-overlay .fs-ov-row"))
+        ck("风水 v4 流年飞星盘：去星号数字，星名大字 + 星官雅称 + 五行彩签",
+           _fly_stars and set(_fly_stars) == _fs_names
+           and not any(re.fullmatch(r"[一二三四五六七八九\d]", s) for s in _fly_stars)
+           and len(_fxs.select(".fs-fly .fs-fcell-star .fs-fcell-epi")) == 9
+           and len(_fxs.select(".fs-fly .fs-fcell-wm")) == 9
+           and not re.search(r"(?:一白|二黑|三碧|四绿|五黄|六白|七赤|八白|九紫)",
+                             _fxs.select_one(".fs-fly .fs-fly-foot").get_text(" ", strip=True))
+           and "星名" in _fxs.select_one(".fs-fly .fs-fly-cap").get_text(" ", strip=True))
+        ck("风水 v4 玄空飞星盘：运/山/向三宫皆为星名，当令星带「令」章，图注去数字",
+           len(_xk_stars) >= 25 and set(_xk_stars) <= _fs_names
+           and not any(re.fullmatch(r"[一二三四五六七八九\d]", s) for s in _xk_stars)
+           and _fxs.select_one(".fs-xk .fs-xk-n.hot .fs-xk-dang") is not None
+           and _fxs.select_one(".fs-xk .fs-xk-cell.center .fs-xk-nums.solo .fs-xk-n b").get_text(strip=True) == "右弼"
+           and "右弼" in _fxs.select_one(".fs-xk .fs-xk-foot").get_text(" ", strip=True)
+           and not re.search(r"[一二三四五六七八九]", _fxs.select_one(".fs-xk .fs-xk-foot").get_text(" ", strip=True)))
+        ck("风水 v4 1.2 盘图流年层与 4.2 叠断盘流年行同步改星名",
+           _fsp.select_one('.fs-lp-cell[data-dir="东南"] .fs-lp-fly .fs-lp-star').get_text(strip=True) == "右弼"
+           and _fsp.select_one(".fs-lp-center .fs-lp-cfly b").get_text(strip=True) == "贪狼"
+           and "右弼" in _ov_flow and "廉贞" in _ov_flow
+           and not re.search(r"(?:一白|二黑|三碧|四绿|五黄|六白|七赤|八白|九紫)", _ov_flow))
+        _fsov = _fxs.select(".fs-overlay > .fs-ov.fs-ov-cell")
+        ck("风水 v3 方位叠断九宫盘（洛书方位 + 中宫盘眼统计 + 平位归中）",
+           [_c.get("data-dir") for _c in _fsov] == ["东南", "正南", "西南", "正东", "正西", "东北", "正北", "西北"]
+           and len(_fxs.select(".fs-overlay .fs-ov-hub .fs-ov-stats em")) == 3
+           and _fxs.select_one('.fs-overlay .fs-ov[data-dir="东北"].mid') is not None
+           and _fxs.select_one('.fs-overlay .fs-ov[data-dir="正南"].mid') is not None)
+        ck("风水 v3 统一墨印题头 + 煞气类章 + 确定性方印 + 评级去重",
+           len(_fxs.select(".fs-sha .fs-sha-c .fs-sha-kind")) == 5
+           and len(_fxs.select(".fs-sha .fs-sha-c .fs-sha-no")) == 5
+           and len(_fxs.select(".fs-certs .fs-ct header[data-seal]")) >= 10
+           and len(_fxs.select(".fs-legend .fs-lg-k[data-seal]")) == 3
+           and len(_fxs.select(".fs-grade .fs-gr-note")) == 0
+           and len(_fxs.select(".fs-sects .fs-sec header b b")) == 0)
+        _fs_css_flat = _css_flat("风水")
+        ck("风水 v3 专属 CSS 已注入（九宫双层罗盘 + 叠断盘 + 纸本谱头）",
+           "风水v3典藏重设计" in _fs_css_flat
+           and "fs-lp-grid.palace.fs-lp-cell" in _fs_css_flat
+           and "fs-ov-hub{grid-area:2/2!important}" in _fs_css_flat
+           and "fs-bd-seal" in _fs_css_flat)
+        # —— 风水 v5 典藏重设计（2026-12-21）：七阶品第谱 / 三鉴谱 / 宅运时序谱 / 行动帖 ——
+        _fsg = _fxs.select_one(".fs-grade")
+        ck("风水 v5 七级评级：七阶品第谱（吉凶轴 + 台阶七档 + 本档狐橙实底）",
+           _fsg is not None
+           and len(_fsg.select(".fs-grade-axis .fs-ga-side")) == 2
+           and len(_fsg.select(".fs-grade-bar > .fs-gr")) == 7
+           and len(_fsg.select(".fs-gr > .fs-gr-idx")) == 7
+           and [x.get_text(strip=True) for x in _fsg.select(".fs-grade-bar > .fs-gr > b")]
+               == ["上上", "上吉", "中上", "中平", "中下", "下平", "下下"]
+           and len(_fsg.select(".fs-gr.current .fs-gr-now")) == 1
+           and len(_fsg.select(".fs-gr-note")) == 0
+           and _fsg.select_one('.fs-gr[data-tier="3"].current') is not None
+           and "fs-gr:nth-child(1){min-height:50mm!important}" in _fs_css_flat)
+        _fsc = _fxs.select_one(".fs-certs")
+        ck("风水 v5 确定性标注：三鉴谱（三格总览 + 定/疑/辨三组台账 + 序号轨 + 两行证词）",
+           _fsc is not None
+           and [x.get_text(" ", strip=True) for x in _fsc.select(".fs-certs-sum .fs-cs b")] == ["18", "4", "1"]
+           and [x.get_text(" ", strip=True) for x in _fsc.select(".fs-ct-group .fs-ct-gh > b")]
+               == ["确定", "不确定", "矛盾"]
+           and [len(g.select(".fs-ct")) for g in _fsc.select(".fs-ct-group")] == [18, 4, 1]
+           and len(_fsc.select(".fs-ct header[data-seal]")) == 23
+           and len(_fsc.select(".fs-ct .fs-ct-body .fs-ct-row")) == 46
+           and len(_fsc.select(".fs-ct-row .fs-ct-val.dash")) >= 10
+           and _fsc.select_one(".fs-ct-group.doubt .fs-ct.doubt") is not None)
+        _fsst = _fxs.select_one(".fs-stages")
+        ck("风水 v5 宅运三段：宅运时序谱（三态轨道节点 + 大年份 + 昔/今/来水印）",
+           _fsst is not None
+           and [x.get("data-phase") for x in _fsst.select(".fs-stg")]
+               == ["past", "now", "future"]
+           and [x.get_text(strip=True) for x in _fsst.select(".fs-stg-years")]
+               == ["2024–2025", "2026", "2027–2028"]
+           and [x.get_text(strip=True) for x in _fsst.select(".fs-stg-phase")]
+               == ["已发生", "现在", "将发生"]
+           and [x.get_text(strip=True) for x in _fsst.select(".fs-stg-wm")] == ["昔", "今", "来"]
+           and len(_fsst.select(".fs-stg-track > i")) == 3
+           and len(_fsst.select(".fs-stg-combo")) == 3
+           and len(_fsst.select(".fs-stg-body")) == 3
+           and _fsst.select_one('.fs-stg[data-phase="now"].current') is not None)
+        _fst = _fxs.select_one(".fs-todo")
+        ck("风水 v5 今日行动帖：step-line 收编卷首 + 三步行动笺（序 / 签 / 壹贰叁水印）",
+           _fst is not None
+           and _fst.select_one(".step-line.fs-step .fs-step-seal") is not None
+           and _fst.select_one(".step-line.fs-step .fs-step-seal").get_text(strip=True) == "步"
+           and _fst.select_one(".fs-step-body p b").get_text(strip=True) == "30 分钟"
+           and len(_fst.select(".fs-td-grid > .fs-td")) == 3
+           and [x.get_text(strip=True) for x in _fst.select(".fs-td .fs-td-tag")] == ["先查", "悬挂", "安放"]
+           and [x.get_text(strip=True) for x in _fst.select(".fs-td .fs-td-wm")] == ["壹", "贰", "叁"]
+           and len(_fst.select(".fs-td .fs-td-check")) == 3
+           and len(_fst.select(".fs-td .fs-td-v")) == 3
+           and len(_fxs.select(".page > .step-line")) == 0)
+        ck("风水 v6 行动帖签条重设计：去橙块 / 照做块 / 孤立方块 —— 第一事 · 行动签 · 页脚打勾",
+           _fst is not None
+           and [x.get_text(strip=True) for x in _fst.select(".fs-td .fs-td-no")] == ["第一事", "第二事", "第三事"]
+           and [x.get_text(strip=True) for x in _fst.select(".fs-td .fs-td-no b")] == ["一", "二", "三"]
+           and all(len(t.select(".fs-td-no, .fs-td-tag")) == 2 for t in _fst.select(".fs-td .fs-td-top"))
+           and len(_fst.select(".fs-td-top .fs-td-check")) == 0
+           and len(_fst.select(".fs-td-foot .fs-td-check")) == 3
+           and [x.get_text(strip=True) for x in _fst.select(".fs-td-foot .fs-td-fin")] == ["完成后打勾", "完成后打勾", "完成后打勾"]
+           and len(_fst.select(".fs-step-k")) == 0
+           and "风水v6行动帖签条重设计" in _fs_css_flat
+           and 'fs-td-tag::before{content:""!important' in _fs_css_flat
+           and "fs-td-nob{font-family:var(--serif)!important;font-size:25pt!important" in _fs_css_flat
+           and "fs-td-foot{position:relative!important" in _fs_css_flat)
+        ck("风水 v5 专属 CSS 已注入（七阶品第谱 + 三鉴谱 + 宅运时序谱 + 行动帖）",
+           "风水v5典藏重设计" in _fs_css_flat
+           and "fs-grade-bar" in _fs_css_flat
+           and "fs-certs-sum" in _fs_css_flat
+           and "fs-stg-track" in _fs_css_flat
+           and "step-line.fs-step" in _fs_css_flat)
         _qzs = _soup_of("七政四余")
         ck("七政四余 洞微百六限谱与大限牌全用汉字数字（无阿拉伯数字）",
            not re.search(r"\d", _qzs.select_one(".qz-dongwei").get_text(" ", strip=True))
@@ -1245,6 +1383,99 @@ def main():
                and all(_dc[_i][0] == _dcs[_i][0] and _dc[_i][1] == _dcs[_i][1]
                        and (_dcs[_i][2] is None or _dc[_i][2] == _dcs[_i][2])
                        for _i in range(3)))
+
+        # —— 12–20 九术 v3 典藏重设计（2026-12-20）：盘图重做 + 墨印题头 + 六维分尺 ——
+        print("[12–20 九术 v3 典藏重设计] 盘图与图鉴结构 / CSS 注入 / 防漂移")
+        _v3_cases = [
+            ("12 投资占验", "投资占验", "12投资占验v3典藏重设计"),
+            ("13 太乙神数", "太乙神数", "13太乙神数v3典藏重设计"),
+            ("14 合婚", "合婚", "14合婚v3典藏重设计"),
+            ("15 射覆", "射覆", "15射覆v3典藏重设计"),
+            ("16 失物寻人", "失物寻人", "16失物寻人v3典藏重设计"),
+            ("17 测字", "测字", "17测字v3典藏重设计"),
+            ("18 相术", "相术", "18相术v3典藏重设计"),
+            ("19 天文占", "天文占", "19天文占v3典藏重设计"),
+            ("20 其他", "其他", "20其他v3典藏重设计"),
+        ]
+        for _lab, _sf, _mk in _v3_cases:
+            _s = _soup_of(_sf)
+            _c = _css_flat(_sf)
+            _caps = _s.select(".xv-cap")
+            _sealed = [c for c in _caps if c.select_one(".xv-seal") is not None]
+            _legacy_pan = _s.select_one("figure.pan-card")
+            ck(f"{_lab} v3 墨印题头全覆盖（xv-cap 均带方印）",
+               len(_caps) >= 15 and len(_sealed) == len(_caps))
+            ck(f"{_lab} v3 专属样式已注入（含响应式 / 墨印内联不改题头线框）",
+               _mk in _c and "@media" in _c and "xv-capb>.xv-seal" in _c)
+            ck(f"{_lab} v3 盘图已重建（无旧表壳 / 无通用兜底）",
+               _legacy_pan is not None
+               and not _s.select("at-mosaic, at-dossiers, art-ledger, chart-cols, ch-grid, art-fallback"))
+        _t12 = _soup_of("投资占验")
+        ck("投资占验 v3 主判盘（4 KPI + 六爻六行带六神 + 梅花三卦）",
+           len(_t12.select(".tzv-pan .tzv-kpi")) == 4
+           and len(_t12.select(".tzv-pan .tzv-hrow")) == 6
+           and len(_t12.select(".tzv-pan .tzv-gua")) == 3
+           and len(_t12.select(".tzv-pan .tzv-hshen")) == 6)
+        _t13 = _soup_of("太乙神数")
+        ck("太乙神数 v3 十六宫纸本罗盘（16 格 + 中宫三算 + 神煞落宫谱）",
+           len(_t13.select(".tyv-pan .tyv-cell")) == 16
+           and _t13.select_one(".tyv-pan .tyv-core .tyv-ckpis") is not None
+           and len(_t13.select(".tyv-pan .tyv-ck")) == 3
+           and len(_t13.select(".tyv-pan .tyv-side .tyv-lg")) >= 5)
+        _t14 = _soup_of("合婚")
+        ck("合婚 v3 两造合婚双盘（男/女四柱各四 + 对看三行 + 六维分尺 + 合计）",
+           len(_t14.select(".hhv-pan .hhv-pillars")) == 2
+           and len(_t14.select(".hhv-pan .hhv-pillar")) == 8
+           and len(_t14.select(".hhv-pan .hhv-irow")) == 3
+           and len(_t14.select(".hhv-pan .hhv-mc")) == 6
+           and _t14.select_one(".hhv-pan .hhv-total b") is not None
+           and _t14.select_one("figure.pan-card.hh-pan table.cp-tbl") is None)
+        ck("合婚 v3 六维得分表分尺（六卡六条 + 顶线分色）",
+           len(_t14.select(".hh-dims .hhv-dim")) == 6
+           and len(_t14.select(".hh-dims .hhv-dmeter")) == 6
+           and len(_t14.select(".hh-dims .hhv-dim--ji")) >= 1
+           and len(_t14.select(".hh-dims .hhv-dim--xiong")) >= 1)
+        _t15 = _soup_of("射覆")
+        ck("射覆 v3 三传取象盘（三传权重牌 + 六维画像格 + 盲区签）",
+           len(_t15.select(".sfv-pan .sfv-ch")) == 3
+           and len(_t15.select(".sfv-pan .sfv-ch.main")) == 1
+           and len(_t15.select(".sfv-pan .sfv-dim")) == 6
+           and len(_t15.select(".sfv-pan .sfv-blind .sfv-bchips em")) >= 1)
+        _t16 = _soup_of("失物寻人")
+        ck("失物寻人 v3 三术盘图（九宫寻物盘 / 六爻卦象盘 / 金口诀四位立盘）",
+           len(_t16.select("figure.pan-card.swv-pan")) == 3
+           and len(_t16.select(".swv-fw .swv-grid .swv-cell")) == 9
+           and _t16.select_one(".swv-fw .swv-cell--on .swv-cpin") is not None
+           and len(_t16.select(".swv-fw .swv-step")) == 4
+           and len(_t16.select(".swv-fw .swv-irow")) >= 3
+           and len(_t16.select(".swv-yao .swv-hline")) == 6
+           and len(_t16.select(".swv-yao .swv-row")) == 6
+           and len(_t16.select(".swv-jk .swv-jk-cell")) == 4
+           and len(_t16.select(".swv-jk .swv-jk-note")) >= 4)
+        _t17 = _soup_of("测字")
+        ck("测字 v3 纸本米字格测字帖（米字格 + 五栏账册）",
+           len(_t17.select(".czv-pan .czv-mige")) == 1
+           and len(_t17.select(".czv-pan .czv-mige .czv-diag")) == 2
+           and len(_t17.select(".czv-pan .czv-row")) == 5
+           and len(_t17.select(".czv-pan .czv-k .xv-seal")) == 5)
+        _t18 = _soup_of("相术")
+        ck("相术 v3 面相三停分区盘（左三停纵带 + 右已给/未给/断点三栏）",
+           len(_t18.select(".xsv-pan .xsv-band")) == 3
+           and len(_t18.select(".xsv-pan .xsv-obs")) >= 3
+           and len(_t18.select(".xsv-pan .xsv-side .xsv-sb")) == 3
+           and len(_t18.select(".xsv-pan .xsv-band-tag .xv-seal")) == 3)
+        _t19 = _soup_of("天文占")
+        ck("天文占 v3 天象象目谱（总览计数 + 2×3 象目格 + 吉凶分色）",
+           len(_t19.select(".twv-pan .twv-item")) == 6
+           and len(_t19.select(".twv-pan .twv-item.v-ji, .twv-pan .twv-item.v-xiong, "
+                              ".twv-pan .twv-item.v-mix")) >= 3
+           and len(_t19.select(".twv-pan .twv-sum .twv-sc")) == 4)
+        _t20 = _soup_of("其他")
+        ck("其他 v3 易林卦象盘（左大卦画立牌 + 右六爻账册）",
+           len(_t20.select(".qtv-pan .qtv-hline")) == 6
+           and len(_t20.select(".qtv-pan .qtv-row")) == 6
+           and len(_t20.select(".qtv-pan .qtv-board .qtv-hpin")) >= 2
+           and len(_t20.select(".qtv-pan .qtv-lq[class*='qtv-lq--']")) == 6)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

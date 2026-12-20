@@ -277,3 +277,112 @@ def insert_after_impact(soup, node):
     else:
         page = soup.select_one(".page") or soup.body or soup
         page.append(node)
+
+
+# ==========================================================================
+# 12–20 九术典藏 v3 共用基座（仅随 9 个术法模块的 CSS_V2 追加，不影响 01–11）
+# 设计语言：纸白底 + 上下墨线 + 发丝分格 + 墨方印题头 + 五色语义（狐橙/青玉/朱砂/赭金/墨）
+# ==========================================================================
+
+V3_BASE_CSS = r"""
+/* ===== 典藏 v3 共用基座（12–20 九术；仅随各术专属 CSS 注入） =====
+   .xv-cap 只作语义标记：不改各术既有题头的线框 / 内距 / 底色 / 对齐（防线框漂移），
+   仅隐藏旧方点，并把墨方印作为 b 的首个内联子元素放进题名（不改变题头高度与框线）。 */
+body .xv-cap::before,body .xv-cap::after{content:none!important;display:none!important}
+body .xv-cap b::before,body .xv-cap b::after{content:none!important;display:none!important}
+body .xv-cap b>.xv-seal{width:4.8mm!important;height:4.8mm!important;font-size:6.8pt!important;
+  margin:0 .4mm 0 0!important;transform:rotate(-2deg)!important}
+body .xv-seal{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:6.2mm!important;height:6.2mm!important;padding:0!important;
+  background:var(--ink)!important;color:#fff!important;font-style:normal!important;
+  font-family:var(--serif)!important;font-size:8.8pt!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:0!important;border:0!important;border-radius:0!important;
+  transform:rotate(-2deg)!important}
+body .xv-seal--fox{background:var(--fox-deep)!important}
+body .xv-seal--jade{background:var(--jade-deep)!important}
+body .xv-seal--cin{background:var(--cinnabar)!important}
+body .xv-seal--ochre{background:var(--ochre)!important}
+body .xv-seal--line{background:#fff!important;color:var(--ink)!important;border:.6pt solid var(--ink)!important}
+/* 盘面顶栏 KPI 槽 */
+body .xv-kpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(30mm,1fr))!important;
+  gap:1px!important;background:var(--line2)!important;border-bottom:.5pt solid var(--line2)!important}
+body .xv-kpi{display:flex!important;flex-direction:column!important;gap:.7mm!important;min-width:0!important;
+  padding:2.4mm 4mm 2.2mm!important;background:#fff!important}
+body .xv-kpi i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.9pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--muted)!important;line-height:1.4!important}
+body .xv-kpi b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  line-height:1.4!important;color:var(--ink)!important;overflow-wrap:anywhere!important}
+body .xv-kpi em{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:700!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.55!important}
+body .xv-kpi.fox b{color:var(--fox-deep)!important}
+body .xv-kpi.jade b{color:var(--jade-deep)!important}
+body .xv-kpi.cin b{color:var(--cinnabar)!important}
+body .xv-kpi.ochre b{color:var(--ochre)!important}
+/* 图注三列 */
+body .xv-foot{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;margin:0!important;padding:0!important;border-top:.5pt solid var(--line)!important;background:#fff!important}
+/* 上方区块已有底部分隔线的盘图，图注不再重复画顶线（防双线框漂移） */
+body figure.tyv-pan .xv-foot,body figure.swv-pan .xv-foot,body figure.xsv-pan .xv-foot{border-top:0!important}
+body .xv-foot>div{min-width:0!important;padding:2.6mm 4mm 2.8mm!important;border-right:.5pt solid var(--line)!important}
+body .xv-foot>div:last-child{border-right:0!important}
+body .xv-foot i{display:flex!important;align-items:center!important;gap:1.4mm!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;color:var(--fox-deep)!important;line-height:1.4!important;margin-bottom:1mm!important}
+body .xv-foot i::before{content:""!important;flex:0 0 auto!important;width:1.5mm!important;height:1.5mm!important;background:var(--fox)!important}
+body .xv-foot p{margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+  font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;
+  line-height:1.74!important;color:var(--ink2)!important}
+/* 语义小签 / 方章 */
+body .xv-tag{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:.15mm 1.5mm!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6.2pt!important;font-weight:800!important;letter-spacing:.06em!important;line-height:1.55!important;
+  white-space:nowrap!important;border:.5pt solid var(--line2)!important;background:#fff!important;color:var(--muted)!important}
+body .xv-tag.fox{border-color:var(--fox)!important;color:var(--fox-deep)!important;background:var(--fox-wash)!important}
+body .xv-tag.jade{border-color:var(--jade-deep)!important;color:var(--jade-deep)!important;background:var(--jade-wash)!important}
+body .xv-tag.cin{border-color:var(--cinnabar)!important;color:var(--cinnabar)!important;background:var(--cin-wash)!important}
+body .xv-tag.ochre{border-color:var(--ochre)!important;color:var(--ochre)!important;background:var(--ochre-wash)!important}
+body .xv-tag.ink{border-color:var(--ink)!important;color:#fff!important;background:var(--ink)!important}
+/* 分格网格：共享发丝边框，任意列数都由子项 ::after 或背景透出 */
+body .xv-grid{display:grid!important;gap:1px!important;background:var(--line)!important;
+  border:.5pt solid var(--line2)!important;margin:0!important;padding:0!important;border-radius:0!important;overflow:hidden!important}
+body .xv-cell{position:relative!important;min-width:0!important;background:#fff!important;padding:2.8mm 3.4mm!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important}
+/* 水平分值条 */
+body .xv-meter{display:block!important;height:1.8mm!important;background:var(--line)!important;overflow:hidden!important;border-radius:0!important}
+body .xv-meter>u{display:block!important;height:100%!important;background:var(--fox)!important;text-decoration:none!important}
+@media (max-width:860px){
+  body .xv-foot{grid-template-columns:1fr!important}
+  body .xv-foot>div{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+  body .xv-foot>div:last-child{border-bottom:0!important}
+  body .xv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:640px){
+  body .xv-kpis{grid-template-columns:1fr!important}
+  body .xv-cap>span{flex:1 1 100%!important;text-align:left!important}
+}
+"""
+
+
+def xv_seal(ch, tone=""):
+    """典藏墨方印：tone 取 fox/jade/cin/ochre/line，默认墨。"""
+    cls = "xv-seal" + ((" xv-seal--" + tone) if tone else "")
+    return f'<i class="{cls}">{esc(ch)}</i>'
+
+
+def xv_cap_html(seal, title, sub, seal_tone="", extra_cls=""):
+    """统一题头：方印 + 衬线题 + 右副标。"""
+    cls = "xv-cap" + ((" " + extra_cls) if extra_cls else "")
+    return (f'<div class="{cls}">{xv_seal(seal, seal_tone)}<b>{esc(title)}</b>'
+            f'<span>{esc(sub)}</span></div>')
+
+
+def xv_foot(foot_items):
+    """三列图注：foot_items = [(标签, 文本), ...] 或 [(标签, 文本, 列宽)]；标签自动补到三项。"""
+    items = [(k, v) for k, v in (foot_items or []) if (k or v)]
+    if not items:
+        return ""
+    while len(items) < 3:
+        items.append(("", ""))
+    return ('<div class="xv-foot">' + "".join(
+        f'<div><i>{esc(k)}</i><p>{esc(v) if not str(v).lstrip().startswith("<") else v}</p></div>'
+        for k, v in items[:3]) + '</div>')

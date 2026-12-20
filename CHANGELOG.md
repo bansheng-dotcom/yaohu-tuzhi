@@ -1,5 +1,116 @@
 # CHANGELOG
 
+## [1.16.44] - 2026-12-21
+
+### 风水底稿模板补录与通用预检登记
+- **触发**：用户点名 `docs/templates/` 未更新风水模板（其余十术均有，仅风水缺位），且通用预检未登记风水。
+- **模板**：新增 `docs/templates/风水_厚解读_模板.md`——按风水 F01–F53 金标骨架抽取：1.1 核心参数 / 1.2 双层九宫字符画 / 1.3 游年九星（8 行）/ 1.4 流年飞星（9 行）/ 1.5 煞气全量 / 1.6 八列盘面影响总表（F01–F53）、原文五步 ≥4 条、六维五件套、七级评级 + 层次精讲、分歧并列、确定性三类、8.1–8.2、9.1–9.3、附录 A–E。
+- **通用预检（`爻狐涂知/scripts/libs/util/draft_preflight.py`）**：`PROFILES` 新增 `"风水"`（10 术）；新增 profile 选项 `code_sec`（风水盘图在 1.2）、`appendix_mode="letter"`（附录 A–E）、`grade_why_alt=["差在哪"]`；`check_text` 支持 letter 附录质检；`scripts/draft_preflight.py` 与 `cast.py` 文案同步为 10 术（含风水）。
+- **文档与测试**：`docs/风水堪舆.md` 新增「底稿契约 · 模板与预检（v1.16.44）」；`docs/报告设计升级总方案.md` 升 v1.30 并新增 §四十五；`tests/draft_preflight_test.py` 增风水金标 / 模板 / 1.3 游年行数反例，106 → 117 项全过。
+- **验证**：两份风水金标底稿与 `examples/厚解读/11_风水_厚解读.md` 均 `--strict` 14 项全绿 0 警告；`doc_path_test.py` 0 死引用；`validate_design_system.py` PASS。
+- **版本**：1.16.43 → 1.16.44 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.43] - 2026-12-21
+
+### 11 术金标冻结与 Docs 同步
+- **触发**：用户点名六爻、梅花、小六壬、大六壬、奇门、八字、紫微、七政四余、金口诀、择日、风水 11 术全部冻结为金标。
+- **蓝图冻结（`爻狐涂知/design-system/blueprints/`）**：
+  - `fengshui.json` / `jinkoujue.json` / `qizheng.json` / `zeri.json` 由 `draft-pending-migration` 升为 `status=frozen`，`golds` 各写入 2 份归档实测案例（风水 02/03、金口诀 02/03、七政 02/03、择日 02/03），基座样例保留 `samples`；
+  - `ziwei.json` / `bazi.json` / `liuyao.json` 把已归档实测案例纳入 `golds`（紫微 4 份、八字 4 份、六爻 5 份；`goldSources` 同步）。
+- **金标总账**：11 术 34 份（六爻 5 / 梅花 3 / 小六壬 4 / 大六壬 3 / 奇门 3 / 八字 4 / 紫微 4 / 七政四余 2 / 金口诀 2 / 择日 2 / 风水 2）；12–20 九术仍为样例产出（非金标）。
+- **Docs 同步**：`docs/报告视觉设计规范.md` 升 v1.72（头部金标清单重写 + v1.72 修订 + §1.5 / §7.5.x / §10.1.2 / §12 同步）；`docs/报告视觉设计规范.html` KPI 升 v1.72 并新增 6.45「11 术金标冻结」；`docs/报告设计升级总方案.md` 升 v1.29（状态表 11 术行更新 + 新增 §四十四）。
+- **验证**：`validate_design_system.py` PASS（组件 510 / 蓝图 20 / block-types 14，冻结蓝图 golds ≥2 且文件存在）；`doc_path_test.py` 0 死引用；`design_snapshot_test.py` 20 术一致（未改动任何 HTML/渲染代码）。
+- **版本**：1.16.42 → 1.16.43 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.42] - 2026-12-21
+
+### 风水两份实测案例归档与 Docs 同步
+- **归档（沿用 examples 规范，字节冻结）**：`workplace/report/` 两份实测风水报告迁入 `examples/`——
+  - HTML：`examples/html/11_风水02_巽宅1985男.html`、`examples/html/11_风水03_兑宅1992女.html`；
+  - 报告 Markdown：`examples/厚解读_variants/11_风水_巽宅1985男_报告.md`、`examples/厚解读_variants/11_风水_兑宅1992女_报告.md`；
+  - 底稿与骨架保留 `workplace/drafts/`、`workplace/manifest/`；四份归档文件 SHA-256 指纹入档（见《报告设计升级总方案》§四十三），归档后不得修改或重渲染覆盖。
+- **两案要点**：巽宅 1985 男（巽山乾向·宅命不配·九运上山下水·2026 评级下下，并列八宅流年中平）；兑宅 1992 女（坐西朝东·宅命相配·九运酉山卯向旺山旺向·2026 评级中上）；均含 F01–F53 全量总表，底稿过 `fcfv --strict --manifest` 五率全过，报告过 `cast.py` 交付门、Art/DS 审计全绿、CSS 死声明 0；实测覆盖风水 v3–v6 全量图鉴（九宫双层罗盘 / 游年盘 / 星曜星谱 / 玄空星名盘两态 / 叠断盘 / 七阶品第谱 / 三鉴谱 / 宅运时序谱 / 行动帖）。
+- **Docs 同步**：`docs/报告视觉设计规范.md` 升 v1.71（头部新增「风水实测案例样例（非金标，已归档冻结）」+ v1.71 修订；§7.5.7 风水行 CSS 统计更新为 `769,709（2c5aade624c6，v6 行动帖后）`）；`docs/报告视觉设计规范.html` KPI 升 v1.71 并新增 6.44；`docs/风水堪舆.md` 末尾增「实测案例归档（v1.16.42）」；`docs/报告设计升级总方案.md` 新增 §四十三（含四份 SHA-256 指纹表）；`design-system/blueprints/fengshui.json` `samples` 登记 3 份、`goldNotes` 追记归档冻结；版本 1.16.41 → 1.16.42 全同步。
+- **验证**：归档文件 SHA-256 重算一致；`doc_path_test.py` 死引用 0；`validate_design_system.py` PASS；`design_snapshot_test.py` 20 术一致。
+
+## [1.16.41] - 2026-12-21
+
+### 风水盘图盘眼坐向兜底（底层小修）
+- **背景**：按标准产线实做两份风水断卦（兑宅 1992 女 / 巽宅 1985 男，F01–F53 新骨架）时，发现新 F 表无独立「坐向」卡（坐向收在 F49 玄空坐向），`_pan_v3` 盘眼缺坐向签，且命卦签会误落到「四命」标签。
+- **修复（`爻狐涂知/scripts/libs/util/atlas_ext/fengshui.py` 的 `_pan_v3`）**：`pick_card(cards,"坐向")` 为空时回退取「玄空坐向」（F49）作坐向签；盘眼命卦优先取盘脚拆出的「X命（东/西四命）」，仅在其缺失时回落 F 表「命卦」卡；样例 `11_风水.html` 盘眼不变（原已有坐向卡）。
+- **关联产出**：`workplace/manifest/风水_兑宅1992女.md`、`风水_巽宅1985男.md`；`workplace/drafts/风水_兑宅1992女_厚解读.md`（636 行）、`风水_巽宅1985男_厚解读.md`（634 行）；`workplace/report/风水_兑宅1992女_报告.{md,html}`、`风水_巽宅1985男_报告.{md,html}`；两份底稿 `fcfv --strict --manifest` 五率全过、报告交付门通过、`report_art.audit` / `design_system.audit_html` 全绿、CSS 死声明 0。
+- **版本**：1.16.40 → 1.16.41 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.40] - 2026-12-21
+
+### 风水 v6 行动帖签条重设计（底层代码级）
+- **触发**：用户框选 9.4 行动笺顶部 `.fs-td-top`，指出「一个黄块块、一个照做、一个小块块」观感差，要求重新设计；延续底层升级、未来风水报告同标准。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/fengshui.py`，仅风水注入、幂等 `data-fs6`）**：追加 `CSS_FS_V6`（14 规则，死声明 0）；更新 `_todo_v5` + 新增 `_fs_todo_action_tag`：去橙块改「第一事」衬线序数（一二三 25pt 墨色 + 第/事 6pt 灰 sans）；按行动文自动归一两字行动签（先查 / 悬挂 / 安放），狐橙小字 + 5mm 发丝线、无边框无底色；勾选框移入笺脚「完成后打勾」条（3.6mm 细线方框 + 5.8pt 灰字）；卷首墨印改「步」并删重复 kicker；壹/贰/叁淡墨水印与全部契约类保留。
+- **契约与测试**：`design-system/registry/components.json` 的 `fengshui-todo` 补 `fs-td-foot / fs-td-fin` 与 v6 说明；`blueprints/fengshui.json` 追记 v6；`tests/render_coverage_test.py` 更新 v5 行动帖断言并新增 v6 断言；`design_snapshot_test` 仅风水 hash 更新。
+- **样例与文档**：重出 `examples/html/11_风水.html`（1,300,546 字节，CSS 769,709 字符 `2c5aade624c6`）；`docs/报告视觉设计规范.md` 升 v1.70（v1.70 修订 + §7.5.27）、`docs/报告视觉设计规范.html` KPI 升 v1.70 并新增 6.43、`docs/报告设计升级总方案.md` 新增 §四十二、`docs/风水堪舆.md` 追加 v6 说明；仍为样例产出（非金标），待补第二真实案例后定标。
+- **版本**：1.16.39 → 1.16.40 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.39] - 2026-12-21
+
+### 风水 v5 典藏重做：四图一线重排（底层代码级）
+- **触发**：用户框选 4.3 七级评级、确定性标注、8.1 宅运三段、9.4 行动清单及其卷首 `step-line`，指出「这几个图设计得很不好」，要求参照流年两盘的方式重新设计、重新排版；仍要求升级底层、未来风水报告同标准。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/fengshui.py`，仅风水注入、幂等 `data-fs5`）**：新增 `CSS_FS_V5`（136 规则，`css_clean` 死声明 0）与 `_grade_v5 / _certs_v5 / _stages_v5 / _todo_v5`（由 `_fs_v3` 末尾 `_fs_v5` 调用）。
+- **图鉴升级**：
+  - 4.3 `fs-grade` 改「七阶品第谱」：吉凶轴 + 台阶式七档（最小高度 50→20mm、底对齐）+ 淡序号 01–07 + 15.6pt 档名 + 判据细点线；当前档（中上）狐橙实底白字 + 墨顶条 + 白底「本档」章；去重 `fs-gr-note`；≤760px 横排账行。
+  - 确定性 `fs-certs` 改「三鉴谱」：三格总览（定 18 / 疑 4 / 辨 1）+ 定 / 疑 / 辨三组台账；每项通栏账行（序号轨 + 2.2pt 语义左条 + 44mm 墨印题名栏 + 主路径 / 排盘差异两行证词，「—」淡色）；弃 2 列卡片墙。
+  - 8.1 `fs-stages` 改「宅运时序谱」：贯通时间轨 + 菱形节点（过去空心 / 现在狐橙实心带光晕 / 将发生青玉虚线）+ 19pt 大年份 + 阶段名 + 三态色纸（素纸 / 暖橙 `#FDF8F4` / 青绿 `#FAFDFC`）+ 昔/今/来水印；组合条左语义竖线，判词底对齐。
+  - 9.4 `fs-todo` + `step-line` 改「行动帖」：`step-line` 收编进帖内作暖纸卷首（墨印「行」+ kicker + 12.6pt 提要 + 16pt「30 分钟」+ 行字淡印）；三步行动笺 3 列（20pt 序号 + 「照做」签 + 空白方框 + 8.8pt 行动文 + 壹/贰/叁水印）；≤760px 单列。
+- **契约与测试**：`design-system/registry/components.json` 更新 `fengshui-grade`（移除 `fs-gr-note`、新增 `fs-grade-axis / fs-ga-side / fs-ga-mid / fs-gr-idx`）、`fengshui-certs`、`fengshui-stages`、`fengshui-todo` parts 与说明；`blueprints/fengshui.json` 追记 v5；`tests/render_coverage_test.py` 增 5 条 v5 断言；`design_snapshot_test` 仅风水 hash 更新。
+- **样例与文档**：重出 `examples/html/11_风水.html`（1,298,551 字节，CSS 768,072 字符 `64c4354f5fae`）；`docs/报告视觉设计规范.md` 升 v1.69（v1.69 修订 + §7.5.26）、`docs/报告视觉设计规范.html` KPI 升 v1.69 并新增 6.42、`docs/报告设计升级总方案.md` 新增 §四十一、`docs/风水堪舆.md` 追加 v5 说明；仍为样例产出（非金标），待补第二真实案例后定标。
+- **版本**：1.16.38 → 1.16.39 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.38] - 2026-12-20
+
+### 风水 v4 星名化重设计（两张飞星图去星号数字，底层代码级）
+- **触发**：用户询问 1.4 流年飞星 / 玄空飞星两图数字含义后明确「不想要这个数字」，要求重新设计；仍要求升级底层、未来风水报告同标准、更高级更有设计感。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/fengshui.py`，仅风水注入、幂等 `data-fs3`）**：`_FS_FLY_INFO` 扩为五元组（汉字号、星名、五行、吉凶、星官雅称），新增 `_FS_STAR_NAME` / `_FS_STAR_RENAME`（先全称后简称替换防叠词）与 `_XK_NAME`；重写 `_fs_fly_redesign`、`_fs_xk._pair`，并改 `_pan_v3` 流年层/中宫流年、`_overlay_v3` 流年行/取用。
+- **图鉴升级**：
+  - 1.4 `fs-fly` 改「流年星曜 · 九宫星谱」：星名大字（贪狼/巨门/禄存/文曲/廉贞/武曲/破军/左辅/右弼）+ 星官雅称（天枢/天璇/天玑/天权/玉衡/开阳/摇光/洞明/隐元，细线分隔）+ 星名末字 34pt 星印水印 + 五行彩签 + 旺/煞方签 + 三栏图注（盘/读·九星名录/符）；星号数字全部移除，副标改「以星名为纲」。
+  - 1.4 `fs-xk`：运/山/向三栏由数字改书星名（按五行着色），当令星加狐橙「令」方章，中宫「运星入中 · 右弼（令）」，坐山暖纸狐橙顶线 / 向首冷纸青玉顶线，图注改「当令星 右弼」。
+  - 1.2 `fs-pan` 流年层与中宫流年、4.2 `fs-overlay` 流年行/取用同步改书星名；元运「九运」作为元运名保留，正文与 F 表原文不动。
+- **契约与测试**：`design-system/registry/components.json`（`fengshui-fly` / `fs-xk`）补 `fs-fcell-epi`、`fs-fcell-flymark`、`fs-fcell-wxlabel`、`fs-xk-dang` 与 v4 说明；`blueprints/fengshui.json` 追记 v4；`tests/render_coverage_test.py` 增 3 条 v4 断言并更新 1.2 正南流年层断言为「廉贞」；`design_snapshot_test` 仅风水 hash 更新。
+- **样例与文档**：重出 `examples/html/11_风水.html`（1,274,700 字节，CSS 749,174 字符 `a1b76e440119`）；`docs/报告视觉设计规范.md` 升 v1.68（v1.68 修订 + §7.5.25）、`docs/报告视觉设计规范.html` KPI 升 v1.68 并新增 6.41、`docs/报告设计升级总方案.md` 新增 §四十、`docs/风水堪舆.md` 追加 v4 说明；仍为样例产出（非金标），待补第二真实案例后定标。
+- **版本**：1.16.37 → 1.16.38 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.37] - 2026-12-20
+
+### 12–20 九术 v3 典藏重设计（纸本盘图重建 + 墨印题头，底层代码级）
+
+- **底层改动（共用基座 + 9 个术法模块；仅这 9 术注入、幂等）**：
+  - `爻狐涂知/scripts/libs/util/atlas_ext/_common.py` 新增 `V3_BASE_CSS`（`.xv-cap` 内联墨印题头标记（不改既有题头线框） / `.xv-seal` 五色方印 / `.xv-kpi(s)` / `.xv-foot` 三列图注 / `.xv-tag` / `.xv-grid` / `.xv-meter`）与 `xv_seal / xv_cap_html / xv_foot` 助手；不被 `ART_CSS` 引用、不进入 01–11 其余 11 术 CSS。
+  - 9 术模块各自追加 `CSS_<XX>_V3` 并 `CSS_V2 = CSS_V2 + V3_BASE_CSS + CSS_<XX>_V3`：`touzi.py`（`CSS_TZ_V3` + `_tz_v3`）、`taiyi.py`（`CSS_TY_V3` + `_ty_v3`）、`hehun.py`（`CSS_HH_V3` + `_hh_v3`）、`shefu.py`（`CSS_SF_V3` + `_sf_v3`）、`shiwu.py`（`CSS_SW_V3` + `_sw_v3`）、`cezi.py`（`CSS_CZ_V3` + `_cz_v3`）、`xiangshu.py`（`CSS_XS_V3` + `_xs_v3`）、`tianwen.py`（`CSS_TW_V3` + `_tw_v3`）、`qita.py`（`CSS_QT_V3` + `_qt_v3`）；均包在 `polish` 末尾，先跑既有 polish 全链再重建盘图、给全部 `xx-cap` 补 `.xv-cap` + 方印；幂等 `data-*v3="1"`。
+- **盘图升级（九术一图一形）**：
+  1. **投资占验 `tzv-pan`**：六爻 × 梅花主判盘——顶栏 4 格 KPI（方向/评级/强度/节点，语义顶线）+ 左六爻纳甲谱 6 行（爻位 + 六神取自 1.2 全量表 + 六亲五行色 + 干支下划线 + 爻画 + 世应/动空签）+ 右梅花三卦（本/互/变）+ 体用注。
+  2. **太乙神数 `tyv-pan`**：十六宫纸本罗盘——5×5 发丝格 16 宫（四角四维纸底）+ 中宫 3×3 盘眼（墨印「乙」+ 盘名 + 局式 + 主算/客算/定算三算 KPI）+ 右神煞落宫谱（太乙/文昌/始击/计神/天乙/掩/囚方印）+ 三列图注。
+  3. **合婚 `hhv-pan`**：两造合婚双盘——左男右女四柱立牌（青玉/狐橙顶线、19pt 干/支分列、时柱「假」签）+ 中轴「合 · 逐柱对看」+ 日主/生肖/纳音三行对看 + 六维得分 6 格 + 合计底栏；彻底替换旧三列表格 `.cp-tbl`（tables 1→0）；1.3 六维得分卡加 `hhv-dmeter` 数值分尺。
+  4. **射覆 `sfv-pan`**：三传取象盘——三传权重牌（初/中/末方印 + 天将 17pt + 权重条 + 百分比）+ 六维画像 3×2 谱（高/中/低实心方章）+ 朱砂「盲」区签。
+  5. **失物寻人 `swv-pan` ×3**：九宫寻物盘 `swv-fw`（方位标 + 落宫章 + 四步顺数链 + 信息行）/ 六爻卦象盘 `swv-yao`（大卦画 6 爻 + 右六爻账册）/ 四位立盘 `swv-jk`（2×2 四位五行色 20pt 大字 + 五位判断侧栏）。
+  6. **测字 `czv-pan`**：纸本米字格测字帖（48mm 米字格 + 46pt 大字 + 朱砂「字」印 + 五栏账册）。
+  7. **相术 `xsv-pan`**：面相三停分区盘（左三停纵带 + 观察行 ✓/○/✕/未 方标 + 右已给/未给/断点三栏彩签）。
+  8. **天文占 `twv-pan`**：天象象目谱（总览计数 + 2×3 象目格，吉/凶/半/平顶线分色）；既有 `tw-sky` 黄道星位图保留。
+  9. **其他 `qtv-pan`**：易林卦象盘（左 62mm 大卦画立牌 + 世应方印 + 右六爻账册）。
+  - 全部组件题头统一 `.xv-cap` 墨方印：投资 34 / 太乙 18 / 合婚 49 / 射覆 46 / 失物 19 / 测字 37 / 相术 32 / 天文 22 / 其他 38 处。
+- **防漂移与契约**：`report_adapter._gate_structure` 新增 9 术 v3 硬门（必需 `tzv/tyv/hhv/sfv/swv/czv/xsv/twv/qtv-*` 类 + 禁 `at-mosaic/at-dossiers/art-ledger/chart-cols/ch-grid/art-fallback`）；`design-system/registry/components.json` 更新 9 项盘图组件 requiredParts/optionalParts/notes；9 份蓝图 goldNotes 追记 v3；`tests/render_coverage_test.py` 新增「12–20 九术 v3 典藏重设计」断言段（墨印全覆盖、CSS 注入含响应式、盘图重建、逐术结构计数）。
+- **样例重出**：`examples/html/12_投资占验.html`（1,248,405 字节；CSS 721,331 字符）、`13_太乙神数.html`（1,206,270；707,278）、`14_合婚.html`（1,245,539；716,234）、`15_射覆.html`（1,237,873；713,273）、`16_失物寻人.html`（1,212,616；717,714）、`17_测字.html`（1,194,134；702,649）、`18_相术.html`（1,219,020；713,606）、`19_天文占.html`（1,209,208；712,680）、`20_其他.html`（1,208,091；711,956）；均仍为样例产出（非金标）。9 份底稿同步更新（1.1/1.4 网页图版读法 + 13 太乙附录章改名 `附一`–`附六`），9 术 `_gate_structure` 全部通过。
+- **测试**：`render_coverage_test.py` 全量通过（含新增断言）；`design_system_test.py` / `report_regression.py` / `validate_design_system.py` 通过；`design_snapshot_test.py --update` 后仅这 9 术 hash 变化（合婚 metrics `tables 1→0`），复跑通过；9 份样例 `art.audit` / `design_system.audit_html` / `css_clean` 死声明 0 全绿。
+- **文档**：`docs/报告视觉设计规范.md` 升 v1.67（新增 v1.67 修订、§7.5.24、§10.2 第 19 条）；`docs/报告视觉设计规范.html` KPI 升 v1.67、新增 6.40；`docs/报告设计升级总方案.md` 升 v1.28 并新增 §三十九；投资占验/太乙神数/测字/相术/天文占/其他 六份分术文档末尾追加「视觉升级（v3）」（合婚/射覆/失物寻人暂无分册文档，于总方案登记）。
+- **修复（复核）**：① `.xv-cap` 改为纯语义标记——墨印作为题名 `b` 的首个内联子元素（4.8mm），不再覆盖各术既有题头 `display/padding/margin/background/border`，消除线框漂移；盘图图注在与上方分隔线相接处不再重复画顶线；16_失物/20_其他重建盘图移除旧 `chart-yao` 类，避免旧 `border:0` 规则串味；② 19/20 新增读法改为单段并入既有语义样式（不再生成裸 `def-list` 或误入 `tw-tiers`）；③ 9 份 `examples/厚解读/*_厚解读.md` 同步更新 1.1/1.4 网页图版读法，13 太乙 `## 附录` 标准化为 `## 附一`–`## 附六`，9 术 `_gate_structure` 全部通过。
+- **版本**：1.16.36 → 1.16.37 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.36] - 2026-12-20
+
+### 风水 v3 典藏重设计（九宫纸本罗盘 × 双层合盘，底层代码级）
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/fengshui.py`，仅风水注入、幂等 `data-fs3`）**：新增 `CSS_FS_V3`（296 规则，`css_clean.scan` 死声明 0）与 `_fs_v3(soup)` 后置链（`_caps_v3 → _pan_v3 → _you_v3 → _sha_v3 → _overlay_v3 → _legend_v3 → _certs_v3`），`polish` 末尾在 `_fs_xk` 后调用；`CSS_V2 = CSS_V2 + CSS_FS_XK + CSS_FS_V3`。配套 `report_atlas._fengshui` 1.5 补 `data-kind` 类章、5.1/5.2 标题去重复嵌套 `<b>`；`report_adapter._gate_structure` 新增风水必需专属图鉴硬门与通用兜底外观硬拒。
+- **组件升级**：① 1.2 `fs-pan` 重做九宫双层罗盘（墨印「罗」题头 + 盘眼五格 + 3×3 逐宫「游年/流年」双层：星名 + 五行彩签 + 大吉/吉/凶/大凶方章 + 坐/向章 + 水印卦字 + 中宫墨印「宅」+ 三列图注；吉凶按星名定，修正延年误染红）；② 1.3 `fs-you` 八宅纸本盘（水印卦字 + 吉凶方章 + 五行彩签 + 中宫墨印）；③ 1.4 `fs-fly` 加旺星/大煞/病符/文昌/权星方签 + 三栏图注，`fs-xk` 题头对齐；④ 1.5 `fs-sha` 类章 + 序号水印；⑤ 4.2 `fs-overlay` 改九宫叠断盘（洛书排布 + 中宫盘眼统计，平位归中）；⑥ 全术统一墨印题头 `fs-bd-cap`、评级「本档」去重、评分编号行账、确定性定/疑/辨方印、图例三行墨签、纸本墨线框。
+- **契约与测试**：`design-system/registry/components.json` 同步 15 项风水组件 requiredParts/optionalParts/tokens/notes；`design-system/blueprints/fengshui.json` goldNotes 追记 v3；`tests/render_coverage_test.py` 新增 6 条风水 v3 断言。
+- **样例与文档**：重出 `examples/html/11_风水.html`（1,271,344 字节，CSS 747,524 字符 `1a47dc82262f`）；`docs/报告视觉设计规范.md` 升 v1.66（新增 v1.66 修订 + §7.5.23）、`docs/报告视觉设计规范.html` KPI 升 v1.66 并新增 6.39、`docs/报告设计升级总方案.md` 新增 §三十八、`docs/风水堪舆.md` 末尾增「视觉升级（v3）」；仍为样例产出（非金标），待补第二真实案例后定标。
+- **版本**：1.16.35 → 1.16.36 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.35] - 2026-12-20
 
 ### 择日两份实测案例归档与 Docs 同步（婚嫁 / 开业）

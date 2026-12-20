@@ -15,7 +15,8 @@ zw-impact / div.tb 残留。只断方向倾向、时间窗与风险信号，不�
 import re
 from bs4 import BeautifulSoup
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 12 投资占验：v2 专属图鉴（仅投资占验注入） ===== */
@@ -1305,3 +1306,281 @@ def _r4_polish(soup):
         elif "低" in t:
             cls.append("tz-cf-low")
         em["class"] = sorted(set(cls))
+
+
+# ===== v3 典藏重设计（2026-12-20）：主判盘（六爻 × 梅花）重做 + 墨印题头 =====
+_TZ_V3_SEAL = {
+    "tz-legend": "读", "tz-meta": "术", "tz-lines": "表", "tz-meihua": "梅",
+    "tz-impact": "表", "tz-facts": "要", "tz-windows": "窗", "tz-rulings": "裁",
+    "tz-trials": "校", "tz-reasons": "由", "tz-streams": "述", "tz-six": "六",
+    "tz-views": "维", "tz-formula": "式", "tz-rationale": "理", "tz-checkpoints": "校",
+    "tz-two": "两", "tz-triad": "三", "tz-caveats": "辨", "tz-phases": "段",
+    "tz-says": "语", "tz-risks": "险", "tz-verify": "证", "tz-nodes": "点",
+    "tz-rules": "规", "tz-limits": "界", "tz-qa": "问", "tz-cant": "止",
+    "tz-good": "趋", "tz-bad": "避", "tz-sector": "行", "tz-gloss": "词",
+    "tz-bound": "界", "tz-steps": "步", "tz-reason": "推",
+}
+_TZ_QIN = (("妻财", "ochre"), ("财", "ochre"), ("官鬼", "cin"), ("鬼", "cin"),
+           ("子孙", "jade"), ("父母", "blue"), ("兄弟", "ink"))
+
+
+def _tz_v3_caps(soup):
+    for el in list(soup.select(".tz-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _TZ_V3_SEAL:
+                    seal = _TZ_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "投"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _tz_v3_pan(soup):
+    """主判盘 → 六爻 × 梅花双术判盘：顶栏 KPI + 左六爻纳甲谱（带六神）+ 右梅花三卦。"""
+    fig = soup.select_one("figure.pan-card.tz-pan")
+    if fig is None or fig.get("data-tzv3") == "1":
+        return
+    lines = fig.select(".tz-line")
+    guas = fig.select(".tz-gua")
+    if not lines or not guas:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "盘面"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+
+    # 六神：从 1.2 全量表按爻位取
+    shen_by_pos = {}
+    for row in soup.select(".tz-lines .tz-lrow"):
+        cells = row.find_all("span", recursive=False)
+        t = [txt(c) for c in cells]
+        if len(t) >= 4:
+            pos = t[1].replace("爻", "").strip()
+            shen_by_pos[pos] = (t[0], t[3])
+    # 伏神注
+    hnote = txt(fig.select_one(".tz-hnote"))
+
+    # 顶栏 KPI
+    kpis = []
+    for m in fig.select(".tz-top .tz-metric"):
+        k = txt(m.find("span"))
+        v = txt(m.find("b"))
+        tone = ""
+        if k == "方向":
+            tone = " jade" if "涨" in v or "强" in v else (" cin" if "跌" in v or "弱" in v else " fox")
+        elif k == "评级":
+            tone = " fox"
+        kpis.append(f'<div class="tzv-kpi{xv_tone_class(tone)}"><i>{esc(k)}</i><b>{esc(v)}</b></div>')
+    title_txt = txt(fig.select_one(".tz-top .tz-title")) or "主判盘 · 六爻 × 梅花"
+
+    # 六爻行
+    hex_rows = []
+    for ln in lines:
+        pos = txt(ln.select_one(".tz-pos"))
+        q_el = ln.select_one(".tz-q")
+        br_el = q_el.select_one(".tz-br") if q_el is not None else None
+        br = txt(br_el)
+        q_txt = txt(q_el)
+        if br and q_txt.endswith(br):
+            q_txt = q_txt[:-len(br)].strip()
+        tone = "ink"
+        for key, val in _TZ_QIN:
+            if q_txt.startswith(key):
+                tone = val
+                break
+        bar_el = ln.select_one(".tz-bar")
+        broken = bar_el is not None and "broken" in (bar_el.get("class") or [])
+        moving = bar_el is not None and "moving" in (bar_el.get("class") or [])
+        bar = ('<span class="tzv-bar tzv-bar--broken"><b></b><b></b></span>' if broken
+               else '<span class="tzv-bar"><b></b></span>')
+        tags = "".join(
+            f'<em class="tzv-tag{" hot" if "hot" in (t.get("class") or []) else ""}">{esc(txt(t))}</em>'
+            for t in ln.select(".tz-tags .tz-tag") if txt(t))
+        shen = shen_by_pos.get(pos, ("", ""))[0]
+        hex_rows.append(
+            f'<div class="tzv-hrow tzv-hrow--{tone}{" moving" if moving else ""}">'
+            f'<span class="tzv-hpos">{esc(pos)}</span>'
+            f'<span class="tzv-hshen">{esc(shen)}</span>'
+            f'<span class="tzv-hq"><b>{esc(q_txt)}</b><i>{esc(br)}</i></span>'
+            f'{bar}<span class="tzv-htags">{tags}</span></div>')
+    hex_head = ""
+    ph = fig.select_one(".tz-hex .tz-ph")
+    if ph is not None:
+        hex_head = (f'<header class="tzv-sec-h"><i class="xv-seal xv-seal--fox">爻</i>'
+                    f'<b>{esc(txt(ph.find("b")) or "六爻")}</b>'
+                    f'<span>{esc(txt(ph.find("span")))}</span></header>')
+
+    # 梅花三卦
+    gua_cols = []
+    for g in guas[:3]:
+        kind = txt(g.find("span"))
+        name = txt(g.find("b"))
+        bars = []
+        for gb in g.select(".tz-gbar"):
+            broken = "broken" in (gb.get("class") or [])
+            moving = "moving" in (gb.get("class") or [])
+            bars.append(f'<span class="tzv-gb{" broken" if broken else ""}{" moving" if moving else ""}">'
+                        + ('<b></b><b></b>' if broken else '<b></b>') + '</span>')
+        gua_cols.append(
+            f'<div class="tzv-gua"><span>{esc(kind)}</span><b>{esc(name)}</b>'
+            f'<div class="tzv-glines">{"".join(bars)}</div></div>')
+    mei_head = ""
+    mh = fig.select_one(".tz-mei .tz-ph")
+    if mh is not None:
+        mei_head = (f'<header class="tzv-sec-h"><i class="xv-seal xv-seal--jade">梅</i>'
+                    f'<b>{esc(txt(mh.find("b")) or "梅花")}</b>'
+                    f'<span>{esc(txt(mh.find("span")))}</span></header>')
+    mp = "".join(f'<span>{esc(txt(s))}</span>' for s in fig.select(".tz-mp span") if txt(s))
+    data_note = txt(fig.select_one(".tz-data"))
+
+    body = (
+        f'<div class="tzv-kpis">{"".join(kpis)}</div>'
+        '<div class="tzv-body">'
+        f'<section class="tzv-hex">{hex_head}<div class="tzv-hex-rows">{"".join(hex_rows)}</div>'
+        + (f'<div class="tzv-hnote">{esc(hnote)}</div>' if hnote else "") + '</section>'
+        f'<section class="tzv-mei">{mei_head}<div class="tzv-guas">{"".join(gua_cols)}</div>'
+        + (f'<div class="tzv-mp">{mp}</div>' if mp else "") + '</section></div>'
+        + (f'<div class="tzv-data">{esc(data_note)}</div>' if data_note else ""))
+    new = soup_of(
+        '<figure class="pan-card pn-touzi tz-pan tzv-pan" data-tzv3="1">'
+        f'<figcaption class="pan-cap tz-cap xv-cap"><b>{xv_seal("判", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        f'<div class="tzv-title">{esc(title_txt)}</div>' + body + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def xv_tone_class(tone):
+    tone = (tone or "").strip()
+    return (" " + tone) if tone else ""
+
+
+def _tz_v3(soup):
+    _tz_v3_pan(soup)
+    _tz_v3_caps(soup)
+
+
+_tz_v3_prev_polish = polish
+
+
+def polish(soup):
+    _tz_v3_prev_polish(soup)
+    _tz_v3(soup)
+    return soup
+
+
+CSS_TZ_V3 = r"""
+/* ===== 12 投资占验 v3 典藏重设计：六爻 × 梅花主判盘 + 墨印题头 ===== */
+body figure.pan-card.tzv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .tzv-title{padding:2.4mm 4.2mm 2mm!important;background:#FCFBF8!important;
+  font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important;
+  border-bottom:.5pt solid var(--line)!important}
+body .tzv-kpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(30mm,1fr))!important;
+  gap:1px!important;background:var(--line2)!important;border-bottom:.5pt solid var(--line2)!important}
+body .tzv-kpi{display:flex!important;flex-direction:column!important;gap:.7mm!important;min-width:0!important;
+  padding:2.4mm 3.8mm 2.2mm!important;background:#fff!important;border-top:2pt solid var(--line2)!important}
+body .tzv-kpi i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.9pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--muted)!important;line-height:1.4!important}
+body .tzv-kpi b{font-family:var(--serif)!important;font-size:11pt!important;font-weight:800!important;
+  line-height:1.4!important;color:var(--ink)!important;overflow-wrap:anywhere!important}
+body .tzv-kpi.fox{border-top-color:var(--fox-deep)!important}
+body .tzv-kpi.fox b{color:var(--fox-deep)!important}
+body .tzv-kpi.jade{border-top-color:var(--jade-deep)!important}
+body .tzv-kpi.jade b{color:var(--jade-deep)!important}
+body .tzv-kpi.cin{border-top-color:var(--cinnabar)!important}
+body .tzv-kpi.cin b{color:var(--cinnabar)!important}
+body .tzv-body{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;
+  gap:0!important;align-items:stretch!important}
+body .tzv-hex,body .tzv-mei{min-width:0!important;display:flex!important;flex-direction:column!important}
+body .tzv-hex{border-right:.5pt solid var(--line2)!important}
+body .tzv-sec-h{display:flex!important;align-items:center!important;gap:1.8mm!important;flex-wrap:wrap!important;
+  padding:2.6mm 4mm 2.2mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tzv-sec-h b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .tzv-sec-h span{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;
+  letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.5!important}
+body .tzv-hex-rows{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+body .tzv-hrow{display:grid!important;grid-template-columns:7mm 14mm 18mm minmax(20mm,1fr) auto!important;
+  align-items:center!important;gap:2mm!important;min-width:0!important;padding:2.2mm 4mm!important;
+  border-bottom:.5pt solid var(--line)!important;background:#fff!important;border-left:2pt solid transparent!important}
+body .tzv-hrow:last-child{border-bottom:0!important}
+body .tzv-hrow--ochre{border-left-color:var(--ochre)!important}
+body .tzv-hrow--cin{border-left-color:var(--cinnabar)!important}
+body .tzv-hrow--jade{border-left-color:var(--jade-deep)!important}
+body .tzv-hrow--blue{border-left-color:var(--blue)!important}
+body .tzv-hrow--ink{border-left-color:var(--ink)!important}
+body .tzv-hrow.moving{background:#FFFCF7!important}
+body .tzv-hpos{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:6mm!important;height:6mm!important;font-family:var(--serif)!important;font-size:7.6pt!important;
+  font-weight:800!important;line-height:1!important;color:var(--ink2)!important;
+  background:#FCFBF8!important;border:.5pt solid var(--line2)!important}
+body .tzv-hshen{font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;
+  color:var(--muted)!important;line-height:1.5!important;white-space:nowrap!important}
+body .tzv-hq{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;
+  color:var(--ink)!important;line-height:1.5!important;white-space:nowrap!important}
+body .tzv-hrow--ochre .tzv-hq b{color:var(--ochre)!important}
+body .tzv-hrow--cin .tzv-hq b{color:var(--cinnabar)!important}
+body .tzv-hrow--jade .tzv-hq b{color:var(--jade-deep)!important}
+body .tzv-hrow--blue .tzv-hq b{color:var(--blue)!important}
+body .tzv-hq i{font-style:normal!important;margin-left:1.2mm!important;font-family:var(--serif)!important;
+  font-size:8.8pt!important;font-weight:800!important;color:var(--ink)!important;
+  padding:0 1mm!important;border-bottom:1.4pt solid var(--ink)!important}
+body .tzv-bar{display:flex!important;gap:4mm!important;height:3mm!important;align-items:stretch!important;min-width:18mm!important}
+body .tzv-bar b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .tzv-hrow.moving .tzv-bar b{background:var(--fox-deep)!important}
+body .tzv-htags{display:flex!important;gap:1mm!important;justify-content:flex-end!important;min-width:10mm!important}
+body .tzv-tag{font-style:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:4.8mm!important;height:4.8mm!important;padding:0 1mm!important;font-family:var(--serif)!important;
+  font-size:6.6pt!important;font-weight:800!important;line-height:1!important;color:var(--ink2)!important;
+  border:.5pt solid var(--line2)!important;background:#fff!important}
+body .tzv-tag.hot{color:#fff!important;background:var(--fox-deep)!important;border-color:var(--fox-deep)!important}
+body .tzv-hnote{padding:2.2mm 4mm 2.4mm!important;border-top:.5pt dotted var(--line2)!important;
+  font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;
+  line-height:1.7!important;color:var(--muted)!important;background:#FCFBF8!important}
+body .tzv-guas{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important;flex:1 1 auto!important}
+body .tzv-gua{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1.6mm!important;
+  min-width:0!important;padding:3mm 1.4mm!important;background:#fff!important}
+body .tzv-gua>span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;text-indent:.16em!important;color:var(--muted)!important;line-height:1.4!important}
+body .tzv-gua>b{font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;
+  letter-spacing:.02em!important;color:var(--ink)!important;line-height:1.35!important;
+  white-space:nowrap!important;overflow-wrap:anywhere!important;text-align:center!important}
+body .tzv-glines{display:flex!important;flex-direction:column!important;gap:1.6mm!important;width:100%!important;
+  max-width:24mm!important;margin:0 auto!important}
+body .tzv-gb{display:flex!important;gap:3mm!important;height:2.2mm!important}
+body .tzv-gb b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .tzv-gb.moving b{background:var(--fox-deep)!important}
+body .tzv-mp{display:flex!important;flex-wrap:wrap!important;gap:1.2mm 2.4mm!important;
+  padding:2.6mm 3.6mm!important;border-top:.5pt solid var(--line2)!important;background:#FCFBF8!important}
+body .tzv-mp span{font-family:var(--serif)!important;font-size:7.8pt!important;font-weight:600!important;
+  line-height:1.65!important;color:var(--ink2)!important}
+body .tzv-data{padding:2.2mm 4.2mm!important;border-top:.5pt solid var(--line2)!important;
+  font-family:var(--sans)!important;font-size:6.8pt!important;font-weight:600!important;
+  line-height:1.6!important;color:var(--muted)!important;background:#FCFBF8!important}
+body figure.pan-card.tzv-pan .pan-foot{display:none!important}
+@media (max-width:860px){
+  body .tzv-body{grid-template-columns:1fr!important}
+  body .tzv-hex{border-right:0!important;border-bottom:.5pt solid var(--line2)!important}
+  body .tzv-hrow{grid-template-columns:7mm 13mm 17mm minmax(14mm,1fr) auto!important;gap:1.4mm!important;padding:2mm 3.4mm!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+@media (max-width:520px){
+  body .tzv-hrow{grid-template-columns:7mm 17mm minmax(12mm,1fr) auto!important}
+  body .tzv-hshen{display:none!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TZ_V3

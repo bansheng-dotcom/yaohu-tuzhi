@@ -5,7 +5,8 @@ import re
 from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 16 失物寻人：v2 专属图鉴（仅失物寻人注入；统一题头 / 三术盘图 / 小六壬三宫顺数 / 六爻占失脱六亲 / 金口诀四位五动 / 盘面影响总表 / 三术并列 / 盘内矛盾 / 多维五件套 / 一句话评级 / 逐项打分 / 上下档对照 / 七级定位 / 趋吉盘 / 避凶盘 / 白话总结 / 今日一小步 / 应期刻度 / 风险边界） ===== */
@@ -1045,3 +1046,432 @@ def polish(soup):
     _gloss(soup)
     _unwrap_tb(soup)
     return soup
+
+
+# ===== v3 典藏重设计（2026-12-20）：三术盘图重做（九宫寻物盘 / 六爻卦象盘 / 四位立盘）+ 墨印题头 =====
+_SW_V3_SEAL = {
+    "sw-orbit": "轨", "sw-gua": "卦", "sw-jk": "位", "sw-impact": "表",
+    "sw-splits": "歧", "sw-clash": "撞", "sw-dim": "维", "sw-rating": "评",
+    "sw-scores": "分", "sw-why-not": "辨", "sw-ladder": "阶", "sw-total": "断",
+    "sw-actions": "趋", "sw-avoid": "避", "sw-forecast": "期", "sw-bound": "界",
+    "sw-legend": "读", "sw-gloss": "词",
+}
+_SW_WX_TONE = (("木", "mu"), ("火", "huo"), ("土", "tu"), ("金", "jin"), ("水", "shui"))
+_SW_QIN = (("妻财", "ochre"), ("财", "ochre"), ("官鬼", "cin"), ("鬼", "cin"),
+           ("子孙", "jade"), ("父母", "blue"), ("兄弟", "ink"))
+
+
+def _sw_v3_caps(soup):
+    for el in list(soup.select(".sw-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _SW_V3_SEAL:
+                    seal = _SW_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "寻"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _sw_foot_items(fig):
+    foot = [txt(x) for x in fig.select(".pan-foot span") if txt(x)]
+    read = next((re.sub(r"^\s*读法\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*读法\s*[：:]", x)), "")
+    sym = next((re.sub(r"^\s*符号\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*符号\s*[：:]", x)), "")
+    rest = [x for x in foot if x not in (read, sym)]
+    return read, sym, rest
+
+
+def _sw_v3_fw(soup):
+    fig = soup.select_one("figure.pan-card.sw-pan-fw")
+    if fig is None or fig.get("data-sww3") == "1":
+        return
+    cells = fig.select(".fw-grid .fw-cell")
+    if len(cells) < 9:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "寻物盘"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    cell_html = []
+    for c in cells:
+        name = txt(c)
+        cls = c.get("class") or []
+        if "mid" in cls:
+            cell_html.append(f'<div class="swv-cell swv-cell--mid"><b>中</b><span>中宫</span></div>')
+        elif "on" in cls:
+            cell_html.append(
+                f'<div class="swv-cell swv-cell--on"><em class="swv-cpin">落</em>'
+                f'<b>{esc(name)}</b><span>主方位</span></div>')
+        else:
+            cell_html.append(f'<div class="swv-cell"><b>{esc(name)}</b></div>')
+
+    steps = []
+    for i, st in enumerate(fig.select(".fw-step")):
+        k = txt(st.find("i"))
+        p = txt(st.find("b"))
+        mk = txt(st.find("em"))
+        main = " main" if "main" in (st.get("class") or []) else ""
+        steps.append(
+            f'<div class="swv-step{main}"><span class="swv-stno">0{i + 1}</span>'
+            f'<i>{esc(k)}</i><b>{esc(p)}</b><em>{esc(mk)}</em></div>')
+    info_rows = []
+    for sp in fig.select(".fw-info span"):
+        for p in re.split(r"\s+(?=[\u4e00-\u9fa5]{2,6}[：:])", txt(sp).strip()):
+            m = re.match(r"^([\u4e00-\u9fa5]{2,6})[：:]\s*(.*)$", p.strip())
+            if m:
+                info_rows.append((m.group(1), m.group(2)))
+    info_html = "".join(
+        f'<div class="swv-irow"><i>{esc(k)}</i><b>{esc(v)}</b></div>' for k, v in info_rows)
+
+    read, sym, _rest = _sw_foot_items(fig)
+    foot_items = []
+    if read:
+        foot_items.append(("读法", read))
+    if sym:
+        foot_items.append(("符号", sym))
+    foot_items.append(("落宫", "月 → 日 → 时 三宫顺数，末位落宫为主方位"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-fangwei sw-pan sw-pan-fw swv-pan swv-fw" data-sww3="1">'
+        f'<figcaption class="pan-cap sw-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="swv-fw-body"><div class="swv-compass">'
+        '<span class="swv-dir swv-dir--n">南</span><span class="swv-dir swv-dir--s">北</span>'
+        '<span class="swv-dir swv-dir--w">西</span><span class="swv-dir swv-dir--e">东</span>'
+        f'<div class="swv-grid">{"".join(cell_html)}</div></div>'
+        '<aside class="swv-fw-side">'
+        f'<div class="swv-chain">{"".join(steps)}</div>'
+        + (f'<div class="swv-info">{info_html}</div>' if info_html else "")
+        + '</aside></div>' + xv_foot(foot_items) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _sw_v3_yao(soup):
+    fig = soup.select_one("figure.pan-card.sw-pan-yao")
+    if fig is None or fig.get("data-sww3") == "1":
+        return
+    rows = fig.select(".yao-row")
+    if not rows:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "六爻卦象"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    m = re.search(r"·\s*(.+)$", title)
+    gname = (m.group(1).strip() if m else title)
+    hex_lines, led_rows = [], []
+    for r in rows:
+        pos = txt(r.select_one(".yao-pos"))
+        glyph = r.select_one(".yao-glyph")
+        solid = glyph is not None and "solid" in (glyph.get("class") or [])
+        lq = txt(r.select_one(".yao-lq"))
+        shen = txt(r.select_one(".yao-shen"))
+        mks = [txt(x) for x in r.select(".yao-mk") if txt(x)]
+        tone = "ink"
+        for key, val in _SW_QIN:
+            if lq.startswith(key):
+                tone = val
+                break
+        rcls = r.get("class") or []
+        is_shi = "shiy" in rcls
+        bar_html = ('<span class="swv-bar"><b></b></span>' if solid
+                    else '<span class="swv-bar swv-bar--broken"><b></b><b></b></span>')
+        pin = next((x for x in mks if x in ("世", "应")), "")
+        hex_lines.append(
+            f'<div class="swv-hline{" swv-hsolid" if solid else " swv-hbroken"}{" swv-shiy" if is_shi else ""}">'
+            f'<span class="swv-hpos">{esc(pos)}</span>'
+            + ('<span class="swv-hbar"><b></b></span>' if solid
+               else '<span class="swv-hbar swv-hbar--broken"><b></b><b></b></span>')
+            + (f'<em class="swv-hpin{" ying" if pin == "应" else ""}">{esc(pin)}</em>' if pin else "")
+            + '</div>')
+        mk_html = "".join(
+            f'<em class="swv-mk{(" cin" if x in ("破", "冲", "空") else (" ying" if x == "应" else (" shi" if x == "世" else "")))}">{esc(x)}</em>'
+            for x in mks)
+        led_rows.append(
+            f'<div class="swv-row{" swv-shiy" if is_shi else ""}">'
+            f'<span class="swv-pos">{esc(pos)}</span>{bar_html}'
+            f'<span class="swv-lq swv-lq--{tone}">{esc(lq)}</span>'
+            f'<span class="swv-shen">{esc(shen)}</span>'
+            f'<span class="swv-mks">{mk_html}</span></div>')
+    # 图脚要点取前两条（卦体 / 月建日辰）
+    _read, _sym, rest = _sw_foot_items(fig)
+    foot_items = []
+    if rest:
+        foot_items.append(("卦体", rest[0]))
+    if len(rest) > 1:
+        foot_items.append(("月日", rest[1]))
+    foot_items.append(("用神", rest[-1] if rest else "世应标于卦画右侧"))
+    while len(foot_items) < 3:
+        foot_items.append(("读法", "自上而下：上爻 → 初爻 · 左卦画右账册"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-yao6 sw-pan sw-pan-yao swv-pan swv-yao" data-sww3="1">'
+        f'<figcaption class="pan-cap sw-cap xv-cap"><b>{xv_seal("卦", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="swv-y-body"><div class="swv-y-board">'
+        f'<div class="swv-y-bname"><span>本卦</span><b>{esc(gname)}</b></div>'
+        f'<div class="swv-y-hex">{"".join(hex_lines)}</div></div>'
+        '<div class="swv-y-ledger">'
+        '<div class="swv-y-head"><span>爻位</span><span>卦画</span><span>六亲 · 干支</span>'
+        '<span>六神</span><span>标记</span></div>'
+        f'{"".join(led_rows)}</div></div>' + xv_foot(foot_items[:3]) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _sw_v3_jk(soup):
+    fig = soup.select_one("figure.pan-card.sw-pan-jk")
+    if fig is None or fig.get("data-sww3") == "1":
+        return
+    rows = fig.select(".f4-row")
+    if not rows:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "四位盘"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    pos_html = []
+    for r in rows:
+        k = txt(r.select_one(".f4-k"))
+        v = txt(r.select_one(".f4-v"))
+        meta = txt(r.select_one(".f4-m"))
+        wx = next((tone for ch, tone in _SW_WX_TONE if ch in meta), "ink")
+        seal_ch = k[:1] or "位"
+        pos_html.append(
+            f'<div class="swv-jk-cell swv-wx--{wx}">'
+            f'<span class="swv-jk-k"><i class="xv-seal xv-seal--line">{esc(seal_ch)}</i><b>{esc(k)}</b></span>'
+            f'<b class="swv-jk-v">{esc(v)}</b><em class="swv-jk-m">{esc(meta)}</em></div>')
+    note_html = []
+    for n in fig.select(".jk-note"):
+        t = txt(n)
+        if not t:
+            continue
+        key = "key" in (n.get("class") or [])
+        note_html.append(
+            f'<div class="swv-jk-note{" key" if key else ""}">'
+            + ('<em class="swv-jk-mark">要</em>' if key else '<i class="swv-jk-dot"></i>')
+            + f'<p>{esc(t)}</p></div>')
+    read, sym, rest = _sw_foot_items(fig)
+    foot_items = []
+    if rest:
+        foot_items.append(("起课", rest[0]))
+    if len(rest) > 1:
+        foot_items.append(("月将", rest[1]))
+    if read:
+        foot_items.append(("读法", read))
+    elif sym:
+        foot_items.append(("符号", sym))
+    while len(foot_items) < 3:
+        foot_items.append(("四位", "地分 → 将神 → 贵神 → 人元"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-four pn-jinkou sw-pan sw-pan-jk swv-pan swv-jk" data-sww3="1">'
+        f'<figcaption class="pan-cap sw-cap xv-cap"><b>{xv_seal("位", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        '<div class="swv-jk-body">'
+        f'<div class="swv-jk-board">{"".join(pos_html)}</div>'
+        '<aside class="swv-jk-side">'
+        '<div class="swv-jk-sh"><b>五位判断 · 生克断</b><span>五动命中的为核心信号</span></div>'
+        f'<div class="swv-jk-notes">{"".join(note_html)}</div></aside></div>'
+        + xv_foot(foot_items[:3]) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _sw_v3(soup):
+    _sw_v3_fw(soup)
+    _sw_v3_yao(soup)
+    _sw_v3_jk(soup)
+    _sw_v3_caps(soup)
+
+
+_sw_v3_prev_polish = polish
+
+
+def polish(soup):
+    _sw_v3_prev_polish(soup)
+    _sw_v3(soup)
+    return soup
+
+
+CSS_SW_V3 = r"""
+/* ===== 16 失物寻人 v3 典藏重设计：九宫寻物盘 / 六爻卦象盘 / 四位立盘 ===== */
+body figure.pan-card.swv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body figure.pan-card.swv-pan .pan-foot{display:none!important}
+/* —— 九宫寻物盘 —— */
+body .swv-fw-body{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:0!important;
+  align-items:stretch!important;border-bottom:.5pt solid var(--line2)!important}
+body .swv-compass{display:grid!important;grid-template-columns:7mm auto 7mm!important;grid-template-rows:6mm auto 6mm!important;
+  align-items:center!important;justify-items:center!important;gap:0!important;padding:4mm 4.4mm!important;
+  background:#FCFBF8!important}
+body .swv-dir{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:800!important;
+  color:var(--muted)!important;letter-spacing:.08em!important;line-height:1!important}
+body .swv-dir--n{grid-area:1/2!important}
+body .swv-dir--s{grid-area:3/2!important}
+body .swv-dir--w{grid-area:2/1!important}
+body .swv-dir--e{grid-area:2/3!important}
+body .swv-grid{grid-area:2/2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1px!important;width:76mm!important;background:var(--line2)!important;border:.6pt solid var(--ink)!important;overflow:hidden!important}
+body .swv-cell{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:.6mm!important;min-height:20mm!important;padding:1.6mm 1mm!important;
+  background:#fff!important;text-align:center!important}
+body .swv-cell b{font-family:var(--serif)!important;font-size:15pt!important;font-weight:800!important;
+  line-height:1.1!important;color:var(--ink)!important;letter-spacing:.04em!important}
+body .swv-cell span{font-family:var(--sans)!important;font-size:5.6pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--muted)!important;line-height:1.4!important}
+body .swv-cell--mid{background:#FCFBF8!important}
+body .swv-cell--mid b{font-size:11pt!important;color:var(--muted)!important}
+body .swv-cell--on{background:#FFF9F1!important;box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body .swv-cell--on b{color:var(--fox-deep)!important;font-size:19pt!important}
+body .swv-cpin{position:absolute!important;right:1.2mm!important;top:1.2mm!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5.4mm!important;height:5.4mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:7pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;
+  background:var(--fox-deep)!important;transform:rotate(-3deg)!important}
+body .swv-fw-side{min-width:0!important;display:flex!important;flex-direction:column!important;
+  border-left:.5pt solid var(--line2)!important;background:#fff!important}
+body .swv-chain{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4mm!important;
+  padding:3.4mm 4mm 2.6mm!important;border-bottom:.5pt solid var(--line)!important;background:#FCFBF8!important}
+body .swv-step{position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:.6mm!important;min-width:0!important;padding:2mm 2.2mm!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1.8pt solid var(--line2)!important}
+body .swv-step:not(:last-child)::after{content:"→"!important;position:absolute!important;right:-3.6mm!important;top:50%!important;
+  transform:translateY(-50%)!important;font-family:var(--serif)!important;font-size:8pt!important;color:var(--faint)!important}
+body .swv-step.main{border-top-color:var(--fox-deep)!important;background:#FFFBF5!important}
+body .swv-stno{font-family:var(--num)!important;font-size:6pt!important;font-weight:700!important;
+  letter-spacing:.08em!important;color:var(--faint)!important;line-height:1.3!important}
+body .swv-step i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.1em!important;color:var(--muted)!important;line-height:1.4!important}
+body .swv-step b{font-family:var(--serif)!important;font-size:11.4pt!important;font-weight:800!important;
+  color:var(--ink)!important;line-height:1.35!important}
+body .swv-step.main b{color:var(--fox-deep)!important}
+body .swv-step em{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:700!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .swv-info{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+body .swv-irow{display:grid!important;grid-template-columns:18mm minmax(0,1fr)!important;align-items:baseline!important;
+  gap:2mm!important;padding:2.2mm 4mm!important;border-bottom:.5pt solid var(--line)!important}
+body .swv-irow:last-child{border-bottom:0!important}
+body .swv-irow i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.12em!important;color:var(--muted)!important;line-height:1.6!important}
+body .swv-irow b{font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;
+  color:var(--ink2)!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+/* —— 六爻卦象盘 —— */
+body .swv-y-body{display:grid!important;grid-template-columns:56mm minmax(0,1fr)!important;gap:0!important;
+  align-items:stretch!important;border-bottom:.5pt solid var(--line2)!important}
+body .swv-y-board{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3mm!important;min-width:0!important;padding:4.4mm 3.4mm!important;background:#FCFBF8!important;
+  border-right:.5pt solid var(--line2)!important}
+body .swv-y-bname{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.8mm!important;text-align:center!important}
+body .swv-y-bname span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.24em!important;text-indent:.24em!important;color:var(--muted)!important;line-height:1.4!important}
+body .swv-y-bname b{font-family:var(--serif)!important;font-size:12.6pt!important;font-weight:800!important;
+  letter-spacing:.04em!important;color:var(--ink)!important;line-height:1.35!important}
+body .swv-y-hex{display:flex!important;flex-direction:column!important;gap:2.2mm!important;width:100%!important}
+body .swv-hline{display:flex!important;align-items:center!important;gap:1.8mm!important;min-height:3.8mm!important}
+body .swv-hpos{flex:0 0 10mm!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:800!important;letter-spacing:.02em!important;color:var(--muted)!important;text-align:right!important}
+body .swv-hbar{flex:1 1 auto!important;display:flex!important;gap:4mm!important;height:2.6mm!important}
+body .swv-hbar b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .swv-hline.swv-shiy .swv-hbar b{background:var(--fox-deep)!important}
+body .swv-hpin{flex:0 0 5mm!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:5mm!important;height:5mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:6.8pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;background:var(--fox-deep)!important}
+body .swv-hpin.ying{background:var(--jade-deep)!important}
+body .swv-y-ledger{display:flex!important;flex-direction:column!important;min-width:0!important;background:#fff!important}
+body .swv-y-head,body .swv-row{display:grid!important;grid-template-columns:13mm 19mm minmax(0,1fr) 20mm 25mm!important;
+  align-items:center!important;gap:0 2.2mm!important;min-width:0!important;padding:0 3.6mm!important}
+body .swv-y-head{padding-top:2.4mm!important;padding-bottom:1.8mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line2)!important}
+body .swv-y-head span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--muted)!important;line-height:1.4!important}
+body .swv-row{flex:1 1 0!important;border-bottom:.5pt solid var(--line)!important;padding-top:1.8mm!important;padding-bottom:1.8mm!important}
+body .swv-row:last-child{border-bottom:0!important}
+body .swv-row.swv-shiy{background:#FFFCF7!important;box-shadow:inset 2pt 0 0 var(--fox-deep)!important}
+body .swv-pos{font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:700!important;color:var(--muted)!important}
+body .swv-row.swv-shiy .swv-pos{color:var(--fox-deep)!important}
+body .swv-bar{display:flex!important;gap:3.2mm!important;height:2.2mm!important;width:16mm!important}
+body .swv-bar b{display:block!important;flex:1 1 0!important;height:100%!important;background:var(--ink)!important}
+body .swv-lq{font-family:var(--serif)!important;font-size:9.6pt!important;font-weight:800!important;color:var(--ink)!important;line-height:1.5!important}
+body .swv-lq--ochre{color:var(--ochre)!important}
+body .swv-lq--cin{color:var(--cinnabar)!important}
+body .swv-lq--jade{color:var(--jade-deep)!important}
+body .swv-lq--blue{color:var(--blue)!important}
+body .swv-shen{font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:600!important;color:var(--ink2)!important}
+body .swv-mks{display:flex!important;flex-wrap:wrap!important;gap:1mm!important;justify-content:flex-end!important}
+body .swv-mk{font-style:normal!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:4.6mm!important;height:4.6mm!important;padding:0 1mm!important;font-family:var(--serif)!important;
+  font-size:6.6pt!important;font-weight:800!important;line-height:1!important;color:#fff!important;background:var(--ink)!important}
+body .swv-mk.shi{background:var(--fox-deep)!important}
+body .swv-mk.ying{background:var(--jade-deep)!important}
+body .swv-mk.cin{background:var(--cinnabar)!important}
+/* —— 四位立盘 —— */
+body .swv-jk-body{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;gap:0!important;
+  align-items:stretch!important;border-bottom:.5pt solid var(--line2)!important}
+body .swv-jk-board{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important;padding:0!important}
+body .swv-jk-cell{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1mm!important;
+  min-width:0!important;padding:3mm 3.6mm!important;background:#fff!important;border-top:1.8pt solid var(--line2)!important}
+body .swv-jk-k{display:flex!important;align-items:center!important;gap:1.6mm!important}
+body .swv-jk-k b{font-family:var(--serif)!important;font-size:9pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--ink)!important;line-height:1.4!important}
+body .swv-jk-v{font-family:var(--serif)!important;font-size:20pt!important;font-weight:800!important;
+  line-height:1.15!important;color:var(--ink)!important;letter-spacing:.04em!important}
+body .swv-jk-m{font-style:normal!important;font-family:var(--sans)!important;font-size:6.4pt!important;
+  font-weight:800!important;letter-spacing:.08em!important;color:var(--muted)!important;line-height:1.4!important}
+body .swv-wx--mu .swv-jk-v{color:var(--wx-mu-c,var(--jade-deep))!important}
+body .swv-wx--mu{border-top-color:var(--wx-mu-c,var(--jade-deep))!important}
+body .swv-wx--huo .swv-jk-v{color:var(--wx-huo-c,var(--cinnabar))!important}
+body .swv-wx--huo{border-top-color:var(--wx-huo-c,var(--cinnabar))!important}
+body .swv-wx--tu .swv-jk-v{color:var(--wx-tu-c,var(--ochre))!important}
+body .swv-wx--tu{border-top-color:var(--wx-tu-c,var(--ochre))!important}
+body .swv-wx--jin .swv-jk-v{color:var(--wx-jin-c,var(--ink))!important}
+body .swv-wx--jin{border-top-color:var(--wx-jin-c,var(--ink))!important}
+body .swv-wx--shui .swv-jk-v{color:var(--wx-shui-c,var(--blue))!important}
+body .swv-wx--shui{border-top-color:var(--wx-shui-c,var(--blue))!important}
+body .swv-jk-side{min-width:0!important;display:flex!important;flex-direction:column!important;
+  border-left:.5pt solid var(--line2)!important;background:#fff!important}
+body .swv-jk-sh{display:flex!important;flex-direction:column!important;gap:.7mm!important;
+  padding:2.8mm 3.8mm 2.2mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .swv-jk-sh b{font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .swv-jk-sh span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;
+  color:var(--muted)!important;line-height:1.5!important}
+body .swv-jk-notes{display:flex!important;flex-direction:column!important;flex:1 1 auto!important}
+body .swv-jk-note{display:grid!important;grid-template-columns:5mm minmax(0,1fr)!important;align-items:start!important;
+  gap:1.8mm!important;padding:2mm 3.8mm!important;border-bottom:.5pt solid var(--line)!important}
+body .swv-jk-note:last-child{border-bottom:0!important}
+body .swv-jk-note.key{background:#FFFCF7!important;box-shadow:inset 2pt 0 0 var(--fox-deep)!important}
+body .swv-jk-dot{display:inline-block!important;width:1.5mm!important;height:1.5mm!important;margin-top:1.5mm!important;background:var(--line2)!important}
+body .swv-jk-mark{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:4.8mm!important;height:4.8mm!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:6.6pt!important;font-weight:800!important;color:#fff!important;background:var(--fox-deep)!important;line-height:1!important}
+body .swv-jk-note p{margin:0!important;font-family:var(--serif)!important;font-size:8.2pt!important;
+  font-weight:600!important;line-height:1.66!important;color:var(--ink2)!important}
+body .swv-jk-note.key p{color:var(--ink)!important;font-weight:700!important}
+@media (max-width:860px){
+  body .swv-fw-body,body .swv-jk-body,body .swv-y-body{grid-template-columns:1fr!important}
+  body .swv-fw-side,body .swv-jk-side,body .swv-y-board{border-left:0!important;border-right:0!important;
+    border-bottom:.5pt solid var(--line2)!important}
+  body .swv-grid{width:auto!important;max-width:92mm!important}
+  body .swv-compass{justify-content:center!important}
+  body .swv-chain{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2mm!important}
+  body .swv-step::after{display:none!important}
+  body .swv-y-head{display:none!important}
+  body .swv-row{grid-template-columns:12mm 18mm minmax(0,1fr) 18mm!important;row-gap:1mm!important;padding:2.2mm 3.6mm!important}
+  body .swv-mks{grid-column:4!important}
+  body .xv-foot{grid-template-columns:1fr!important}
+}
+@media (max-width:520px){
+  body .swv-chain{grid-template-columns:1fr!important}
+  body .swv-jk-board{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_SW_V3

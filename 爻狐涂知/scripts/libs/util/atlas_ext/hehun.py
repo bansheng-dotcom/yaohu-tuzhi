@@ -15,7 +15,8 @@ zw-cross / st-list / div.tb 旧壳。
 import re
 from bs4 import BeautifulSoup
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      txt, inner, esc, cap, soup_of, frag)
+                      txt, inner, esc, cap, soup_of, frag,
+                      V3_BASE_CSS, xv_seal, xv_foot)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 14 合婚：v2 专属图鉴（仅合婚注入） ===== */
@@ -1193,3 +1194,332 @@ def polish(soup):
     _wrap_sections(soup)
     _unwrap_tb(soup)
     return soup
+
+
+# ===== v3 典藏重设计（2026-12-20）：两造合婚双盘 + 六维分尺 + 墨印题头 =====
+_HH_V3_SEAL = {
+    "hh-legend": "读", "hh-pillars": "柱", "hh-notes": "底", "hh-dims": "维",
+    "hh-compare": "比", "hh-reads": "读", "hh-impact": "表", "hh-clash": "撞",
+    "hh-classic": "典", "hh-pos": "盘", "hh-verdict": "断", "hh-ranks": "阶",
+    "hh-why": "辨", "hh-six": "六", "hh-argue": "议", "hh-caveat": "辨",
+    "hh-suite": "件", "hh-cross": "校", "hh-cert": "鉴", "hh-years": "年",
+    "hh-triggers": "引", "hh-actions": "趋", "hh-avoid": "避", "hh-bound": "界",
+    "hh-clauses": "条", "hh-checks": "核",
+}
+
+
+def _hh_v3_caps(soup):
+    for el in list(soup.select(".hh-cap")):
+        if el.find_parent("figure") is not None:
+            continue
+        cls = el.get("class") or []
+        if "xv-cap" in cls:
+            continue
+        par = el.parent
+        seal = ""
+        if par is not None:
+            for c in (par.get("class") or []):
+                if c in _HH_V3_SEAL:
+                    seal = _HH_V3_SEAL[c]
+                    break
+        if not seal:
+            b = el.find("b")
+            seal = (txt(b)[:1] if b is not None else "") or "合"
+        el["class"] = cls + ["xv-cap"]
+        b = el.find("b")
+        if b is not None and el.select_one(":scope > .xv-seal") is None:
+            b.insert(0, soup_of(xv_seal(seal)))
+
+
+def _hh_split_gz(s):
+    """把「庚午(假)」拆成 (干, 支, 标记)。"""
+    s = re.sub(r"\s+", "", s or "")
+    m = re.match(r"([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])(.*)", s)
+    if m:
+        return m.group(1), m.group(2), m.group(3)
+    return s[:1], s[1:2], s[2:]
+
+
+def _hh_score(s):
+    m = re.search(r"([+＋−-]?\d+)", s or "")
+    if not m:
+        return None
+    v = m.group(1).replace("＋", "+").replace("−", "-")
+    try:
+        return int(v)
+    except Exception:
+        return None
+
+
+def _hh_v3_pan(soup):
+    """1.1 两造对照 → 合婚双盘：左男右女四柱立盘 + 中轴对看 + 三行信息 + 六维分尺 + 合计。"""
+    fig = soup.select_one("figure.pan-card.hh-pan")
+    if fig is None or fig.get("data-hhv3") == "1":
+        return
+    tbl = fig.select_one("table.cp-tbl")
+    if tbl is None:
+        return
+    cap_el = fig.find("figcaption", recursive=False)
+    title = txt(cap_el.find("b")) if cap_el is not None and cap_el.find("b") is not None else "两造对照"
+    sub = txt(cap_el.find("span")) if cap_el is not None and cap_el.find("span") is not None else ""
+    pr_rows, info_rows, metric_items, total_txt = [], [], [], ""
+    for tr in tbl.select("tbody tr"):
+        cls = tr.get("class") or []
+        if "cp-total" in cls:
+            total_txt = txt(tr)
+            continue
+        if "hh-pr" in cls:
+            tds = tr.find_all("td")
+            if len(tds) >= 2:
+                pr_rows.append((txt(tr.find("th")), txt(tds[0]), txt(tds[1]), "hh-assume" in cls))
+        elif "hh-tr-info" in cls:
+            tds = tr.find_all("td")
+            if len(tds) >= 2:
+                info_rows.append((txt(tr.find("th")), txt(tds[0]), txt(tds[1])))
+        elif "hh-tr-metric" in cls:
+            cells = [txt(c) for c in tr.find_all(["th", "td"]) if txt(c)]
+            metric_items.extend(cells)
+    if len(pr_rows) < 3:
+        return
+
+    def _side(kind, label, idx, seal_tone):
+        cells = []
+        for row in pr_rows:
+            pname, mv, fv, assume = row
+            gz = mv if idx == 1 else fv
+            g, z, mark = _hh_split_gz(gz)
+            ass = ' hhv-assume' if assume else ''
+            cells.append(
+                f'<div class="hhv-pillar{ass}"><span>{esc(pname)}</span>'
+                f'<b><i>{esc(g)}</i><i>{esc(z)}</i></b>'
+                + (f'<em>{esc(mark.strip("()（）"))}</em>' if mark.strip("()（）") else '')
+                + '</div>')
+        return (f'<section class="hhv-side hhv-{kind}">'
+                f'<header class="hhv-sh"><i class="xv-seal xv-seal--{seal_tone}">{esc(label)}</i>'
+                f'<b>{"男方四柱" if idx == 1 else "女方四柱"}</b>'
+                f'<span>{"左列 · 年→月→日→时" if idx == 1 else "右列 · 年→月→日→时"}</span></header>'
+                f'<div class="hhv-pillars">{"".join(cells)}</div></section>')
+
+    mid = ('<div class="hhv-mid"><i class="xv-seal xv-seal--fox">合</i>'
+           '<b>逐柱<br>对看</b><span>年 · 月 · 日 · 时</span></div>')
+    info_html = ""
+    if info_rows:
+        rows = []
+        for label, mv, fv in info_rows:
+            rows.append(f'<div class="hhv-irow"><b class="m">{esc(mv)}</b>'
+                        f'<i>{esc(label)}</i><b class="f">{esc(fv)}</b></div>')
+        info_html = f'<div class="hhv-info">{"".join(rows)}</div>'
+
+    chips = []
+    for it in metric_items[:6]:
+        m = re.match(r"^(.+?)\s*([+＋−-]?\d+)$", it.strip())
+        if m:
+            nm, sc = m.group(1), int(m.group(2).replace("＋", "+").replace("−", "-"))
+            tone = "ji" if sc > 0 else ("xiong" if sc < 0 else "flat")
+            sc_txt = ("+" + str(sc)) if sc > 0 else str(sc)
+        else:
+            nm, sc, tone, sc_txt = it.strip(), None, "flat", "—"
+        chips.append(f'<div class="hhv-mc hhv-mc--{tone}"><i>{esc(nm)}</i>'
+                     f'<b>{esc(sc_txt)}</b></div>')
+    metric_html = f'<div class="hhv-metrics">{"".join(chips[:6])}</div>' if chips else ""
+
+    total_html = ""
+    if total_txt:
+        tm = re.search(r"([+＋−-]?\d+)", total_txt)
+        score = tm.group(1).replace("＋", "+").replace("−", "-") if tm else ""
+        verdict = re.sub(r"^.*?→\s*", "", total_txt).strip()
+        verdict = re.sub(r"^\s*合计\s*[+＋−-]?\d+\s*分?\s*→?\s*", "", total_txt).strip()
+        total_html = ('<div class="hhv-total"><span>合计</span>'
+                      f'<b>{esc(score)}</b><span>分</span>'
+                      f'<em>{esc(verdict or total_txt)}</em></div>')
+
+    foot = [txt(x) for x in fig.select(".pan-foot span") if txt(x)]
+    read = next((re.sub(r"^\s*读法\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*读法\s*[：:]", x)), "")
+    sym = next((re.sub(r"^\s*符号\s*[：:]\s*", "", x) for x in foot if re.match(r"^\s*符号\s*[：:]", x)), "")
+    foot_items = []
+    if read:
+        foot_items.append(("读法", read))
+    if sym:
+        foot_items.append(("符号", sym))
+    foot_items.append(("对看图眼", "左男右女 · 同一柱位逐柱对看 · 日柱为夫妻宫"))
+
+    new = soup_of(
+        '<figure class="pan-card pn-compare hh-pan hhv-pan" data-hhv3="1">'
+        f'<figcaption class="pan-cap hh-cap xv-cap"><b>{xv_seal("盘", "fox")}{esc(title)}</b><span>{esc(sub)}</span></figcaption>'
+        f'<div class="hhv-stage">{_side("m", "男", 1, "jade")}{mid}{_side("f", "女", 2, "fox")}</div>'
+        + info_html + metric_html + total_html + xv_foot(foot_items) + '</figure>')
+    if new is not None:
+        fig.replace_with(new)
+
+
+def _hh_v3_dims(soup):
+    """1.3 六维得分表：数值分尺条 + 合计尺。"""
+    root = soup.select_one(".hh-dims")
+    if root is None or root.get("data-hhv3") == "1":
+        return
+    root["data-hhv3"] = "1"
+    for art in root.select("article.hh-dim"):
+        em = art.select_one("header em")
+        em_t = txt(em)
+        score = _hh_score(em_t)
+        tone = "ji" if (score is not None and score > 0) else ("xiong" if (score is not None and score < 0) else "flat")
+        art["class"] = list(dict.fromkeys((art.get("class") or []) + ["xv-cell", "hhv-dim", "hhv-dim--" + tone]))
+        if art.select_one(".hhv-dmeter") is None:
+            pct = 0 if score is None else min(100, int(abs(score) / 3 * 100))
+            anchor = art.select_one(".hh-dim-rel") or art.find("header")
+            if anchor is not None:
+                bar = soup_of(f'<span class="hhv-dmeter"><u style="width:{pct}%"></u></span>')
+                anchor.insert_after(bar)
+    # 六维总评合计条
+    tot = root.select_one(".hh-total")
+    if tot is not None and "hhv-total" not in (tot.get("class") or []):
+        tot["class"] = list(tot.get("class") or []) + ["hhv-total"]
+
+
+def _hh_v3(soup):
+    _hh_v3_pan(soup)
+    _hh_v3_caps(soup)
+    _hh_v3_dims(soup)
+
+
+_hh_v3_prev_polish = polish
+
+
+def polish(soup):
+    _hh_v3_prev_polish(soup)
+    _hh_v3(soup)
+    return soup
+
+
+CSS_HH_V3 = r"""
+/* ===== 14 合婚 v3 典藏重设计：两造合婚双盘 + 六维分尺 + 墨印题头 ===== */
+body figure.pan-card.hhv-pan{margin:3mm 0 4.8mm!important;padding:0!important;background:#fff!important;
+  border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body .hhv-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 30mm minmax(0,1fr)!important;
+  gap:0!important;align-items:stretch!important;background:#fff!important}
+body .hhv-side{min-width:0!important;display:flex!important;flex-direction:column!important}
+body .hhv-sh{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:1mm 2.2mm!important;
+  padding:2.8mm 4mm 2.2mm!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .hhv-sh b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--ink)!important;line-height:1.4!important}
+body .hhv-sh span{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;
+  letter-spacing:.05em!important;color:var(--muted)!important;line-height:1.5!important}
+body .hhv-m .hhv-sh{border-right:0!important}
+body .hhv-f .hhv-sh{background:#FFFBF7!important}
+body .hhv-pillars{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important;flex:1 1 auto!important}
+body .hhv-pillar{display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:1.6mm!important;min-width:0!important;padding:3.6mm 1mm 3.4mm!important;background:#fff!important}
+body .hhv-m .hhv-pillar{border-top:1.6pt solid var(--jade-deep)!important}
+body .hhv-f .hhv-pillar{border-top:1.6pt solid var(--fox-deep)!important}
+body .hhv-pillar>span{font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:800!important;
+  letter-spacing:.22em!important;text-indent:.22em!important;color:var(--muted)!important;line-height:1.4!important}
+body .hhv-pillar>b{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.2mm!important;
+  font-weight:800!important;line-height:1.08!important}
+body .hhv-pillar>b i{font-style:normal!important;font-family:var(--serif)!important;font-size:19pt!important;
+  font-weight:800!important;line-height:1.08!important;color:var(--ink)!important}
+body .hhv-m .hhv-pillar>b i:first-child{color:var(--jade-deep)!important}
+body .hhv-f .hhv-pillar>b i:first-child{color:var(--fox-deep)!important}
+body .hhv-pillar em{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;color:var(--ochre)!important;
+  border:.5pt solid var(--ochre)!important;padding:0 1mm!important;line-height:1.5!important}
+body .hhv-pillar.hhv-assume{background:#FBFAF6!important}
+body .hhv-pillar.hhv-assume>b i{opacity:.72!important}
+body .hhv-mid{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2mm!important;padding:3mm 1.4mm!important;background:#FCF9F2!important;
+  border-left:.5pt solid var(--line2)!important;border-right:.5pt solid var(--line2)!important;text-align:center!important}
+body .hhv-mid b{font-family:var(--serif)!important;font-size:10pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;line-height:1.5!important;color:var(--ink)!important}
+body .hhv-mid span{font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:700!important;
+  letter-spacing:.1em!important;color:var(--muted)!important;line-height:3.35!important}
+body .hhv-info{display:flex!important;flex-direction:column!important;border-top:.5pt solid var(--line2)!important}
+body .hhv-irow{display:grid!important;grid-template-columns:minmax(0,1fr) 30mm minmax(0,1fr)!important;
+  align-items:center!important;gap:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body .hhv-irow:last-child{border-bottom:0!important}
+body .hhv-irow b{font-family:var(--serif)!important;font-size:9.2pt!important;font-weight:700!important;
+  line-height:1.6!important;padding:2.4mm 4mm!important;min-width:0!important;overflow-wrap:anywhere!important}
+body .hhv-irow b.m{color:var(--jade-deep)!important;text-align:right!important;border-right:0!important}
+body .hhv-irow b.f{color:var(--fox-deep)!important;text-align:left!important}
+body .hhv-irow i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important;text-align:center!important;
+  padding:2.4mm 1mm!important;background:#FCFBF8!important;align-self:stretch!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-left:.5pt solid var(--line2)!important;border-right:.5pt solid var(--line2)!important}
+body .hhv-metrics{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important;border-top:.5pt solid var(--line2)!important}
+body .hhv-mc{display:flex!important;flex-direction:column!important;align-items:center!important;gap:.8mm!important;
+  min-width:0!important;padding:2.6mm 1mm!important;background:#fff!important;border-top:1.8pt solid var(--line2)!important}
+body .hhv-mc i{font-style:normal!important;font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--muted)!important;line-height:1.4!important;
+  overflow-wrap:anywhere!important;text-align:center!important}
+body .hhv-mc b{font-family:var(--num)!important;font-size:13pt!important;font-weight:800!important;line-height:1.2!important;color:var(--ink)!important}
+body .hhv-mc--ji{border-top-color:var(--jade-deep)!important}
+body .hhv-mc--ji b{color:var(--jade-deep)!important}
+body .hhv-mc--xiong{border-top-color:var(--cinnabar)!important}
+body .hhv-mc--xiong b{color:var(--cinnabar)!important}
+body .hhv-mc--flat{border-top-color:var(--line2)!important}
+body .hhv-total{display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:1.6mm!important;
+  padding:3mm 4mm 3.2mm!important;background:var(--fox-wash)!important;border-top:1pt solid var(--fox-deep)!important}
+body .hhv-total span{font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:800!important;
+  letter-spacing:.16em!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .hhv-total b{font-family:var(--num)!important;font-size:20pt!important;font-weight:800!important;
+  line-height:1!important;color:var(--fox-deep)!important}
+body .hhv-total em{font-style:normal!important;margin-left:auto!important;font-family:var(--serif)!important;
+  font-size:11pt!important;font-weight:800!important;letter-spacing:.06em!important;color:var(--ink)!important;line-height:1.4!important}
+body figure.pan-card.hhv-pan .pan-foot{display:none!important}
+/* —— 六维得分卡分尺 —— */
+body .hh-dims .hhv-dim{display:flex!important;flex-direction:column!important;gap:.8mm!important;
+  padding:3.2mm 3.6mm 3mm!important;background:#fff!important;border:0!important;border-top:1.8pt solid var(--line2)!important;
+  border-radius:0!important;box-shadow:none!important}
+body .hh-dims .hhv-dim--ji{border-top-color:var(--jade-deep)!important}
+body .hh-dims .hhv-dim--xiong{border-top-color:var(--cinnabar)!important}
+body .hh-dims .hhv-dim header{display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+  gap:2mm!important;padding-bottom:1.2mm!important;border-bottom:.5pt solid var(--line)!important}
+body .hh-dims .hhv-dim header b{font-family:var(--serif)!important;font-size:10.6pt!important;font-weight:800!important;
+  letter-spacing:.06em!important;color:var(--ink)!important;line-height:1.4!important}
+body .hh-dims .hhv-dim header em{font-style:normal!important;font-family:var(--num)!important;font-size:15pt!important;
+  font-weight:800!important;line-height:1!important;color:var(--ink)!important}
+body .hh-dims .hhv-dim--ji header em{color:var(--jade-deep)!important}
+body .hh-dims .hhv-dim--xiong header em{color:var(--cinnabar)!important}
+body .hh-dims .hhv-dmeter{display:block!important;height:1.4mm!important;background:var(--paper-deep)!important;
+  overflow:hidden!important;margin:1.2mm 0 .6mm!important}
+body .hh-dims .hhv-dmeter u{display:block!important;height:100%!important;background:var(--line2)!important;text-decoration:none!important}
+body .hh-dims .hhv-dim--ji .hhv-dmeter u{background:var(--jade-deep)!important}
+body .hh-dims .hhv-dim--xiong .hhv-dmeter u{background:var(--cinnabar)!important}
+body .hh-dims .hh-dim-rel{font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:700!important;
+  line-height:1.65!important;color:var(--ink2)!important}
+body .hh-dims .hhv-dim p{margin:1.2mm 0 0!important;font-family:var(--serif)!important;font-size:8pt!important;
+  font-weight:600!important;line-height:1.72!important;color:var(--muted)!important}
+body .hh-dims .hhv-total{grid-column:1/-1!important;display:flex!important;align-items:baseline!important;gap:2mm!important;
+  padding:2.8mm 3.6mm!important;background:var(--fox-wash)!important;border-top:1pt solid var(--fox-deep)!important}
+body .hh-dims .hhv-total i{font-style:normal!important;font-family:var(--sans)!important;font-size:6.4pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important}
+body .hh-dims .hhv-total b{font-family:var(--num)!important;font-size:17pt!important;font-weight:800!important;
+  color:var(--fox-deep)!important;line-height:1!important}
+body .hh-dims .hhv-total span{font-family:var(--serif)!important;font-size:9pt!important;font-weight:700!important;
+  color:var(--ink2)!important}
+@media (max-width:860px){
+  body .hhv-stage{grid-template-columns:1fr!important}
+  body .hhv-mid{flex-direction:row!important;justify-content:flex-start!important;gap:2.4mm!important;
+    border-left:0!important;border-right:0!important;border-top:.5pt solid var(--line2)!important;
+    border-bottom:.5pt solid var(--line2)!important;padding:2.2mm 4mm!important;order:1!important}
+  body .hhv-side.hhv-m{order:0!important}
+  body .hhv-side.hhv-f{order:2!important}
+  body .hhv-mid span{line-height:1.6!important;letter-spacing:.16em!important}
+  body .hhv-info{order:3!important}
+  body .hhv-metrics{order:4!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body .hhv-total{order:5!important}
+  body .hhv-irow{grid-template-columns:1fr!important}
+  body .hhv-irow b.m,body .hhv-irow b.f{text-align:left!important;padding:2mm 4mm!important}
+  body .hhv-irow i{justify-content:flex-start!important;padding:1.4mm 4mm!important;border:0!important;
+    border-top:.5pt solid var(--line)!important;border-bottom:.5pt solid var(--line)!important}
+  body .hh-dims{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:560px){
+  body .hhv-pillars{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body .hhv-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body .hh-dims{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_HH_V3

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""术法厚解读底稿契约预检（v1.16.34，覆盖 9 术；择日仍走 zeri_preflight 更细的 25 项）。
+"""术法厚解读底稿契约预检（v1.16.34，覆盖 9 术；v1.16.44 增风水共 10 术；择日仍走 zeri_preflight 更细的 25 项）。
 
 用法:
   python scripts/draft_preflight.py <术法> <底稿.md> [--manifest <骨架.md>] [--strict] [--json]
@@ -89,9 +89,10 @@ def h3_blocks(text):
     return out
 
 
-# —— 9 术契约配置 ——
+# —— 10 术契约配置（9 术 + 风水）——
 # tier: lifetime（八字/紫微/七政）/ onetime
 # n1: 1.x 小节应有 1..n1；n8/n9: 8.x / 9.x 应有 1..n（0 表示无此段）
+# appendix_mode: "letter" 时附录按「附录 A–E」（风水现行金标格式）；缺省为「附一–附六」
 PROFILES = {
     "六爻": {
         "slug": "liuyao", "example": "01_六爻_厚解读.md", "tier": "onetime", "min_original": 4,
@@ -207,6 +208,19 @@ PROFILES = {
         ],
         "gold_lines": 891, "gold_chars": 45050,
     },
+    "风水": {
+        "slug": "fengshui", "example": "11_风水_厚解读.md", "tier": "onetime", "min_original": 4,
+        "n1": 6, "f_sec": 6, "n8": 2, "n9": 3, "five_piece_sec": "专项断事", "require_cengci": True,
+        "appendix_mode": "letter", "grade_why_alt": ["差在哪"], "code_sec": "1.2",
+        "h2_required": ["排盘", "盘面解读", "原文", "结论摘要", "原文五步法汇总", "专项断事", "确定性标注", "时间节奏", "行动建议", "风险边界"],
+        "table_specs": [
+            {"sec": "1.1", "contains": ["项", "值", "来源", "校验"]},
+            {"sec": "1.3", "contains": ["方位", "游年九星", "吉凶"], "rows_eq": 8},
+            {"sec": "1.4", "contains": ["方位", "星名", "五行", "吉凶"], "rows_eq": 9},
+            {"sec": "1.5", "contains": ["类", "煞", "方位", "化解"]},
+        ],
+        "gold_lines": 634, "gold_chars": 29424,
+    },
 }
 
 ALIASES = {}
@@ -276,18 +290,19 @@ def check_text(art, text, manifest_text=None):
         E("E_1X", "1.x 小节缺：" + "、".join(f"1.{k}" for k in miss1))
     else:
         P(f"1.x 盘面小节齐全（1.1–1.{n1}）")
-    b11 = sub_block(text, "1.1")
+    code_sec = prof.get("code_sec", "1.1")
+    b11 = sub_block(text, code_sec)
     if b11:
         mcode = re.search(r"```[^\n]*\n(.*?)```", b11, re.S)
         if not mcode:
-            E("E_1_1_CODE", "1.1 盘图缺 ``` 字符画代码块")
+            E("E_1_1_CODE", f"{code_sec} 盘图缺 ``` 字符画代码块")
         else:
             body = mcode.group(1)
             boxn = sum(body.count(c) for c in BOX_CHARS)
             if len(body.splitlines()) < 5 or boxn < 6:
-                E("E_1_1_CODE", f"1.1 盘图字符画过短或非框线图（{len(body.splitlines())} 行 / 框线符 {boxn}）")
+                E("E_1_1_CODE", f"{code_sec} 盘图字符画过短或非框线图（{len(body.splitlines())} 行 / 框线符 {boxn}）")
             else:
-                P(f"1.1 字符画盘图（{len(body.splitlines())} 行 / 框线符 {boxn}）")
+                P(f"{code_sec} 字符画盘图（{len(body.splitlines())} 行 / 框线符 {boxn}）")
 
     # 1.x 表格契约
     sec_tables = {}
@@ -465,7 +480,8 @@ def check_text(art, text, manifest_text=None):
         if prof.get("require_cengci") and "层次精讲" not in text:
             E("E_GRADE_LAYER", "缺「层次精讲」（逐项打分 + 为什么不是上一档/下一档）")
         elif "层次精讲" in text:
-            if "为什么不是" not in text:
+            alt_why = any(k in text for k in prof.get("grade_why_alt", []))
+            if "为什么不是" not in text and not alt_why:
                 W("W_GRADE_WHY", "层次精讲未见「为什么不是…」（上一档/下一档比较）")
             P("七级评级 + 层次精讲")
         else:
@@ -505,36 +521,70 @@ def check_text(art, text, manifest_text=None):
             P(f"时间/行动小节（8.1–8.{prof['n8']}、9.1–9.{prof['n9']}）")
 
     # 附录
-    miss_app = []
-    for a, kw in APPENDIX:
-        if not re.search(r"^##\s*" + a + r"\b", text, re.M):
-            miss_app.append(f"{a}·{kw}")
-        elif kw not in block(text, r"^##\s*" + a + r"\b"):
-            miss_app.append(f"{a}·{kw}")
-    if miss_app:
-        E("E_APP", "附录缺项：" + "、".join(miss_app))
+    if prof.get("appendix_mode") == "letter":
+        # 风水现行金标格式：附录 A 盘面分歧 / B 字段矩阵 / C 检索留痕 / D 被否分支 / E 五率自评
+        letter_apps = [("A", "分歧"), ("B", "字段矩阵"), ("C", "检索留痕"), ("D", "被否分支"), ("E", "五率自评")]
+        miss_app = []
+        for a, kw in letter_apps:
+            pat = r"^##\s*附录\s*" + a + r"\b"
+            if not re.search(pat, text, re.M):
+                miss_app.append(f"附录 {a}·{kw}")
+            elif kw not in block(text, pat):
+                miss_app.append(f"附录 {a}·{kw}")
+        if miss_app:
+            E("E_APP", "附录缺项：" + "、".join(miss_app))
+        else:
+            P("附录 A–E（盘面分歧/字段矩阵/检索留痕/被否分支/五率自评）")
+        b2 = block(text, r"^##\s*附录\s*D\b")
+        if b2.count("若采用") < 2:
+            E("E_APP2", f"附录 D 被否分支须 ≥2 条含「若采用会怎样」，实得 {b2.count('若采用')} 处")
+        b4 = block(text, r"^##\s*附录\s*C\b")
+        table_lines = [l for l in b4.splitlines() if l.strip().startswith("|") and not re.fullmatch(r"[\s|:\-]+", l)]
+        hits = [l for l in table_lines if re.search(r"[✓✗✅❌]|未检得|命中", l) and "检索方式" not in l and "---" not in l]
+        missl = [l for l in hits if re.search(r"✗|未检得", l)]
+        if len(hits) < 3 or not missl:
+            E("E_APP4", f"附录 C 检索留痕须 ≥3 条且含 ≥1 条未检得，实得 {len(hits)} 条 / 未检得 {len(missl)} 条")
+        b6 = block(text, r"^##\s*附录\s*B\b")
+        t6 = tables(b6)
+        if not t6:
+            E("E_APP6", "附录 B 缺结论×字段矩阵表")
+        else:
+            r6 = t6[0][1:]
+            if len(r6) < 4:
+                E("E_APP6_ROWS", f"附录 B 矩阵至少 4 行，实得 {len(r6)} 行")
+            elif any(len(re.findall(r"F\d{1,3}", " ".join(r))) < 2 for r in r6):
+                E("E_APP6_FIELDS", "附录 B 矩阵每行须列 ≥2 个 F 字段")
     else:
-        P("附一–附六（信号簇/被否分支/复核三问/检索留痕/五率自评/字段矩阵）")
-    b2 = block(text, r"^##\s*附二\b")
-    if b2.count("若采用") < 2:
-        E("E_APP2", f"附二被否分支须 ≥2 条含「若采用会怎样」，实得 {b2.count('若采用')} 处")
-    b4 = block(text, r"^##\s*附四\b")
-    hits = [l for l in b4.splitlines() if re.search(r"[✓✗]|未检得", l) and "---" not in l]
-    missl = [l for l in hits if re.search(r"✗|未检得", l)]
-    if len(hits) < 3 or not missl:
-        E("E_APP4", f"附四检索留痕须 ≥3 条且含 ≥1 条未检得，实得 {len(hits)} 条 / 未检得 {len(missl)} 条")
-    b6 = block(text, r"^##\s*附六\b")
-    t6 = tables(b6)
-    if not t6:
-        E("E_APP6", "附六缺结论×字段矩阵表")
-    else:
-        r6 = t6[0][1:]
-        if len(r6) < 4:
-            E("E_APP6_ROWS", f"附六矩阵至少 4 行，实得 {len(r6)} 行")
-        elif any(len(re.findall(r"F\d{1,3}", " ".join(r))) < 2 for r in r6):
-            E("E_APP6_FIELDS", "附六矩阵每行须列 ≥2 个 F 字段")
+        miss_app = []
+        for a, kw in APPENDIX:
+            if not re.search(r"^##\s*" + a + r"\b", text, re.M):
+                miss_app.append(f"{a}·{kw}")
+            elif kw not in block(text, r"^##\s*" + a + r"\b"):
+                miss_app.append(f"{a}·{kw}")
+        if miss_app:
+            E("E_APP", "附录缺项：" + "、".join(miss_app))
+        else:
+            P("附一–附六（信号簇/被否分支/复核三问/检索留痕/五率自评/字段矩阵）")
+        b2 = block(text, r"^##\s*附二\b")
+        if b2.count("若采用") < 2:
+            E("E_APP2", f"附二被否分支须 ≥2 条含「若采用会怎样」，实得 {b2.count('若采用')} 处")
+        b4 = block(text, r"^##\s*附四\b")
+        hits = [l for l in b4.splitlines() if re.search(r"[✓✗]|未检得", l) and "---" not in l]
+        missl = [l for l in hits if re.search(r"✗|未检得", l)]
+        if len(hits) < 3 or not missl:
+            E("E_APP4", f"附四检索留痕须 ≥3 条且含 ≥1 条未检得，实得 {len(hits)} 条 / 未检得 {len(missl)} 条")
+        b6 = block(text, r"^##\s*附六\b")
+        t6 = tables(b6)
+        if not t6:
+            E("E_APP6", "附六缺结论×字段矩阵表")
+        else:
+            r6 = t6[0][1:]
+            if len(r6) < 4:
+                E("E_APP6_ROWS", f"附六矩阵至少 4 行，实得 {len(r6)} 行")
+            elif any(len(re.findall(r"F\d{1,3}", " ".join(r))) < 2 for r in r6):
+                E("E_APP6_FIELDS", "附六矩阵每行须列 ≥2 个 F 字段")
     if all(not e.startswith("[E_APP") for e in errors):
-        P("附录质检（附二 ≥2 被否分支、附四含未检得、附六矩阵字段齐）")
+        P("附录质检（被否分支 ≥2、检索留痕含未检得、字段矩阵行字段齐）")
 
     # 厚度
     tier_min_lines = 500 if prof["tier"] == "lifetime" else 300
