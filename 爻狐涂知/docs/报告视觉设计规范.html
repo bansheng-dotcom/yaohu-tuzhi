@@ -577,8 +577,8 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
   <div class="kpis">
     <div class="kpi-row">
       <div class="kpi"><div class="l">适用</div><div class="v">20 术用户版报告</div><div class="s">紫微 / 八字双金标为最低标准（非上限）；其余 18 术为样例产出（非金标）</div></div>
-      <div class="kpi"><div class="l">金标</div><div class="v">紫微 / 八字 双金标（四份）</div><div class="s">六爻 / 奇门 / 大六壬 / 梅花 / 七政四余 / 小六壬 / 金口诀 / 择日 / 风水 / 投资占验 / 太乙神数 / 合婚 / 射覆 / 失物寻人 / 测字 / 相术 / 天文占 / 其他为样例产出（非金标）· 已冻结蓝图 4 术 · 全部 20 术已完成专属图鉴 · 小六壬四份真实案例样例、金口诀两份实测案例样例已归档</div></div>
-      <div class="kpi"><div class="l">版本</div><div class="v">v1.64</div><div class="s">2026-12-20 · 择日 v5 典藏重设计（v1.16.30）：统一墨方印谱头；十二时辰刻漏谱（盘头五格 + 十二列时辰/时柱/时段/吉凶章 + 三列图注）；九宫方位谱（南上北下 · 吉神/胎神/煞方同盘）；双轨对校谱；评分瀑布账；五层净分账；神煞签谱（勘验总览 + 吉/凶两谱 + 三列竖名签牌，v1.16.31）；日课征信 · 三鉴；判词帖；留说笺 / 应期三笺 / 时辰取舍进退两议 / 品第阶梯；底层 atlas_ext/zeri.py 仅择日注入、未来全部择日报告自动生效。</div></div>
+      <div class="kpi"><div class="l">金标</div><div class="v">紫微 / 八字 双金标（四份）</div><div class="s">六爻 / 奇门 / 大六壬 / 梅花 / 七政四余 / 小六壬 / 金口诀 / 择日 / 风水 / 投资占验 / 太乙神数 / 合婚 / 射覆 / 失物寻人 / 测字 / 相术 / 天文占 / 其他为样例产出（非金标）· 已冻结蓝图 4 术 · 全部 20 术已完成专属图鉴 · 小六壬四份真实案例样例、金口诀两份实测案例样例、择日两份实测案例样例已归档</div></div>
+      <div class="kpi"><div class="l">版本</div><div class="v">v1.65</div><div class="s">2026-12-20 · 择日两份实测案例样例归档（婚嫁 10_择日02_婚嫁.html / 开业 10_择日03_开业.html，v1.16.35）· 择日 v5 典藏重设计（v1.16.30）：统一墨方印谱头；十二时辰刻漏谱（盘头五格 + 十二列时辰/时柱/时段/吉凶章 + 三列图注）；九宫方位谱（南上北下 · 吉神/胎神/煞方同盘）；双轨对校谱；评分瀑布账；五层净分账；神煞签谱（勘验总览 + 吉/凶两谱 + 三列竖名签牌，v1.16.31）；日课征信 · 三鉴；判词帖；留说笺 / 应期三笺 / 时辰取舍进退两议 / 品第阶梯；底层 atlas_ext/zeri.py 仅择日注入、未来全部择日报告自动生效。</div></div>
     </div>
   </div>
 
@@ -2067,7 +2067,7 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
 </section>
 
 
-  <h3 class="sec"><span class="n">6.38</span><span class="t">择日 v5 典藏重设计 · v1.62–v1.64</span><span class="s">刻漏谱 · 九宫方位谱 · 双轨对校谱 · 评分瀑布账 · 五层净分账 · 神煞签谱 · 日课征信三鉴 · 判词帖</span></h3>
+  <h3 class="sec"><span class="n">6.38</span><span class="t">择日 v5 典藏重设计 · v1.62–v1.65</span><span class="s">刻漏谱 · 九宫方位谱 · 双轨对校谱 · 评分瀑布账 · 五层净分账 · 神煞签谱 · 日课征信三鉴 · 判词帖 · 多日兼容与实测案例归档</span></h3>
   <div class="cols">
     <div class="panel tone-orange"><div class="ph">画图与版式</div>
       <p><b>盘图</b>：1.1 十二时辰刻漏谱——盘头 48mm 日课大字 + 建除/黄道/值神/宿/评分五格（吉青玉、凶朱砂、评分 15/100 大字）+ 十二列刻漏条（时辰 + 时柱 + 时段 + 平/凶/吉方章）+ 三列读法 / 符号 / 冲煞图注。</p>
@@ -2090,6 +2090,7 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
     </table>
   </div>
 <p class="prose"><b>重出：</b><code>examples/html/10_择日.html</code>（<code>cast.py zeri --report-from examples/厚解读/10_择日_厚解读.md</code>）；规范 §7.5.22 与《报告设计升级总方案》§三十五同步。</p>
+<p class="prose"><b>归档（v1.65 / v1.16.35）：</b>两份按标准产线产出的择日实测案例已迁入并冻结——HTML <code>examples/html/10_择日02_婚嫁.html</code>（2026-12-21 己巳 · 问事婚嫁 · 判中平，六吉六平、推荐辰/午/寅时）、<code>examples/html/10_择日03_开业.html</code>（2026-12-27 乙亥 · 问事开业 · 判下平，六凶六平、无吉时）；报告文档 <code>examples/厚解读_variants/10_择日_婚嫁_报告.md</code>、<code>examples/厚解读_variants/10_择日_开业_报告.md</code>。两案按标准产线产出（过 <code>fcfv --strict</code> + 形制门），对应底稿经 <code>zeri_preflight</code> 25 项复核 25/25 零警告；覆盖题头动态副标、5.2 吉凶分谱与弹性签牌网格、5.3 判词帖、神煞签谱、日课征信 · 三鉴等 v5 组件；SHA-256 冻结指纹见《报告设计升级总方案》§三十七，归档后字节冻结、不得改动。</p>
 </section>
 </main>
 </body>
