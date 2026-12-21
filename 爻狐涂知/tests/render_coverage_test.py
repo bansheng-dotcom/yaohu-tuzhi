@@ -1466,6 +1466,27 @@ def main():
            and "body.tz-trials,body.tz-rulings.tz-panel,body.tz-says,body.tz-steps.tz-panel" in _c12v5
            and "body.tz-qa,body.tz-nodes,body.tz-verify,body.tz-risks,body.tz-six,body.tz-windows" in _c12v5
            and "border-left:0!important;border-right:0!important" in _c12v5)
+        # —— 投资占验 v7 八件典藏重排（2026-12-21）：要目谱 / 影响谱册 / KPI节点轴 / 观景谱 / 节奏谱 / 校核帖 / 归行帖 / 墨印题头 ——
+        print("[12 投资占验 v7 八件典藏重排] 要目 / 影响谱 / 节点轴 / 观景 / 节奏 / 校核 / 归行 / 题头")
+        _t12v7 = _soup_of("投资占验")
+        _c12v7 = _css_flat("投资占验")
+        ck("投资占验 v7 主判盘节点改时间轴筹码",
+           _t12v7.select_one(".tzv-pan .tzv-kpi--nodes") is not None
+           and len(_t12v7.select(".tzv-pan .tzv-kpi--nodes .tzv-node-chip")) >= 2)
+        ck("投资占验 v7 双列谱格去灰底发丝线并补满行（要目/观景/影响/校核）",
+           "body.tz-facts.tz-panel{display:grid!important" in _c12v7
+           and "gap:0!important;background:#fff!important" in _c12v7
+           and bool(_t12v7.select_one(".tzi-grid > .tzi-card.tz-full"))
+           and bool(_t12v7.select_one(".tz-facts > .tz-fact.tz-col-r"))
+           and bool(_t12v7.select_one(".tz-verify > .tz-vf--verdict")))
+        ck("投资占验 v7 八件专属样式已注入（墨印题头 / 影响谱 / 观景 / 节奏 / 校核 / 归行）",
+           "投资占验v7典藏重排" in _c12v7
+           and "body.tzi-grid>.tzi-card::before" in _c12v7
+           and "body.tzv-kpi--nodesb.tzv-node-track" in _c12v7
+           and "body.tz-views>.tz-vw>.tz-vw-h{display:contents!important}" in _c12v7
+           and "body.tz-phases>.tz-ph::after" in _c12v7
+           and "body.tz-verify>.tz-vf--verdict" in _c12v7
+           and "body.tz-sector>.tz-sec-rows>.tz-sec-row" in _c12v7)
         _t13 = _soup_of("太乙神数")
         ck("太乙神数 v3 十六宫纸本罗盘（16 格 + 中宫三算 + 神煞落宫谱）",
            len(_t13.select(".tyv-pan .tyv-cell")) == 16

@@ -1578,10 +1578,159 @@ def _tz_v5(soup):
         soup.body["data-tzv5"] = "1"
 
 
+def _tz_v7_add(el, *names):
+    cls = list(el.get("class") or [])
+    for n in names:
+        if n and n not in cls:
+            cls.append(n)
+    el["class"] = cls
+
+
+def _tz_v7_drop(el, *names):
+    el["class"] = [c for c in (el.get("class") or []) if c not in names]
+
+
+def _tz_v7_fill(items):
+    """两列谱格流式标注：左右栏发丝线 + 尾行落单补满行（杜绝灰底空格）。"""
+    col = 0
+    last_regular = None
+
+    def promote(it):
+        _tz_v7_drop(it, "tz-col-l")
+        _tz_v7_add(it, "tz-col-r", "tz-full")
+
+    for it in items:
+        if "wide" in (it.get("class") or []):
+            if col == 1 and last_regular is not None:
+                promote(last_regular)
+            _tz_v7_drop(it, "tz-col-l")
+            _tz_v7_add(it, "tz-col-r")
+            col = 0
+            last_regular = None
+            continue
+        if col == 0:
+            _tz_v7_drop(it, "tz-col-r")
+            _tz_v7_add(it, "tz-col-l")
+            col = 1
+            last_regular = it
+        else:
+            _tz_v7_drop(it, "tz-col-l")
+            _tz_v7_add(it, "tz-col-r")
+            col = 0
+            last_regular = None
+    if col == 1 and last_regular is not None:
+        promote(last_regular)
+
+
+def _tz_v7(soup):
+    """投资占验 v7 典藏重排：八件图鉴重设计（仅投资占验注入，幂等 data-tzv7）。
+
+    1) 主判盘 KPI：把「节点」长值拆为时间轴筹码（.tzv-kpi--nodes）；
+    2) 双列谱格去灰底空块：tz-facts / tz-views / tzi-grid / tz-verify 改发丝线分栏，
+       尾行落单自动补满行（.tz-full），左右栏标 .tz-col-l / .tz-col-r；
+    3) 影响谱分组补语义类（.tzi-group--dec/fix/img/tick）；
+    4) 数据交叉验证按「术数侧 / 数据侧 / 三态判定 / 处理」分色，三态判定独占整行。
+    """
+    body = soup.body or soup
+    if body.get("data-tzv7") == "1":
+        return
+
+    # 1) 主判盘 KPI：节点长值 → 时间轴筹码
+    for kpi in soup.select(".tzv-kpi"):
+        lab_el = kpi.find("i")
+        b = kpi.find("b")
+        if lab_el is not None and txt(lab_el) == "节点" and b is not None:
+            _tz_v7_add(kpi, "tzv-kpi--nodes")
+            raw = txt(b)
+            parts = [p.strip() for p in re.split(r"\s*[·•・]\s*", raw) if p.strip()]
+            if len(parts) >= 2:
+                b.clear()
+                _tz_v7_add(b, "tzv-node-track")
+                for i, part in enumerate(parts):
+                    chip = soup.new_tag("span")
+                    cls = ["tzv-node-chip"]
+                    if i == 0:
+                        cls.append("is-first")
+                    if i == len(parts) - 1:
+                        cls.append("is-last")
+                    chip["class"] = cls
+                    chip.string = part
+                    b.append(chip)
+
+    # 2) 双列谱格：补满行 + 左右栏
+    for sel, token in ((".tz-facts", "tz-fact"), (".tz-views", "tz-vw"),
+                       (".tzi-grid", "tzi-card")):
+        for host in soup.select(sel):
+            items = [k for k in host.find_all(recursive=False)
+                     if token in (k.get("class") or [])]
+            _tz_v7_fill(items)
+
+    # 3) 影响谱分组语义色
+    for grp in soup.select(".tzi-group"):
+        tone = ""
+        for card in grp.select(".tzi-card"):
+            cl = card.get("class") or []
+            for t in ("dec", "fix", "img", "tick"):
+                if "tzi-" + t in cl:
+                    tone = t
+                    break
+            if tone:
+                break
+        if tone:
+            _tz_v7_add(grp, "tzi-group--" + tone)
+
+    # 4) 数据交叉验证：三类识别 + 三态判定整行 + 尾行补满
+    for host in soup.select(".tz-verify"):
+        items = [k for k in host.find_all(recursive=False)
+                 if "tz-vf" in (k.get("class") or [])]
+        for it in items:
+            hdr = txt(it.find("header"))
+            if "术数侧" in hdr:
+                _tz_v7_add(it, "tz-vf--shu")
+            elif "数据侧" in hdr:
+                _tz_v7_add(it, "tz-vf--data")
+            elif "三态" in hdr or "判定" in hdr:
+                _tz_v7_add(it, "tz-vf--verdict")
+            elif "处理" in hdr:
+                _tz_v7_add(it, "tz-vf--act")
+            elif "其余" in hdr:
+                _tz_v7_add(it, "tz-vf--rest")
+            else:
+                _tz_v7_add(it, "tz-vf--misc")
+        col = 0
+        last_regular = None
+        for it in items:
+            if "tz-vf--verdict" in (it.get("class") or []):
+                _tz_v7_drop(it, "tz-col-l")
+                _tz_v7_add(it, "tz-col-r")
+                if col == 1 and last_regular is not None:
+                    _tz_v7_drop(last_regular, "tz-col-l")
+                    _tz_v7_add(last_regular, "tz-col-r", "tz-full")
+                col = 0
+                last_regular = None
+                continue
+            if col == 0:
+                _tz_v7_drop(it, "tz-col-r")
+                _tz_v7_add(it, "tz-col-l")
+                col = 1
+                last_regular = it
+            else:
+                _tz_v7_drop(it, "tz-col-l")
+                _tz_v7_add(it, "tz-col-r")
+                col = 0
+                last_regular = None
+        if col == 1 and last_regular is not None:
+            _tz_v7_drop(last_regular, "tz-col-l")
+            _tz_v7_add(last_regular, "tz-col-r", "tz-full")
+
+    body["data-tzv7"] = "1"
+
+
 def polish(soup):
     _tz_v3_prev_polish(soup)
     _tz_v3(soup)
     _tz_v5(soup)
+    _tz_v7(soup)
     return soup
 
 
@@ -1962,4 +2111,350 @@ body .tz-windows{
 }
 body figure.pan-card.tzv-pan,body figure.pan-card.tz-pan{border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important}
 """
-CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TZ_V3 + "\n" + CSS_TZ_V5 + "\n" + CSS_TZ_V6
+CSS_TZ_V7 = r"""
+/* ===== 12 投资占验 v7 典藏重排（2026-12-21）：八件图鉴重设计 =====
+   要目谱 / 影响谱册 / 主判盘 KPI（节点时间轴）/ 观景谱 / 节奏谱 /
+   数据校核帖 / 归行考据帖 / 墨印题头；纸白底 + 发丝线 + 全谱格无灰底空格。 */
+
+/* —— 题头：墨印笺头 —— */
+body .tz-cap{display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:3.2mm!important;flex-wrap:nowrap!important;margin:0!important;
+  padding:2.8mm 4.4mm 2.2mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line)!important;text-align:left!important}
+body .tz-cap b{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:2mm!important;flex:0 0 auto!important;white-space:nowrap!important;
+  font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;
+  letter-spacing:.15em!important;line-height:1.35!important;color:var(--ink)!important}
+body .tz-cap b>.xv-seal{width:5.2mm!important;height:5.2mm!important;margin:0!important;
+  font-size:6.8pt!important;transform:none!important}
+body .tz-cap span{flex:1 1 auto!important;min-width:0!important;text-align:right!important;
+  font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;
+  letter-spacing:.09em!important;line-height:1.55!important;color:var(--muted)!important}
+body .tz-cap span::before{content:""!important;display:inline-block!important;width:8mm!important;
+  height:.5pt!important;margin-right:2.2mm!important;vertical-align:middle!important;
+  background:var(--line2)!important}
+body .tz-pan .pan-cap.tz-cap,body figure.tzv-pan>.pan-cap.tz-cap{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:3.2mm!important;padding:2.8mm 4.4mm 2.2mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line)!important}
+body .tz-pan .pan-cap.tz-cap b,body figure.tzv-pan>.pan-cap.tz-cap b{
+  font-size:10.2pt!important;letter-spacing:.15em!important;gap:2mm!important}
+body .tz-pan .pan-cap.tz-cap b>.xv-seal,body figure.tzv-pan>.pan-cap.tz-cap b>.xv-seal{
+  width:5.2mm!important;height:5.2mm!important;font-size:6.8pt!important;transform:none!important}
+body .tz-pan .pan-cap.tz-cap span,body figure.tzv-pan>.pan-cap.tz-cap span{
+  font-size:5.8pt!important;letter-spacing:.09em!important;color:var(--muted)!important;text-align:right!important}
+
+/* —— 要目谱（tz-facts）：双列札记，编号 + 发丝线，无灰底空格 —— */
+body .tz-facts.tz-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0!important;background:#fff!important;padding:0!important;counter-reset:tzfact!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-facts.tz-panel>.tz-cap{grid-column:1/-1!important}
+body .tz-facts>.tz-fact{position:relative!important;display:flex!important;flex-direction:column!important;
+  gap:1.2mm!important;min-width:0!important;padding:3.4mm 4.4mm 3.3mm!important;
+  background:#fff!important;border:0!important;border-top:.5pt solid var(--line)!important;
+  border-right:.5pt solid var(--line)!important;box-shadow:none!important;
+  counter-increment:tzfact!important;box-sizing:border-box!important}
+body .tz-facts>.tz-fact.tz-col-r{border-right:0!important}
+body .tz-facts>.tz-fact.wide,body .tz-facts>.tz-fact.tz-full{grid-column:1/-1!important;border-right:0!important}
+body .tz-facts>.tz-fact.wide{background:#FDFBF7!important}
+body .tz-facts>.tz-fact>.tz-fact-k{display:flex!important;align-items:center!important;
+  font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--fox-deep)!important;line-height:1.5!important}
+body .tz-facts>.tz-fact>.tz-fact-k::before{content:counter(tzfact,decimal-leading-zero)!important;
+  font-family:var(--num)!important;font-size:7.2pt!important;font-weight:800!important;
+  letter-spacing:.02em!important;color:var(--ink)!important;line-height:1!important;
+  padding-right:1.8mm!important;margin-right:1.8mm!important;border-right:.5pt solid var(--line2)!important}
+body .tz-facts>.tz-fact>.tz-fact-v{margin:0!important;font-family:var(--serif)!important;
+  font-size:8.8pt!important;font-weight:600!important;line-height:1.84!important;
+  color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .tz-facts>.tz-fact.wide>.tz-fact-v{font-size:9.4pt!important;font-weight:700!important;color:var(--ink)!important}
+body .tz-facts>.tz-fact>.tz-fact-v b{font-weight:800!important;color:var(--ink)!important}
+
+/* —— 影响谱册（tz-impact）：权重图谱 + 分组扉页 + 双列札卡 —— */
+body .tz-impact{display:flex!important;flex-direction:column!important;padding:0!important;
+  margin:3mm 0 5.6mm!important;background:#fff!important;border:0!important;
+  border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;
+  overflow:hidden!important}
+body .tzi-spectrum{padding:3.4mm 4.4mm 3mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line2)!important}
+body .tzi-spec-top{display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+  gap:3mm!important;flex-wrap:wrap!important;padding:0 0 2mm!important}
+body .tzi-spec-top b{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--ink)!important;line-height:1.4!important}
+body .tzi-spec-top span{font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;color:var(--muted)!important;line-height:1.5!important}
+body .tzi-bar{display:flex!important;gap:1.6mm!important;height:3.4mm!important;padding:0!important;
+  background:none!important;border:0!important}
+body .tzi-bar>i{display:block!important;height:100%!important;min-width:2mm!important;border-radius:0!important}
+body .tzi-bar>.tzi-dec{background:var(--fox-deep)!important}
+body .tzi-bar>.tzi-fix{background:var(--jade-deep)!important}
+body .tzi-bar>.tzi-img{background:var(--blue)!important}
+body .tzi-bar>.tzi-tick{background:var(--line2)!important}
+body .tzi-legend{display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:0!important;padding:2.2mm 0 0!important;margin-top:2.2mm!important;
+  border-top:.5pt dotted var(--line2)!important}
+body .tzi-legend>span{display:inline-flex!important;align-items:center!important;gap:1.6mm!important;
+  padding:0 3.6mm 0 0!important;margin-right:3.6mm!important;
+  border-right:.5pt solid var(--line2)!important;font-family:var(--sans)!important;
+  font-size:6.1pt!important;font-weight:800!important;letter-spacing:.1em!important;
+  color:var(--muted)!important;line-height:1.4!important}
+body .tzi-legend>span:last-child{border-right:0!important;margin-right:0!important;padding-right:0!important}
+body .tzi-legend>span>i{display:inline-block!important;width:2mm!important;height:2mm!important;flex:0 0 auto!important}
+body .tzi-legend b{font-family:var(--num)!important;font-size:11pt!important;font-weight:700!important;
+  letter-spacing:0!important;color:var(--ink)!important;line-height:1!important;margin-left:.4mm!important}
+body .tzi-group{display:flex!important;flex-direction:column!important;background:#fff!important}
+body .tzi-group-h{display:flex!important;align-items:center!important;gap:2mm!important;
+  padding:2.8mm 4.4mm 2mm!important;background:#FCFBF8!important;
+  border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line)!important}
+body .tzi-spectrum+.tzi-group>.tzi-group-h{border-top:0!important}
+body .tzi-group-h::before{content:""!important;flex:0 0 auto!important;width:1.6mm!important;
+  height:1.6mm!important;background:var(--fox-deep)!important}
+body .tzi-group--fix>.tzi-group-h::before{background:var(--jade-deep)!important}
+body .tzi-group--img>.tzi-group-h::before{background:var(--blue)!important}
+body .tzi-group--tick>.tzi-group-h::before{background:var(--line2)!important}
+body .tzi-group-h b{font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--ink)!important;line-height:1.4!important}
+body .tzi-group-h span{font-family:var(--sans)!important;font-size:6.1pt!important;font-weight:800!important;
+  letter-spacing:.08em!important;color:var(--muted)!important;line-height:1.5!important}
+body .tzi-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0!important;background:#fff!important;padding:0!important}
+body .tzi-grid>.tzi-card{position:relative!important;display:flex!important;flex-direction:column!important;
+  min-width:0!important;padding:3.4mm 4.6mm 3.2mm 5.2mm!important;background:#fff!important;
+  border:0!important;border-top:.5pt solid var(--line)!important;
+  border-right:.5pt solid var(--line)!important;box-shadow:none!important;box-sizing:border-box!important}
+body .tzi-grid>.tzi-card.tz-col-r{border-right:0!important}
+body .tzi-grid>.tzi-card.tz-full{grid-column:1/-1!important;border-right:0!important}
+body .tzi-grid>.tzi-card::before{content:""!important;position:absolute!important;left:0!important;
+  top:2.8mm!important;bottom:2.8mm!important;width:1.4mm!important;background:var(--line2)!important}
+body .tzi-grid>.tzi-card.tzi-dec::before{background:var(--fox-deep)!important}
+body .tzi-grid>.tzi-card.tzi-fix::before{background:var(--jade-deep)!important}
+body .tzi-grid>.tzi-card.tzi-img::before{background:var(--blue)!important}
+body .tzi-grid>.tzi-card.tzi-tick::before{background:var(--line2)!important}
+body .tzi-grid>.tzi-card>header{display:flex!important;align-items:baseline!important;
+  justify-content:space-between!important;gap:2mm!important;padding:0!important;
+  margin:0 0 1mm!important;border:0!important}
+body .tzi-no{font-family:var(--serif)!important;font-size:13pt!important;font-weight:700!important;
+  letter-spacing:.02em!important;color:var(--fox-deep)!important;line-height:1!important;opacity:.9!important}
+body .tzi-grid>.tzi-card.tzi-fix .tzi-no{color:var(--jade-deep)!important}
+body .tzi-grid>.tzi-card.tzi-img .tzi-no{color:var(--blue)!important}
+body .tzi-grid>.tzi-card.tzi-tick .tzi-no{color:var(--muted)!important}
+body .tzi-tag{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:.25mm 1.8mm!important;font-family:var(--sans)!important;font-size:5.6pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important;
+  background:#FCFBF8!important;border:.5pt solid var(--line2)!important;line-height:1.6!important;
+  white-space:nowrap!important}
+body .tzi-grid>.tzi-card.tzi-dec .tzi-tag{color:var(--fox-deep)!important;border-color:var(--fox)!important;
+  background:var(--fox-soft)!important}
+body .tzi-grid>.tzi-card.tzi-fix .tzi-tag{color:var(--jade-deep)!important;border-color:var(--jade-deep)!important;
+  background:var(--jade-wash)!important}
+body .tzi-grid>.tzi-card.tzi-img .tzi-tag{color:var(--blue)!important;border-color:var(--blue)!important}
+body .tzi-card h5{margin:0 0 1mm!important;font-family:var(--serif)!important;font-size:10.6pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;line-height:1.42!important;color:var(--ink)!important}
+body .tzi-val{display:block!important;padding:0 0 1.6mm!important;margin:0 0 1.4mm!important;
+  border:0!important;border-bottom:.5pt dotted var(--line2)!important;
+  font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:700!important;
+  line-height:1.74!important;color:var(--ink2)!important;overflow-wrap:anywhere!important}
+body .tzi-desc{margin:0!important;font-family:var(--sans)!important;font-size:7.1pt!important;
+  font-weight:500!important;line-height:1.75!important;color:var(--muted)!important}
+
+/* —— 主判盘 KPI：节点时间轴（替代挤在 30mm 格里的长串） —— */
+body .tzv-kpis{display:flex!important;flex-wrap:nowrap!important;gap:0!important;padding:0!important;
+  background:#fff!important;border-bottom:.5pt solid var(--line2)!important}
+body .tzv-kpi{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;gap:1mm!important;padding:2.8mm 4mm 2.6mm 4.2mm!important;
+  background:#fff!important;border:0!important;border-top:2.2pt solid var(--line2)!important;
+  border-left:.5pt solid var(--line)!important;box-sizing:border-box!important}
+body .tzv-kpi:first-child{border-left:0!important}
+body .tzv-kpi i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:800!important;letter-spacing:.2em!important;color:var(--muted)!important;line-height:1.3!important}
+body .tzv-kpi b{font-family:var(--serif)!important;font-size:12.4pt!important;font-weight:800!important;
+  line-height:1.32!important;color:var(--ink)!important;letter-spacing:.02em!important;
+  overflow-wrap:anywhere!important}
+body .tzv-kpi.fox{border-top-color:var(--fox-deep)!important}
+body .tzv-kpi.fox b{color:var(--fox-deep)!important}
+body .tzv-kpi.jade{border-top-color:var(--jade-deep)!important}
+body .tzv-kpi.jade b{color:var(--jade-deep)!important}
+body .tzv-kpi.cin{border-top-color:var(--cinnabar)!important}
+body .tzv-kpi.cin b{color:var(--cinnabar)!important}
+body .tzv-kpi--nodes{flex:2.05 1 0!important;border-top-color:var(--ink)!important}
+body .tzv-kpi--nodes b.tzv-node-track{display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:.8mm 2.2mm!important;font-family:var(--serif)!important;font-size:7.9pt!important;
+  font-weight:700!important;line-height:1.5!important;color:var(--ink2)!important;letter-spacing:0!important}
+body .tzv-node-chip{display:inline-flex!important;align-items:center!important;gap:1.1mm!important;
+  white-space:nowrap!important}
+body .tzv-node-chip::before{content:""!important;display:inline-block!important;width:1.2mm!important;
+  height:1.2mm!important;background:var(--line2)!important}
+body .tzv-node-chip.is-first{color:var(--fox-deep)!important}
+body .tzv-node-chip.is-first::before{background:var(--fox-deep)!important}
+body .tzv-node-chip.is-last::before{background:var(--ink)!important}
+
+/* —— 观景谱（tz-views）：序号轨 + 左号右文，尾行铺满 —— */
+body .tz-views.tz-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0!important;background:#fff!important;padding:0!important;border:0!important;
+  border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;
+  overflow:hidden!important}
+body .tz-views>.tz-cap{grid-column:1/-1!important}
+body .tz-views>.tz-vw{display:grid!important;grid-template-columns:13mm minmax(0,1fr)!important;
+  column-gap:4mm!important;row-gap:1mm!important;align-items:start!important;
+  min-width:0!important;padding:3.6mm 4.6mm 3.5mm!important;background:#fff!important;
+  border:0!important;border-top:.5pt solid var(--line)!important;
+  border-right:.5pt solid var(--line)!important;box-sizing:border-box!important}
+body .tz-views>.tz-vw.tz-col-r{border-right:0!important}
+body .tz-views>.tz-vw.tz-full{grid-column:1/-1!important;border-right:0!important}
+body .tz-views>.tz-vw>.tz-vw-h{display:contents!important}
+body .tz-views>.tz-vw>.tz-vw-h>.tz-vw-no{grid-column:1!important;grid-row:1 / span 2!important;
+  font-family:var(--serif)!important;font-size:15pt!important;font-weight:700!important;
+  letter-spacing:.01em!important;line-height:1.15!important;color:var(--fox-deep)!important;
+  opacity:.9!important}
+body .tz-views>.tz-vw>.tz-vw-h>b{grid-column:2!important;grid-row:1!important;
+  padding:0 0 1.2mm!important;margin:0!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;font-family:var(--serif)!important;
+  font-size:10pt!important;font-weight:800!important;letter-spacing:.04em!important;
+  line-height:1.5!important;color:var(--ink)!important}
+body .tz-views>.tz-vw>.tz-vw-v{grid-column:2!important;grid-row:2!important;margin:0!important;
+  font-family:var(--serif)!important;font-size:8.6pt!important;font-weight:600!important;
+  line-height:1.84!important;color:var(--ink2)!important}
+body .tz-views>.tz-vw>.tz-vw-v b{font-weight:800!important;color:var(--ink)!important;
+  background:linear-gradient(transparent 70%,var(--fox-soft) 70%)!important;padding:0 .2mm!important}
+
+/* —— 节奏谱（tz-phases）：五拍时间轴，无空格 —— */
+body .tz-phases.tz-panel{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+  gap:0!important;background:#fff!important;padding:0!important;border:0!important;
+  border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;
+  overflow:hidden!important}
+body .tz-phases>.tz-cap{flex:0 0 100%!important;width:100%!important}
+body .tz-phases>.tz-ph{position:relative!important;flex:1 1 0!important;min-width:31mm!important;
+  display:flex!important;flex-direction:column!important;min-height:0!important;
+  padding:7.4mm 4.2mm 3.6mm!important;background:#fff!important;border:0!important;
+  border-top:.5pt solid var(--line)!important;box-sizing:border-box!important}
+body .tz-phases>.tz-ph+.tz-ph{border-left:.5pt solid var(--line)!important}
+body .tz-phases>.tz-ph::before{content:""!important;position:absolute!important;left:0!important;
+  right:0!important;top:3.4mm!important;height:.5pt!important;background:var(--line2)!important}
+body .tz-phases>.tz-ph::after{content:""!important;position:absolute!important;left:4.2mm!important;
+  top:2.4mm!important;width:2.2mm!important;height:2.2mm!important;background:#FCFBF8!important;
+  border:.8pt solid var(--fox-deep)!important;box-sizing:border-box!important}
+body .tz-phases>.tz-ph:last-child::after{background:var(--fox-deep)!important}
+body .tz-phases>.tz-ph>.tz-ph-no{display:block!important;margin:0 0 .8mm!important;
+  font-family:var(--num)!important;font-size:7pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;line-height:1.4!important;color:var(--fox-deep)!important}
+body .tz-phases>.tz-ph>.tz-ph-k{display:block!important;margin:0 0 1.6mm!important;
+  padding:0 0 1.2mm!important;border:0!important;border-bottom:.5pt dotted var(--line2)!important;
+  font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:800!important;
+  line-height:1.45!important;color:var(--ink)!important}
+body .tz-phases>.tz-ph>.tz-ph-v{margin:0!important;font-family:var(--serif)!important;
+  font-size:8pt!important;font-weight:600!important;line-height:1.84!important;color:var(--ink2)!important}
+body .tz-phases>.tz-ph>.tz-ph-v b{font-weight:800!important;color:var(--ink)!important}
+
+/* —— 数据校核帖（tz-verify）：两造并读 + 三态判词整行 + 尾项补满 —— */
+body .tz-verify{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0!important;background:#fff!important;margin:3mm 0 5.6mm!important;padding:0!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-verify>.tz-cap{grid-column:1/-1!important;padding:2.8mm 4.4mm 2.2mm!important;
+  margin:0!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-verify>.tz-vf{position:relative!important;display:flex!important;flex-direction:column!important;
+  gap:1.4mm!important;min-width:0!important;padding:3.4mm 4.6mm 3.2mm!important;margin:0!important;
+  background:#fff!important;border:0!important;border-top:.5pt solid var(--line)!important;
+  border-right:.5pt solid var(--line)!important;box-shadow:none!important;box-sizing:border-box!important}
+body .tz-verify>.tz-vf.tz-col-r{border-right:0!important}
+body .tz-verify>.tz-vf--shu,body .tz-verify>.tz-vf--data{border-top:0!important;padding-top:4mm!important}
+body .tz-verify>.tz-vf--shu{box-shadow:inset 0 2.4pt 0 var(--fox-deep)!important}
+body .tz-verify>.tz-vf--data{box-shadow:inset 0 2.4pt 0 var(--jade-deep)!important}
+body .tz-verify>.tz-vf>header{display:flex!important;align-items:center!important;
+  padding:0!important;margin:0!important;border:0!important}
+body .tz-verify>.tz-vf>header i{display:inline-flex!important;align-items:center!important;
+  gap:1.6mm!important;font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6pt!important;font-weight:800!important;letter-spacing:.14em!important;
+  line-height:1.5!important;color:var(--muted)!important}
+body .tz-verify>.tz-vf>header i::before{content:""!important;width:1.4mm!important;height:1.4mm!important;
+  flex:0 0 auto!important;background:var(--fox-deep)!important}
+body .tz-verify>.tz-vf--data>header i::before{background:var(--jade-deep)!important}
+body .tz-verify>.tz-vf--verdict>header i::before{background:var(--ink)!important}
+body .tz-verify>.tz-vf>div{font-family:var(--serif)!important;font-size:9.4pt!important;
+  font-weight:700!important;line-height:1.78!important;color:var(--ink)!important;
+  overflow-wrap:anywhere!important}
+body .tz-verify>.tz-vf--verdict{grid-column:1/-1!important;border-right:0!important;
+  background:#FCFBF8!important;border-top:.5pt solid var(--line2)!important;
+  box-shadow:inset 2.4mm 0 0 var(--fox-deep)!important;
+  padding:4mm 4.6mm 4mm 6.8mm!important;display:grid!important;
+  grid-template-columns:32mm minmax(0,1fr)!important;column-gap:4mm!important;
+  row-gap:0!important;align-items:start!important}
+body .tz-verify>.tz-vf--verdict>header i{font-size:6.2pt!important;color:var(--fox-deep)!important;
+  padding-top:1.4mm!important}
+body .tz-verify>.tz-vf--verdict>div{font-size:10.6pt!important;font-weight:800!important;
+  line-height:1.8!important;color:var(--ink)!important}
+body .tz-verify>.tz-vf--verdict>div b{display:inline!important;margin:0!important;
+  padding:0 1mm!important;color:var(--fox-deep)!important;background:var(--fox-soft)!important;
+  font-weight:800!important}
+body .tz-verify>.tz-vf.tz-full{grid-column:1/-1!important;border-right:0!important;
+  display:grid!important;grid-template-columns:34mm minmax(0,1fr)!important;
+  column-gap:4mm!important;align-items:start!important}
+body .tz-verify>.tz-vf.tz-full>header{padding-top:.7mm!important}
+
+/* —— 归行考据帖（tz-sector）：行业引题 + 归行分歧 + 四目对读账册 —— */
+body .tz-sector{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;
+  background:#fff!important;border:0!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-sector>.tz-cap{display:flex!important;margin:0!important;
+  padding:2.8mm 4.4mm 2.2mm!important;background:#FCFBF8!important;
+  border-bottom:.5pt solid var(--line)!important}
+body .tz-sector>.tz-sec-lead{position:relative!important;margin:0!important;
+  padding:3.6mm 4.6mm 3.4mm 6.8mm!important;background:#FDFBF7!important;
+  border-bottom:.5pt solid var(--line)!important;font-family:var(--serif)!important;
+  font-size:10.6pt!important;font-weight:700!important;line-height:1.7!important;
+  color:var(--ink)!important}
+body .tz-sector>.tz-sec-lead::before{content:""!important;position:absolute!important;left:0!important;
+  top:3.4mm!important;bottom:3.4mm!important;width:1.8mm!important;background:var(--fox-deep)!important}
+body .tz-sector>.tz-sec-two{margin:0!important;padding:3.4mm 4.6mm 3.2mm!important;
+  background:#fff!important;border-bottom:.5pt solid var(--line)!important;
+  font-family:var(--serif)!important;font-size:8.8pt!important;font-weight:600!important;
+  line-height:1.82!important;color:var(--ink2)!important}
+body .tz-sector>.tz-sec-two>i{display:flex!important;align-items:center!important;gap:1.6mm!important;
+  margin:0 0 1.4mm!important;padding:0!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--ochre)!important;line-height:1.4!important}
+body .tz-sector>.tz-sec-two>i::before{content:""!important;width:1.4mm!important;height:1.4mm!important;
+  flex:0 0 auto!important;background:var(--ochre)!important}
+body .tz-sector>.tz-sec-two b{font-weight:800!important;color:var(--ink)!important}
+body .tz-sector>.tz-sec-rows{display:flex!important;flex-direction:column!important;gap:0!important;
+  padding:0!important;margin:0!important;background:#fff!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row{display:grid!important;
+  grid-template-columns:27mm minmax(0,1fr)!important;column-gap:4mm!important;
+  align-items:start!important;min-width:0!important;padding:2.8mm 4.6mm!important;
+  border:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important;
+  font-family:var(--serif)!important;font-size:8.7pt!important;font-weight:600!important;
+  line-height:1.82!important;color:var(--ink2)!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row:last-child{border-bottom:0!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row>i{display:inline-flex!important;align-items:flex-start!important;
+  gap:1.4mm!important;padding-top:.3mm!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;
+  letter-spacing:.1em!important;line-height:1.7!important;color:var(--muted)!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row>i::before{content:""!important;width:1.2mm!important;
+  height:1.2mm!important;margin-top:1.1mm!important;flex:0 0 auto!important;
+  background:var(--fox-deep)!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row>span{min-width:0!important}
+body .tz-sector>.tz-sec-rows>.tz-sec-row b{font-weight:800!important;color:var(--ink)!important}
+
+/* —— 窄屏：只重排、不隐藏，仍无灰底空格 —— */
+@media screen and (max-width:760px){
+  body .tz-cap{flex-wrap:wrap!important;gap:.6mm 3mm!important;padding:2.4mm 3.6mm 1.8mm!important}
+  body .tz-cap span{text-align:left!important}
+  body .tz-cap span::before{width:4mm!important}
+  body .tzv-kpis{flex-wrap:wrap!important}
+  body .tzv-kpi{flex:1 1 33.333%!important;border-left:.5pt solid var(--line)!important}
+  body .tzv-kpi:first-child{border-left:0!important}
+  body .tzv-kpi--nodes{flex:1 1 100%!important;border-left:0!important;border-top:1.6pt solid var(--ink)!important}
+  body .tz-facts.tz-panel,body .tzi-grid,body .tz-views.tz-panel,body .tz-verify{grid-template-columns:1fr!important}
+  body .tz-facts>.tz-fact,body .tz-views>.tz-vw,body .tzi-grid>.tzi-card,body .tz-verify>.tz-vf{border-right:0!important}
+  body .tz-facts>.tz-fact.tz-full,body .tz-views>.tz-vw.tz-full,body .tzi-grid>.tzi-card.tz-full{grid-column:auto!important}
+  body .tz-phases>.tz-ph{flex:1 1 100%!important;border-left:0!important;padding:6.8mm 4.4mm 3.4mm!important}
+  body .tz-phases>.tz-ph::before{left:2.2mm!important;right:auto!important;top:0!important;bottom:0!important;
+    width:.5pt!important;height:auto!important}
+  body .tz-phases>.tz-ph::after{left:1.2mm!important;top:4.4mm!important}
+  body .tz-vf--verdict,body .tz-verify>.tz-vf.tz-full{display:flex!important;flex-direction:column!important;
+    gap:1.2mm!important;padding-left:5.8mm!important}
+  body .tz-sector>.tz-sec-rows>.tz-sec-row{grid-template-columns:1fr!important;row-gap:1mm!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TZ_V3 + "\n" + CSS_TZ_V5 + "\n" + CSS_TZ_V6 + "\n" + CSS_TZ_V7

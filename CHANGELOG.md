@@ -1,5 +1,59 @@
 # CHANGELOG
 
+## [1.16.52] - 2026-12-21
+
+### 投资占验两份实测案例归档 + 底稿模板固化 + 相关文档同步
+- **触发**：用户要求把 `workplace/report/touzi_518880_20261221.{html,md}` 与 `touzi_600519_20261221.{html,md}` 归档到 `examples/`，并更新 `docs/templates` 模板与 `docs/` 相关文档。
+- **归档（非金标、字节冻结）**：
+  - `examples/html/12_投资占验02_518880.html`（1,350,184 字节，SHA-256 `a98ae740ad408a4ed0f6fd800316ce4aec491b3c42fbf4bcb0ff69d53910e2ed`）＋ `examples/厚解读_variants/12_投资占验_518880_报告.md`（104,938 字节，SHA-256 `f5b4a3739e057f74ca8dfdb4b7002b9ed496443063af57acd750671cfdccae4f`）；
+  - `examples/html/12_投资占验03_600519.html`（1,345,294 字节，SHA-256 `88aaa3c993913b6e9cbb8e691c4a3018860fa1973c8a937c1b01eb4352a4aa63`）＋ `examples/厚解读_variants/12_投资占验_600519_报告.md`（98,015 字节，SHA-256 `f33e10de9d63125f4c6139ea6dbf713f8e526383cd309071e7f2f1a114dc5b34`）。
+- **模板**：新增 `docs/templates/投资占验_厚解读_模板.md`（四步流程 + 契约速记；14 段骨架；8 列 F 总表并明确列出骨架 14 字段：标的/市场名/市场/时间窗名/时间窗/交易日数/占时/模式/指纹/起卦方式/seed/梅花/六爻/数据；五档矩阵/七术落点/逐窗六件套；原文五步 ≥4；数据三态；硬边界；附一–附六）。
+- **文档**：`docs/投资占验.md` 追加「实测案例归档与底稿模板（v1.16.52）」；`docs/报告视觉设计规范.md` 升 v1.78（v1.78 修订 + §7.5.33 + 头部样例清单追注投资占验两份实测归档）；`docs/报告视觉设计规范.html` KPI 升 v1.78 并新增 6.51；`docs/报告设计升级总方案.md` 升 v1.36 并新增 §五十一（合并记录 1.16.50–1.16.52 快捷路径/封口/归档）；`blueprints/touzi.json` samples 登记两份归档。
+- **验收**：归档文件 SHA-256 与源逐字节一致；三份 HTML 均 `data-tzv7="1"`、`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0；`doc_path_test.py` 死引用 0。
+- **版本**：1.16.51 → 1.16.52 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.51] - 2026-12-21
+
+### 封口 `report.py --payload` 直出入口 + 守护测试
+- **触发**：用户要求把 `scripts/libs/util/report.py --payload <json> --out ...` 这条绕开厚解读底稿产线的旧入口也封掉，并补守护测试，确保全部术法只能走标准报告产线。
+- **改动（`爻狐涂知/scripts/libs/util/report.py`）**：
+  - `main()` 入口检测 `--payload` / `--payload=...`，命中即打印「报告只从厚解读底稿生成，不再接受 --payload 直出。请改用：cast.py <术法> --report-from <底稿.md> --out <报告前缀>」并返回退出码 2，不读文件、不落盘；
+  - 模块 docstring 用法同步改为标准产线说明（`report.py` 仅内部渲染库，被 cast.py / report_adapter 调用）。
+- **守护测试（`tests/report_regression.py`）**：原 `[strict]` 段升级为「report.py --payload 直出入口已封口」断言——`--payload <json>` 返回 2 且提示指向 `--report-from`、不生成 md/html；`--payload=<json>` 等号写法同样被拒且不落盘；全量回归通过。
+- **文档**：`README.md`、`SKILL.md` 的报告产线说明同步（对外只认 `cast.py <术法> --report-from`，`util/report.py` 为内部渲染库）。
+- **版本**：1.16.50 → 1.16.51 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.50] - 2026-12-21
+
+### 投资占验快捷路径对齐 v7 标准产线（`--multi --out` 与 `--report-from` 同规格）
+- **触发**：用户要求把 `cast.py touzi ... --multi --out` 快捷直出路径也修掉，确保两条入口产出同规格报告。
+- **根因**：快捷路径原走 `touzi_report.build_payload → util.report` 旧结构化文档渲染，不经过厚解读底稿解析与 `atlas_ext.polish`；且 payload 方法名含「六爻」导致 `_shufa_slug` 误判为六爻，输出旧版式并残留 `art-fallback`。
+- **底层修复（`爻狐涂知/scripts/libs/util/touzi_report.py`）**：
+  - 新增 `draft_markdown(multi, res, sector)`：从多窗盘面 + 判定自动生成标准厚解读底稿（含 ⓿–⑬ 全段、盘图字符画、六爻/梅花全量表、F 影响总表、五档矩阵、逐窗解读、六术并列、原文依据、分段推理、断语/风险、数据交叉验证、应期、该不该动、趋吉避凶、白话、边界、今日一小步），覆盖全部 46 项蓝图必需组件；
+  - `emit()` 改走 `report_adapter.emit("投资占验", md_text, out_prefix, gate=True)`：与 `--report-from` 共用同一条 report_ir → source_sections → report_atlas → atlas_ext.polish 管线（自动注入 v3/v5/v6/v7 版式、`data-tzv7`、全部 tz-* 组件），并启用形制门；
+  - 主判窗自动选择：优先适配持有期最优窗（未降级），否则未降级中综合分最高，再否则综合分最高。
+- **测试**：`tests/touzi_regression.py` 快捷路径断言升级为 v7 同规格（`tzv-pan / tzv-kpi--nodes / tz-facts / tz-impact / tz-windows / tz-views / tz-phases / tz-verify / tz-sector` 齐全、无 `art-fallback` / `at-mosaic`、过形制门），69/69 通过；`touzi_data_cross_regression.py` 15/15 通过。
+- **实测**：`cast.py touzi 518880 --market gold --multi --with-data --out ...`（有行情）与 `cast.py touzi 600519 --market a --multi --out ...`（无行情）均输出 v7 版式（约 1.23MB），`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0、形制门通过。
+- **版本**：1.16.49 → 1.16.50 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.49] - 2026-12-21
+
+### 投资占验 v7 八件典藏重排（框选模块重设计，底层代码级）
+- **触发**：用户框选投资占验报告 8 处（`tz-cap` 题头 / `tz-facts` 条目说明 / `tz-impact` 盘面影响总表 / `tzv-kpi` 主判盘节点 / `tz-views` 六术各看哪一维 / `tz-phases` 一周的三段节奏 / `tz-verify` 数据交叉验证 / `tz-sector` 板块五行），反馈排版问题与灰色空块，要求更高级更有设计感且优化底层代码、后续产出自动沿用。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/touzi.py` 追加 `CSS_TZ_V7` + `_tz_v7(soup)`，`polish` 末尾调用、幂等 `data-tzv7`；仅投资占验注入）**：
+  - **根除灰底空块**：原 `tz-facts / tzi-grid / tz-views / tz-verify` 用 `gap:1px; background:var(--line)` 拼接，奇数项末行露出灰底空格；v7 全改白底 + 发丝线分栏，`_tz_v7_fill` 流式标注左右栏（`.tz-col-l / .tz-col-r`）与尾行补满（`.tz-full`），任意项数无空块。
+  - **墨印题头 `.tz-cap`**：墨方印 5.2mm + 衬线 10.2pt 疏排标题 + 副标前置 8mm 发丝短线 + 暖纸渐变；盘图题头同规。
+  - **要目谱 `tz-facts`**：双列札记，CSS counter 两位序号 + 发丝线分栏 + 首条 `wide` 暖纸引题。
+  - **影响谱册 `tz-impact`**：3.4mm 五色权重条 + 计数统计条 → 分组扉页（`.tzi-group--dec/fix/img/tick`）→ 双列札卡（左缘 1.4mm 程度色条、13pt 衬线索号、wash 底标签、盘面值下划线、无衬线说明）。
+  - **主判盘 KPI**：`.tzv-kpis` 白底发丝线 flex 分栏；「节点」长值拆为时间轴筹码 `.tzv-kpi--nodes` + `.tzv-node-chip`（首节点狐橙、末节点墨）。
+  - **观景谱 `tz-views`**：左序号轨 15pt + 右题/文两行（`tz-vw-h display:contents`），双列发丝线、尾项补满。
+  - **节奏谱 `tz-phases`**：顶部通栏时间轨 + 节点方标（末拍实心），各拍白底 flex 等分铺满。
+  - **校核帖 `tz-verify`**：术数侧（狐橙 2.4pt 顶线）/ 数据侧（青玉顶线）/ 三态判定（整行暖纸判词带 + 狐橙左条 + 行内高亮）/ 处理与其余项分色，尾项落单补满。
+  - **归行考据帖 `tz-sector`**：行业引题暖纸左条 + 归行分歧小签 + 单列对读账册（27mm 标签 + 发丝线行），补齐左右内距。
+- **契约与测试**：`design-system/registry/components.json` 7 项组件 notes/optionalParts 追记 v7；`blueprints/touzi.json` goldNotes 追记；`tests/render_coverage_test.py` 新增 v7 三条断言（节点筹码 / 去灰底补满行 / 八件专属样式注入）。
+- **样例与文档**：重出 `examples/html/12_投资占验.html`（1,241,929 字节，CSS 771,048 字符 `9e95d6bce66f`）；`report_art` / `design_system` 审计全绿、`css_clean` 死声明 0；`design_snapshot_test --update` 仅投资占验 hash 变化（`9fb6a1bcf41ff7c88ebf`）；`docs/报告视觉设计规范.md` 升 v1.77（v1.77 修订 + §7.5.32）、`docs/报告视觉设计规范.html` KPI 升 v1.77 并新增 6.50、`docs/投资占验.md` 追加视觉升级 v7、`docs/报告设计升级总方案.md` 升 v1.35 并新增 §五十；同批以 v7 重出 `workplace/report/touzi_600519_20261221.html` 与 `touzi_518880_20261221.html` 两份实盘报告并过交付门。
+- **版本**：1.16.48 → 1.16.49 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.48] - 2026-12-21
 
 ### 全局线框治理：20 术图鉴外框去左右侧框

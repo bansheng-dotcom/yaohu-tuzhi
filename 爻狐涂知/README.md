@@ -38,13 +38,14 @@ python scripts/cast.py events 2001 9 22 4 1 --future 2       # 命理三术·事
 ## 产出双格式报告
 
 ```bash
-python scripts/libs/util/report.py --payload draft.json --method 梅花 --chain --embed-pan --out report
-# → workplace/report/report.md + workplace/report/report.html（自包含，盘图内联，可离线打开/截图/打印）
+python scripts/cast.py <术法> --report-from "<Workplace>/drafts/<术法>_厚解读.md" --out <报告前缀>
+# → workplace/report/<报告前缀>.md + .html（自包含，可离线打开/截图/打印）
 ```
 
-同一份 `duan-v1` 断语同时渲染 Markdown 与 HTML，内容同源；渲染前自动降噪（去规则编号、脚本名、
-`文件:行号`，证据只留书名）。加 `--strict` 会先过结构化质检，不过就不出报告；
-`--embed-pan` 把盘图内联进 HTML（11 术可用：梅花 / 六爻 / 小六壬 / 大六壬 / 金口诀 / 奇门 / 太乙 / 紫微 / 七政四余 / 风水 / 择日）。
+报告统一从厚解读底稿生成：`report_adapter` → `report_atlas` → 逐术 `atlas_ext.polish`，
+默认过 `fcfv --strict` 内容门与形制门，不过拒绝落盘；渲染前自动降噪（去规则编号、脚本名、
+`文件:行号`，证据只留书名）。`util/report.py` 只作为内部渲染库被 cast.py / report_adapter 调用，
+`report.py --payload <json> --out ...` 直出入口已封口（会返回退出码 2 并提示改用 `cast.py <术法> --report-from`）。
 示例：`cases/reports/demo_梅花.html`。
 
 ### 报告产线（唯一出口，全术通用）
@@ -52,8 +53,7 @@ python scripts/libs/util/report.py --payload draft.json --method 梅花 --chain 
 > **硬规则**：文案与报告一律逐段照 `docs/<术>.md`「输出格式」产出（段名/段序/白话/评级/标注/免责），
 > 脚本 stdout 只是事实层、不得当文案；原文能回查写「书名:行号」，查不到明标「典籍未收录」。详见 SKILL.md「零、输出硬规则」。
 
-报告不是某个术法的私产：所有对外交付的 md/html 都走同一条产线 `util/report.py`（duan-v1 payload →
-Markdown + 自包含 HTML）。术法只负责产出自己的文案，产线只做两件事：**识别结构、组装文档模型**。
+报告不是某个术法的私产：所有对外交付的 md/html 都走同一条产线 `util/report.py` + `report_adapter` + `report_atlas`（厚解读底稿 → Markdown + 自包含 HTML）。`util/report.py` 的内部 payload 直出入口已封口，对外只认 `cast.py <术法> --report-from`。术法只负责产出自己的文案，产线只做两件事：**识别结构、组装文档模型**。
 
 #### 一条链路：术法先断，底稿后装
 

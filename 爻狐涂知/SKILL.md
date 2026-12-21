@@ -353,9 +353,9 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
 
 ### 报告产线（唯一出口，全术通用，强制）
 
-**报告不是某个术法的私产。** 对外交付的 md / html 一律走同一条产线：`scripts/libs/util/report.py`
-（duan-v1 payload → Markdown + 自包含单文件 HTML），术法侧只负责把「盘面事实 + 断语」喂进 payload，
-**不各写一套排版**。17 术的交付物因此结构一致：
+**报告不是某个术法的私产。** 对外交付的 md / html 一律走同一条产线：`cast.py <术法> --report-from <底稿.md> --out <前缀>` →
+`util/report_adapter` → `util/report_atlas` → 逐术 `atlas_ext.polish`（`util/report.py` 只作内部渲染库，其 `--payload` 直出入口已封口），术法侧只负责把「盘面事实 + 断语」写成厚解读底稿，
+**不各写一套排版**。各术的交付物因此结构一致：
 
 `盘面事实 → 三句话看懂 → 术语小抄 → 原文依据 → 分段推理 → 断语与依据 → 应期 → 趋吉避凶 → 白话解读 → 边界 → 免责声明`
 

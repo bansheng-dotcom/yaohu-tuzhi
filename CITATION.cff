@@ -4,7 +4,7 @@ title: "爻狐涂知（yaohu-tuzhi）：中国传统术数确定性起盘与典�
 abstract: "提供八字/紫微/六爻/大六壬/奇门/梅花/太乙等术法的确定性排盘、绑定典籍出处的断语规则、以及可机器回查的诊断 gate。仅供传统文化研究。"
 authors:
   - family-names: "yaohu-tuzhi contributors"
-version: 1.16.48
+version: 1.16.52
 date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/bansheng-dotcom/yaohu-tuzhi"

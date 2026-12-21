@@ -11,9 +11,9 @@
 
 用法
 ----
-  python scripts/report.py --payload draft.json --out report
-  python scripts/report.py --payload draft.json --pan pan.json --method 小六壬 --out report
-  python scripts/report.py --payload draft.json --method 梅花 --chain --out report --strict
+  对外交付统一走厚解读底稿产线（本模块只作为内部渲染库被 cast.py / report_adapter 调用）：
+    python scripts/cast.py <术法> --report-from <底稿.md> --out <报告前缀>
+  `report.py --payload <json> --out ...` 直出入口已封口，不再接受结构化 payload 直接出报告。
 
   from util import report
   doc = report.build(payload, pan=pan, chain=chain, meta={"问事": "..."})
@@ -7548,6 +7548,10 @@ def main(argv):
             _s.reconfigure(encoding="utf-8")
         except Exception:
             pass
+    if "--payload" in argv or any(str(x).startswith("--payload=") for x in (argv or [])):
+        print("报告只从厚解读底稿生成，不再接受 --payload 直出。")
+        print("请改用：cast.py <术法> --report-from <底稿.md> --out <报告前缀>")
+        return 2
     import argparse
     ap = argparse.ArgumentParser(description="断卦报告渲染：Markdown + 自包含 HTML")
     ap.add_argument("--payload", required=True, help="duan-v1 结构化断语 JSON")

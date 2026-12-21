@@ -10,6 +10,7 @@ import contextlib
 import datetime as dt
 import io
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -132,25 +133,32 @@ def main():
 
     from util import report as rp
     from util import touzi_report
-    payload = touzi_report.build_payload(m, mr)
-    doc = rp.build(payload)
-    md_r, html_r = rp.to_md(doc), rp.to_html(doc)
-    ok("报告含时间窗矩阵", "时间窗矩阵" in md_r and 'class="matrix"' in html_r)
-    ok("报告含逐窗解读", "逐窗解读" in md_r and 'class="win"' in html_r)
-    ok("报告含术法分工", "时家四术" in md_r or "时家五术" in md_r)
-    ok("报告含投资占卜白话章", "投资占卜（白话版）" in md_r and 'class="intro-lead"' in html_r)
+    import tempfile
+    tmp1 = tempfile.mkdtemp(prefix="touzi_spec_")
+    md_p, html_p, hits = touzi_report.emit(m, mr, "", os.path.join(tmp1, "q"))
+    md_r = open(md_p, encoding="utf-8").read()
+    html_r = open(html_p, encoding="utf-8").read()
+    ok("报告含时间窗矩阵", "时间窗矩阵" in md_r and 'class="tz-windows"' in html_r)
+    ok("报告含逐窗解读", "逐窗解读" in md_r and 'class="tz-streams' in html_r)
+    ok("报告含术法分工", "分工加权" in md_r and "六术并列" in md_r)
+    ok("报告含投资占卜白话章", "先说清三件事" in md_r and 'class="tz-meta"' in html_r)
     ok("白话章含七术分工", all(k in md_r for k in ("六爻", "梅花", "小六壬", "金口诀", "大六壬", "奇门", "择日")))
-    ok("报告含该不该买", "该不该买" in md_r and "适配持有期" in md_r)
+    ok("报告含该不该动与口径", "该不该动" in md_r and "适配持有期" in md_r)
     ok("报告六段齐全", not rp.check_sections(md_r, html_r), str(rp.check_sections(md_r, html_r)))
     ok("报告无 script", "<script" not in html_r.lower())
-    ok("报告 0 泄漏", not rp.leakage(doc), str(rp.leakage(doc)[:2]))
+    ok("报告 0 泄漏", not hits, str(hits[:2]))
+    ok("快捷路径与标准产线同规格（v7 全套组件 + 无兜底 + 过形制门）",
+       'data-tzv7="1"' in html_r
+       and all(c in html_r for c in ("tzv-pan", "tzv-kpi--nodes", "tz-facts", "tz-impact",
+                                      "tz-windows", "tz-views", "tz-phases", "tz-verify", "tz-sector"))
+       and 'class="tz-windows"' in html_r and 'class="tz-phases' in html_r
+       and not re.search(r'class="[^"]*\b(?:art-fallback|at-mosaic)\b', html_r))
 
     print("[5/5] 专用装配器：结构化盘面直接出矩阵报告")
-    import tempfile
-    tmp2 = tempfile.mkdtemp(prefix="touzi_report_")
-    md_r2, _, hits2 = touzi_report.emit(m, mr, "", os.path.join(tmp2, "rpt"))
+    md_r2, html_r2, hits2 = touzi_report.emit(m, mr, "", os.path.join(tmp1, "rpt"))
     ok("专用装配器可落盘", os.path.exists(md_r2) and os.path.getsize(md_r2) > 2000)
-    ok("报告是矩阵版式", "时间窗矩阵" in open(md_r2, encoding="utf-8").read())
+    ok("报告是 v7 矩阵版式", "时间窗矩阵" in open(md_r2, encoding="utf-8").read()
+       and 'class="tz-windows"' in open(html_r2, encoding="utf-8").read())
     ok("报告 0 泄漏", not hits2, str(hits2[:2]))
 
     passed = sum(1 for c in CHECKS if c)

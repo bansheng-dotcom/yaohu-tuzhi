@@ -372,7 +372,7 @@ def main():
     ck("默认交付门拒绝不合格底稿",
        _rgate.returncode == 1 and not os.path.exists(os.path.join(tmp, "cli_rpt_gate.html")))
 
-    print("[strict] 质检不过拒绝出报告")
+    print("[封口] report.py --payload 直出入口已封口（统一走厚解读底稿产线）")
     bad_payload = payload(claims=[{"text": "大吉", "evidence": [], "confidence": "高"}])
     pj = os.path.join(tmp, "bad.json")
     with open(pj, "w", encoding="utf-8") as f:
@@ -380,8 +380,17 @@ def main():
     rp = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "libs", "util", "report.py"),
                          "--payload", pj, "--out", os.path.join(tmp, "x"), "--strict"],
                         capture_output=True, text=True, encoding="utf-8")
-    ck("strict 拒绝并退出 1", rp.returncode == 1)
-    ck("拒绝时不出文件", not os.path.exists(os.path.join(tmp, "x.md")))
+    ck("report.py --payload 被拒绝（退出码 2）", rp.returncode == 2)
+    ck("封口提示指向标准产线",
+       "不再接受 --payload" in (rp.stdout or "") and "--report-from" in (rp.stdout or ""))
+    ck("拒绝时不出任何文件",
+       not os.path.exists(os.path.join(tmp, "x.md"))
+       and not os.path.exists(os.path.join(tmp, "x.html")))
+    rp2 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "libs", "util", "report.py"),
+                          "--payload=" + pj, "--out", os.path.join(tmp, "x2")],
+                         capture_output=True, text=True, encoding="utf-8")
+    ck("--payload=<json> 等号写法同样被拒", rp2.returncode == 2)
+    ck("等号写法拒绝时不出文件", not os.path.exists(os.path.join(tmp, "x2.html")))
 
     print("[厚解读底稿] Markdown 底稿切段与组件归位")
     from util import report_adapter
