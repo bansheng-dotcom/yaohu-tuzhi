@@ -1582,11 +1582,120 @@ def main():
            and len(_t14.select(".hhv-pan .hhv-mc")) == 6
            and _t14.select_one(".hhv-pan .hhv-total b") is not None
            and _t14.select_one("figure.pan-card.hh-pan table.cp-tbl") is None)
-        ck("合婚 v3 六维得分表分尺（六卡六条 + 顶线分色）",
-           len(_t14.select(".hh-dims .hhv-dim")) == 6
-           and len(_t14.select(".hh-dims .hhv-dmeter")) == 6
-           and len(_t14.select(".hh-dims .hhv-dim--ji")) >= 1
-           and len(_t14.select(".hh-dims .hhv-dim--xiong")) >= 1)
+        ck("合婚 v4 六维评鉴（六卡定性方章 + 合览条 + 去数值分尺）",
+           len(_t14.select(".hh-dims .hhv4-dim")) == 6
+           and len(_t14.select(".hh-dims .hhv4-stamp")) == 6
+           and len(_t14.select(".hh-dims .hhv4-dimsum")) == 1
+           and len(_t14.select(".hh-dims .hhv-dmeter")) == 0
+           and len(_t14.select(".hh-dims .hhv4-dim--ji")) >= 1
+           and len(_t14.select(".hh-dims .hhv4-dim--xiong")) >= 1)
+        ck("合婚 v4 双盘五行立牌 + 十神签 + 逐柱关系带 + 定性合计",
+           len(_t14.select(".hhv4-pan .hhv4-relbar .hhv-rel")) == 4
+           and len(_t14.select(".hhv4-pan .hhv4-ts")) == 8
+           and len(_t14.select(".hhv4-pan .hhv4-gz")) == 16
+           and len(_t14.select(".hhv4-pan .hhv-mc")) == 6
+           and all(re.fullmatch(r"大吉|吉|小吉|平|小凶|凶|大凶", b.get_text(strip=True))
+                   for b in _t14.select(".hhv4-pan .hhv-mc b"))
+           and _t14.select_one(".hhv4-pan .hhv4-total .hhv4-tv") is not None
+           and "下婚" in _t14.select_one(".hhv4-pan .hhv4-total .hhv4-tv").get_text())
+        ck("合婚 v4 四柱全量谱（四栏 + 五行干支 + 主星/藏干）",
+           len(_t14.select(".hhv4-pillars .hhv4-ph")) == 4
+           and len(_t14.select(".hhv4-pillars .hhv4-gz")) == 16
+           and len(_t14.select(".hhv4-pillars .hhp-main")) == 8
+           and len(_t14.select(".hhv4-pillars .hhp-hg")) >= 20
+           and _t14.select_one(".hhv4-pillars .hhv4-assume") is not None)
+        ck("合婚 v4 逐柱校勘（三柱判词方章 + 无旧该柱分）",
+           len(_t14.select(".hhv4-compare .hhv4-cm")) == 3
+           and len(_t14.select(".hhv4-compare .hhv4-stamp")) == 3
+           and all(l.get_text(strip=True) == "本柱判词"
+                   for l in _t14.select(".hhv4-compare .hh-cm-score i"))
+           and not any("该柱分" in t for t in _t14.stripped_strings))
+        _rk14 = _t14.select(".hhv4-ranks .hhv4-step")
+        ck("合婚 v4 品第谱（六阶阶梯 + 本盘落档 + 去数值分带）",
+           len(_rk14) == 6
+           and _rk14[0].select_one(".hh-rk-name").get_text(strip=True) == "下下"
+           and _rk14[-1].select_one(".hh-rk-name").get_text(strip=True) == "上上"
+           and _t14.select_one(".hhv4-ranks .hhv4-step.current .hh-rk-cur") is not None
+           and len(_t14.select(".hhv4-ranks .hh-rk-band")) == 0
+           and _t14.select_one(".hhv4-ranks .hhv4-rk-hero b") is not None)
+        ck("合婚 v4 六维一句话按吉/平/凶着色（六卡六章）",
+           len(_t14.select(".hhv4-six .hhv4-sx")) == 6
+           and len(_t14.select(".hhv4-six .hhv4-sx-mark")) == 6
+           and len(_t14.select(".hhv4-six .hhv4-sx--ji")) >= 1
+           and len(_t14.select(".hhv4-six .hhv4-sx--xiong")) >= 1)
+        _b14 = BeautifulSoup(str(_t14.select_one("body")), "html.parser")
+        for _x in _b14.select("style,script,svg"):
+            _x.decompose()
+        _v14 = _b14.get_text("", strip=True)
+        ck("合婚 v5 用户版数字口径：年份/日期用阿拉伯数字，评分数字与正负分退场",
+           "2026" in _v14 and "2030" in _v14 and "1990年5月15日" in _v14
+           and re.search(r"[〇一二三四五六七八九]{4}", _v14) is None
+           and re.search(r"[+＋−]\s*\d|\d+\s*分\s*(?:判|→)|\d+\s*/\s*\d+\s*记分", _v14) is None
+           and "计分" not in _v14 and "函数" not in _v14 and "总分与等级" not in _v14
+           and "旺衰分、生肖" not in _v14,
+           str(re.findall(r".{0,12}(?:[〇一二三四五六七八九]{4}|[+＋−]\s*\d|\d+\s*分).{0,12}", _v14)[:4]))
+        ck("合婚 v5 纸本典藏重排（两造底色谱 + 2026 五年历书 + 六阶阶梯 + 六鉴）",
+           (_t14.body.get("data-hh-v5") == "1")
+           and len(_t14.select(".hh5-notes .hh5-nt")) == 2
+           and len(_t14.select(".hh5-notes .hh5-nt-note")) == 1
+           and [e.get_text(strip=True) for e in _t14.select(".hhv4-pillars .hh5-no")]
+               == ["01", "02", "03", "04"]
+           and [e.get_text(strip=True) for e in _t14.select(".hhv4-dims .hhv4-dim .hh5-no")]
+               == ["01", "02", "03", "04", "05", "06"]
+           and [e.get_text(strip=True) for e in _t14.select(".hhv4-six .hh-sx-no")]
+               == ["01", "02", "03", "04", "05", "06"]
+           and [e.get_text(strip=True) for e in _t14.select(".hh-triggers .hh-tg-no")]
+               == ["01", "02", "03"]
+           and len(_t14.select(".hh-years .hh5-yr--good")) == 1
+           and [e.get_text(strip=True) for e in _t14.select(".hh-years .hh-yr > header b")]
+               == ["2026", "2027", "2028", "2029", "2030"]
+           and len(_t14.select(".hh-argue .hh5-pt .hh5-pk")) >= 3
+           and len(_t14.select(".hh-cert .hh-ct-i")) == 3)
+        ck("合婚 v5 合计横匾 + 四则对勘簿 + 读图三则（去 p 长段换行）",
+           _t14.select_one(".hhv4-pan .hh5-total .hh5-tot-seal") is not None
+           and len(_t14.select(".hhv4-pan .hh5-total .hh5-tt")) == 3
+           and [e.get_text(strip=True) for e in _t14.select(".hh-clash .hh-cl > header b")]
+               == ["冲突 01", "冲突 02", "冲突 03", "冲突 04"]
+           and len(_t14.select(".hh-clash .hh-cl-pair .hh-cl-a")) == 4
+           and len(_t14.select(".hh-clash .hh-cl-fix")) == 4
+           and _t14.select_one(".hh-clash .hh-cl-a .hh5-mid") is not None
+           and all("0" not in e.get_text() for e in _t14.select(".hh-clash .hh-cl-a, .hh-clash .hh-cl-b"))
+           and len(_t14.select(".hh-legend .hh5-lg")) == 3
+           and len(_t14.select(".hh-legend .hh5-lg-nav > div")) == 4
+           and len(_t14.select(".hh-legend .hh5-lg-keys > div")) == 4
+           and len(_t14.select(".hh-legend .hh5-lg-sent")) >= 3
+           and _t14.select_one(".hh-legend .hh5-lg-sym") is not None
+           and _t14.select_one(".hh-legend .hh5-lg-sym").get_text(strip=True) == "假"
+           and len(_t14.select("p.source-p.point")) == len(_t14.select("p.source-p.point.hh5-pt"))
+           and len(_t14.select("p.source-p.point.hh5-pt .hh5-pk")) == len(_t14.select("p.source-p.point"))
+           and _t14.select_one(".hh-classic p.hh5-pt .hh5-pk") is not None
+           and "网页图版" not in _v14 and "上列盘图为盘面骨架" not in _v14)
+        _cm = _t14.select_one(".hhv4-compare.hh5-compare")
+        ck("合婚 v5.3 四柱逐柱对勘谱（左轨行标 × 柱位列 + 男女分行 + 五行干支）",
+           _cm is not None and _cm.get("data-cm-cols") == "3"
+           and [e.get_text(strip=True) for e in _cm.select(".hh5-cm-rail .hh5-cmr")]
+               == ["柱位", "男柱", "女柱", "干关系", "支关系", "判词"]
+           and len(_cm.select("article.hhv4-cm")) == 3
+           and [e.get_text(strip=True) for e in _cm.select(".hh5-cm-no")] == ["01", "02", "03"]
+           and len(_cm.select(".hh5-cm-sub")) == 3
+           and len(_cm.select(".hh5-cm-gz--m")) == 3
+           and len(_cm.select(".hh5-cm-gz--f")) == 3
+           and len(_cm.select(".hh5-cm-gz--m > b i")) == 6
+           and len(_cm.select(".hh5-cm-gz--f > b i")) == 6
+           and len(_cm.select(".hhv4-cm > .hh-cm-row.hh5-cm-zhi")) == 3
+           and len(_cm.select(".hhv4-cm > .hh-cm-score.hh5-cm-vd .hhv4-stamp")) == 3
+           and len(_cm.select(".hh-cm-pair")) == 0)
+        ck("合婚 v5.3 盘面解读合规（六节均走 verdict-card 术语解读 + 白话/提醒点格）",
+           len(_t14.select("section.hh-pos.hh5-pos")) == 6
+           and all(sec.select_one(".verdict-card .vc-head .vc-conclusion") is not None
+                   and all(p.select_one(".p-label") is not None and p.select_one(".hh5-pk") is not None
+                           for p in sec.select(".verdict-card .source-p.point.hh5-pt"))
+                   and len(sec.select(".verdict-card .source-p.point.hh5-pt")) >= 1
+                   for sec in _t14.select("section.hh-pos.hh5-pos")))
+        _c14 = _css_flat("合婚")
+        ck("合婚 v5 CSS 已注入（v5 典藏重排 + 响应式）",
+           "14合婚v5婚书合璧" in _c14 and "data-hh-v5" in _c14
+           and ".hh5-yr--good" in _c14 and "@media" in _c14)
         _t15 = _soup_of("射覆")
         ck("射覆 v3 三传取象盘（三传权重牌 + 六维画像格 + 盲区签）",
            len(_t15.select(".sfv-pan .sfv-ch")) == 3

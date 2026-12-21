@@ -1,5 +1,93 @@
 # CHANGELOG
 
+## [1.16.62] - 2026-12-22
+
+### 合婚两份实测案例归档 + 底稿模板固化（`docs/templates` / `docs` / `examples` 同步）
+- **触发**：用户要求把 `workplace/report/合婚_案例01_1987男1989女_报告.{html,md}`、`合婚_案例02_1993男1995女_报告.{html,md}` 四份产出归档到 `examples/`，并同步更新 `docs/templates` 与 `docs/` 相关文件。
+- **实测案例归档（非金标、字节冻结，SHA-256 入档）**：
+  - `examples/html/14_合婚02_1987男1989女.html`（1,368,733 字节，SHA-256 `92d69897c1fc637646c63fde2fd9df376725ede5f2df71f8bd0ac16d780d2ef2`）＋ `examples/厚解读_variants/14_合婚_1987男1989女_报告.md`（52,531 字节，SHA-256 `0b4f876146c4ecde8cc9480d59a5b08d731da084e140ce4128dbac5d28c4c478`）＋ 底稿 `examples/厚解读_variants/14_合婚_1987男1989女_厚解读.md`（60,450 字节，SHA-256 `cc6439f474c3cc70232b3f91847c91ed8f839cb5df1dee61fe65be70696bce89`）——男 1987-11-03 辰时 / 女 1989-06-18 申时（时柱已给，四柱全比，对勘谱 4 列）；六维合计 12 分，脚本判「上婚（大吉）」，七级评级上上；
+  - `examples/html/14_合婚03_1993男1995女.html`（1,365,046 字节，SHA-256 `0286a654f1619d11da5812ca886e6fcc358be96fc9dc52127fb1fee9ecfdf543`）＋ `examples/厚解读_variants/14_合婚_1993男1995女_报告.md`（49,869 字节，SHA-256 `07feb8bdce8442861a60fa563ce499d70eed4e53fd0da2876fded325ff7fc10f`）＋ 底稿 `examples/厚解读_variants/14_合婚_1993男1995女_厚解读.md`（56,956 字节，SHA-256 `39d012d3d169de68cefcc1645be86bbe55bf30ff11802c2e360e80da3556b68a`）——男 1993-02-09 / 女 1995-10-26（时柱按午时假定、降级不比，对勘谱 3 列）；六维合计 6 分，脚本判「中婚（吉）」，七级评级中上。
+  - 两案均走标准产线（`cast.py hehun --manifest` → 厚解读底稿 → `cast.py hehun --report-from --skeleton`）并过 `fcfv --strict`（含骨架对拍）、合婚 v5.3 形制门、`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0；§2 盘面解读六节三段式满配（`verdict-card ×6 / hh5-pt ×12`）。
+- **底稿模板**：新增 `docs/templates/合婚_厚解读_模板.md`——完整用法链（`--manifest` → 填模板 → `fcfv --strict --manifest` → `--report-from --skeleton`）、契约速记（16 段骨架、1.1–1.6 表、**§2 盘面解读 2.1–2.6 每节三段式硬契约**、③ 原文五步 ≥6 条、④ 评级层次精讲、⑤ 四则分歧、⑥ 六维五件套、⑦ 确定性三类、⑧ 时间节奏、⑨ 行动、⑩ 边界、附一–附六）、全部可变盘面值 `{{…}}` 占位；注明 v5 数字口径（年份/日期/序号阿拉伯数字，评分数字自动退场）与「§2 缺粗标签会被形制门拒出报告」。
+- **文档与蓝图**：`docs/八字命理.md` 末尾新增「合婚实测案例归档与底稿模板（v1.16.62，2026-12-22）」；`examples/骨架索引.md` 合婚行追注模板；`design-system/blueprints/hehun.json` samples 登记 3 份（基座 `14_合婚.html` + 两份实测归档），status 仍 `draft-pending-migration`（非金标）；`docs/报告视觉设计规范.md` 升 v1.87（v1.87 修订 + §7.5.42 + 非金标样例清单追注）、`docs/报告视觉设计规范.html` KPI 升 v1.87 并新增 6.60；《报告设计升级总方案》升 v1.45 并新增 §六十。
+- **验收**：归档文件 SHA-256 与源逐字节一致；`doc_path_test.py` 死引用 0；`design_snapshot_test` 全绿（未动渲染）；`design_system_test` / `render_coverage_test` 全绿；版本 1.16.61 → 1.16.62 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.61] - 2026-12-21
+
+### 合婚 v5.3：四柱逐柱对勘谱重设计 + 盘面解读合规硬门（底层代码级）
+- **触发**：用户框选 `.hh-compare`（四柱逐柱比对）与 `section.hh-pos`（两张盘各自的底子），指出比对图「重新设计，做得很不喜欢，排版也很不喜欢」，并严厉指出 §2 盘面解读与厚解读底稿「根本没有合规、正常地产出」，要求改底层代码让后续产出自动同规格。
+- **1.4 四柱逐柱比对 → 对勘谱（`atlas_ext/hehun.py` 新增 `_hh_v5_compare / _hh_v5_cm_relrow / _hh_v5_cm_zhinote` + `CSS_HH_V5` 重写 1.4 段）**：由三/四张独立竖卡改为「左轨行标 × 柱位列」六行对齐网格——左轨 19mm（柱位 / 男柱 / 女柱 / 干关系 / 支关系 / 判词，青玉·狐橙·朱砂方点）；列宽 `19mm repeat(N,minmax(0,1fr))`，行高 `--cm-rows:10.5mm 16mm 16mm 12mm 11mm 14mm`，1px 发丝格；列头 = 两位序 `01` + 12pt 衬线柱名 + 右对齐副注（两家出身 / 父母环境 / 夫妻宫 / 晚景默契；假定柱改赭金「假」签）；原 `.hh-cm-pair` 拆为 `.hh5-cm-gz--m / --f` 男/女两行（青玉/狐橙浅底 + 4.8mm 实心「男/女」方标 + 20pt 五行着色 `hhv4-wx--*` 干支）；干/支关系改「主判语 + 括注小字」（`.hh5-cm-tx` 内 `.hh5-cm-fn` 6.5pt 墨灰，支关系括注自动拆出、`text-wrap:balance` 均衡换行，消除「无恩之刑（二刑）」半截折行）；判词方章 9.4pt 描边；`data-cm-cols` 支持 1–4 柱，860 / 640 两档响应式。
+- **② 盘面解读合规（底稿 + 渲染）**：两份实测底稿 `workplace/drafts/合婚_案例01/02_..._厚解读.md` 的 2.1–2.6 按 `examples/厚解读/14_合婚_厚解读.md` 重写为三段式（`**术语解读**：` / `**白话**：说人话——…` / `**这条要提醒的地方**｜**这条给的做法**：`，全带 `依 F##`）；渲染出 `article.verdict-card`（`.vc-head` 术语解读结论 10.6pt 衬线 + `.vc-body` 内 `p.source-p.point.hh5-pt`，走 32mm 标签列判词账）。两例各 6 节满配（`verdict-card ×6 / vc-conclusion ×6 / hh5-pt ×12`）。
+- **形制门新增合婚 v5.3 硬门（`report_adapter._gate_structure`）**：① 正文须含 `data-hh-v5="1"` 与 `hh5-compare / hh5-cm-rail / hh5-cm-gz--m / hh5-cm-gz--f / hh5-cm-tx / hh5-total / hh5-pt` 全部 v5.3 图鉴类；② 逐节校验 `section.hh-pos`，任一节缺 `verdict-card` / `vc-conclusion` / `hh5-pt` 即抛 `ReportGateError` 点名节号拒绝出报告（反例裸段底稿实测被拦「第 1–6 节未按三段式渲染」，样例与两例报告通过）。
+- **测试与验收**：`tests/render_coverage_test.py` 新增 2 条 v5.3 断言（对勘谱六行行标 / 男女分行 / 序 / 副注 / 五行干支各 6 字 / 支关系行 / 判词方章 / 无旧 pair；六节 hh-pos 均含 `verdict-card .vc-head` 与 `.p-label + .hh5-pk`）；重出 `examples/html/14_合婚.html`（1,387,702 字节，CSS 844,474 字符 `c3d78100ba6d`）；`report_art.audit` / `design_system.audit_html` / `css_clean.scan` 死声明 0 全绿；`design_snapshot_test --update` 仅合婚 hash 变化；两份 workplace 报告走 `cast.py hehun --report-from --skeleton` 标准门重出。
+- **文档与版本**：规范 md 升 v1.86（v1.86 修订 + §7.5.41）、规范 HTML KPI 升 v1.86 新增 6.59、《报告设计升级总方案》升 v1.44 新增 §五十九；`components.json`（`hehun-compare` 新增 v5.3 部件与说明、`hehun-pos` 说明追记）与 `blueprints/hehun.json` goldNotes 同步；版本 1.16.60 → 1.16.61 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.60] - 2026-12-21
+
+### 修复：合婚标准产线（`cast.py hehun --report-from`）两处别名误判
+- **复现**：按技能标准产线生成两份合婚报告时，`cast.py hehun` 将 CLI 名称映射为 `八字合婚`，触发两处按子串匹配的旧逻辑：①`draft_preflight.profile_of` 先命中 `八字` 模板预检，要求合婚底稿具备「命主概要 / 用神体系 / 大运」等八字结构而拒绝出报告；②`report_adapter._chart_from_code` 先命中 `"八字" in sf` 走 `pillar` 盘式，导致 1.1 两造对照被错画成旧 `chart-cols` 而非 `pn-compare`+`hhv4-pan` 双盘。
+- **修复**：`scripts/libs/util/draft_preflight.py` `profile_of` 对含「合婚」或 `hehun / bazihehun` 的术法直接返回 `None`（合婚不使用八字底稿模板预检，由 `fcfv --strict` + 骨架对拍 + 形制门守护）；`scripts/libs/util/report_adapter.py` `_chart_from_code` 先判 `"合婚" in sf` 走 `compare`，再判 `"八字"`。
+- **实测两例**（均走 `cast.py hehun --manifest` → 厚解读底稿 → `cast.py hehun --report-from --skeleton` 标准门）：
+  - `workplace/report/合婚_案例01_1987男1989女_报告.html`（男 1987-11-03 辰时 / 女 1989-06-18 申时，时柱已给；上婚大吉）；
+  - `workplace/report/合婚_案例02_1993男1995女_报告.html`（男 1993-02-09 / 女 1995-10-26，时柱假定降级；中婚吉）。
+  - 两例均通过 fcfv `--strict`（含骨架对拍）、`report_art.audit`、`design_system.audit_html`、`css_clean`（死声明 0）与形制门；盘图/五件套/判词账/六鉴/2026 历书等 30+ 组件齐全，`hhv4-pan` 正确生成。
+- **版本**：1.16.59 → 1.16.60 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.59] - 2026-12-21
+
+### 合婚 v5.2 字号回收 + 全报告判词点统一（底层代码级）
+- **触发**：用户继续框选两处合计栏、口径冲突首则与两段 `p.source-p.point`，指出「这些字体太大了」「文字排版不好看……不能变成这样的吗」——要求缩小字号并用统一版式呈现全部判词段。
+- **字号整体回收（`CSS_HH_V5` 就地调值，保留 !important 级联）**：合计横匾判词 26→18pt、评印 10.4→8.8mm、六维计数 16→12.6pt；六维合计判定 19→15pt；口径冲突标题 15→12pt、冲突序 12.4→10.2pt、陈述 9.8→8.8pt、判定词 11.6→10pt、裁印 5→4.4mm；判词账正文 9→8.5pt、标签 9.4→8.8pt、标签列 36→32mm；题头 12→11pt、印 5.2→4.8mm；四柱谱干支 22→20pt、柱名 14→12pt；两造底色日主 20→16.5pt；六维关系 10.2→9.2pt；六维一句话 10.4→9.2pt；四维/三鉴/五年历书/摩擦点/品第谱/读图三则同步一档下调；移动端判词 22→17pt。
+- **全报告判词点统一（`_hh_v5_points` 改全局调用 + 强选择器）**：83 处 `p.source-p.point`（含 `.hh-classic` 原文依据、`.hh-suite` 层次精讲、`.hh-pos`、`.hh-verdict`、`.hh-argue`）全部包成 `span.hh5-pk` 并用统一网格（32mm 标签列 + 两位序 + 右栏正文）；用 `body[data-hh-v5="1"] p.source-p.point.hh5-pt.hh5-pt` 压过旧 `.hh-classic` 规则，去掉「套到本盘」等米色行内标签盒；补 `.verdict-card / .hh-panel { counter-reset:hhpt }` 让每组重新从 01 计数；正文 8.5pt、两端对齐、`text-wrap:pretty` / `line-break:strict`，加粗降为 700；语义标签色扩展至全文（白话青玉 / 反例朱砂 / 落到你·提醒·套到本盘赭金 / 依据·原文·怎么读墨灰）。
+- **读图三则符号行**：说明按句号拆为 `.hh5-lg-sent` 独立短行（3 句 3 行），消除「不参/与」跨行断词。
+- **测试与验收**：`render_coverage_test.py` v5.1 断言补 `hh5-lg-sent ≥3`、`p.source-p.point` 100% 带 `hh5-pt` 与 `hh5-pk`、`.hh-classic p.hh5-pt .hh5-pk` 存在；重出 `examples/html/14_合婚.html`（1,377,631 字节，CSS 836,113 字符 `81075f888a63`）；`report_art.audit` / `design_system.audit_html` / `css_clean.scan`（死声明 0）全绿；`design_snapshot_test --update` 仅合婚 hash 变化。
+- **文档与版本**：规范 md 升 v1.85（v1.85 修订 + §7.5.40）、规范 HTML KPI 升 v1.85 并新增 6.58、《报告设计升级总方案》升 v1.43 并新增 §五十八；版本 1.16.58 → 1.16.59 全同步。
+
+## [1.16.58] - 2026-12-21
+
+### 合婚 v5.1 定向精修：口径冲突四则对勘簿 / 合计横匾 / 读图三则（底层代码级）
+- **触发**：用户在合婚报告上继续框选 `.hh-clash`、`.hhv-total` 与读法段落 `p.hh-lg-v`，指出「这两个图需要重新设计」「图里的文字 p 换行了这种很丑」「不够高级、排版很差」，要求继续改底层生成代码让后续同规格。
+- **1.6 口径冲突改「四则对勘簿」（`_hh_v5_clash` + CSS）**：由 2×2 窄卡改单列四则对勘，每则左轨 27mm「冲突 01」朱砂序号 + 「口径冲突」细框章；右栏大标题 15pt 衬线 + 并排双栏对质（青玉/朱砂 1.4pt 左竖线 + 小方点 `一边说 / 另一边说`，判定词 11.6pt 着色，`持平` 归赭金）+ 暖纸朱批带（狐橙 2pt 左缘 + 5mm 实底「裁」印 + 本报告处理）；顺手修掉跨节点漏网数据：`夫妻宫维判 0（同肖）→ 持平（同肖）`（`<b>0</b>` 加 `hh5-mid`），`盘面数据 里有 → 盘面数据里有`；副标改「四处口径冲突 —— 一边说 / 另一边说 / 本报告怎么处理」。
+- **1.1 合计栏改「评定横匾」（`_hh_v5_total` + CSS）**：原 `hhv4-total` 未命中 `.hhv4-total-in` 导致仅 31px 裸行、内容压扁——重建为暖纸横匾：10.4mm 狐橙实底「评」斜印 + 上下墨线 + 26pt 衬线判词 + 右侧六维三计数（大号数字 + 语义色方点 + 竖发丝线）；`em.hhv4-tc` 保留并重排为计数容器，移动端自动换行。
+- **1.1 盘图读法改「读图三则」（`_legend` 重写 + CSS）**：去掉长段落与媒介自述（「网页图版 · 两造合婚双盘…上列盘图为盘面骨架」及重复图下脚注）；读法 = 短导语正文（2 行、两端对齐 + `text-wrap:pretty` / `line-break:strict`）+ 2×2 图版导览（两造 / 中轴 / 对看 / 底栏）；符号 = 7mm 赭金细框「假」印 + 说明；本术要点 = 2×2 键值账（年柱 / 月柱 / 日柱 / 六维），彻底消除长 `p` 换行与孤行。
+- **测试与验收**：`tests/render_coverage_test.py` 新增 1 条 v5.1 断言（横匾 / 对勘簿 / 读图三则 / 无 `0` 残值与媒介自述）；重出 `examples/html/14_合婚.html`（1,374,671 字节，CSS 835,292 字符 `1fba8f72188b`）；`report_art.audit` / `design_system.audit_html` / `css_clean.scan`（死声明 0）全绿；390px / 768px 无页面横向溢出；`design_snapshot_test --update` 仅合婚 hash 变化。
+- **文档与版本**：规范 md 升 v1.84（v1.84 修订 + §7.5.39）、规范 HTML KPI 升 v1.84 并新增 6.57、《报告设计升级总方案》升 v1.42 并新增 §五十七；`components.json` / `blueprints/hehun.json` 追记 v5.1；版本 1.16.57 → 1.16.58 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.57] - 2026-12-21
+
+### 合婚 v5 纸本典藏重排：阿拉伯年份/序号 + 高端编辑版式（底层代码级）
+- **触发**：用户框选合婚报告 `hh-total / hh-pillars / hh-notes / hh-dims / hh-six / hh-argue / hh-cross / hh-cert / hh-years / hh-triggers / hh-ranks` 等处，指出设计感不足、排版差，且反对年份写成「二〇二六」式汉字数字，明确「不如 2026 这种」；要求改底层代码，保证后续合婚报告自动同规格。
+- **数字口径回调（`_hh_v4_text` 改进）**：用 `_hh_v5_numfmt` 替换原全量 `_hh_cn_text`——年份 / 区间 / 序号 / 分节号 / 日期保留阿拉伯数字（`2026`、`2026–2030`、`01`、`1.1`、`1990年5月15日`），只清评分数字：`26 分判弱 → 偏弱`、`48 分判中和 → 中和`、`总分 N 分 → 综合评定`、`N 分 →`、`判 0（同肖）→ 判同肖（持平）`；`总分与等级 → 综合评定`、`六维原始分 → 六维评鉴`、`旺衰分 → 旺衰`、`净分 → 净算`；修正「本盘 的 / 报告 的 / 依原文 5630」等粘连空格与残引。
+- **v5 重排（`hehun.py` 追加 `_hh_v5*` 与 `CSS_HH_V5`，在 `polish` 末尾 `_hh_v4` 之后调用，仅合婚注入、幂等 `body[data-hh-v5="1"]`）**：
+  - 题头统一：墨方印（`xv-seal` 5.2mm 实心）+ 12pt 衬线题 + 0.5pt 墨线，副标右对齐；面板统一去左右侧框、上下墨线；修复 `hhv4-stamp` 被旧高特异性规则染成「字与底色同色」而不可见的级联 bug。
+  - 1.1 双盘：隐藏盘内重复图注 `.xv-foot`；男/女四柱青玉/狐橙 1.4pt 顶线 + 20pt 五行着色干支 + 时柱「假」角签；信息行两侧对齐、中心窄标；六维影响条 2pt 语义顶线 + 14pt 判词；合计栏改 19pt 判词 + 狐橙方点 + 右侧 `2 吉 · 3 平 · 1 凶`。
+  - 1.2 两造底色：解析为左右双谱（男/女 5.4mm 方印 + 20pt 日主大字 + 旺衰签 + 喜/忌/纳音/生肖 2×2 账），关键结构改全宽批注行；解析失败回退原行样式。
+  - 1.2 四柱全量谱：01–04 两位序 + 14pt 柱名 + 发丝分栏 + 性别方印 + 主星/藏干小签。
+  - 1.3 六维评鉴：01–06 序 + 描边方章 + 1.8pt 语义顶线；合览条改 `2 吉 / 3 平 / 1 凶` 大号计数 + 三色方点；合计栏统一狐橙方点 + 19pt 判词（修正原 `.hhv4-dim-total-in` 选择器未命中导致旧样式残留）。
+  - 4.2 品第谱：改六阶阶梯图（等宽栏 + 底部 7→22mm 递增阶梯条），本档狐橙实底条 + 实底「本盘落此档」章；题头改「品第谱 · 六阶评级」，清「七级评级」。
+  - 4.3 六维一句话：01–06 序 + 描边方章，改 CSS Grid 三列头 + 全宽正文/依据，去掉绝对定位重叠。
+  - 5.1 三法并列：隐藏嵌套重复题头，三栏发丝格；「逐句落到本盘」改 36mm 标签列判词账（两位序 + 狐橙标题）；同步 reflow `hh-pos / hh-verdict` 判词点（内容包进 `span.hh5-pk` 避免 p 内 div 被浏览器拆行），去掉旧 `::before` 色块并保留各语义标签色。
+  - 四维交叉验证：01–04 序 + 描边判定签 + 18mm 三轨台账 + 语义顶线；确定性三档改竖排细框方章（确定/存疑/冲突）+ 同色衬线证词标题。
+  - 8.1 婚事窗口：`2026–2030` 五年历书（五行眉批 + 17pt 阿拉伯年份 + 干支 + 男/女喜忌分行 + 观察点置底），按观察点自动标 `hh5-yr--good/bad/mid`（较宜年份狐橙顶线与年份）；旧底稿汉字年份自动回落阿拉伯。
+  - 8.2 摩擦观察点：01–03 两位朱砂方框序 + 10.8pt 衬线题 + 朱砂关键词；1.1 盘图读法三行与题头左缘对齐。
+  - 响应式：860 / 640 / 480 三档（双盘单列、六维 2→1 列、六卡单列、历书 3→2→1 列、阶梯 3→2 列、判词账单列）；390px 无横向溢出。
+- **契约与测试**：`components.json` 同步 hehun-pan / legend / pillars / notes / dims / compare / six / three / argue / cross / cert / years / triggers / ranks 的 v5 可选部件与说明（hehun-notes 必需部件收口为 `hh-cap`）；`blueprints/hehun.json` goldNotes 追记 v5；`tests/render_coverage_test.py` 将原「零阿拉伯数字」断言改为 v5 数字口径断言（保留 2026/2030/1990年5月15日、去汉字年份与评分数字）并新增 v5 结构断言；`tests/design_snapshot_test.py` 结构 hash 归一化兼容阿拉伯日期时间，重写基线快照（合婚结构变化 + 太乙日期时间归一化口径同步，其余 18 术 hash 不变）。
+- **样例与文档**：重出 `examples/html/14_合婚.html`（1,359,553 字节，CSS 820,873 字符 `64c47fb88452`）；规范 md 升 v1.83（v1.83 修订 + §7.5.38）；规范 HTML KPI 升 v1.83 并新增 6.56；《报告设计升级总方案》升 v1.41 并新增 §五十六。
+- **验收**：`report_art.audit` / `design_system.audit_html` / `css_clean.scan`（死声明 0）/ `_gate_structure` 全绿；`render_coverage_test` / `design_snapshot_test` / `report_regression` / `doc_path_test` / `design_system_test` / `architecture_test` 通过。
+- **版本**：1.16.56 → 1.16.57 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.56] - 2026-12-21
+
+### 合婚 v4 去数值化与典藏图鉴重设计（底层代码级）
+- **触发**：用户指出 `examples/html/14_合婚.html` 出现大量脚本输出数字（`+2/−2/26 分/2 分`），要求用户版看到文字产出，并继续升级图鉴设计感；标准为改底层代码、未来合婚报告自动同规格。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/hehun.py` 追加 `_hh_v4` 与 `CSS_HH_V4`，仅合婚注入、幂等 `data-hhv4`）**：
+  - 去数值化文字层：`_hh_sem_text` 把评分正负号/分值按语境转「吉 / 小吉 / 平 / 小凶 / 凶」与「净得小吉 / 两相抵消 / 综合评定 / 偏弱 / 中和」等白话，并清理「计分 / 函数」口径；`_hh_cn_text` 把可见文字剩余阿拉伯数字按语境转汉字（日期时间 / 年份 / 区间 / 序号 / 分节号），跳过 style/script/code/pre；本样例可见文字 `[0-9+＋−]` 命中 0。
+  - 图鉴重设计：1.1 双盘（五行着色四柱 + 十神签 + 逐柱关系带 + 定性六维 + 综合评定）、1.2 四柱全量谱（主星/藏干签）、1.3 六维评鉴（定性方章 + 六维合览 + 综合评定）、1.4 逐柱校勘（本柱判词方章）、4.2 六阶阶梯品第谱、4.3 六维一句话吉平凶着色、1.6 对勘双栏、1.5 影响签条。
+- **契约与测试**：`design-system/registry/components.json` 更新 hehun-pan/pillars/dims/compare/ranks/why/six/clash/impact parts 与 notes；`blueprints/hehun.json` goldNotes 追记 v4；`tests/render_coverage_test.py` 更新 v3 分尺断言并新增 8 条 v4 断言。
+- **样例与文档**：重出 `examples/html/14_合婚.html`（1,290,944 字节，CSS 754,390 字符 `9e717f183d0c`）；规范 md 升 v1.82（v1.82 修订 + §7.5.37 + 样例统计）、规范 HTML KPI 升 v1.82 并新增 6.55；《报告设计升级总方案》升 v1.40 并新增 §五十五。
+- **验收**：`report_art.audit` / `design_system.audit_html` / `css_clean.scan`（死声明 0）/ `_gate_structure` 全绿；`render_coverage_test` / `design_snapshot_test` / `report_regression` / `doc_path_test` / `design_system_test` 通过。
+- **版本**：1.16.55 → 1.16.56 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.55] - 2026-12-21
 
 ### 太乙神数两份实测案例归档 + 底稿模板固化 + Docs 同步

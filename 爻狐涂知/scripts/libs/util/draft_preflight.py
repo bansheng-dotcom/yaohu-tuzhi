@@ -234,7 +234,13 @@ APPENDIX = [("附一", "信号簇"), ("附二", "被否分支"), ("附三", "复
 
 
 def profile_of(art):
-    key = ALIASES.get(art) or ALIASES.get(re.sub(r"\s+", "", art or ""))
+    raw = art or ""
+    flat = re.sub(r"\s+", "", raw)
+    # 合婚复用八字排盘，但不是八字厚解读底稿结构（无命主概要/用神体系/大运）；
+    # 防止落入「八字」子串匹配而误用八字模板预检（其内容由 fcfv --strict + 骨架对拍 + 形制门守护）。
+    if "合婚" in flat or flat.lower() in ("hehun", "bazihehun"):
+        return None
+    key = ALIASES.get(art) or ALIASES.get(flat)
     if key is None:
         for k in PROFILES:
             if art and (k in art or art in k):

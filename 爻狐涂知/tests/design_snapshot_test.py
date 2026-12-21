@@ -64,6 +64,10 @@ def snapshot_of(html, art):
     norm = str(b2)
     norm = re.sub(r"data:image/[^;]+;base64,[A-Za-z0-9+/=]+", "DATA_URI", norm)
     norm = re.sub(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", "DATETIME", norm)
+    norm = re.sub(r"\d{4}年\d{1,2}月\d{1,2}日(?: \d{2}:\d{2})?", "DATETIME", norm)
+    norm = re.sub(r"[〇零一二三四五六七八九]{4}年[一二三四五六七八九十]{1,3}月"
+                  r"[一二三四五六七八九十]{1,3}日(?:[一二三四五六七八九十]{1,3}时"
+                  r"[一二三四五六七八九十]{1,3}分)?", "DATETIME", norm)
     norm = re.sub(r"\s+", " ", norm).strip()
     sha = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:20]
     ds_rep = design_system.audit_html(html, art)

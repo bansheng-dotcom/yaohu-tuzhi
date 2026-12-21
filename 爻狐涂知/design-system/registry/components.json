@@ -8652,7 +8652,29 @@
         "hhv-sh",
         "hhv-mc",
         "hhv-assume",
-        "hhv-hpin"
+        "hhv-hpin",
+        "hhv4-pan",
+        "hhv4-relbar",
+        "hhv4-ts",
+        "hhv4-gz",
+        "hhv4-total",
+        "hhv4-total-in",
+        "hhv4-tk",
+        "hhv4-tv",
+        "hhv4-tc",
+        "hhv4-wx--wood",
+        "hhv4-wx--fire",
+        "hhv4-wx--earth",
+        "hhv4-wx--metal",
+        "hhv4-wx--water",
+        "hhv-rel",
+        "hhv-rel-k",
+        "hh5-total",
+        "hh5-tot-seal",
+        "hh5-tot-main",
+        "hh5-tc",
+        "hh5-tt",
+        "hh5-tt-k"
       ],
       "contentContract": {
         "minText": 1
@@ -8671,7 +8693,7 @@
         "--paper-deep",
         "--paper-warm"
       ],
-      "notes": "figure.pan-card 叠加 hh-pan；图题 pan-cap 叠加 hh-cap 并以两造干支自动生成副题；年/月/日/时行为 hh-pr、时为 hh-assume 降级标灰、六维两行为 hh-tr-metric；v3 典藏重设计（2026-12-20）：两造合婚双盘（左男右女四柱立牌 + 中轴对看 + 三行对看 + 六维 6 格 + 合计），彻底替换旧 cp-tbl 表格；六维得分表加 `hhv-dmeter` 分尺。",
+      "notes": "figure.pan-card 叠加 hh-pan；图题 pan-cap 叠加 hh-cap 并以两造干支自动生成副题；年/月/日/时行为 hh-pr、时为 hh-assume 降级标灰、六维两行为 hh-tr-metric；v3 典藏重设计（2026-12-20）：两造合婚双盘（左男右女四柱立牌 + 中轴对看 + 三行对看 + 六维 6 格 + 合计），彻底替换旧 cp-tbl 表格；v4（2026-12-21）：四柱干/支按五行着色并挂十神签（hhv4-ts）、盘下增逐柱关系带（hhv4-relbar：平和/合中带刑/自刑/假定降级）、六维格改定性判词（吉/小吉/平/小凶/凶）+ 短注、合计栏改「综合评定 + 下婚（平）+ 六维二吉三平一凶」，不再显示原始分数。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：盘内重复图注收编（.xv-foot 隐藏），男/女四柱改青玉/狐橙顶线，信息行与六格影响条改纸本编辑字阶，合计栏统一狐橙方点 + 19pt 衬线判词。 v5.1（2026-12-21）：合计栏改「评定横匾」——10.4mm 狐橙实底评印 + 26pt 判词 + 六维三计数（语义色方点 + 竖发丝线）。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -8690,7 +8712,16 @@
         "hh-lg-k",
         "hh-lg-v"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "hh5-lg",
+        "hh5-lg-v",
+        "hh5-lg-lead",
+        "hh5-lg-nav",
+        "hh5-lg-keys",
+        "hh5-lg-sym",
+        "hh5-lg-symtext",
+        "hh5-lg-sent"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -8701,7 +8732,7 @@
         "--fox-deep",
         "--line"
       ],
-      "notes": "替代原 def-list 图例；读法与符号两行保原文，第三行「本术要点」注入两造逐柱对看法与六维口径。",
+      "notes": "替代原 def-list 图例；读法与符号两行保原文，第三行「本术要点」注入两造逐柱对看法与六维口径。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：题头与三行读法统一左缘对齐（30mm 标签列 + 发丝行线）。 v5.1（2026-12-21）：改「读图三则」——短导语（去媒介自述与重复脚注）+ 2×2 图版导览 + 7mm 赭金「假」印 + 2×2 要点键值账，消除长段 p 换行与孤行。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -8721,7 +8752,26 @@
         "hh-tag"
       ],
       "optionalParts": [
-        "hh-person-top"
+        "hh-person-top",
+        "hhv4-pillars",
+        "hhv4-ph",
+        "hhv4-assume",
+        "hhv4-person",
+        "hhv4-person--m",
+        "hhv4-person--f",
+        "hhv4-gz",
+        "hhv4-wx--wood",
+        "hhv4-wx--fire",
+        "hhv4-wx--earth",
+        "hhv4-wx--metal",
+        "hhv4-wx--water",
+        "hhp-shen",
+        "hhp-main",
+        "hhp-hid",
+        "hhp-hg",
+        "hh5-pillars",
+        "hh5-p",
+        "hh5-no"
       ],
       "contentContract": {
         "minText": 1
@@ -8735,7 +8785,7 @@
         "--fox-deep",
         "--fox"
       ],
-      "notes": "既有专属类 hh-pillars 保留并包入墨线框，顶部加 .hh-cap 题头；四柱四栏共享发丝线分栏。",
+      "notes": "既有专属类 hh-pillars 保留并包入墨线框，顶部加 .hh-cap 题头；四柱四栏共享发丝线分栏。v4：四栏改「四柱全量谱」——年/月/日/时列头（时柱带「假」签），男/女各一节，干支逐字按五行着色，十神拆成主星（hhp-main）+ 藏干签（hhp-hid / hhp-hg），不再以纯文本「比肩 + 正官丁/正印己」堆叠。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：四柱全量谱改 01–04 两位序 + 男/女发丝分栏 + 青玉/狐橙性别方印 + 主星/藏干小签，去旧卡框。",
       "usedBy": [
         "hehun"
       ]
@@ -8749,12 +8799,23 @@
       "selector": ".hh-notes",
       "rootClass": "hh-notes",
       "requiredParts": [
-        "hh-cap",
+        "hh-cap"
+      ],
+      "optionalParts": [
+        "hh5-notes",
+        "hh5-nt-grid",
+        "hh5-nt",
+        "hh5-seal",
+        "hh5-nt-main",
+        "hh5-nt-kv",
+        "hh5-nt-notes",
+        "hh5-nt-note",
+        "hh5-nt-nk",
+        "hh5-nt-nv",
         "hh-nt",
         "hh-nt-k",
         "hh-nt-v"
       ],
-      "optionalParts": [],
       "contentContract": {
         "minText": 1
       },
@@ -8764,17 +8825,17 @@
         "--fox-deep",
         "--line"
       ],
-      "notes": "替代原 def-list 条目；左列标签、右列原文，保留全部加粗与正文。",
+      "notes": "替代原 def-list 条目；左列标签、右列原文，保留全部加粗与正文。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：两造底色解析为左右双谱（日主大字 + 旺衰签 + 喜/忌/纳音/生肖 2×2 账），关键结构（女方天干）改全宽批注行；解析失败回退原行样式。",
       "usedBy": [
         "hehun"
       ]
     },
     {
       "id": "hehun-dims",
-      "name": "合婚六维得分表",
+      "name": "合婚六维评鉴表",
       "family": "hehun",
       "status": "frozen",
-      "role": "1.3 六维（生肖 / 日主五行 / 夫妻宫 / 纳音 / 四柱全盘 / 用神互补）得分与合计",
+      "role": "1.3 六维评鉴：生肖 / 日主五行 / 夫妻宫 / 纳音 / 四柱全盘 / 用神互补 逐维定性（吉/平/凶）与综合评定",
       "selector": ".hh-dims",
       "rootClass": "hh-dims",
       "requiredParts": [
@@ -8783,7 +8844,26 @@
         "hh-total"
       ],
       "optionalParts": [
-        "hh-dim-rel"
+        "hh-dim-rel",
+        "hhv4-dims",
+        "hhv4-dim",
+        "hhv4-dim--ji",
+        "hhv4-dim--flat",
+        "hhv4-dim--xiong",
+        "hhv4-stamp",
+        "hhv4-stamp--ji",
+        "hhv4-stamp--flat",
+        "hhv4-stamp--xiong",
+        "hhv4-dimsum",
+        "hhv4-ds-k",
+        "hhv4-ds-c",
+        "hhv4-ds-verdict",
+        "hhv4-total",
+        "hhv4-dim-total-in",
+        "hh5-no",
+        "hh5-dimsum",
+        "hh5-ds-stats",
+        "hh5-ds-note"
       ],
       "contentContract": {
         "minText": 1
@@ -8797,7 +8877,7 @@
         "--cinnabar",
         "--fox-deep"
       ],
-      "notes": "既有签名类 hh-dims 保留；六维卡按正负分着色（青玉吉 / 朱砂凶），合计行通栏，顶部加 .hh-cap 题头；盘面原值一分不改。",
+      "notes": "既有签名类 hh-dims 保留；v4（2026-12-21）：六维卡由数字分尺改为定性评鉴卡——头部为「吉 / 小吉 / 平 / 小凶 / 凶」方章（hhv4-stamp），关系与依据保留文字，去掉 hhv-dmeter 数值条；顶部增「六维合览」条（几吉几平几凶 + 综合落档），合计行改「综合评定 · 下婚（平） · 六维合参」；全组件不再出现算分数字。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：六维卡改 01–06 两位序 + 描边方章 + 语义色顶线；合览条改大号计数（2 吉 / 3 平 / 1 凶）+ 三色方点；合计栏统一狐橙方点 + 19pt 判词。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -8807,17 +8887,41 @@
       "name": "合婚四柱逐柱比对",
       "family": "hehun",
       "status": "frozen",
-      "role": "1.4 年 / 月 / 日三柱逐格比：男柱、女柱、干关系、支关系、该柱分",
+      "role": "1.4 年 / 月 / 日三柱逐格比：男柱、女柱、干关系、支关系、本柱判词",
       "selector": ".hh-compare",
       "rootClass": "hh-compare",
       "requiredParts": [
         "hh-cap",
         "hh-cm",
-        "hh-cm-pair",
         "hh-cm-row",
         "hh-cm-score"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "hhv4-compare",
+        "hhv4-cm",
+        "hhv4-cm--ji",
+        "hhv4-cm--xiong",
+        "hhv4-cm--flat",
+        "hhv4-stamp",
+        "hhv4-stamp--ji",
+        "hhv4-stamp--xiong",
+        "hhv4-stamp--flat",
+        "hh-cm-pair",
+        "hh5-compare",
+        "hh5-cm-rail",
+        "hh5-cmr",
+        "hh5-cm-gz",
+        "hh5-cm-gz--m",
+        "hh5-cm-gz--f",
+        "hh5-cm-sex",
+        "hh5-cm-no",
+        "hh5-cm-sub",
+        "hh5-cm-assume",
+        "hh5-cm-zhi",
+        "hh5-cm-vd",
+        "hh5-cm-tx",
+        "hh5-cm-fn"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -8832,7 +8936,7 @@
         "--fox-deep",
         "--cinnabar"
       ],
-      "notes": "既有签名类 hh-compare 保留；三柱三栏，干/支关系逐行、该柱分置底；顶部加 .hh-cap 题头并注明时柱降级。",
+      "notes": "既有签名类 hh-compare 保留；三柱三栏，干/支关系逐行；v4：底部由「该柱分 +/−N」改为「本柱判词」定性方章（小吉/凶/平），三柱顶线按吉/凶/平分色，题头副标同步改为「本柱判词」。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：三柱校勘卡统一上下墨线 + 语义色顶线 + 描边方章。 v5.3（2026-12-21）：由三/四张独立竖卡改为「左轨行标 × 柱位列」六行对齐对勘谱——左轨 19mm（柱位/男柱/女柱/干关系/支关系/判词）、列宽 19mm repeat(N,1fr)、行高 10.5/16/16/12/11/14mm；原 hh-cm-pair 拆为 .hh5-cm-gz--m / --f 男/女两行（4.8mm 实心男/女方标 + 20pt 五行着色 hhv4-wx--* 干支）；干/支关系改「主判语 + 括注小字」（.hh5-cm-tx 内 .hh5-cm-fn，支关系括注自动拆出、text-wrap:balance 均衡换行）；判词描边方章 9.4pt；data-cm-cols 支持 1–4 柱，860/640 响应式。",
       "usedBy": [
         "hehun"
       ]
@@ -8916,7 +9020,7 @@
         "--jade-wash",
         "--blue-soft"
       ],
-      "notes": "接管 zw-impact 外壳（含 details.imp-more 内第二份），保留权重条、分层分组与全部字段卡；层级配色决定狐橙 / 修正青玉 / 取象蓝 / 刻度灰。",
+      "notes": "接管 zw-impact 外壳（含 details.imp-more 内第二份），保留权重条、分层分组与全部字段卡；层级配色决定狐橙 / 修正青玉 / 取象蓝 / 刻度灰；v4：序号改为方形签条、说明与盘面值改衬线字体，盘面值内评分统一转文字判词、日期与序号汉字化。",
       "usedBy": [
         "hehun"
       ]
@@ -8938,7 +9042,10 @@
       ],
       "optionalParts": [
         "hh-cl-a",
-        "hh-cl-b"
+        "hh-cl-b",
+        "hh5-clash",
+        "hh5-cl",
+        "hh5-mid"
       ],
       "contentContract": {
         "minText": 1
@@ -8954,7 +9061,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "保留既有 hh-clash 冲突卡；两栏摊开，一边青玉、另一边朱砂，处理结论置底。",
+      "notes": "保留既有 hh-clash 冲突卡；两栏摊开，一边青玉、另一边朱砂，处理结论置底；v4：对勘双栏复用顶线分色（一边青玉、另一边朱砂），冲突题号/处理条统一纸本账册样式，分数表述转吉/凶判词。 v5.1（2026-12-21）：改「四则对勘簿」——左轨 27mm 冲突序 + 细框口径冲突章，右栏 15pt 标题 + 双栏对质（1.4pt 青玉/朱砂左竖线）+ 暖纸朱批带（狐橙左缘 + 实底裁印）；修 0（同肖）→ 持平（同肖）。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -8984,7 +9091,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "按 h3 逐个包裹 2.x 的 verdict-card 与散落 source-p.point；题头取小节主标题，「——」后短语作副题；card 外框并入面板、不重复描边。",
+      "notes": "按 h3 逐个包裹 2.x 的 verdict-card 与散落 source-p.point；题头取小节主标题，「——」后短语作副题；card 外框并入面板、不重复描边。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。 v5.3（2026-12-21）：每节须为三段式（术语解读结论 + 白话 + 提醒点/做法），渲染为 verdict-card（.vc-head/.vc-conclusion + 1–2 条 p.source-p.point.hh5-pt）；缺标签退化成裸 p.source-p 时由 report_adapter._gate_structure 合婚 v5.3 硬门拒绝出报告。",
       "usedBy": [
         "hehun"
       ]
@@ -9022,7 +9129,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "按 h3 逐个包裹 3.x 全部块；题头取「——」后主题、副题标注书名与五步法路径；经引保留 art-quote 题引章，逐句白话保留 gloss / 转 hh-clauses。",
+      "notes": "按 h3 逐个包裹 3.x 全部块；题头取「——」后主题、副题标注书名与五步法路径；经引保留 art-quote 题引章，逐句白话保留 gloss / 转 hh-clauses。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -9117,17 +9224,17 @@
         "--line",
         "--line2"
       ],
-      "notes": "包裹 4.1 总断 verdict-card，题头「吉凶总断」，副题保留 h3 的「一句话 + 白话」。",
+      "notes": "包裹 4.1 总断 verdict-card，题头「吉凶总断」，副题保留 h3 的「一句话 + 白话」。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
     },
     {
       "id": "hehun-ranks",
-      "name": "合婚七级评级尺",
+      "name": "合婚七级品第谱",
       "family": "hehun",
       "status": "frozen",
-      "role": "4.2 七级评级：上上 → 下下六档分带，本盘落档高亮并置顶显示",
+      "role": "4.2 七级评级：下下 → 上上六阶品第阶梯，本盘落档高亮",
       "selector": ".hh-ranks",
       "rootClass": "hh-ranks",
       "requiredParts": [
@@ -9135,12 +9242,25 @@
         "hh-rk-top",
         "hh-rk",
         "hh-rk-name",
-        "hh-rk-band",
         "hh-rk-crit"
       ],
       "optionalParts": [
         "hh-rk-list",
-        "hh-rk-cur"
+        "hh-rk-cur",
+        "hhv4-ranks",
+        "hhv4-rk-top",
+        "hhv4-rk-hero",
+        "hhv4-rk-k",
+        "hhv4-rk-note",
+        "hhv4-step",
+        "hhv4-step--1",
+        "hhv4-step--2",
+        "hhv4-step--3",
+        "hhv4-step--4",
+        "hhv4-step--5",
+        "hhv4-step--6",
+        "hhv4-step-lv",
+        "hh5-ranks"
       ],
       "contentContract": {
         "minText": 1
@@ -9154,7 +9274,7 @@
         "--fox-wash",
         "--line"
       ],
-      "notes": "接管 at-bands；本盘落档狐橙高亮、左置墨线并保留原「本盘 · N 分」标签；不改原文分带与说明。",
+      "notes": "接管 at-bands；v4（2026-12-21）：由分带列表改为六阶阶梯品第谱（自下下升至下下→上上，最小高度逐阶递增），本盘落档狐橙顶线 + 淡狐橙渐变 + 实底「本盘落此档」章；不再显示分带数字（≥10/8–9/…）与「本盘 · N 分」，顶部仅显本盘落档与判词。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：六阶品第谱改 01–06 阶梯图（等宽栏 + 底部递增阶梯条），本档狐橙实底条与「本盘落此档」章，题头称「六阶评级」。",
       "usedBy": [
         "hehun"
       ]
@@ -9188,7 +9308,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "接管 art-ledger--tiers；上界赭金边、下界青玉边、评分与收束句中性；标题与正文原样保留。",
+      "notes": "接管 art-ledger--tiers；上界赭金边、下界青玉边；v4：逐项权衡段由原加粗算分式改写为可读判词（吉/小吉/凶），其余段分数叙述一律转文字判词与品第表述，不再出现 ± 数字。",
       "usedBy": [
         "hehun"
       ]
@@ -9210,7 +9330,15 @@
         "hh-sx-main"
       ],
       "optionalParts": [
-        "hh-sx-evi"
+        "hh-sx-evi",
+        "hhv4-six",
+        "hhv4-sx",
+        "hhv4-sx--ji",
+        "hhv4-sx--flat",
+        "hhv4-sx--xiong",
+        "hhv4-sx-mark",
+        "hh5-six",
+        "hh5-sx-no"
       ],
       "contentContract": {
         "minText": 1
@@ -9223,7 +9351,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "接管 zw-six / zsx-card；两列六格，序号水印在左列，依据以点线分隔置于结论下。",
+      "notes": "接管 zw-six / zsx-card；两列六格，序号水印在左列，依据以点线分隔置于结论下；v4：六卡按对应维度吉/平/凶着色顶线与底色，右上加吉/平/凶小方章，句中「净 −1／净 0」改读「净得小凶／两相抵消」。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：六维一句话改 01–06 两位序 + 右上描边方章 + 点线依据栏，去绝对定位重叠。",
       "usedBy": [
         "hehun"
       ]
@@ -9242,7 +9370,9 @@
         "hh-th-do",
         "hh-th-res"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "hh5-argue"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -9257,7 +9387,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "保留既有 hh-three 三法卡；按结论语气着色顶线（平狐橙 / 吉青玉 / 凶朱砂），加 .hh-cap 题头。",
+      "notes": "保留既有 hh-three 三法卡；按结论语气着色顶线（平狐橙 / 吉青玉 / 凶朱砂），加 .hh-cap 题头。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：三法并列改三栏发丝格（01 判什么 / 结果），首列左缘对齐。",
       "usedBy": [
         "hehun"
       ]
@@ -9277,7 +9407,10 @@
       "optionalParts": [
         "hh-three",
         "hh-caveat",
-        "source-p"
+        "source-p",
+        "hh5-argue",
+        "hh5-pt",
+        "hh5-pk"
       ],
       "contentContract": {
         "minText": 1
@@ -9289,7 +9422,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "按 h3 包裹 5.1–5.4；内部 verdict-card / hh-three / hh-caveat 外框并入卷宗、以发丝线相隔。",
+      "notes": "按 h3 包裹 5.1–5.4；内部 verdict-card / hh-three / hh-caveat 外框并入卷宗、以发丝线相隔。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：取消嵌套重复题头；逐句落到本盘改 36mm 标签列判词账（两位序 + 朱标），与 hh-pos/hh-verdict 同步。 v5.2（2026-12-21）：字号整体回收一档；全报告 83 处 p.source-p.point 统一为 32mm 标签列 + 两位序 + 正文网格（hh5-pt / hh5-pk），去旧行内标签盒。",
       "usedBy": [
         "hehun"
       ]
@@ -9341,7 +9474,8 @@
       ],
       "optionalParts": [
         "hh-xc-no",
-        "hh-xc-note"
+        "hh-xc-note",
+        "hh5-cross"
       ],
       "contentContract": {
         "minText": 1
@@ -9358,7 +9492,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "接管 zw-cross；按判定词着色结论章（一致青玉 / 分歧赭金 / 冲突朱砂），三通道逐条并列不合并。",
+      "notes": "接管 zw-cross；按判定词着色结论章（一致青玉 / 分歧赭金 / 冲突朱砂），三通道逐条并列不合并。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：四维交叉验证改 01–04 两位序 + 描边判定签 + 18mm 三轨台账 + 语义色顶线。",
       "usedBy": [
         "hehun"
       ]
@@ -9376,7 +9510,9 @@
         "hh-ct-row",
         "hh-ct-i"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "hh5-cert"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -9391,7 +9527,7 @@
         "--cin-wash",
         "--line"
       ],
-      "notes": "接管 st-list；三档各配方印「确定 / 存疑 / 冲突」，不确定档赭金底、矛盾档朱砂淡底，原正文与加粗保留。",
+      "notes": "接管 st-list；三档各配方印「确定 / 存疑 / 冲突」，不确定档赭金底、矛盾档朱砂淡底，原正文与加粗保留。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：确定性三档改「三鉴证书」——竖排细框方章（确定/存疑/冲突）+ 同色衬线证词标题。",
       "usedBy": [
         "hehun"
       ]
@@ -9414,7 +9550,12 @@
         "hh-yr-wx",
         "vgood",
         "vbad",
-        "vmix"
+        "vmix",
+        "hh5-years",
+        "hh5-yr",
+        "hh5-yr--good",
+        "hh5-yr--bad",
+        "hh5-yr--mid"
       ],
       "contentContract": {
         "minText": 1
@@ -9430,7 +9571,7 @@
         "--line",
         "--line2"
       ],
-      "notes": "既有签名类 hh-years 保留；五格逐年横排，男（青玉）/ 女（狐橙）喜忌分色，观察点置底；顶部加 .hh-cap 题头。",
+      "notes": "既有签名类 hh-years 保留；五格逐年横排，男（青玉）/ 女（狐橙）喜忌分色，观察点置底；顶部加 .hh-cap 题头。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：婚事窗口改 2026–2030 阿拉伯数字五年历书——五行眉批 + 大号年份 + 干支、男/女喜忌分行、观察点置底；较宜年份狐橙顶线与年份。",
       "usedBy": [
         "hehun"
       ]
@@ -9451,7 +9592,9 @@
         "hh-tg-t",
         "hh-tg-v"
       ],
-      "optionalParts": [],
+      "optionalParts": [
+        "hh5-triggers"
+      ],
       "contentContract": {
         "minText": 1
       },
@@ -9462,7 +9605,7 @@
         "--cinnabar",
         "--line"
       ],
-      "notes": "接管 8.2 art-ledger；朱砂序号、标题 + 做法正文，不写成承诺日期。",
+      "notes": "接管 8.2 art-ledger；朱砂序号、标题 + 做法正文，不写成承诺日期。 v5（2026-12-21）：纸本合璧重排——阿拉伯年份/日期/序号（2026 式）、评分数字退场；题头统一墨方印 + 衬线题 + 发丝线，网格统一上下墨线与发丝分栏。 v5：摩擦观察点改 01–03 两位朱砂方框序 + 10.8pt 衬线题 + 朱砂关键词。",
       "usedBy": [
         "hehun"
       ]

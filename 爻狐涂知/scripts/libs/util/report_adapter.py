@@ -395,6 +395,32 @@ def _gate_structure(shufa, md_text, html_text):
                 if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
         if _bad:
             fails.append("%s报告出现通用兜底外观：%s" % (shufa, "、".join(_bad)))
+    if shufa == "合婚":
+        # 合婚 v5.3 硬门（2026-12-21）：典藏图鉴在位 + ②盘面解读六节须走三段式（术语解读/白话/提醒点）
+        _hh_miss = []
+        if 'data-hh-v5="1"' not in html_text:
+            _hh_miss.append("v5 总标记 data-hh-v5=1（纸本典藏重排未注入）")
+        for _c in ("hh5-compare", "hh5-cm-rail", "hh5-cm-gz--m", "hh5-cm-gz--f",
+                   "hh5-cm-tx", "hh5-total", "hh5-pt"):
+            if not re.search(r'class="[^"]*\b' + re.escape(_c) + r'\b', html_text):
+                _hh_miss.append(_c)
+        if _hh_miss:
+            fails.append("合婚 v5.3 典藏图鉴缺失：%s" % "、".join(_hh_miss))
+        _pos = re.findall(r'<section[^>]*class="[^"]*\bhh-pos\b[^"]*"[^>]*>.*?</section>',
+                          html_text, re.S)
+        if not _pos:
+            fails.append("合婚「盘面解读」章未渲染（缺 section.hh-pos）")
+        else:
+            _badpos = []
+            for _i, _seg in enumerate(_pos, 1):
+                if ("verdict-card" not in _seg or "vc-conclusion" not in _seg
+                        or not re.search(r'class="[^"]*\bhh5-pt\b', _seg)):
+                    _badpos.append(_i)
+            if _badpos:
+                fails.append(
+                    "合婚「盘面解读」第 %s 节未按三段式渲染（须有术语解读结论卡 + 白话/提醒点判词格；"
+                    "底稿每节补 **术语解读**：／**白话**：／**这条要提醒的地方**｜**这条给的做法**：）"
+                    % "、".join(map(str, _badpos)))
     # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
     try:
         from util import report_art as _art
@@ -1146,6 +1172,8 @@ def _art_block(raw, shufa):
     mode = "auto"
     if "六爻" in sf or "其他" in sf:
         mode = "yao"
+    elif "合婚" in sf:
+        mode = "compare"
     elif "八字" in sf:
         mode = "pillar"
     elif "紫微" in sf or "七政" in sf:
@@ -1156,8 +1184,6 @@ def _art_block(raw, shufa):
         mode = "wheel"
     elif "太乙" in sf:
         mode = "ring"
-    elif "合婚" in sf:
-        mode = "compare"
     elif "择日" in sf:
         mode = "hours"
     elif "奇门" in sf or "风水" in sf:

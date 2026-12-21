@@ -387,7 +387,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "合婚 v2 专属图鉴（2026-12-16）：27 项 hh-* 组件统一题头 .hh-cap 与墨线框 .hh-panel，重设计两造对照盘图（hh-pan）、盘图读法三行（hh-legend）、双方四柱全量表（hh-pillars）、两造底色（hh-notes）、六维得分表（hh-dims）、四柱逐柱比对（hh-compare）、读表三件事（hh-reads）、盘面影响总表（hh-impact）、口径冲突（hh-clash）、盘面解读牌（hh-pos）、经文卷宗（hh-classic / hh-clauses / hh-checks）、吉凶总断（hh-verdict）、七级评级尺（hh-ranks）、层次精讲（hh-why）、六维一句话（hh-six）、三法并列与分歧卷宗（hh-three / hh-argue / hh-caveat）、四维交叉验证（hh-cross）、确定性三档（hh-cert）、婚事窗口（hh-years）、摩擦观察点（hh-triggers）、趋吉（hh-actions）、避凶（hh-avoid）、风险边界（hh-bound）；清理 def-list / art-ledger（含 --tiers、--conditions）/ div.why / at-bands / at-actions / zw-impact / zw-six / zw-cross / st-list / div.tb 残留。examples/html/14_合婚.html 为样例产出（非金标），待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`hhv-pan` 两造合婚双盘（男/女四柱 + 三行对看 + 六维格 + 合计），旧 `cp-tbl` 表格下线（tables 1→0）；六维卡加 `hhv-dmeter` 分尺；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
+  "goldNotes": "合婚 v2 专属图鉴（2026-12-16）：27 项 hh-* 组件统一题头 .hh-cap 与墨线框 .hh-panel，重设计两造对照盘图（hh-pan）、盘图读法三行（hh-legend）、双方四柱全量表（hh-pillars）、两造底色（hh-notes）、六维得分表（hh-dims）、四柱逐柱比对（hh-compare）、读表三件事（hh-reads）、盘面影响总表（hh-impact）、口径冲突（hh-clash）、盘面解读牌（hh-pos）、经文卷宗（hh-classic / hh-clauses / hh-checks）、吉凶总断（hh-verdict）、七级评级尺（hh-ranks）、层次精讲（hh-why）、六维一句话（hh-six）、三法并列与分歧卷宗（hh-three / hh-argue / hh-caveat）、四维交叉验证（hh-cross）、确定性三档（hh-cert）、婚事窗口（hh-years）、摩擦观察点（hh-triggers）、趋吉（hh-actions）、避凶（hh-avoid）、风险边界（hh-bound）；清理 def-list / art-ledger（含 --tiers、--conditions）/ div.why / at-bands / at-actions / zw-impact / zw-six / zw-cross / st-list / div.tb 残留。examples/html/14_合婚.html 为样例产出（非金标），待用户验收并补第二真实案例后再定金标；v3 典藏重设计（2026-12-20）：`hhv-pan` 两造合婚双盘（男/女四柱 + 三行对看 + 六维格 + 合计），旧 `cp-tbl` 表格下线（tables 1→0）；六维卡加 `hhv-dmeter` 分尺；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。 v4 典藏升级（2026-12-21）：合婚报告用户版全面去数值化——评分 +N/−N、旺衰分、总分与分带数字统一改为吉/平/凶判词与品第表述，可见文字零阿拉伯数字；1.1 双盘重做（五行着色四柱 + 十神签 + 逐柱关系带 + 定性六维 + 综合评定），1.2 改四柱全量谱（主星/藏干签），1.3 改六维评鉴（定性方章 + 合览条），1.4 改逐柱校勘（本柱判词方章），4.2 改六阶阶梯品第谱，4.3 六维一句话按吉/平/凶着色，1.6 冲突改对勘双栏；examples/html/14_合婚.html 重出为 v4 样例（非金标）。 v5 纸本典藏重排（2026-12-21）：数字口径回调为年份/日期/序号阿拉伯数字（2026 式）与评分数字退场并存，题头统一墨方印 + 衬线题 + 发丝线，1.2 两造底色谱、1.1 双盘合计、1.3 六维评鉴（01–06 序 + 描边方章）、4.3 六维一句话、5.1 三法并列判词账、四维交叉验证、三鉴证书、2026–2030 五年历书（较宜年份狐橙）、摩擦观察点 01–03、六阶阶梯品第谱全部重排；examples/html/14_合婚.html 重出为 v5 样例（非金标）。 v5.1 定向精修（2026-12-21）：1.6 口径冲突改四则对勘簿、1.1 合计栏改评定横匾、1.1 盘图读法改读图三则（去媒介自述与重复脚注、短导语 + 2×2 导览 + 假印 + 2×2 要点账）；examples/html/14_合婚.html 重出为 v5.1 样例（非金标）。 v5.2 字号回收 + 全报告判词点统一（2026-12-21）：合计横匾 18pt / 六维合计 15pt / 冲突标题 12pt / 判词正文 8.5pt；83 处 p.source-p.point 统一 32mm 标签列网格（hh5-pt / hh5-pk），去旧行内标签盒；examples/html/14_合婚.html 重出为 v5.2 样例（非金标）。 v5.3 四柱逐柱对勘谱 + 盘面解读合规硬门（2026-12-21）：1.4 改左轨行标 × 柱位列六行对齐网格（hh5-compare / hh5-cm-rail / hh5-cm-gz--m|f / hh5-cm-tx / hh5-cm-fn，data-cm-cols 1–4 柱）；2.x 每节 verdict-card 三段式（术语解读 + 白话 + 提醒点/做法），_gate_structure 新增合婚 v5.3 硬门（v5.3 图鉴类在位 + 逐节 hh-pos 校验，裸段拒出报告）；examples/html/14_合婚.html 重出为 v5.3 样例（非金标）。 实测案例归档（v1.16.62，2026-12-22）：samples 登记 3 份（基座 14_合婚.html + 14_合婚02_1987男1989女.html + 14_合婚03_1993男1995女.html），报告文案与厚解读底稿归档于 examples/厚解读_variants/14_合婚_*；底稿模板 docs/templates/合婚_厚解读_模板.md；status 仍 draft-pending-migration（非金标）。",
   "sectionIndex": [
     {
       "no": "1.1",
@@ -559,7 +559,9 @@
     }
   ],
   "samples": [
-    "examples/html/14_合婚.html"
+    "examples/html/14_合婚.html",
+    "examples/html/14_合婚02_1987男1989女.html",
+    "examples/html/14_合婚03_1993男1995女.html"
   ],
   "dedicatedComponents": [
     "hehun-pan",
