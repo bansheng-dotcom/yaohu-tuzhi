@@ -1488,11 +1488,92 @@ def main():
            and "body.tz-verify>.tz-vf--verdict" in _c12v7
            and "body.tz-sector>.tz-sec-rows>.tz-sec-row" in _c12v7)
         _t13 = _soup_of("太乙神数")
+        _c13 = _css_flat("太乙神数")
         ck("太乙神数 v3 十六宫纸本罗盘（16 格 + 中宫三算 + 神煞落宫谱）",
            len(_t13.select(".tyv-pan .tyv-cell")) == 16
            and _t13.select_one(".tyv-pan .tyv-core .tyv-ckpis") is not None
            and len(_t13.select(".tyv-pan .tyv-ck")) == 3
            and len(_t13.select(".tyv-pan .tyv-side .tyv-lg")) >= 5)
+        # —— 太乙神数 v4 图鉴重设计（2026-12-21）：九宫旺衰盘 / 编目谱册 / 分数量尺 / 流式药方笺 / 全量自适应 ——
+        print("[13 太乙神数 v4 图鉴重设计] 九宫旺衰盘 / 编目卡 / 分数量尺 / 双栏自检 / 流式药方笺")
+        _gongs13 = _t13.select_one(".ty-gongs .ty-gc-grid")
+        ck("太乙 v4 八宫旺衰改洛书九宫盘（3×3 九格满铺 + 缺位未列格 + 旺衰语义色）",
+           _gongs13 is not None
+           and len(_gongs13.select(":scope > .ty-gc")) == 9
+           and len(_t13.select(".ty-gongs .ty-gc--p1, .ty-gongs .ty-gc--p9")) == 2
+           and len(_t13.select(".ty-gongs .ty-gc[class*='ty-gc--st-']")) == 9
+           and len(_t13.select(".ty-gongs .ty-gc--empty")) >= 1
+           and "grid-template-rows:repeat(3,minmax(32mm,auto))!important" in _c13)
+        ck("太乙 v4 盘面影响总表改双列编目卡（任意张数自动铺满，不锁 22%）",
+           "body.ty-imp-card{display:grid!important" in _c13
+           and "flex:11calc(50%-1px)!important" in _c13
+           and "body.ty-imp-grid{display:flex!important;flex-wrap:wrap!important" in _c13
+           and len(_t13.select(".ty-impact .ty-imp-card")) >= 14)
+        ck("太乙 v4 主客评级补分数量尺（按实际分数出条 + 80 分刻度）",
+           len(_t13.select(".ty-duel .ty-dc-meter")) == 2
+           and len(_t13.select(".ty-duel .ty-dc-scale")) == 2
+           and any('width:66.0%' in str(x) for x in _t13.select(".ty-duel .ty-dc-meter i"))
+           and any('width:17.0%' in str(x) for x in _t13.select(".ty-duel .ty-dc-meter i"))
+           and "body.ty-dc-meter::after" in _c13)
+        ck("太乙 v4 断法自检收双栏均衡清单（不靠末行选择器）",
+           _t13.select_one(".ty-checks .ty-ck-grid") is not None
+           and len(_t13.select(".ty-checks .ty-ck-grid > .ty-ck")) == 12
+           and _t13.select_one(".ty-checks").get("data-total") == "12"
+           and "columns:2!important" in _c13)
+        ck("太乙 v4 药方笺流式化（无绝对定位 + 方序计数器）",
+           len(_t13.select(".ty-cures > .ty-cure")) == 4
+           and _t13.select_one(".ty-cures .ty-cure-note") is not None
+           and "position:static!important" in _c13
+           and "content:\"方\"counter(tycure,cjk-ideographic)!important" in _c13
+           and "content:\"方\"counter(tycure,decimal-leading-zero)!important" not in _c13
+           and "body.ty-cures>.ty-cap{grid-column:1/-1!important" in _c13)
+        ck("太乙 v4 分档论证清理导语冒号 + 下档论证转青玉色",
+           all(not x.get_text("", strip=True).startswith(("：", ":"))
+               for x in _t13.select(".ty-reason-lead"))
+           and len(_t13.select(".ty-reason.ji")) == 1
+           and len(_t13.select(".ty-reason.xiong")) == 1)
+        ck("太乙 v4 五维改维度卷页（序号 + 标题 + 结论带 + 依据标签）",
+           len(_t13.select(".ty-dim")) == 5
+           and len(_t13.select(".ty-dim-h .ty-dim-no")) == 5
+           and len(_t13.select(".ty-dim-h .ty-dim-title")) == 5
+           and "body.ty-dim.verdict-card.vc-head{display:flex!important" in _c13)
+        ck("太乙 v4 专属样式已注入（四件重排 + 响应式 + 无十六进制硬编码色漂移）",
+           "13太乙神数v4图鉴重设计" in _c13
+           and "body.ty-wf{--tone:var(--fox-deep)" in _c13
+           and "@media(max-width:760px)" in _c13)
+        # —— 太乙神数 v5 汉字典藏（2026-12-21）：全报告可见文字零阿拉伯数字 ——
+        print("[13 太乙神数 v5 汉字典藏] 全报告零阿拉伯数字 / 汉字数词 / CSS 计数器汉字化")
+        _t13v = BeautifulSoup(rendered.get("太乙神数", ""), "html.parser")
+        for _bad in _t13v(["style", "script"]):
+            _bad.decompose()
+        _vis13 = _t13v.get_text("", strip=True)
+        _digs13 = re.findall(r"\d", _vis13)
+        ck("太乙 v5 全报告可见文字零阿拉伯数字", not _digs13,
+           f"残留 {len(_digs13)} 处：{''.join(_digs13[:12])}")
+        ck("太乙 v5 核心数词全改汉字（主客定算 / 评级 / 九宫 / 序数 / 维度）",
+           [e.get_text(strip=True) for e in _t13.select(".ty-suan .ty-sc-num b")] == ["十六", "三", "二十二"]
+           and [e.get_text(strip=True) for e in _t13.select(".ty-duel .ty-dc-score b")] == ["六十六", "十七"]
+           and all(e.get_text(strip=True) == "分" for e in _t13.select(".ty-duel .ty-dc-score em"))
+           and [e.get_text(strip=True) for e in _t13.select(".ty-gongs .ty-gc-grid > .ty-gc header b")]
+               == ["巽宫", "离宫", "坤宫", "震宫", "中宫", "兑宫", "艮宫", "坎宫", "乾宫"]
+           and [e.get_text(strip=True) for e in _t13.select(".ty-dim-no")] == ["一", "二", "三", "四", "五"]
+           and all(e.get_text(strip=True) == "维度" for e in _t13.select(".ty-dim-kick"))
+           and all(not re.search(r"\d", e.get_text())
+                   for e in _t13.select(".ty-impact .ty-imp-no, .ty-score .ty-rs-no, "
+                                        ".ty-checks .ty-ck-q i, .ty-stages .ty-stg-no")))
+        ck("太乙 v5 CSS 计数器全汉字（章节 / 盘眼 / 判词 / 分类 / 药方）",
+           "13太乙神数v5汉字典藏" in _c13
+           and "counter(sec,cjk-ideographic)!important" in _c13
+           and "counter(pei,cjk-ideographic)!important" in _c13
+           and "counter(fv,cjk-ideographic)!important" in _c13
+           and "counter(tycat,cjk-ideographic)!important" in _c13
+           and "counter(tycure,cjk-ideographic)!important" in _c13
+           and "content:\"0\"counter(tycat)!important" not in _c13)
+        ck("太乙 v5 汉字数词版式自适应（编目轨 / 评级 / 分档栏加宽）",
+           "body.ty-imp-card{grid-template-columns:18mmminmax(0,1fr)!important" in _c13
+           and "body.ty-sc-numb{font-size:29pt!important" in _c13
+           and "body.ty-dc-scoreb{font-size:33pt!important" in _c13
+           and "body.ty-rs-row,body.ty-dd-row{grid-template-columns:16mmminmax(0,1fr)!important" in _c13)
         _t14 = _soup_of("合婚")
         ck("合婚 v3 两造合婚双盘（男/女四柱各四 + 对看三行 + 六维分尺 + 合计）",
            len(_t14.select(".hhv-pan .hhv-pillars")) == 2

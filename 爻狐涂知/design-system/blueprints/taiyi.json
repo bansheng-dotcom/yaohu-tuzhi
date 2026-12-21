@@ -427,7 +427,9 @@
     }
   ],
   "samples": [
-    "examples/html/13_太乙神数.html"
+    "examples/html/13_太乙神数.html",
+    "examples/html/13_太乙神数02_20250320.html",
+    "examples/html/13_太乙神数03_20270815.html"
   ],
   "dedicatedComponents": [
     "taiyi-pan",

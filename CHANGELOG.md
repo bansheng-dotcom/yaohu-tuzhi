@@ -1,5 +1,50 @@
 # CHANGELOG
 
+## [1.16.55] - 2026-12-21
+
+### 太乙神数两份实测案例归档 + 底稿模板固化 + Docs 同步
+- **触发**：用户要求把 `workplace/report/太乙_20250320.{html,md}`、`太乙_20270815.{html,md}` 四份产出归档到 `examples/`，并更新 `docs/templates` 与 `docs/` 相关文件。
+- **实测案例归档（非金标，字节冻结）**：
+  - `examples/html/13_太乙神数02_20250320.html`（1,309,357 字节，SHA-256 `01c47cfa226eba57077ad049039c480018103e05b7a4047a3a72e6c68d88a4ff`）＋ `examples/厚解读_variants/13_太乙神数_20250320_报告.md`（95,915 字节，SHA-256 `bb022f548f48948b436524321ea9e5aee2ad65560c103e647a1d515e2e966448`）——2025-03-20 10:00，阳遁五十四局，太乙落午（死），主算三十八 / 客算二十四 / 定算九，七格命中 迫关囚格，主方四十六（中下）/ 客方八（大凶）；
+  - `examples/html/13_太乙神数03_20270815.html`（1,306,442 字节，SHA-256 `bba2898cb5493e3c57517960ea8124c7c39c543a502a66a23da50e55f2dd38c2`）＋ `examples/厚解读_variants/13_太乙神数_20270815_报告.md`（93,285 字节，SHA-256 `beb100d42dd325ba18ce591f14147b812741c8b6a51c8d3e1b48de1fdb6de040`）——2027-08-15 15:30，阳遁五十六局，太乙落艮（囚），主算十五 / 客算三十四 / 定算十，七格命中 迫，主方十八（大凶）/ 客方六十四（中平）。
+  - 两案均由 `cast.py taiyi --manifest` → 厚解读底稿 → `cast.py taiyi --report-from` 标准产线产出，过 `fcfv --strict`、形制门、`report_art.audit` / `design_system.audit_html` 全绿、可见文字零阿拉伯数字、`css_clean` 死声明 0；固定图鉴组件数量一致，变长内容（影响卡 155/153、七格命中 4/1）均由专用组件承载，无 `at-dossiers` / `at-mosaic` 兜底外观。
+- **底稿模板**：新增 `docs/templates/太乙_厚解读_模板.md`（563 行）——写作流程（manifest → 填模板 → `tests/fcfv_test.py … --strict --manifest …` → `--report-from`）、契约速记（十段骨架、1.1 十六宫字符画 + 图后三行、1.2 八列 F 表按骨架 152–155 行逐行复制、2.1–2.3 盘面表、5.1/5.2/5.3 评级三层精讲与客方扣分构成、模块 A–E、原文五步 ≥4、7–10 段、附一–附六）、全部可变盘面值改 `{{…}}` 占位；注明底稿可用阿拉伯数字，进入太乙 v5 后 HTML 可见文字统一转汉字。
+- **文档与蓝图**：`docs/太乙神数.md` 新增「实测案例归档与底稿模板（v1.16.55）」；`examples/骨架索引.md` 太乙行追注模板；`design-system/blueprints/taiyi.json` samples 登记 3 份（基座 + 两实测归档）；`docs/报告视觉设计规范.md` 升 v1.81（v1.81 修订 + §7.5.36 + 非金标样例清单追注 + 修订链）、`docs/报告视觉设计规范.html` KPI 升 v1.81 并新增 6.54、`docs/报告设计升级总方案.md` 升 v1.39 并新增 §五十四。
+- **验收**：四份归档文件 SHA-256 与源逐字节一致；`doc_path_test.py` 死引用 0；两案 `report_art.audit` / `design_system.audit_html` 全绿。
+- **版本**：1.16.54 → 1.16.55 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.54] - 2026-12-21
+
+### 太乙神数 v5 汉字典藏：全报告可见文字零阿拉伯数字（底层代码级）
+- **触发**：用户先追问图中数字含义，随后明确「我不想要数字」，再次框选太乙报告 16 类图鉴 + 段落/标题/确定性标注，要求整体重设计、新内容不乱、以后再次出太乙报告自动同规格。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/taiyi.py` 追加 v5 汉字典藏层：`_cn_int/_cn_text/_palace_norm/_ty_v5_chrome/_ty_v5_text` + `CSS_TY_V5`，`polish` 末尾 `_ty_v4` 之后调用、仅太乙报告注入）**：
+  - **全报告可见文字零阿拉伯数字**：扫描 `body` 下全部文本节点（跳过 style/script/code/pre），按语境转汉字数字——日期时间（`2026-12-12 17:24` → 二〇二六年十二月十二日十七时二十四分）、分节号（`7.3` → 七·三）、区间（`1-72` → 一至七十二）、阈值（`>80` → 八十以上）、大小比较（`16 > 3` → 十六大于三）、乘式（`3×3` → 三乘三）、圈号（①②→一、二、）、大数（`10155943` → 一千零一十五万五千九百四十三）与常规整数/小数；`①–⑳` 同转汉字。
+  - **宫位数字去码**：`艮3`→`艮宫`、`3（艮，东北）`→`艮宫（东北）`、`落宫 3（艮）`→`落艮宫`；九宫盘格头统一为巽宫/离宫/坤宫/震宫/中宫/兑宫/艮宫/坎宫/乾宫（缺位格同步「震宫 · 本盘未列」）。
+  - **图表重设计配合**：主客定算大数字改汉字「十六 / 三 / 二十二」；主客评级大分「六十六 / 十七」+ 小「分」（去 `/ 一〇〇`），分数量尺与刻度改汉字；盘面影响总表卡片序 01–14 → 一至十四（左轨 15→18mm，11.6pt）；分档账册序数、断法自检 1–12 问、事态三段 01–03、边界 01–05、五维「01 维度1」→「维度 一」全部汉字；影响/五福/自检/药方题头计数同步汉字化。
+  - **CSS 伪元素计数器全改汉字**：`h2::after`、`.pe-item::after`、`.final-verdict .fv-points li::before`、`.at-tile::after`、`.fc header::after`、`.imp-row::before`、`.tb-kv-item::after`、`.tb-rc-k`、`ty-cat`、`ty-cures` 统一 `counter(...,cjk-ideographic)`（仅太乙报告覆盖，不改全局 CSS）；去掉 `ty-cures`「方 01」的 decimal-leading-zero 与 `ty-cat`「01」写法。
+  - **排版自适应**：封面/ KPI / 卷目 / 观景卡长汉字日期与数词 `overflow-wrap:anywhere`，`.meta-strip` 可换行；分档栏 14→16mm、评级/定算大字 29–33pt 适配多字汉字数词；760px 以下保持全单栏流式。
+  - **清理遗留**：`.ty-uncertain` 首行键「·」改「存疑」并清掉值首残留冒号；`.bh-lead` 首残留句号清理；图例「本术要点」去掉 `1.2 / F 编号` 旧引用；日期与后续词条保留分隔空格。
+- **测试与样例**：`tests/render_coverage_test.py` 新增太乙 v5 4 条断言（全报告可见文字零 `\d` / 核心数词汉字清单 / CSS 计数器全汉字 / 汉字数词版式自适应），并更新 v4 药方笺计数器断言；重出 `examples/html/13_太乙神数.html`（1,239,425 字节，CSS 736,376 字符 `176e9f95ab4a`）；`design_snapshot_test --update` 仅太乙 hash 变化；`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0。
+- **文档**：`docs/报告视觉设计规范.md` 升 v1.80（v1.80 修订 + §7.5.35 + 样例统计更新）、`docs/报告视觉设计规范.html` KPI 升 v1.80 并新增 6.53、`docs/太乙神数.md` 追加「视觉升级（v5 · 零阿拉伯数字）」、`docs/报告设计升级总方案.md` 升 v1.38 并新增 §五十三。
+- **版本**：1.16.53 → 1.16.54 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.53] - 2026-12-21
+
+### 太乙神数 v4 图鉴重设计（框选组件重做，底层代码级 + 全量自适应）
+- **触发**：用户框选 `examples/html/13_太乙神数.html` 内 16 类图鉴（`ty-impact / ty-suan / ty-wufu / ty-gongs / ty-duel / ty-score / ty-reason / ty-deduct / ty-gates / ty-dims / ty-cats / ty-stages / ty-checks / ty-uncertain / ty-cures / ty-limit`），反馈图不好看、新内容容易乱，要求改底层代码、以后再次出太乙报告自动沿用同规格。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/taiyi.py` 追加 `CSS_TY_V4` + `_ty_v4(soup)`，`polish` 末尾调用、幂等 `data-tyv4`；仅太乙注入）**：
+  - **八宫旺衰 → 洛书九宫盘**：`ty-gongs` 改为 3×3 九宫格（`ty-gc--p1…p9` 显式定位），按八宫名归位；缺宫补「本盘未列」虚线语义格（本盘缺震宫），旺/相/胎/没/死/囚/休/废 八态分色，太乙落宫加狐橙框与 wash 底；未知多出宫位另落 `ty-gc-extras`，不挤坏九宫。
+  - **盘面影响总表 → 双列编目卡**：`ty-imp-card` 改「左序号签轨 + 右题/值/释」grid 编目卡，`flex:1 1 calc(50% - 1px)` 任意张数自动铺满，奇数末卡整行补齐，不再锁 22% 宽度造成末行拉伸。
+  - **主客评级 → 分数量尺对局卡**：`_ty_v4_duel` 按实际得分/满分注入 `.ty-dc-meter` 进度条与 0 / 中平 45–55 / 上吉 80+ / 100 刻度；`ty-dc` 大分 + 语义顶线 + 评分条。
+  - **断法自检 → 双栏均衡清单**：`_ty_v4_checks` 把 `.ty-ck` 收进 `.ty-ck-grid`（`columns:2`），任意条数自动均衡分栏；勾选方章实心青玉 + ✓，去掉 `nth-last-child` 末行假设。
+  - **病 → 药 → 流式药方笺**：取消绝对定位编号/小签（长文不再相撞），改 CSS counter 方序 `方 01` 流式首行 + 病/药浅底方章行 + 中缝点线轴 + 底部小签；任一组数 2 列自动铺满。
+  - **其余组件统一纸本语言**：`ty-cap` 墨方印题头；`ty-legend` 左签右释账册；`ty-suan` 三算柱卡（大数字 + 语义色顶线）；`ty-wufu` 左题右释账册行（三才/五福/灾异分色）；`ty-reason/ty-score/ty-deduct` 分档账册（序数衬线 + 左色条 + 语义色，清理导语残留冒号，下档论证转青玉色）；`ty-gates` 方章判词卡（命中实心朱砂章）；`ty-dims` 维度卷页（01–05 序号 + 题名 + 结论带 + 依据标签点）；`ty-cats` 双列题榜（CSS counter 序号）；`ty-stages` 编号方印时序谱；`ty-uncertain/ty-limit` 赭金台账行。
+  - **动态文案去硬编码**：`_caps_existing / _impact / _def_lists / _ledgers_rest / _dims` 题头副标改为按实际内容/条数生成（取消「客方 17 分」「四组」「12 问」「五条」等写死）；`_ty_v4_punct` 清理 `p.source-p` 段首游离标点。
+  - **响应式**：760px 以下多列全部改单栏流式；640px 以下九宫盘缩排不溢出。
+- **测试与样例**：`tests/render_coverage_test.py` 新增太乙 v4 8 条断言（九宫盘 / 编目卡 / 分数量尺 / 双栏自检 / 流式药方笺 / 导语清理 / 维度卷页 / 样式注入）；重出 `examples/html/13_太乙神数.html`（1,236,571 字节，CSS 735,208 字符 `7299d0fb2510`）；`design_snapshot_test --update` 仅太乙 hash 变化；`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0。
+- **文档**：`docs/报告视觉设计规范.md` 升 v1.79（v1.79 修订 + §7.5.34 + 样例统计更新）、`docs/报告视觉设计规范.html` KPI 升 v1.79 并新增 6.52、`docs/太乙神数.md` 追加「视觉升级（v4）」、`docs/报告设计升级总方案.md` 新增 §五十二。
+- **版本**：1.16.52 → 1.16.53 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.52] - 2026-12-21
 
 ### 投资占验两份实测案例归档 + 底稿模板固化 + 相关文档同步
