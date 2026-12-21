@@ -251,6 +251,57 @@ def check_meihua_art_and_compare():
     return problems
 
 
+def check_hehun_art_and_legacy():
+    """合婚骨架 1.1 必须是可被解析的两列纵排；旧四列横排由解析器兜底转置。"""
+    from util import report_adapter
+
+    problems = []
+    pan = capture(["hehun", "2001", "9", "22", "2004", "2", "23", "4", "2", "--json"])
+    if not pan:
+        return ["合婚：拿不到盘面 JSON"]
+    doc = pan_manifest.build("合婚", pan, question="合婚", moment=MOMENT)
+    art = "\n".join(art_lines(doc))
+    blk = report_adapter._art_block(art, "合婚")
+    rows = (blk or {}).get("rows") or []
+    if not blk or blk.get("kind") != "compare":
+        problems.append("合婚：骨架 1.1 未被解析成两造对照（kind 应为 compare）")
+    elif (blk.get("head") != ["", "男", "女"] or len(rows) != 10
+          or rows[0][:3] != ["年", "辛巳", "甲申"]
+          or rows[3][:3] != ["时", "甲寅", "辛丑"]
+          or rows[4][:3] != ["日主", "戊土 弱30", "壬水 弱44"]
+          or rows[7][0] != "生肖 +3"
+          or rows[9][0] != "合计 7 分 → 中婚(吉)"):
+        problems.append("合婚：骨架 1.1 解析结构不符（应为 4 柱 + 3 对看 + 2 行六维 + 合计，共 10 行）")
+    else:
+        print("  · 合婚骨架 1.1：两列纵排解析为 4 柱 + 3 行对看 + 2 行六维 + 合计（10 行）")
+
+    legacy = "\n".join((
+        "┌──────────────┬──────────────┬──────────────┬──────────────┐",
+        "│ 年柱         │ 月柱         │ 日柱         │ 时柱         │",
+        "├──────────────┼──────────────┼──────────────┼──────────────┤",
+        "│ 男 辛巳      │ 男 丁酉      │ 男 戊子      │ 男 甲寅      │",
+        "│ 女 甲申      │ 女 丙寅      │ 女 壬申      │ 女 辛丑      │",
+        "└──────────────┴──────────────┴──────────────┴──────────────┘",
+    ))
+    blk2 = report_adapter._art_block(legacy, "合婚")
+    rows2 = (blk2 or {}).get("rows") or []
+    if (not blk2 or blk2.get("kind") != "compare" or len(rows2) != 4
+            or rows2[0][:3] != ["年", "辛巳", "甲申"]
+            or rows2[3][:3] != ["时", "甲寅", "辛丑"]):
+        problems.append("合婚：旧四列横排骨架未被兜底转置为四柱两列纵排")
+    else:
+        print("  · 合婚旧四列横排：兜底转置为年/月/日/时四柱（不再误读成两对）")
+
+    # 生时未给：骨架时柱标「假」，不冒充实排
+    pan2 = capture(["hehun", "1990", "5", "15", "1992", "8", "20", "--json"])
+    art2 = pan_manifest.render_art("八字合婚", pan2, {}) if pan2 else ""
+    if not pan2 or "（假）" not in art2 or "符号：假" not in art2:
+        problems.append("合婚：生时未给时骨架未把时柱标「假」或未写假定符号")
+    else:
+        print("  · 合婚生时未给：骨架时柱标「假」并写明按午时假定")
+    return problems
+
+
 def check_skeleton_fails():
     """骨架必须过不了五率验收——否则「待判」就能冒充已完成。"""
     tmp = os.path.join(os.environ.get("TEMP", "."), "_pan_manifest_check.md")
@@ -283,6 +334,7 @@ def main():
         ("投资占验", ["touzi", "600519", "--seed", "1", "--json"], 55),
         ("风水", ["fengshui", "1990", "坐北朝南", "男", "--json"], 40),
         ("太乙", ["taiyi", "--json", "--time", MOMENT], 140),
+        ("合婚", ["hehun", "2001", "9", "22", "2004", "2", "23", "4", "2", "--json"], 20),
     )
     problems, total = [], {}
     for name, argv, min_rows in cases:
@@ -293,6 +345,7 @@ def main():
     print("[盘面清单产线] 骨架行数：" + "　".join("%s %d 行" % (k, v) for k, v in total.items()))
     problems += check_samples()
     problems += check_meihua_art_and_compare()
+    problems += check_hehun_art_and_legacy()
     problems += check_skeleton_fails()
 
     if problems:

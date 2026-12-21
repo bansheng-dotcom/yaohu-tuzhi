@@ -2006,46 +2006,69 @@ def _art_liuren(pan):
 
 
 def _art_hehun(pan):
-    """双造并排（年/月/日/时四柱）+ 六维条。"""
+    """两造对照（年/月/日/时四柱 + 日主/生肖/纳音三行 + 六维 + 合计）。
+
+    版式契约：1.1 必须是「行＝柱位/项，列＝男/女」的两列纵排；
+    与 report_adapter._compare_block / atlas_ext.hehun 的 1.1 解析器一致。
+    禁止再输出「年柱｜月柱｜日柱｜时柱」四列横排——解析器会把四柱误读成两对。
+    """
     m, f = pan.get("男方") or {}, pan.get("女方") or {}
     if not m and not f:
         return None
-    cw, inner = 14, 12
-    cols = ("年", "月", "日", "时")
-    top = "┌" + "┬".join("─" * cw for _ in cols) + "┐"
-    mid = "├" + "┼".join("─" * cw for _ in cols) + "┤"
-    bot = "└" + "┴".join("─" * cw for _ in cols) + "┘"
+    mp, fp = m.get("四柱") or {}, f.get("四柱") or {}
+    inner = 30
+    time_known = bool(pan.get("_时柱已知", True))
 
-    def row(cells):
-        return "│" + "│".join(" " + _pad(_clip(c, inner), inner) + " " for c in cells) + "│"
+    def row3(label, mv, fv):
+        return "│" + _pad("  " + label, 6) + _pad(mv, 12) + _pad(fv, 12) + "│"
 
-    out = [top]
-    out.append(row(["%s柱" % c for c in cols]))
-    out.append(mid)
-    for who, p in (("男", m), ("女", f)):
-        cz = p.get("四柱") or {}
-        out.append(row(["%s %s" % (who, _s(cz.get(c, ""))) for c in cols]))
-    out.append(bot)
-    for who, p in (("男", m), ("女", f)):
-        out.append("%s：日主%s（%s）｜身%s%s分｜喜%s｜忌%s｜纳音%s｜生肖%s" % (
-            who, _s(p.get("日主", "")), _s(p.get("日主五行", "")),
-            _s(p.get("身强弱", "")), _s(p.get("旺衰得分", "")),
-            _zh(p.get("喜")), _zh(p.get("忌")), _s(p.get("纳音", "")),
-            _s(p.get("生肖", ""))))
+    def row_info(label, mv, fv):
+        # 信息行用 2+ 空格分列，供 _compare_block 的 _split_cells 切成「项/男/女」
+        return "│ " + label + "  " + _pad(mv, 10) + "  " + _pad(fv, 10) + " │"
+
+    def dz(p):
+        return "%s%s %s%s" % (
+            _s(p.get("日主", "")), _s(p.get("日主五行", "")),
+            _s(p.get("身强弱", "")), _s(p.get("旺衰得分", "")))
+
+    def num(v):
+        try:
+            n = int(v)
+        except Exception:
+            n = 0
+        return ("%+d" % n) if n else "0"
+
+    def mrow(a, b, c):
+        return "│ " + _pad(a, 9) + " │ " + _pad(b, 9) + " │ " + _pad(c, 9) + " │"
+
+    out = ["┌" + "─" * inner + "┐",
+           "│" + " " * 6 + _pad("  男", 12) + _pad("  女", 12) + "│"]
+    for pos, ref in (("年", "F01/F05"), ("月", "F14"), ("日", "F15"), ("时", "F16")):
+        mv, fv = _s(mp.get(pos, "")), _s(fp.get(pos, ""))
+        if pos == "时" and not time_known:
+            mv, fv = mv + "（假）", fv + "（假）"
+        out.append(row3(pos, mv, fv) + ref)
+    out.append("├" + "─" * inner + "┤")
+    out.append(row_info("日主", dz(m), dz(f)) + "F02/F06")
+    out.append(row_info("生肖", _s(m.get("生肖", "")), _s(f.get("生肖", ""))) + "F04/F08")
+    out.append(row_info("纳音", _s(m.get("纳音", "")), _s(f.get("纳音", ""))) + "F04/F08")
+    out.append("├" + "─" * inner + "┤")
     d = pan.get("维度") or {}
-    parts = []
-    for k in ("生肖", "日主五行", "夫妻宫", "纳音"):
-        v = d.get(k) or {}
-        if v:
-            parts.append("%s%s(%s)" % (k, _s(v.get("关系", "")), _s(v.get("分", ""))))
-    if parts:
-        out.append("六维：%s" % "　".join(parts))
-    zp = d.get("四柱全盘") or {}
-    if zp:
-        out.append("四柱合计：%s 分　用神互补：%s 分　总分：%s（%s）" % (
-            _s(zp.get("分", "")), _s((d.get("用神互补") or {}).get("分", "")),
-            _s(pan.get("总分", "")), _s(pan.get("等级", ""))))
-    out.append("图例：上两行＝男女四柱（年→时），下行＝六维关系与分值")
+
+    def dim(nm, key):
+        return "%s %s" % (nm, num((d.get(key) or {}).get("分", 0)))
+
+    out.append(mrow(dim("生肖", "生肖"), dim("日主", "日主五行"), dim("夫妻宫", "夫妻宫")) + "F09-F11")
+    out.append(mrow(dim("纳音", "纳音"), dim("全盘", "四柱全盘"), dim("互补", "用神互补")) + "F12/F17/F18")
+    out.append("│ " + _pad("合计 %s 分 → %s" % (_s(pan.get("总分", "")), _s(pan.get("等级", ""))), 28)
+               + " │F19/F20")
+    out.append("└" + "─" * inner + "┘")
+    out.append("读法：左列男方四柱，右列女方四柱；年→月→日→时逐柱对看")
+    if time_known:
+        out.append("符号：无假（双方生时已给，时柱参与比对）")
+    else:
+        out.append("符号：假＝时柱假定（双方生时未给，按午时排，不参与比对）")
+    out.append("F 对照：柱F01/F05｜日F02/F06｜六维F09–F18｜总F19/F20")
     return "\n".join(_clamp(out))
 
 

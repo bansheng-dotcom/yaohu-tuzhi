@@ -1015,7 +1015,12 @@ def _gua_block(bands, foot):
 
 
 def _compare_block(bands, foot):
-    """合婚对照：行内三列（项/男/女）→ 两造对照表。"""
+    """合婚对照：行内三列（项/男/女）→ 两造对照表。
+
+    旧版骨架曾输出四列横排（年柱｜月柱｜日柱｜时柱，男一行、女一行），
+    这里兜底转置成两列纵排，避免把四柱误读成「月柱/日柱」两对；
+    新骨架统一输出模板的两列纵排 + 三行对看 + 两行六维 + 合计。
+    """
     def cells_of(t):
         parts = [p.strip() for p in t.split("│") if p.strip()]
         if len(parts) <= 1:
@@ -1037,6 +1042,23 @@ def _compare_block(bands, foot):
                 rows.append([cells[0]])
     if len(rows) < 3:
         return None
+
+    # 旧四列横排兜底：首行「年柱/月柱/日柱/时柱」+ 男行 + 女行 → 逐柱转置
+    if (len(rows[0]) == 4
+            and all(re.match(r"^[年月日时]柱?$", c.strip()) for c in rows[0])
+            and any(len(r) >= 4 and r[0].startswith("男") for r in rows[1:])
+            and any(len(r) >= 4 and r[0].startswith("女") for r in rows[1:])):
+        mrow = next(r for r in rows[1:] if len(r) >= 4 and r[0].startswith("男"))
+        frow = next(r for r in rows[1:] if len(r) >= 4 and r[0].startswith("女"))
+        head_cells = rows[0]
+        rows = []
+        for i, h in enumerate(head_cells):
+            pos = re.sub(r"柱$", "", h.strip())
+            mv = re.sub(r"^男\s*", "", mrow[i].strip())
+            fv = re.sub(r"^女\s*", "", frow[i].strip())
+            rows.append([pos, mv, fv])
+        head = ["男", "女"]
+
     width = max(len(r) for r in rows)
     return {"type": "chart_table", "title": "", "head": ([""] + head) if head else [],
             "rows": [r + [""] * (width - len(r)) for r in rows], "foot": foot}

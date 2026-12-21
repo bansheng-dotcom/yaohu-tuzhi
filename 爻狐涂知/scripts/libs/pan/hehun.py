@@ -209,6 +209,7 @@ def cast(y1, m1, d1, y2, m2, d2, h1=None, h2=None):
                        "男财星五行": wife_wx, "女官星五行": husband_wx},
         },
         "总分": total, "等级": grade,
+        "_时柱已知": time_known,
     }
 
 
