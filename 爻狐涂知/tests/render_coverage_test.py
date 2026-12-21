@@ -358,6 +358,10 @@ def main():
             return re.sub(r"\s+", "", "\n".join(
                 re.findall(r"<style[^>]*>(.*?)</style>", rendered.get(name, ""), re.S)))
 
+        ck("全局线框治理：各术图鉴外框去左右侧框 CSS 已注入",
+           "全局线框治理" in report_art.ART_CSS
+           and "border-left:0!important;border-right:0!important" in report_art.ART_CSS
+           and all("全局线框治理" in rendered[s] for s in ("六爻", "风水", "金口诀", "投资占验", "紫微", "其他")))
         _tzs = _soup_of("投资占验")
         tzr = _tzs.select(".tz-reason")
         ck("投资占验 分段推理链（5 段判词卡）",
@@ -1416,6 +1420,52 @@ def main():
            and len(_t12.select(".tzv-pan .tzv-hrow")) == 6
            and len(_t12.select(".tzv-pan .tzv-gua")) == 3
            and len(_t12.select(".tzv-pan .tzv-hshen")) == 6)
+
+        # —— 投资占验 v5 典藏重排（2026-12-21）：双窗校勘谱 / 定案判词 / 四断语谱 / 三行笺 / 问事回执 ——
+        print("[12 投资占验 v5 典藏重排] 双窗校勘 / 定案判词 / 四断语校验尺 / 三行笺 / 问事回执")
+        _t12v5 = _soup_of("投资占验")
+        _c12v5 = _css_flat("投资占验")
+        ck("投资占验 v5 双窗校勘谱（列头 4 列 + 四行画面 + 双行值 + 差在哪）",
+           len(_t12v5.select(".tz-trials > .tz-tr-head > span")) == 4
+           and len(_t12v5.select(".tz-trials > .tz-tr")) == 4
+           and len(_t12v5.select(".tz-trials .tz-tr .tz-tr-row")) == 8
+           and len(_t12v5.select(".tz-trials .tz-tr .tz-tr-diff")) == 4)
+        ck("投资占验 v5 定案判词帖（双裁 + 序印 + 判词高亮）",
+           len(_t12v5.select(".tz-rulings > .tz-rl")) == 2
+           and all(r.select_one(".tz-rl-no") is not None and r.select_one(".tz-rl-v") is not None
+                   for r in _t12v5.select(".tz-rulings > .tz-rl"))
+           and "body.tz-rulings>.tz-rl:first-of-type>.tz-rl-no{background:var(--fox-deep)!important" in _c12v5)
+        _says5 = _t12v5.select(".tz-says > .tz-say")
+        ck("投资占验 v5 四断语谱（01–04 序号 + 置信三段尺）",
+           len(_says5) == 4
+           and [s.select_one("header > b").get_text("", strip=True) for s in _says5] == ["01", "02", "03", "04"]
+           and "linear-gradient(90deg,var(--jade-deep)04.2mm" in _c12v5
+           and "linear-gradient(90deg,var(--ochre)04.2mm" in _c12v5)
+        _steps5 = _t12v5.select_one(".tz-steps")
+        ck("投资占验 v5 三行笺（一二三序 + 注印尾注）",
+           _steps5 is not None
+           and [s.select_one(".tz-step-no").get_text("", strip=True) for s in _steps5.select(":scope > .tz-step")] == ["一", "二", "三"]
+           and _steps5.select_one(".tz-steps-note > .tz-note-seal") is not None
+           and _steps5.select_one(".tz-steps-note > .tz-note-body > p") is not None)
+        _recap5 = _t12v5.select_one(".tz-recap")
+        ck("投资占验 v5 问事回执（问 / 盘 / 记 三段，裸段已收编）",
+           _recap5 is not None
+           and len(_recap5.select(".tz-rc")) == 3
+           and _recap5.select_one(".tz-rc--q .tz-rc-tag") is not None
+           and _recap5.select_one(".tz-rc--a .tz-rc-v") is not None
+           and _recap5.select_one(".tz-rc--m .tz-rc-v") is not None
+           and not [p for p in _t12v5.select("p.source-p") if "你问的是" in p.get_text()])
+        ck("投资占验 v5 CSS 已注入（含响应式 / 五件重排 / 无旧 2×2 卡片）",
+           "投资占验v5典藏重排" in _c12v5
+           and "body.tz-trials>.tz-tr>.tz-tr-diff::before" in _c12v5
+           and "body.tz-steps>.tz-step>.tz-step-no::after" in _c12v5
+           and "body.tz-recap>.tz-rc-list>.tz-rc>.tz-rc-tag" in _c12v5
+           and "@media" in _c12v5)
+        ck("投资占验 v6 线框治理（图鉴去左右侧框，只留上下墨线）",
+           "投资占验v6线框治理" in _c12v5
+           and "body.tz-trials,body.tz-rulings.tz-panel,body.tz-says,body.tz-steps.tz-panel" in _c12v5
+           and "body.tz-qa,body.tz-nodes,body.tz-verify,body.tz-risks,body.tz-six,body.tz-windows" in _c12v5
+           and "border-left:0!important;border-right:0!important" in _c12v5)
         _t13 = _soup_of("太乙神数")
         ck("太乙神数 v3 十六宫纸本罗盘（16 格 + 中宫三算 + 神煞落宫谱）",
            len(_t13.select(".tyv-pan .tyv-cell")) == 16

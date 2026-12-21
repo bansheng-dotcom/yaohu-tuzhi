@@ -1,5 +1,46 @@
 # CHANGELOG
 
+## [1.16.48] - 2026-12-21
+
+### 全局线框治理：20 术图鉴外框去左右侧框
+- **触发**：用户要求核对 `examples/html/` 其他报告是否有同样左右侧框问题，并优化底层代码确保以后全部术法报告同标准。
+- **全量审计**：对 20 术顶层组件做 CSS 线框审计——除紫微金标（0 处）与金口诀（v10 已治理，仅 1 处残留）外，其余 18 术顶层图鉴普遍带 `.5pt` 左右侧框（每术 15–31 个组件）。
+- **底层修复（`爻狐涂知/scripts/libs/util/report_art.py` 的 `ART_CSS +=` 追加全局规则，无条件注入全部 20 术）**：`body .page >`（含 `details` 子级）带 `ly-/mh-/xl-/lj-/qm-/bz-/zw-/qz-/jk-/zr-/fs-/tz-/ty-/hh-/sf-/sw-/cz-/xs-/tw-/qt-/pn-` 类前缀的顶层图鉴组件（排除 `.verdict-card` / `.art-board`）与 `body .page figure.pan-card` 统一 `border-left:0!important;border-right:0!important`；保留上下墨线、内部发丝线、语义顶线、左强调条、判词卡与双翼盘。
+- **样例全量应用**：`examples/html/` 全部 51 份归档报告均已注入同一份全局线框治理 CSS（仅在 `atlas-css-end` 前追加规则，不改正文 / 时间戳 / 冻结内容），51/51 命中；抽查 09_金口诀 / 11_风水 / 16_失物寻人 / 07_紫微：`report_art.audit` 通过、`css_clean` 死声明 0。
+- **测试与文档**：`tests/render_coverage_test.py` 新增「全局线框治理 CSS 已注入」断言；`docs/报告视觉设计规范.md` 升 v1.76（v1.76 修订 + §7.5.31）、`docs/报告视觉设计规范.html` KPI 升 v1.76 并新增 6.49、`docs/报告设计升级总方案.md` 升 v1.34 并新增 §四十九；已冻结金标不重渲染覆盖；版本 1.16.47 → 1.16.48 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+## [1.16.47] - 2026-12-21
+
+### 投资占验 v6 线框治理补漏（六块去左右侧框）
+- **触发**：用户反馈 `tz-qa` 术数能回答的三件事 / `tz-nodes` 应期观察节点 / `tz-verify` 数据交叉验证 / `tz-risks` 风险信号断语 / `tz-six` 六术各自落点 / `tz-windows` 五档时间窗矩阵「依旧同样的问题」——v1.16.46 的 `CSS_TZ_V6` 漏了这六个非 `.tz-panel` 根容器，左右侧框仍在。
+- **修复（`爻狐涂知/scripts/libs/util/atlas_ext/touzi.py` 的 `CSS_TZ_V6`）**：六块补入 `border-left:0!important;border-right:0!important` 与上下 `1pt solid var(--ink)!important`；内部发丝线、行列分隔、语义顶线不变。
+- **测试与样例**：`tests/render_coverage_test.py` v6 断言追加六块选择器检查；重出 `examples/html/12_投资占验.html`（1,268,435 字节，CSS 740,108 字符 `f6ab4f0c5824`）；`report_art` / `design_system` 审计全绿、CSS 死声明 0；结构快照 hash 不变。
+- **文档与版本**：`docs/报告视觉设计规范.md` 升 v1.75（v1.75 修订 + §7.5.30 + §7.5.7 CSS 统计）、`docs/报告视觉设计规范.html` KPI 升 v1.75 并新增 6.48、`docs/投资占验.md` 追加补漏说明、`docs/报告设计升级总方案.md` 升 v1.33 并新增 §四十八；版本 1.16.46 → 1.16.47 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.46] - 2026-12-21
+
+### 投资占验 v6 线框治理（图鉴去左右侧框，只留上下墨线）
+- **触发**：用户指出「我的其他报告图的线框左右都是没有的，考虑升级下」，要求投资占验外框对齐其他报告纸本版式。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/touzi.py` 追加 `CSS_TZ_V6`，仅投资占验注入）**：
+  - `tz-panel / tz-pan / figure.pan-card.tzv-pan / figure.pan-card.tz-pan / tz-trials / tz-rulings / tz-says / tz-steps / tz-recap / tz-gloss / at-gloss / tz-lines / tz-meihua / tz-sector`（另含 `tz-bound / tz-impact / tz-meta`）统一 `border-left:0!important;border-right:0!important`；
+  - 上述外框统一 `border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important`（取 1pt 避免被 `soften_ink` 降为 `.5pt`）；内部发丝线、分色线、暖纸底、朱砂左条、写线与契约不变。
+- **契约与测试**：`tests/render_coverage_test.py` 新增 v6 线框治理断言；`components.json` 相关组件 notes、`blueprints/touzi.json` goldNotes 追记 v6。
+- **样例与文档**：重出 `examples/html/12_投资占验.html`（1,268,318 字节，CSS 739,991 字符 `94ad9fc34af9`）；`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0；`design_snapshot_test --update` 仅投资占验 hash 更新；`docs/报告视觉设计规范.md` 升 v1.74（v1.74 修订 + §7.5.29）、`docs/报告视觉设计规范.html` 新增 6.47、`docs/投资占验.md` 追加视觉升级 v6、`docs/报告设计升级总方案.md` 升 v1.32 并新增 §四十七。
+- **版本**：1.16.45 → 1.16.46 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
+## [1.16.45] - 2026-12-21
+
+### 投资占验 v5 典藏重排（五处框选重做，底层代码级）
+- **触发**：用户框选 `12_投资占验.html` 五处（`tz-trials` 两次试排 / `tz-rulings` 主判定案 / `tz-says` 方向断语 / `tz-steps` 三行纸 / 11.2 问事解读裸段落），指出设计不好，要求重新设计重排并优化底层代码，未来投资占验报告同标准、更高级更有设计感。
+- **底层改动（`爻狐涂知/scripts/libs/util/atlas_ext/touzi.py`，仅投资占验注入、幂等 `data-tzv5`）**：追加 `CSS_TZ_V5` + `_tz_v5(soup)`（`polish` 末尾调用）——
+  - 2.3 `tz-trials` → **双窗校勘谱**：`_tz_v5_trials` 插入列头（对照维度 / 单窗盘（主判）/ 多窗盘（对照）/ 差在哪）；四行校勘（行签暖纸左栏 + 单窗/多窗两栏 + 差在哪朱砂左条），取消 3+1 卡片墙。
+  - 2.2 `tz-rulings` → **定案判词谱**：首条主审 9mm 狐橙实心序印 + 暖纸左条；判词 9.6pt/1.95 衬线，`b` 关键词狐橙底线高亮。
+  - 7.1 `tz-says` → **四断语谱**：`_tz_v5_says` 序号统一 01–04；单栏账册（序 / 断语 + 依据行 / 右栏置信三段尺：高=青玉三格、中=赭石两格、低=朱砂一格）；首条主断 11.6pt 放大。
+  - 13.1 `tz-steps` → **朱丝栏三行笺**：`_tz_v5_steps` 序号改 一 / 二 / 三（+「行」小签），右栏小签行题 + 10.2pt 正文 + 5.2mm 留白写线；尾注重排「注」墨印 + 标题 + 正文。
+  - 11.2 问事解读 → **问事回执 `tz-recap`**：`_tz_v5_recap` 把裸段落解析为 问（狐橙印）/ 盘（墨印）/ 记（青玉印 + 11.8pt 放大）三段；解析失败保留原段落。
+- **契约与测试**：`design-system/registry/components.json` 更新 `touzi-trials / touzi-rulings / touzi-says / touzi-steps` 契约并新增 `touzi-recap`（注册表 510 → 511）；`blueprints/touzi.json` 收录并追记 v5；`tests/render_coverage_test.py` 新增 6 条 v5 断言。
+- **样例与文档**：重出 `examples/html/12_投资占验.html`（1,268,643 字节，CSS 740,464 字符 `cf7b88f57de7`）；`report_art.audit` / `design_system.audit_html` 全绿、`css_clean` 死声明 0；`docs/报告视觉设计规范.md` 升 v1.73（v1.73 修订 + §7.5.28）、`docs/报告视觉设计规范.html` KPI 升 v1.73 并新增 6.46、`docs/投资占验.md` 追加视觉升级 v5、`docs/报告设计升级总方案.md` 升 v1.31 并新增 §四十六；`design_snapshot_test --update` 仅投资占验 hash 变化。
+- **版本**：1.16.44 → 1.16.45 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.44] - 2026-12-21
 
 ### 风水底稿模板补录与通用预检登记

@@ -15019,7 +15019,7 @@
         "--serif",
         "--sans"
       ],
-      "notes": "figure.pan-card.pn-touzi.tz-pan：图题 pan-cap 叠统一题头 tz-cap（狐橙方点 + 衬线标题 + 疏排副标），保留六爻自下而上六爻位、梅花本互变三卦与行情锚点行；墨线框（上/下 1pt ink）；v3 典藏重设计（2026-12-20）：主判盘重建为顶栏 4 格 KPI + 左六爻纳甲谱（带六神/六亲五行色/世应动空签）+ 右梅花三卦；墨方印题头 `xv-cap`。",
+      "notes": "figure.pan-card.pn-touzi.tz-pan：图题 pan-cap 叠统一题头 tz-cap（狐橙方点 + 衬线标题 + 疏排副标），保留六爻自下而上六爻位、梅花本互变三卦与行情锚点行；墨线框（上/下 1pt ink）；v3 典藏重设计（2026-12-20）：主判盘重建为顶栏 4 格 KPI + 左六爻纳甲谱（带六神/六亲五行色/世应动空签）+ 右梅花三卦；墨方印题头 `xv-cap`。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
       "usedBy": [
         "touzi"
       ]
@@ -15321,15 +15321,16 @@
         "minText": 1
       },
       "tokens": [
+        "--fox-deep",
+        "--fox-soft",
         "--ink",
         "--ink2",
-        "--fox-deep",
         "--line",
         "--line2",
-        "--serif",
-        "--num"
+        "--num",
+        "--serif"
       ],
-      "notes": "2.2 主判窗口（1周）定案：逐条编号 + 衬线正文，保留「评级不等于方向」与两张盘的差半格说明。",
+      "notes": "2.2 主判窗口（1周）定案：v5 改「定案判词谱」——首条主审（狐橙实心序印 + 暖纸左条），序印方框 9mm、判词 9.6pt/1.95 衬线，关键词狐橙底线高亮；保留评级不等于方向与两张盘差半格说明。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
       "usedBy": [
         "touzi"
       ]
@@ -15349,7 +15350,50 @@
         "tz-tr-diff"
       ],
       "optionalParts": [
-        "alt"
+        "alt",
+        "tz-tr-head"
+      ],
+      "contentContract": {
+        "minText": 1
+      },
+      "tokens": [
+        "--cinnabar",
+        "--fox-deep",
+        "--fox-soft",
+        "--ink",
+        "--ink2",
+        "--line",
+        "--line2",
+        "--muted",
+        "--ochre",
+        "--sans",
+        "--serif"
+      ],
+      "notes": "2.3 单窗盘与多窗盘逐项对照：v5 改「双窗校勘谱」——列头（对照维度 / 单窗盘（主判）/ 多窗盘（对照）/ 差在哪）+ 四行校勘（每行维度签 + 单窗/多窗两栏 + 差在哪朱砂左条）。保留单窗/多窗（alt）与 .tz-tr-diff，不藏分歧。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
+      "usedBy": [
+        "touzi"
+      ]
+    },
+    {
+      "id": "touzi-recap",
+      "name": "问事回执（问 / 盘 / 记）",
+      "family": "touzi",
+      "status": "frozen",
+      "role": "11.2 问事解读收束段",
+      "selector": ".tz-recap",
+      "rootClass": "tz-recap",
+      "requiredParts": [
+        "tz-panel",
+        "tz-cap",
+        "tz-rc",
+        "tz-rc-tag",
+        "tz-rc-b",
+        "tz-rc-v"
+      ],
+      "optionalParts": [
+        "tz-rc--q",
+        "tz-rc--a",
+        "tz-rc--m"
       ],
       "contentContract": {
         "minText": 1
@@ -15358,13 +15402,14 @@
         "--ink",
         "--ink2",
         "--muted",
+        "--fox-deep",
+        "--jade-deep",
         "--line",
         "--line2",
-        "--fox-deep",
         "--serif",
         "--sans"
       ],
-      "notes": "2.3 单窗盘与多窗盘逐项对照：单窗 / 多窗（alt 墨线强调）两行 + 差在哪一行，不藏分歧。",
+      "notes": "11.2 问事解读：v5 把裸段落收编为「问事回执」——问（狐橙印）/ 盘（墨印）/ 记（青玉印）三段判词帖；记一句放大 11.8pt 暖纸青玉左条。解析失败时保留原段落不省略。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
       "usedBy": [
         "touzi"
       ]
@@ -15766,27 +15811,31 @@
         "tz-say-main"
       ],
       "optionalParts": [
-        "tz-say-why",
         "hi",
-        "mid"
+        "mid",
+        "tz-cf-high",
+        "tz-cf-low",
+        "tz-cf-mid",
+        "tz-say-why"
       ],
       "contentContract": {
         "minText": 1
       },
       "tokens": [
-        "--ink",
-        "--ink2",
-        "--muted",
+        "--cinnabar",
         "--faint",
         "--fox-deep",
+        "--ink",
+        "--ink2",
         "--jade-deep",
-        "--cinnabar",
         "--line",
         "--line2",
-        "--serif",
-        "--sans"
+        "--muted",
+        "--ochre",
+        "--sans",
+        "--serif"
       ],
-      "notes": "7.1 方向断语四卡：编号 + 置信标签（高青玉 / 中狐橙）+ 断语正文 + 依据行；只给方向倾向与风险信号。",
+      "notes": "7.1 方向断语：v5 改「四断语谱」——单栏账册逐条（01–04 两位数序号 + 10.2pt 衬线断语 + 虚线依据行），右栏置信三段尺（高=青玉三格 / 中=赭石两格 / 低=朱砂一格，由 tz-cf-high/mid/low 驱动）；首条主断暖纸左条 + 11.6pt 放大。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
       "usedBy": [
         "touzi"
       ]
@@ -16223,22 +16272,25 @@
         "tz-step-b"
       ],
       "optionalParts": [
+        "tz-note-body",
+        "tz-note-seal",
         "tz-steps-note"
       ],
       "contentContract": {
         "minText": 1
       },
       "tokens": [
-        "--ink",
-        "--ink2",
         "--fox",
         "--fox-deep",
+        "--ink",
+        "--ink2",
         "--line",
         "--line2",
-        "--serif",
-        "--num"
+        "--muted",
+        "--num",
+        "--serif"
       ],
-      "notes": "13.1 三行纸（第一行/第二行/第三行）+ 原 div.why 并入尾注「为什么是这三行」；把动作换成标准，不给盘中操作信号。",
+      "notes": "13.1 今日可行的一小步 · 三行纸：v5 改「朱丝栏三行笺」——左栏一二三衬线大字（+「行」小签），右栏行题小签 + 10.2pt 提示正文 + 留白写线与底线（可照写）；尾注重排为「注」墨印 + 标题 + 正文。；v6 线框治理（v1.16.46）：外框去左右侧框，只留上下 1pt 墨线。",
       "usedBy": [
         "touzi"
       ]

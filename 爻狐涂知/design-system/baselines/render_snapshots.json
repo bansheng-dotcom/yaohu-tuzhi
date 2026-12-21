@@ -890,7 +890,7 @@
       "semanticCoverage": 0.862
     },
     "touzi": {
-      "hash": "308f11667325bb4f0ed4",
+      "hash": "869f533b23b954e83996",
       "h2_titles": [
         "术语小抄",
         "白话解读",
@@ -962,6 +962,7 @@
           "tz-qa",
           "tz-rationale",
           "tz-reasons",
+          "tz-recap",
           "tz-risks",
           "tz-rules",
           "tz-rulings",

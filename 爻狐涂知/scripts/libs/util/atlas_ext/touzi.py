@@ -1473,9 +1473,115 @@ def _tz_v3(soup):
 _tz_v3_prev_polish = polish
 
 
+def _tz_v5_trials(soup):
+    """两次试排 → 双窗校勘谱：插入列头（维度 / 单窗盘 / 多窗盘 / 差在哪）。"""
+    trials = soup.select_one(".tz-trials")
+    if trials is None or trials.select_one(".tz-tr-head") is not None:
+        return
+    head = soup_of(
+        '<div class="tz-tr-head"><span>对照维度</span><span>单窗盘（主判）</span>'
+        '<span>多窗盘（对照）</span><span>差在哪</span></div>')
+    if head is None:
+        return
+    cap = trials.select_one(":scope > .tz-cap")
+    if cap is not None:
+        cap.insert_after(head)
+    else:
+        trials.insert(0, head)
+
+
+def _tz_v5_says(soup):
+    """方向断语序号统一两位数，首条作主断（CSS 负责置信三段刻度）。"""
+    says = soup.select_one(".tz-says")
+    if says is None:
+        return
+    for i, say in enumerate(says.select(":scope > .tz-say"), 1):
+        hb = say.select_one(":scope > header > b")
+        if hb is not None and re.fullmatch(r"\d{1,2}", txt(hb)):
+            hb.string = f"{i:02d}"
+
+
+def _tz_v5_steps(soup):
+    """三行纸：01–03 → 一/二/三；尾注重排为「注」印 + 标题正文。"""
+    steps = soup.select_one(".tz-steps")
+    if steps is None:
+        return
+    cn = {"01": "一", "02": "二", "03": "三", "1": "一", "2": "二", "3": "三"}
+    for st in steps.select(":scope > .tz-step"):
+        no = st.select_one(".tz-step-no")
+        if no is not None and txt(no) in cn:
+            no.string = cn[txt(no)]
+    note = steps.select_one(":scope > .tz-steps-note")
+    if note is not None and note.select_one(".tz-note-body") is None:
+        b = note.find("b", recursive=False)
+        p = note.find("p", recursive=False)
+        b_html = inner(b) if b is not None else "注"
+        p_html = inner(p) if p is not None else ""
+        note.clear()
+        note.append(soup_of('<i class="tz-note-seal">注</i>'))
+        nb = soup_of(f'<div class="tz-note-body"><b>{b_html}</b><p>{p_html}</p></div>')
+        if nb is not None:
+            note.append(nb)
+
+
+def _find_delim(raw, keys):
+    for k in keys:
+        i = raw.find(k)
+        if i >= 0:
+            return i, len(k)
+    return -1, 0
+
+
+def _tz_v5_recap(soup):
+    """11.2 问事解读裸段落 → 问事回执（问 / 盘 / 记 三行判词帖）。"""
+    for p in list(soup.select("p.source-p")):
+        t = txt(p)
+        if "你问的是" not in t or "盘给的是" not in t:
+            continue
+        raw = inner(p)
+        ia, la = _find_delim(raw, ["盘给的是：", "盘给的是:"])
+        im, lm = _find_delim(raw, ["换成一句你能记住的话：", "换成一句你能记住的话:"])
+        if ia < 0 or im < 0 or im <= ia:
+            continue
+        q_raw = re.sub(r"^\s*你问的是\s*[:：]?\s*", "", raw[:ia].strip()).strip()
+        a_raw = raw[ia + la:im].strip()
+        m_raw = raw[im + lm:].strip()
+        cap_html = (f'<div class="tz-cap xv-cap"><b>{xv_seal("收")}问事解读</b>'
+                    '<span>你问的 · 盘给的 · 记这一句 —— 一段话收束全盘</span></div>')
+        blocks = [
+            ('tz-rc--q', '问', '你问的是', q_raw),
+            ('tz-rc--a', '盘', '盘给的是', a_raw),
+        ]
+        if m_raw:
+            blocks.append(('tz-rc--m', '记', '换成一句你能记住的话', m_raw))
+        arts = "".join(
+            f'<article class="tz-rc {cls}"><span class="tz-rc-tag">{tag}</span>'
+            f'<div class="tz-rc-b"><i>{lab}</i><p class="tz-rc-v">{val}</p></div></article>'
+            for cls, tag, lab, val in blocks if val)
+        if not arts:
+            continue
+        new = soup_of(
+            f'<div class="tz-recap tz-panel" data-tzv5="1">{cap_html}'
+            f'<div class="tz-rc-list">{arts}</div></div>')
+        if new is not None:
+            p.replace_with(new)
+
+
+def _tz_v5(soup):
+    if soup.body is not None and soup.body.get("data-tzv5") == "1":
+        return
+    _tz_v5_trials(soup)
+    _tz_v5_says(soup)
+    _tz_v5_steps(soup)
+    _tz_v5_recap(soup)
+    if soup.body is not None:
+        soup.body["data-tzv5"] = "1"
+
+
 def polish(soup):
     _tz_v3_prev_polish(soup)
     _tz_v3(soup)
+    _tz_v5(soup)
     return soup
 
 
@@ -1583,4 +1689,277 @@ body figure.pan-card.tzv-pan .pan-foot{display:none!important}
   body .tzv-hshen{display:none!important}
 }
 """
-CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TZ_V3
+CSS_TZ_V5 = r"""
+/* ===== 12 投资占验 v5 典藏重排：双窗校勘谱 / 定案判词 / 四断语谱 / 三行笺 / 问事回执 ===== */
+
+/* —— 2.3 两次试排的盘面分歧 → 双窗校勘谱 —— */
+body .tz-trials{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;gap:0!important;
+  background:#fff!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-trials>.tz-cap{display:flex!important;margin:0!important;padding:2.4mm 4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-tr-head{display:grid!important;grid-template-columns:32mm minmax(0,1fr) minmax(0,1fr) 54mm!important;
+  gap:0!important;background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-tr-head>span{padding:1.5mm 4mm 1.3mm!important;font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.12em!important;line-height:1.5!important;color:var(--muted)!important}
+body .tz-tr-head>span:first-child{letter-spacing:.18em!important;color:var(--ink2)!important}
+body .tz-tr-head>span+span{border-left:.5pt solid var(--line)!important}
+body .tz-tr-head>span:nth-child(2){color:var(--fox-deep)!important}
+body .tz-tr-head>span:nth-child(3){color:var(--ochre)!important}
+body .tz-tr-head>span:nth-child(4){color:var(--cinnabar)!important}
+body .tz-trials>.tz-tr{display:grid!important;grid-template-columns:32mm minmax(0,1fr) minmax(0,1fr) 54mm!important;
+  align-items:stretch!important;gap:0!important;min-width:0!important;flex:none!important;width:auto!important;
+  padding:0!important;background:#fff!important;border:0!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-trials>.tz-tr:last-of-type{border-bottom:0!important}
+body .tz-trials>.tz-tr>header{display:flex!important;align-items:center!important;gap:2mm!important;min-width:0!important;
+  padding:3.2mm 4mm!important;background:#FCFBF8!important;border:0!important}
+body .tz-trials>.tz-tr>header b{display:inline-flex!important;align-items:flex-start!important;gap:1.8mm!important;
+  font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;letter-spacing:.04em!important;
+  line-height:1.55!important;color:var(--ink)!important}
+body .tz-trials>.tz-tr>header b::before{content:"";flex:0 0 auto;width:1.5mm;height:1.5mm;margin-top:1.55mm;
+  background:var(--fox-deep)!important}
+body .tz-trials>.tz-tr>.tz-tr-row{display:flex!important;flex-direction:column!important;justify-content:center!important;
+  gap:.8mm!important;min-width:0!important;margin:0!important;padding:2.8mm 4mm!important;border:0!important;
+  border-left:.5pt solid var(--line)!important;background:#fff!important;font-family:var(--serif)!important;
+  font-size:9.4pt!important;font-weight:700!important;line-height:1.68!important;color:var(--ink)!important}
+body .tz-trials>.tz-tr>.tz-tr-row.alt{background:#FDFAF6!important}
+body .tz-trials>.tz-tr>.tz-tr-row>i{display:inline-flex!important;align-items:center!important;gap:1.2mm!important;
+  font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.14em!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .tz-trials>.tz-tr>.tz-tr-row>i::before{content:"";display:inline-block!important;width:1.2mm!important;
+  height:1.2mm!important;background:var(--fox-deep)!important}
+body .tz-trials>.tz-tr>.tz-tr-row.alt>i{color:var(--ochre)!important}
+body .tz-trials>.tz-tr>.tz-tr-row.alt>i::before{background:var(--ochre)!important}
+body .tz-trials>.tz-tr>.tz-tr-row>span{display:block!important;min-width:0!important;overflow-wrap:anywhere!important}
+body .tz-trials>.tz-tr>.tz-tr-diff{position:relative!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;gap:.8mm!important;min-width:0!important;margin:0!important;
+  padding:2.8mm 4mm 2.8mm 5mm!important;border:0!important;border-left:.5pt solid var(--line)!important;
+  background:#FFFCFA!important;font-family:var(--serif)!important;font-size:8.8pt!important;font-weight:700!important;
+  line-height:1.65!important;color:var(--ink)!important}
+body .tz-trials>.tz-tr>.tz-tr-diff::before{content:"";position:absolute!important;left:0;top:3.4mm;bottom:3.4mm;
+  width:1.6mm!important;background:var(--cinnabar)!important}
+body .tz-trials>.tz-tr>.tz-tr-diff>i{font-style:normal!important;font-family:var(--sans)!important;font-size:5.8pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--cinnabar)!important;line-height:1.4!important}
+
+/* —— 2.2 主判定案 → 定案判词谱 —— */
+body .tz-rulings.tz-panel{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;
+  background:#fff!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-rulings>.tz-cap{display:flex!important;margin:0!important;padding:2.4mm 4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-rulings>.tz-rl{display:grid!important;grid-template-columns:13mm minmax(0,1fr)!important;
+  column-gap:4mm!important;align-items:start!important;min-width:0!important;padding:4.2mm 5mm 4mm!important;
+  background:#fff!important;border:0!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-rulings>.tz-rl:last-child{border-bottom:0!important}
+body .tz-rulings>.tz-rl:first-of-type{background:#FDFBF7!important;box-shadow:inset 2.4mm 0 0 var(--fox-deep)!important;
+  padding-left:6.4mm!important}
+body .tz-rulings>.tz-rl>.tz-rl-no{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:9mm!important;height:9mm!important;margin-top:.2mm!important;font-family:var(--serif)!important;
+  font-size:10.4pt!important;font-weight:800!important;letter-spacing:0!important;line-height:1!important;
+  color:var(--fox-deep)!important;background:#fff!important;border:1pt solid var(--fox-deep)!important;
+  box-sizing:border-box!important}
+body .tz-rulings>.tz-rl:first-of-type>.tz-rl-no{background:var(--fox-deep)!important;color:#fff!important}
+body .tz-rulings>.tz-rl>.tz-rl-v{min-width:0!important;font-family:var(--serif)!important;font-size:9.6pt!important;
+  font-weight:600!important;line-height:1.95!important;color:var(--ink2)!important}
+body .tz-rulings>.tz-rl>.tz-rl-v b{font-weight:800!important;color:var(--ink)!important;
+  background:linear-gradient(transparent 72%,var(--fox-soft) 72%)!important;padding:0 .2mm!important}
+
+/* —— 7.1 方向断语 → 四断语谱（左序 / 中断语与依据 / 右置信三段尺） —— */
+body .tz-says{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;gap:0!important;
+  background:#fff!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-says>.tz-cap{display:flex!important;margin:0!important;padding:2.4mm 4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-says>.tz-say{position:relative!important;display:grid!important;
+  grid-template-columns:12mm minmax(0,1fr) 31mm!important;grid-template-rows:auto auto!important;
+  column-gap:4mm!important;row-gap:0!important;align-items:start!important;min-width:0!important;
+  padding:3.8mm 5mm!important;background:#fff!important;border:0!important;border-bottom:.5pt solid var(--line)!important;
+  box-shadow:none!important}
+body .tz-says>.tz-say:last-child{border-bottom:0!important}
+body .tz-says>.tz-say:first-of-type{background:#FCFBF8!important;box-shadow:inset 2.4mm 0 0 var(--fox-deep)!important;
+  padding-left:6.4mm!important}
+body .tz-says>.tz-say>header{display:contents!important}
+body .tz-says>.tz-say>header>b{grid-column:1!important;grid-row:1 / span 2!important;align-self:start!important;
+  font-family:var(--serif)!important;font-size:13.5pt!important;font-weight:700!important;line-height:1.15!important;
+  color:var(--faint)!important;letter-spacing:.01em!important}
+body .tz-says>.tz-say:first-of-type>header>b{font-size:17pt!important;color:var(--fox-deep)!important}
+body .tz-says>.tz-say>.tz-say-main{grid-column:2!important;grid-row:1!important;margin:0!important;
+  font-family:var(--serif)!important;font-size:10.2pt!important;font-weight:800!important;line-height:1.78!important;
+  color:var(--ink)!important}
+body .tz-says>.tz-say:first-of-type>.tz-say-main{font-size:11.6pt!important;line-height:1.75!important}
+body .tz-says>.tz-say>.tz-say-main b{font-weight:800!important;color:var(--ink)!important}
+body .tz-says>.tz-say>.tz-say-why{grid-column:2!important;grid-row:2!important;margin:1.8mm 0 0!important;
+  padding-top:1.4mm!important;border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:8pt!important;font-weight:600!important;line-height:1.7!important;color:var(--muted)!important}
+body .tz-says>.tz-say>.tz-say-why i{display:inline-block!important;margin-right:2mm!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;letter-spacing:.14em!important;
+  color:var(--fox-deep)!important}
+body .tz-says>.tz-say>header>em{grid-column:3!important;grid-row:1 / span 2!important;justify-self:end!important;
+  align-self:start!important;display:inline-flex!important;flex-direction:column!important;align-items:flex-end!important;
+  gap:1.2mm!important;margin:0!important;padding:0!important;border:0!important;background:none!important;
+  box-shadow:none!important;font-style:normal!important;font-family:var(--sans)!important;font-size:5.9pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important;line-height:1.4!important;
+  white-space:nowrap!important}
+body .tz-says>.tz-say>header>em::before{content:""!important;display:block!important;width:14.2mm!important;
+  height:1.8mm!important;background:linear-gradient(90deg,var(--line2) 0 4.2mm,transparent 4.2mm 5mm,var(--line2) 5mm 9.2mm,transparent 9.2mm 10mm,var(--line2) 10mm 14.2mm)!important}
+body .tz-says>.tz-say>header>em.tz-cf-high{color:var(--jade-deep)!important}
+body .tz-says>.tz-say>header>em.tz-cf-high::before{background:linear-gradient(90deg,var(--jade-deep) 0 4.2mm,transparent 4.2mm 5mm,var(--jade-deep) 5mm 9.2mm,transparent 9.2mm 10mm,var(--jade-deep) 10mm 14.2mm)!important}
+body .tz-says>.tz-say>header>em.tz-cf-mid{color:var(--ochre)!important}
+body .tz-says>.tz-say>header>em.tz-cf-mid::before{background:linear-gradient(90deg,var(--ochre) 0 4.2mm,transparent 4.2mm 5mm,var(--ochre) 5mm 9.2mm,transparent 9.2mm 10mm,var(--line2) 10mm 14.2mm)!important}
+body .tz-says>.tz-say>header>em.tz-cf-low{color:var(--cinnabar)!important}
+body .tz-says>.tz-say>header>em.tz-cf-low::before{background:linear-gradient(90deg,var(--cinnabar) 0 4.2mm,transparent 4.2mm 5mm,var(--line2) 5mm 9.2mm,transparent 9.2mm 10mm,var(--line2) 10mm 14.2mm)!important}
+
+/* —— 10.5 今日一小步 · 三行纸 → 朱丝栏三行笺 —— */
+body .tz-steps.tz-panel{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;
+  background:#FDFBF7!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-steps>.tz-cap{display:flex!important;margin:0!important;padding:2.4mm 4.4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-steps>.tz-step{display:grid!important;grid-template-columns:22mm minmax(0,1fr)!important;
+  column-gap:4mm!important;align-items:start!important;min-width:0!important;padding:4.4mm 5mm 3.4mm!important;
+  background:transparent!important;border:0!important}
+body .tz-steps>.tz-step>.tz-step-no{display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:.6mm!important;font-family:var(--serif)!important;font-size:22pt!important;
+  font-weight:700!important;line-height:1.1!important;color:var(--fox-deep)!important;letter-spacing:0!important}
+body .tz-steps>.tz-step>.tz-step-no::after{content:"行"!important;font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.2em!important;text-indent:.2em!important;color:var(--muted)!important;
+  line-height:1.2!important}
+body .tz-steps>.tz-step>.tz-step-b{display:flex!important;flex-direction:column!important;gap:1.4mm!important;
+  min-width:0!important;padding-top:.8mm!important}
+body .tz-steps>.tz-step>.tz-step-b>b{display:block!important;font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:800!important;letter-spacing:.18em!important;color:var(--muted)!important;line-height:1.4!important}
+body .tz-steps>.tz-step>.tz-step-b>b::before{content:"";display:inline-block!important;width:1.4mm!important;
+  height:1.4mm!important;margin-right:1.6mm!important;background:var(--fox-deep)!important;vertical-align:.08em!important}
+body .tz-steps>.tz-step>.tz-step-b>p{margin:0!important;padding:0 0 5.2mm!important;font-family:var(--serif)!important;
+  font-size:10.2pt!important;font-weight:600!important;line-height:1.85!important;color:var(--ink2)!important;
+  border-bottom:.5pt solid var(--line)!important}
+body .tz-steps>.tz-step>.tz-step-b>p b{font-weight:800!important;color:var(--ink)!important}
+body .tz-steps>.tz-steps-note{display:grid!important;grid-template-columns:22mm minmax(0,1fr)!important;
+  column-gap:4mm!important;align-items:start!important;margin:0!important;padding:4.2mm 5mm 4.4mm!important;
+  background:#FCFBF8!important;border-top:1pt solid var(--ink)!important}
+body .tz-steps>.tz-steps-note>.tz-note-seal{display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;width:8mm!important;height:8mm!important;margin:0 auto!important;
+  background:var(--ink)!important;color:#fff!important;font-style:normal!important;font-family:var(--serif)!important;
+  font-size:10.4pt!important;font-weight:800!important;line-height:1!important}
+body .tz-steps>.tz-steps-note>.tz-note-body{min-width:0!important}
+body .tz-steps>.tz-steps-note>.tz-note-body>b{display:block!important;padding-bottom:1.4mm!important;
+  border-bottom:.5pt solid var(--line)!important;font-family:var(--serif)!important;font-size:10.4pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;line-height:1.5!important;color:var(--ink)!important}
+body .tz-steps>.tz-steps-note>.tz-note-body>b::before{content:none!important}
+body .tz-steps>.tz-steps-note>.tz-note-body>p{margin:1.8mm 0 0!important;font-family:var(--serif)!important;
+  font-size:8.8pt!important;font-weight:600!important;line-height:1.9!important;color:var(--ink2)!important}
+body .tz-steps>.tz-steps-note>.tz-note-body>p b{font-weight:800!important;color:var(--ink)!important}
+
+/* —— 11.2 问事解读 → 问事回执（问 / 盘 / 记 三段判词帖） —— */
+body .tz-recap.tz-panel{display:block!important;margin:3mm 0 5.6mm!important;padding:0!important;
+  background:#fff!important;border:.5pt solid var(--line2)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:1pt solid var(--ink)!important;overflow:hidden!important}
+body .tz-recap>.tz-cap{display:flex!important;margin:0!important;padding:2.4mm 4mm 1.8mm!important;
+  background:#FCFBF8!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-recap>.tz-rc-list{display:flex!important;flex-direction:column!important}
+body .tz-recap>.tz-rc-list>.tz-rc{display:grid!important;grid-template-columns:17mm minmax(0,1fr)!important;
+  column-gap:4mm!important;align-items:start!important;min-width:0!important;padding:3.8mm 5mm!important;
+  background:#fff!important;border:0!important;border-bottom:.5pt solid var(--line)!important}
+body .tz-recap>.tz-rc-list>.tz-rc:last-child{border-bottom:0!important}
+body .tz-recap>.tz-rc-list>.tz-rc>.tz-rc-tag{display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;width:8.6mm!important;height:8.6mm!important;margin-top:.2mm!important;
+  background:var(--ink)!important;color:#fff!important;font-family:var(--serif)!important;font-size:10.6pt!important;
+  font-weight:800!important;line-height:1!important}
+body .tz-recap>.tz-rc-list>.tz-rc--q>.tz-rc-tag{background:var(--fox-deep)!important}
+body .tz-recap>.tz-rc-list>.tz-rc--m>.tz-rc-tag{background:var(--jade-deep)!important}
+body .tz-recap>.tz-rc-list>.tz-rc>.tz-rc-b{min-width:0!important}
+body .tz-rc-b>i{display:block!important;margin-bottom:1mm!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;letter-spacing:.16em!important;
+  color:var(--muted)!important;line-height:1.5!important}
+body .tz-rc-b>p.tz-rc-v{margin:0!important;font-family:var(--serif)!important;font-size:10pt!important;
+  font-weight:600!important;line-height:1.85!important;color:var(--ink2)!important}
+body .tz-rc-b>p.tz-rc-v b{font-weight:800!important;color:var(--ink)!important}
+body .tz-recap>.tz-rc-list>.tz-rc--m{background:#FCFBF8!important;box-shadow:inset 2.4mm 0 0 var(--jade-deep)!important;
+  padding-left:6.4mm!important}
+body .tz-recap>.tz-rc-list>.tz-rc--m>.tz-rc-b>p.tz-rc-v{font-size:11.8pt!important;font-weight:800!important;
+  line-height:1.85!important;color:var(--ink)!important}
+
+@media screen and (max-width:760px){
+  body .tz-tr-head{display:none!important}
+  body .tz-trials>.tz-tr{grid-template-columns:1fr 1fr!important}
+  body .tz-trials>.tz-tr>header{grid-column:1/-1!important;padding:2.6mm 4mm 2mm!important;
+    border-bottom:.5pt solid var(--line)!important}
+  body .tz-trials>.tz-tr>.tz-tr-row{padding:2.6mm 4mm!important;border-left:0!important}
+  body .tz-trials>.tz-tr>.tz-tr-row.alt{border-left:.5pt solid var(--line)!important}
+  body .tz-trials>.tz-tr>.tz-tr-diff{grid-column:1/-1!important;border-left:0!important;
+    border-top:.5pt dotted var(--line2)!important;padding:2.6mm 4mm 2.6mm 5mm!important;
+    flex-direction:row!important;align-items:baseline!important;flex-wrap:wrap!important;gap:1mm 2.4mm!important}
+  body .tz-trials>.tz-tr>.tz-tr-diff::before{top:2.4mm!important;bottom:2.4mm!important}
+  body .tz-says>.tz-say{grid-template-columns:11mm minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;
+    row-gap:1mm!important;padding:3.4mm 4mm!important}
+  body .tz-says>.tz-say:first-of-type{padding-left:5.4mm!important;box-shadow:inset 2mm 0 0 var(--fox-deep)!important}
+  body .tz-says>.tz-say>header>b{grid-row:1!important;font-size:13pt!important}
+  body .tz-says>.tz-say>.tz-say-main{grid-column:2!important;grid-row:1!important}
+  body .tz-says>.tz-say>.tz-say-why{grid-column:2!important;grid-row:2!important}
+  body .tz-says>.tz-say>header>em{grid-column:2!important;grid-row:3!important;justify-self:start!important;
+    align-items:center!important;flex-direction:row!important;gap:2mm!important;margin-top:1.4mm!important}
+  body .tz-steps>.tz-step{grid-template-columns:16mm minmax(0,1fr)!important;column-gap:3mm!important;
+    padding:3.8mm 4mm 3mm!important}
+  body .tz-steps>.tz-step>.tz-step-no{font-size:18pt!important}
+  body .tz-steps>.tz-steps-note{grid-template-columns:16mm minmax(0,1fr)!important;column-gap:3mm!important;
+    padding:3.6mm 4mm!important}
+  body .tz-recap>.tz-rc-list>.tz-rc{grid-template-columns:14mm minmax(0,1fr)!important;column-gap:3mm!important;
+    padding:3.2mm 4mm!important}
+  body .tz-recap>.tz-rc-list>.tz-rc--m{padding-left:5.2mm!important;box-shadow:inset 2mm 0 0 var(--jade-deep)!important}
+}
+"""
+CSS_TZ_V6 = r"""
+/* ===== 12 投资占验 v6 线框治理（2026-12-21）：图鉴去左右侧框，只留上下墨线 =====
+   对齐金口诀等报告的纸本版式：外框不再要左右两条细线，靠上下 1pt 墨线定界，
+   内部仍保留发丝线分栏与行分隔。 */
+body .tz-panel,
+body .tz-pan,
+body figure.pan-card.tzv-pan,
+body figure.pan-card.tz-pan,
+body .tz-trials,
+body .tz-rulings.tz-panel,
+body .tz-says,
+body .tz-steps.tz-panel,
+body .tz-recap.tz-panel,
+body .tz-gloss,
+body .at-gloss,
+body .tz-lines,
+body .tz-meihua,
+body .tz-sector,
+body .tz-qa,
+body .tz-nodes,
+body .tz-verify,
+body .tz-risks,
+body .tz-six,
+body .tz-windows,
+body .tz-bound,
+body .tz-bound.tz-panel,
+body .tz-impact,
+body .tz-meta{
+  border-left:0!important;border-right:0!important;
+}
+body .tz-panel,
+body .tz-pan,
+body figure.pan-card.tzv-pan,
+body figure.pan-card.tz-pan,
+body .tz-trials,
+body .tz-rulings.tz-panel,
+body .tz-says,
+body .tz-steps.tz-panel,
+body .tz-recap.tz-panel,
+body .tz-gloss,
+body .at-gloss,
+body .tz-lines,
+body .tz-meihua,
+body .tz-sector,
+body .tz-qa,
+body .tz-nodes,
+body .tz-verify,
+body .tz-risks,
+body .tz-six,
+body .tz-windows{
+  border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important;
+}
+body figure.pan-card.tzv-pan,body figure.pan-card.tz-pan{border-top:1pt solid var(--ink)!important;border-bottom:1pt solid var(--ink)!important}
+"""
+CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TZ_V3 + "\n" + CSS_TZ_V5 + "\n" + CSS_TZ_V6
