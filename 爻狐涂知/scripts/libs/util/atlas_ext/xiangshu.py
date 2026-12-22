@@ -17,7 +17,8 @@ from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
                       txt, inner, esc, cap, soup_of, frag,
-                      V3_BASE_CSS, xv_seal, xv_foot)
+                      V3_BASE_CSS, xv_seal, xv_foot,
+                      V4_BASE_CSS, xv4_activate, xv4_mark, xv4_caps, xv4_points)
 
 
 CSS_V2 = GOLD_UI_CSS + r"""
@@ -1386,3 +1387,349 @@ body figure.pan-card.xsv-pan .pan-foot{display:none!important}
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_XS_V3
+
+
+# ===== v4 典藏册页（2026-12-22）：事实清册 / 三停谱 / 五官十二宫谱 / 五件套判词账 =====
+
+def _xs_v4_five(soup):
+    """6.x 五件套：把「② 依据 / ③ 术语解读 / ④ 落到你身上 / ⑤ 反例」转成判词账。"""
+    for card in soup.select(".xs-five"):
+        if card.get("data-xsv4") == "1":
+            continue
+        head = card.select_one(".vc-head > span")
+        if head is not None:
+            _ht = txt(head)
+            if re.match(r"^[①②③④⑤⑥⑦⑧⑨⑩]\s*", _ht):
+                head.string = re.sub(r"^[①②③④⑤⑥⑦⑧⑨⑩]\s*", "", _ht)
+        for p in card.select(".vc-body > p.source-p"):
+            if p.select_one(":scope > .p-label") is not None:
+                continue
+            b = p.find("b", recursive=False)
+            if b is None:
+                continue
+            raw = txt(b)
+            m = re.match(r"^[①②③④⑤⑥⑦⑧⑨⑩]\s*(.+)$", raw)
+            label = (m.group(1) if m else raw).strip()
+            if not label:
+                continue
+            lab = soup.new_tag("span")
+            lab["class"] = ["p-label"]
+            lab.string = label
+            b.replace_with(lab)
+            # 去掉标签后紧跟的冒号
+            nxt = lab.next_sibling
+            if nxt is not None and getattr(nxt, "name", None) is None:
+                s = str(nxt)
+                if s[:1] in ("：", ":"):
+                    s = s[1:].lstrip()
+                    nxt.replace_with(s)
+            cls = list(p.get("class") or [])
+            if "point" not in cls:
+                p["class"] = cls + ["point"]
+            p["data-k"] = label
+        card["data-xsv4"] = "1"
+
+
+def _xs_v4_sides(soup):
+    """4.x 流派分歧：两说对勘补 甲 / 乙 方签。"""
+    for box in soup.select(".xs-pairs"):
+        if box.get("data-xsv4") == "1":
+            continue
+        for i, pair in enumerate(box.select(".xs-pair")):
+            header = pair.find("header")
+            if header is not None and header.select_one(".xs4-side") is None:
+                side = "甲乙丙丁"[i] if i < 4 else str(i + 1)
+                header.insert(0, soup_of(f'<i class="xs4-side">{side}</i>'))
+            pair["class"] = list(pair.get("class") or []) + ["xs4-pair"]
+        box["data-xsv4"] = "1"
+
+
+def _xs_v4(soup):
+    if soup is None:
+        return soup
+    xv4_activate(soup, "xiangshu")
+    _xs_v4_five(soup)
+    _xs_v4_sides(soup)
+    xv4_mark(soup, [
+        ".xs-legend", ".xs-terms", ".xs-facts", ".xs-order", ".xs-santing",
+        ".xs-wuxing", ".xs-organs", ".xs-palaces", ".xs-canon", ".xs-sects",
+        ".xs-pairs", ".xs-grade", ".xs-scores", ".xs-why", ".xs-six",
+        ".xs-cross", ".xs-certs", ".xs-times", ".xs-cannot", ".xs-actions",
+        ".xs-miss", ".xs-impact",
+    ], "xv4-panel")
+    xv4_caps(soup, ".xs-cap")
+    xv4_points(soup)
+    return soup
+
+
+_xs_v4_prev_polish = polish
+
+
+def polish(soup):
+    _xs_v4_prev_polish(soup)
+    _xs_v4(soup)
+    return soup
+
+
+CSS_XS_V4 = r"""
+/* ===== 18 相术 v4 典藏册页：事实清册 / 三停谱 / 五官十二宫谱 / 五件套判词账 ===== */
+body[data-xv4="1"] .xs-legend,body[data-xv4="1"] .xs-facts,body[data-xv4="1"] .xs-order,
+body[data-xv4="1"] .xs-santing,body[data-xv4="1"] .xs-wuxing,body[data-xv4="1"] .xs-organs,
+body[data-xv4="1"] .xs-palaces,body[data-xv4="1"] .xs-canon,body[data-xv4="1"] .xs-pairs,
+body[data-xv4="1"] .xs-scores,body[data-xv4="1"] .xs-why,body[data-xv4="1"] .xs-six,
+body[data-xv4="1"] .xs-times,body[data-xv4="1"] .xs-cannot,body[data-xv4="1"] .xs-actions,
+body[data-xv4="1"] .xs-miss,body[data-xv4="1"] .xs-impact{background:#fff!important}
+
+/* —— 〇 结构化事实表 → 双列事实清册 —— */
+body[data-xv4="1"] .xs-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:.5pt solid var(--line2)!important}
+body[data-xv4="1"] .xs-facts > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-facts .xs-f{display:grid!important;grid-template-columns:25mm minmax(0,1fr)!important;
+  gap:1mm 3.2mm!important;align-items:start!important;min-width:0!important;
+  padding:2.8mm 3.8mm!important;background:#fff!important;border:0!important}
+body[data-xv4="1"] .xs-facts .xs-f header{display:flex!important;flex-direction:column!important;
+  gap:.4mm!important;padding:0!important;border:0!important}
+body[data-xv4="1"] .xs-facts .xs-f header b{font-family:var(--serif)!important;font-size:10.2pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important;line-height:1.5!important}
+body[data-xv4="1"] .xs-facts .xs-f header em{font-style:normal!important;font-family:var(--sans)!important;
+  font-size:5.8pt!important;font-weight:700!important;letter-spacing:.04em!important;
+  color:var(--muted)!important;line-height:1.55!important}
+body[data-xv4="1"] .xs-facts .xs-f-val{padding:0!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;font-weight:600!important;line-height:1.76!important;
+  color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-facts .xs-f.off{background:#FCFBF8!important}
+body[data-xv4="1"] .xs-facts .xs-f.off .xs-f-val{font-family:var(--sans)!important;
+  font-size:7.6pt!important;color:var(--faint)!important}
+body[data-xv4="1"] .xs-facts .xs-f:last-of-type:nth-of-type(odd){grid-column:1/-1!important}
+
+/* —— 1.1 图例 —— */
+body[data-xv4="1"] .xs-legend .xs-lg{padding:2.8mm 4mm!important}
+body[data-xv4="1"] .xs-lg-k{font-size:10pt!important}
+body[data-xv4="1"] .xs-lg-v{font-size:8.4pt!important;line-height:1.82!important}
+
+/* —— 2.1 观相次第：经引 + 次第判词账 —— */
+body[data-xv4="1"] .xs-order .source-p.point.xv4-pt{margin:0!important}
+body[data-xv4="1"] .xs-order .quote{margin:2.4mm 4mm!important}
+
+/* —— 2.2 三停 → 三停谱（三栏牙版，顶线分吉/未给） —— */
+body[data-xv4="1"] .xs-santing{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-santing > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-santing .xs-st{display:flex!important;flex-direction:column!important;
+  gap:1.6mm!important;align-items:stretch!important;min-width:0!important;padding:3.4mm 3.8mm!important;
+  background:#fff!important;border:0!important;border-top:2pt solid var(--line2)!important}
+body[data-xv4="1"] .xs-santing .xs-st.ji{border-top-color:var(--jade-deep)!important}
+body[data-xv4="1"] .xs-santing .xs-st.off{border-top-color:var(--line2)!important;background:#FCFBF8!important}
+body[data-xv4="1"] .xs-santing .xs-st>b{font-family:var(--serif)!important;font-size:15pt!important;
+  font-weight:800!important;letter-spacing:.1em!important;line-height:1.3!important;color:var(--ink)!important}
+body[data-xv4="1"] .xs-santing .xs-st.ji>b{color:var(--jade-deep)!important}
+body[data-xv4="1"] .xs-santing .xs-st.off>b{color:var(--muted)!important}
+body[data-xv4="1"] .xs-santing .xs-st-mid{gap:1mm!important;padding-bottom:1.4mm!important;
+  border-bottom:.5pt dotted var(--line2)!important}
+body[data-xv4="1"] .xs-santing .xs-st-mid span{font-family:var(--serif)!important;font-size:7.8pt!important;
+  line-height:1.68!important;color:var(--ink2)!important}
+body[data-xv4="1"] .xs-santing .xs-st-mid i{font-family:var(--sans)!important;font-size:5.6pt!important;
+  font-weight:800!important;letter-spacing:.1em!important;color:var(--muted)!important}
+body[data-xv4="1"] .xs-santing .xs-st-right{display:flex!important;flex-direction:column!important;gap:1.4mm!important}
+body[data-xv4="1"] .xs-santing .xs-st-judge{font-family:var(--serif)!important;font-size:8.8pt!important;
+  font-weight:600!important;line-height:1.78!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-santing .xs-ststamp{align-self:flex-start!important;margin:0!important;
+  padding:.2mm 1.8mm!important;font-size:6.2pt!important;letter-spacing:.1em!important}
+
+/* —— 2.3 五行形相：判词笺 —— */
+body[data-xv4="1"] .xs-wuxing .source-p{margin:0!important;padding:3.2mm 4mm!important;
+  font-family:var(--serif)!important;font-size:8.8pt!important;line-height:1.88!important;
+  color:var(--ink2)!important;text-wrap:pretty!important}
+
+/* —— 2.4 五官概览 → 2×2 五官谱 —— */
+body[data-xv4="1"] .xs-organs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-organs > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-organs .xs-org{padding:3.4mm 3.8mm!important;background:#fff!important}
+body[data-xv4="1"] .xs-organs .xs-org header b{font-size:11.8pt!important;font-weight:800!important;letter-spacing:.03em!important}
+body[data-xv4="1"] .xs-organs .xs-org-tags span{font-family:var(--sans)!important;font-size:6.2pt!important;
+  padding:.15mm 1.5mm!important;border-color:var(--line)!important;color:var(--ink2)!important}
+body[data-xv4="1"] .xs-organs .xs-org-state{font-size:9.8pt!important;font-weight:800!important;margin-top:1mm!important}
+body[data-xv4="1"] .xs-organs .xs-org p{font-family:var(--serif)!important;font-size:7.6pt!important;
+  line-height:1.72!important;color:var(--muted)!important;text-wrap:pretty!important}
+
+/* —— 2.5 十二宫 → 双列宫谱（末条通栏） —— */
+body[data-xv4="1"] .xs-palaces{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-palaces > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-palaces .xs-pal{padding:3mm 3.8mm!important;background:#fff!important;
+  box-shadow:inset 0 1.8pt 0 var(--jade-deep)!important}
+body[data-xv4="1"] .xs-palaces .xs-pal.off{background:#FCFBF8!important;box-shadow:inset 0 1.8pt 0 var(--line2)!important}
+body[data-xv4="1"] .xs-palaces .xs-pal header b{font-size:10.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .xs-palaces .xs-pal header em{font-size:6pt!important;letter-spacing:.06em!important}
+body[data-xv4="1"] .xs-palaces .xs-pal-judge{font-family:var(--serif)!important;font-size:9pt!important;
+  line-height:1.76!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-palaces .xs-pal-why{font-size:7.4pt!important;line-height:1.7!important}
+body[data-xv4="1"] .xs-palaces .xs-pal:last-of-type:nth-of-type(odd){grid-column:1/-1!important}
+
+/* —— 3.x 原文依据：经义对读留白 —— */
+body[data-xv4="1"] .xs-canon .gloss{margin:2mm 4mm 3.2mm!important}
+
+/* —— 4.x 流派分歧 → 两说对勘（甲乙签 + 青玉/朱砂顶线） —— */
+body[data-xv4="1"] .xs-pairs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-pairs > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-pairs .xs-pair{display:flex!important;flex-direction:column!important;
+  min-width:0!important;padding:3.4mm 4mm!important;background:#fff!important;border:0!important;
+  box-shadow:none!important}
+body[data-xv4="1"] .xs-pairs .xs-pair:nth-of-type(1){border-top:2pt solid var(--jade-deep)!important}
+body[data-xv4="1"] .xs-pairs .xs-pair:nth-of-type(2){border-top:2pt solid var(--cinnabar)!important}
+body[data-xv4="1"] .xs-pairs .xs-pair header{display:flex!important;align-items:center!important;
+  gap:2mm!important;padding:0 0 1.6mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .xs4-side{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 4.8mm!important;width:4.8mm!important;height:4.8mm!important;font-style:normal!important;
+  font-family:var(--serif)!important;font-size:7.6pt!important;font-weight:800!important;line-height:1!important;
+  color:#fff!important;background:var(--ink)!important}
+body[data-xv4="1"] .xs-pairs .xs-pair header b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.03em!important;color:var(--ink)!important;line-height:1.5!important}
+body[data-xv4="1"] .xs-pairs .xs-pair-main{padding:2.2mm 0 1.6mm!important;font-family:var(--serif)!important;
+  font-size:11.6pt!important;font-weight:800!important;line-height:1.55!important;
+  color:var(--fox-deep)!important;text-wrap:balance!important}
+body[data-xv4="1"] .xs-pairs .xs-pair-why{margin:auto 0 0!important;padding-top:1.6mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:8pt!important;line-height:1.76!important;color:var(--muted)!important}
+body[data-xv4="1"] .xs-pairs + .verdict-card,body[data-xv4="1"] .xs-pairs ~ .verdict-card{
+  margin:3.6mm 0 6mm!important}
+
+/* —— 6.x 五件套 → 判词账卡（① 结论在题头，②–⑤ 走判词账） —— */
+body[data-xv4="1"] .xs-five{margin:4mm 0 6mm!important;padding:0!important;background:#fff!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;border-bottom:.5pt solid var(--line2)!important;
+  border-left:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body[data-xv4="1"] .xs-five .vc-head{display:flex!important;flex-direction:column!important;gap:1mm!important;
+  padding:3mm 4mm 2.6mm!important;background:#FFFCF7!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .xs-five .vc-head > span{font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important;line-height:1.5!important}
+body[data-xv4="1"] .xs-five .vc-head > span::before{content:""!important;display:inline-block!important;
+  width:1.6mm!important;height:1.6mm!important;margin-right:1.8mm!important;background:var(--fox-deep)!important;
+  vertical-align:.08em!important}
+body[data-xv4="1"] .xs-five .vc-head .vc-conclusion{margin:0!important;font-family:var(--serif)!important;
+  font-size:10.8pt!important;font-weight:800!important;line-height:1.78!important;
+  color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-five .vc-body{padding:0!important;background:#fff!important}
+body[data-xv4="1"] .xs-five .source-p.point.xv4-pt > .p-label{padding:2.2mm 2.4mm 2.2mm 2.8mm!important}
+
+/* —— 7.1 逐项打分 → 分值账册 —— */
+body[data-xv4="1"] .xs-scores{counter-reset:xssc!important}
+body[data-xv4="1"] .xs-sc-row{padding:2.8mm 4mm 2.6mm!important;border-bottom:.5pt solid var(--line)!important;
+  counter-increment:xssc!important;background:#fff!important}
+body[data-xv4="1"] .xs-sc-row:last-child{border-bottom:0!important}
+body[data-xv4="1"] .xs-sc-h{display:flex!important;align-items:baseline!important;gap:2mm!important}
+body[data-xv4="1"] .xs-sc-h b{font-family:var(--serif)!important;font-size:10pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important}
+body[data-xv4="1"] .xs-sc-h b::before{content:counter(xssc,decimal-leading-zero)!important;
+  margin-right:2mm!important;font-family:var(--num)!important;font-size:6.8pt!important;
+  font-weight:700!important;color:var(--faint)!important}
+body[data-xv4="1"] .xs-sc-num{margin-left:auto!important;font-family:var(--num)!important;
+  font-size:11.6pt!important;font-weight:700!important;color:var(--fox-deep)!important;line-height:1.2!important}
+body[data-xv4="1"] .xs-sc-track{height:1.8mm!important;margin:1.4mm 0 1mm!important;
+  background:var(--paper-deep)!important}
+body[data-xv4="1"] .xs-sc-track i{display:block!important;height:100%!important;background:var(--fox-deep)!important}
+body[data-xv4="1"] .xs-sc-note{margin:0!important;font-family:var(--serif)!important;font-size:7.8pt!important;
+  line-height:1.74!important;color:var(--muted)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-sc-row.total{background:#FFFCF7!important;box-shadow:inset 0 1.8pt 0 var(--fox-deep)!important}
+body[data-xv4="1"] .xs-sc-row.total .xs-sc-track i{background:var(--fox-deep)!important}
+
+/* —— 7.2 差在哪 —— */
+body[data-xv4="1"] .xs-why-row{padding:2.8mm 4mm!important}
+body[data-xv4="1"] .xs-why-k{font-size:9.8pt!important}
+body[data-xv4="1"] .xs-why-v{font-size:8.2pt!important;line-height:1.78!important;text-wrap:pretty!important}
+
+/* —— 7.4 六维白话 → 3×2 卡片 —— */
+body[data-xv4="1"] .xs-six{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-six > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-six-card{display:flex!important;flex-direction:column!important;gap:1mm!important;
+  min-width:0!important;padding:3.2mm 3.8mm!important;background:#fff!important;border:0!important;
+  border-top:1.8pt solid var(--line2)!important}
+body[data-xv4="1"] .xs-six-no{font-family:var(--num)!important;font-size:6.4pt!important;font-weight:700!important;
+  letter-spacing:.06em!important;color:var(--faint)!important}
+body[data-xv4="1"] .xs-six-dim{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.05em!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body[data-xv4="1"] .xs-six-main{margin:0!important;font-family:var(--serif)!important;font-size:8.7pt!important;
+  font-weight:600!important;line-height:1.76!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-six-evi{margin-top:auto!important;padding-top:1mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:7pt!important;font-weight:600!important;line-height:1.62!important;color:var(--muted)!important}
+
+/* —— 9.1 能断到的时间 → 时间窗谱（2×2，未给降灰） —— */
+body[data-xv4="1"] .xs-times{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .xs-times > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .xs-tm{display:flex!important;flex-direction:column!important;gap:1.2mm!important;
+  padding:3.2mm 3.8mm!important;background:#fff!important;border:0!important;
+  border-top:1.8pt solid var(--jade-deep)!important}
+body[data-xv4="1"] .xs-tm.off{border-top-color:var(--line2)!important;background:#FCFBF8!important}
+body[data-xv4="1"] .xs-tm header{padding:0 0 1.2mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .xs-tm header b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important}
+body[data-xv4="1"] .xs-tm-val{padding:1.2mm 0 .6mm!important;font-family:var(--serif)!important;
+  font-size:9.4pt!important;font-weight:700!important;line-height:1.68!important;color:var(--ink)!important}
+body[data-xv4="1"] .xs-tm.off .xs-tm-val{font-family:var(--sans)!important;font-size:8.2pt!important;
+  font-weight:600!important;color:var(--muted)!important}
+body[data-xv4="1"] .xs-tm-why{margin:auto 0 0!important;padding-top:1.2mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:7.4pt!important;line-height:1.66!important;color:var(--muted)!important}
+
+/* —— 9.2 断不了的时间 → 止界账 —— */
+body[data-xv4="1"] .xs-can-row{display:grid!important;grid-template-columns:32mm minmax(0,1fr)!important;
+  gap:4mm!important;align-items:baseline!important;padding:2.8mm 4mm!important;
+  border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body[data-xv4="1"] .xs-can-row:last-child{border-bottom:0!important}
+body[data-xv4="1"] .xs-can-k{font-family:var(--serif)!important;font-size:9.6pt!important;
+  font-weight:800!important;letter-spacing:.03em!important;color:var(--cinnabar)!important;line-height:1.6!important}
+body[data-xv4="1"] .xs-can-k.dot{color:var(--fox-deep)!important;font-size:11pt!important}
+body[data-xv4="1"] .xs-can-v{font-family:var(--serif)!important;font-size:8.4pt!important;
+  font-weight:600!important;line-height:1.84!important;color:var(--ink2)!important;
+  text-wrap:pretty!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .xs-can-v b{color:var(--ink)!important}
+
+/* —— 9.3 行动建议 → 三行行动帖（趋 / 修 / 观） —— */
+body[data-xv4="1"] .xs-act-row{display:grid!important;grid-template-columns:20mm minmax(0,1fr)!important;
+  gap:4mm!important;align-items:baseline!important;padding:3mm 4mm!important;
+  border:0!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body[data-xv4="1"] .xs-act-row:last-child{border-bottom:0!important}
+body[data-xv4="1"] .xs-act-k{display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;padding:.9mm 1mm!important;font-family:var(--serif)!important;
+  font-size:9pt!important;font-weight:800!important;letter-spacing:.12em!important;line-height:1!important;
+  color:#fff!important;background:var(--ink)!important;text-align:center!important}
+body[data-xv4="1"] .xs-act-row.ji .xs-act-k{background:var(--jade-deep)!important}
+body[data-xv4="1"] .xs-act-row.fix .xs-act-k{background:var(--fox-deep)!important}
+body[data-xv4="1"] .xs-act-row.watch .xs-act-k{background:var(--ochre)!important}
+body[data-xv4="1"] .xs-act-v{font-family:var(--serif)!important;font-size:8.5pt!important;
+  font-weight:600!important;line-height:1.86!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .xs-act-v b{color:var(--ink)!important;font-weight:700!important}
+
+/* —— 10.4 典籍未收录清单 —— */
+body[data-xv4="1"] .xs-miss-row{padding:2.8mm 4mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .xs-miss-t{font-size:10.4pt!important;font-weight:800!important}
+body[data-xv4="1"] .xs-miss-row .xs-mf{font-size:8pt!important;line-height:1.76!important}
+body[data-xv4="1"] .xs-miss-row .xs-mf i{font-size:6pt!important;letter-spacing:.1em!important}
+
+/* —— 风险边界 / 白话总结字数回收 —— */
+body[data-xv4="1"] .xs-bound .source-p,body[data-xv4="1"] .xs-advice ~ .bh-summary .bh-lead{
+  font-size:8.5pt!important;line-height:1.88!important;text-wrap:pretty!important}
+
+@media (max-width:860px){
+  body[data-xv4="1"] .xs-facts,body[data-xv4="1"] .xs-organs,body[data-xv4="1"] .xs-palaces,
+  body[data-xv4="1"] .xs-pairs,body[data-xv4="1"] .xs-times{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .xs-santing{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .xs-six{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body[data-xv4="1"] .xs-can-row{grid-template-columns:1fr!important;gap:1mm!important}
+  body[data-xv4="1"] .xs-act-row{grid-template-columns:1fr!important;gap:1.6mm!important}
+  body[data-xv4="1"] .xs-act-k{justify-self:flex-start!important;padding:.8mm 2mm!important}
+  body[data-xv4="1"] .xs-facts .xs-f{grid-template-columns:22mm minmax(0,1fr)!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .xs-six{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .xs-facts .xs-f{grid-template-columns:1fr!important;gap:.6mm!important}
+  body[data-xv4="1"] .xs-five .source-p.point.xv4-pt{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_XS_V4

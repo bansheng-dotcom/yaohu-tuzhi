@@ -15,7 +15,8 @@ import re
 from bs4 import BeautifulSoup
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
                       txt, inner, esc, cap, soup_of, frag,
-                      V3_BASE_CSS, xv_seal, xv_foot)
+                      V3_BASE_CSS, xv_seal, xv_foot,
+                      V4_BASE_CSS, xv4_activate, xv4_mark, xv4_caps, xv4_points)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 19 天文占：v2 专属图鉴（仅天文占注入；统一题头 / 观象图版 / 读图三行 / 黄道星位图 / 七政落位谱 / 四余虚星 / 相位吉凶谱 / 断语等级阶梯 / 逐条拆解 / 流派分歧 / 断语三说 / 多维五件套 / 分项评分 / 条件加乘 / 趋吉避凶（GOLD_UI_CSS 双翼行动盘）/ 盘面影响总表 / 无盘图声明 / 应期 / 风险边界） ===== */
@@ -1254,3 +1255,205 @@ body .twv-notes p{margin:0!important;font-family:var(--serif)!important;font-siz
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_TW_V3
+
+
+# ===== v4 典藏册页（2026-12-22）：黄道星位谱 / 三阶品第谱 / 占辞案 / 异说谱 =====
+
+def _tw_v4(soup):
+    if soup is None:
+        return soup
+    xv4_activate(soup, "tianwen")
+    xv4_mark(soup, [
+        ".tw-wrap", ".tw-legend", ".tw-rems", ".tw-aspects", ".tw-tiers",
+        ".tw-clauses", ".tw-divs", ".tw-says", ".tw-dims", ".tw-rates",
+        ".tw-conds", ".tw-impact", ".tw-gaps", ".tw-timing",
+    ], "xv4-panel")
+    xv4_caps(soup, ".tw-cap")
+    xv4_points(soup)
+    return soup
+
+
+_tw_v4_prev_polish = polish
+
+
+def polish(soup):
+    if soup is not None:
+        _tw_v4_prev_polish(soup)
+        _tw_v4(soup)
+    return soup
+
+
+CSS_TW_V4 = r"""
+/* ===== 19 天文占 v4 典藏册页：黄道星位谱 / 三阶品第谱 / 占辞案 / 异说谱 ===== */
+body[data-xv4="1"] .tw-wrap,body[data-xv4="1"] .tw-legend,body[data-xv4="1"] .tw-rems,
+body[data-xv4="1"] .tw-aspects,body[data-xv4="1"] .tw-tiers,body[data-xv4="1"] .tw-clauses,
+body[data-xv4="1"] .tw-divs,body[data-xv4="1"] .tw-says,body[data-xv4="1"] .tw-rates,
+body[data-xv4="1"] .tw-conds,body[data-xv4="1"] .tw-impact,body[data-xv4="1"] .tw-gaps,
+body[data-xv4="1"] .tw-timing{background:#fff!important}
+/* 三说 / 评分发丝格保留 var(--line) 间隙底色 */
+body[data-xv4="1"] .tw-says,body[data-xv4="1"] .tw-rates{background:var(--line)!important}
+
+/* —— 1.1 七政落位：黄道星位谱（十二宫带 + 星位 + 七政落位账） —— */
+body[data-xv4="1"] .tw-wrap .tw-sky{background:#FCFBF8!important}
+body[data-xv4="1"] .tw-wrap .tw-sky .xv4-cap{padding:2.6mm 4mm 2.2mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .tw-sky .tw-zsigns{border-top:.5pt solid var(--line2)!important;
+  border-bottom:.5pt solid var(--line2)!important;background:#FCFBF8!important}
+body[data-xv4="1"] .tw-sky .tw-zsign{padding:1.9mm 0 1.6mm!important}
+body[data-xv4="1"] .tw-sky .tw-zsign:nth-child(even){background:#F7F4EC!important}
+body[data-xv4="1"] .tw-sky .tw-zsign b{font-family:var(--serif)!important;font-size:7.8pt!important;
+  font-weight:800!important;letter-spacing:.02em!important;color:var(--ink)!important}
+body[data-xv4="1"] .tw-sky .tw-zsign em{font-family:var(--num)!important;font-size:5.6pt!important;color:var(--faint)!important}
+body[data-xv4="1"] .tw-sky .tw-sky-track{height:48mm!important}
+body[data-xv4="1"] .tw-sky .tw-mk b{font-family:var(--serif)!important;font-size:8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;padding:.25mm 1.6mm!important}
+body[data-xv4="1"] .tw-sky .tw-mk em{font-family:var(--num)!important;font-size:6pt!important;color:var(--muted)!important}
+body[data-xv4="1"] .tw-plate{background:#fff!important;border-top:1pt solid var(--ink)!important}
+body[data-xv4="1"] .tw-plate .xv4-cap{padding:2.6mm 4mm 2.2mm!important}
+body[data-xv4="1"] .tw-plate .tw-phead{background:#FCFBF8!important;border-bottom:.5pt solid var(--line2)!important}
+body[data-xv4="1"] .tw-plate .tw-phead span{font-family:var(--sans)!important;font-size:5.9pt!important;
+  font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important}
+body[data-xv4="1"] .tw-plate .tw-prow{padding:2.9mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-plate .tw-prow.lv-xian{background:#FDF9F8!important}
+body[data-xv4="1"] .tw-plate .tw-pname b{font-family:var(--serif)!important;font-size:12.8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important}
+body[data-xv4="1"] .tw-plate .tw-pdeg b{font-family:var(--num)!important;font-size:10.4pt!important}
+body[data-xv4="1"] .tw-plate .tw-palace b{font-family:var(--serif)!important;font-size:9pt!important;
+  font-weight:700!important;line-height:1.5!important}
+body[data-xv4="1"] .tw-plate .tw-meaning{font-family:var(--serif)!important;font-size:8.2pt!important;
+  font-weight:600!important;line-height:1.72!important;color:var(--ink2)!important}
+
+/* —— 1.1 图例 / 1.2 四余 / 1.3 相位 —— */
+body[data-xv4="1"] .tw-legend .tw-lg{grid-template-columns:26mm minmax(0,1fr)!important;padding:2.8mm 4mm!important}
+body[data-xv4="1"] .tw-legend .tw-lg-v{font-size:8.4pt!important;line-height:1.84!important}
+body[data-xv4="1"] .tw-rems{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .tw-rems > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .tw-rems .tw-rem{padding:3.2mm 3.8mm 3mm!important;background:#fff!important;
+  border:0!important;border-top:1.8pt solid var(--line2)!important}
+body[data-xv4="1"] .tw-rems .tw-rem header b{font-size:12pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-rems .tw-rem-pos b{font-size:10.6pt!important}
+body[data-xv4="1"] .tw-rems .tw-rem-row{font-family:var(--serif)!important;font-size:7.4pt!important;line-height:1.6!important}
+body[data-xv4="1"] .tw-rems .tw-rem p{font-family:var(--serif)!important;font-size:7.8pt!important;line-height:1.72!important;color:var(--ink2)!important}
+body[data-xv4="1"] .tw-aspects .tw-asp{padding:3mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-aspects .tw-asp.ji{background:#FCFEFD!important}
+body[data-xv4="1"] .tw-aspects .tw-asp.xiong{background:#FEFCFB!important}
+body[data-xv4="1"] .tw-aspects .tw-asp-h b{font-size:12.6pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-aspects .tw-asp-read{font-family:var(--serif)!important;font-size:8.4pt!important;
+  line-height:1.78!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-aspects .tw-asp-x b{font-size:11.6pt!important}
+
+/* —— 2.x 解读段落：判词语气息 —— */
+body[data-xv4="1"] .tw-cap + .source-p,body[data-xv4="1"] .tw-cap ~ .source-p{padding:2.8mm 4mm!important}
+body[data-xv4="1"] .tw-cap ~ .source-p.point.xv4-pt{padding:0!important}
+
+/* —— 3.x 条文分档 → 三阶品第谱（三等列 + 递增品第条） —— */
+body[data-xv4="1"] .tw-tiers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .tw-tiers > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .tw-tiers .tw-tier{display:flex!important;flex-direction:column!important;
+  gap:1.6mm!important;align-items:stretch!important;min-width:0!important;padding:3.4mm 3.8mm 3.6mm!important;
+  border:0!important;background:#fff!important;box-shadow:none!important;border-top:2pt solid var(--line2)!important}
+body[data-xv4="1"] .tw-tiers .tw-tier.low{border-top-color:var(--fox-deep)!important;background:#FFFCF7!important}
+body[data-xv4="1"] .tw-tiers .tw-tier.mid{border-top-color:var(--ochre)!important}
+body[data-xv4="1"] .tw-tiers .tw-tier.high{border-top-color:var(--cinnabar)!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-no{font-family:var(--serif)!important;font-size:15pt!important;
+  font-weight:800!important;letter-spacing:-.02em!important;color:var(--faint)!important;line-height:1.1!important}
+body[data-xv4="1"] .tw-tiers .tw-tier.low .tw-tier-no{color:var(--fox-deep)!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-k{display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:1mm!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-k b{font-family:var(--serif)!important;font-size:11.4pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;color:var(--ink)!important;line-height:1.4!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-stamp{font-size:5.8pt!important;padding:.15mm 1.4mm!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-v{font-family:var(--serif)!important;font-size:8.4pt!important;
+  font-weight:600!important;line-height:1.8!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-bar{height:2.8mm!important;margin-top:auto!important;background:var(--paper-deep)!important}
+body[data-xv4="1"] .tw-tiers .tw-tier-bar i{background:var(--fox-deep)!important}
+
+/* —— 3.x 占辞案（tw-clauses）：大序 + 语义左条 —— */
+body[data-xv4="1"] .tw-clauses .tw-clause{grid-template-columns:11mm minmax(0,1fr)!important;
+  gap:0 3.4mm!important;padding:3mm 4mm!important;background:#fff!important;
+  box-shadow:inset 0 0 0 0 transparent!important}
+body[data-xv4="1"] .tw-clauses .tw-clause.ji{box-shadow:inset 1.8pt 0 0 var(--jade-deep)!important}
+body[data-xv4="1"] .tw-clauses .tw-clause.xiong{box-shadow:inset 1.8pt 0 0 var(--cinnabar)!important}
+body[data-xv4="1"] .tw-clauses .tw-clause-no{font-family:var(--serif)!important;font-size:12pt!important;
+  font-weight:800!important;letter-spacing:.02em!important;line-height:1.5!important}
+body[data-xv4="1"] .tw-clauses .tw-clause-k{font-size:10pt!important;font-weight:800!important;line-height:1.6!important}
+body[data-xv4="1"] .tw-clauses .tw-clause-v{font-family:var(--serif)!important;font-size:8.4pt!important;
+  line-height:1.84!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-clauses .tw-clause-v b{color:var(--ink)!important}
+
+/* —— 4.x 异说谱（tw-divs / tw-says） —— */
+body[data-xv4="1"] .tw-div{padding:3mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-div.off{background:#FCFBF8!important}
+body[data-xv4="1"] .tw-div header b{font-size:11.2pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-div-level{font-family:var(--serif)!important;font-size:9pt!important;font-weight:600!important;color:var(--ink2)!important}
+body[data-xv4="1"] .tw-div-stamp{font-family:var(--sans)!important;font-size:6.2pt!important;padding:.15mm 1.5mm!important}
+body[data-xv4="1"] .tw-div-why{font-family:var(--serif)!important;font-size:8.1pt!important;line-height:1.76!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-div-take{font-family:var(--serif)!important;font-size:8.4pt!important;line-height:1.8!important;
+  padding:1.2mm 0 0 2.8mm!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-says{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important}
+body[data-xv4="1"] .tw-says > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .tw-says .tw-say{padding:3.4mm 3.8mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-says .tw-say.take{background:#FFFCF7!important}
+body[data-xv4="1"] .tw-says .tw-say header b{font-size:9.8pt!important;font-weight:800!important;line-height:1.5!important}
+body[data-xv4="1"] .tw-says .tw-say-main{font-family:var(--serif)!important;font-size:10pt!important;
+  font-weight:800!important;line-height:1.62!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-says .tw-say-why{font-family:var(--serif)!important;font-size:7.6pt!important;line-height:1.7!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-says .tw-say-take{font-family:var(--serif)!important;font-size:7.9pt!important;line-height:1.74!important;text-wrap:pretty!important}
+
+/* —— 6.1 评级精讲 → 四维分值账 + 合计横匾 —— */
+body[data-xv4="1"] .tw-rates .tw-rate{padding:3.4mm 4mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-rates .tw-rate header b{font-size:10.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-rates .tw-rate-score b{font-size:19pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-rates .tw-rate-track{height:1.8mm!important;background:var(--paper-deep)!important}
+body[data-xv4="1"] .tw-rates .tw-rate-why{font-family:var(--serif)!important;font-size:8pt!important;line-height:1.78!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-rates .tw-rate-up,body[data-xv4="1"] .tw-rates .tw-rate-dn{
+  font-family:var(--serif)!important;font-size:7.5pt!important;line-height:1.7!important}
+body[data-xv4="1"] .tw-rates .tw-total{background:#FFFCF7!important;border-top:1pt solid var(--ink)!important}
+body[data-xv4="1"] .tw-rates .tw-total b{font-size:19pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-rates .tw-total span{font-family:var(--serif)!important;font-size:9.8pt!important;font-weight:800!important}
+
+/* —— 6.2 条件推演 → 条件阶 —— */
+body[data-xv4="1"] .tw-conds .tw-cond{grid-template-columns:11mm minmax(0,1fr)!important;
+  gap:0 3mm!important;padding:3mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-conds .tw-cond-no{font-family:var(--serif)!important;font-size:12pt!important;
+  font-weight:800!important;color:var(--faint)!important;line-height:1.5!important}
+body[data-xv4="1"] .tw-conds .tw-cond-src{font-family:var(--serif)!important;font-size:8.3pt!important;
+  line-height:1.82!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-conds .tw-cond-dst{font-family:var(--serif)!important;font-size:8.5pt!important;
+  line-height:1.8!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-conds .tw-cond-arrow{font-size:10pt!important}
+
+/* —— ⑨ 盘面影响总表 → 双列编目卡 —— */
+body[data-xv4="1"] .tw-iw-grid{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .tw-iw-grid > .tw-iw-card{flex:1 1 calc(50% - 1px)!important;min-width:0!important;
+  padding:3mm 4mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .tw-iw-card h5{font-family:var(--serif)!important;font-size:10.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .tw-iw-val{font-family:var(--serif)!important;font-size:8.5pt!important;line-height:1.7!important}
+body[data-xv4="1"] .tw-iw-desc{font-family:var(--serif)!important;font-size:7.8pt!important;line-height:1.72!important}
+
+/* —— 无量盘图声明 / 应期 —— */
+body[data-xv4="1"] .tw-gaps .tw-gap-row{padding:3mm 4mm!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;line-height:1.86!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .tw-timing .art-no-forecast{padding:3.2mm 4mm!important;font-family:var(--serif)!important;
+  font-size:8.5pt!important;line-height:1.86!important;background:#fff!important;text-wrap:pretty!important}
+
+@media (max-width:860px){
+  body[data-xv4="1"] .tw-tiers{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .tw-rems{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .tw-says{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .tw-rates{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .tw-plate .tw-phead,body[data-xv4="1"] .tw-plate .tw-prow{
+    grid-template-columns:20mm 32mm 34mm 15mm minmax(0,1fr)!important;gap:0 3mm!important}
+  body[data-xv4="1"] .tw-iw-grid>.tw-iw-card{flex:1 1 100%!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .tw-plate .tw-phead,body[data-xv4="1"] .tw-plate .tw-prow{
+    grid-template-columns:1fr 1fr!important;row-gap:1.2mm!important;gap:1.2mm 4mm!important}
+  body[data-xv4="1"] .tw-plate .tw-meaning{grid-column:1/-1!important}
+  body[data-xv4="1"] .tw-plate .tw-lv{grid-column:1/-1!important;justify-self:start!important}
+  body[data-xv4="1"] .tw-conds .tw-cond{grid-template-columns:9mm minmax(0,1fr)!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_TW_V4

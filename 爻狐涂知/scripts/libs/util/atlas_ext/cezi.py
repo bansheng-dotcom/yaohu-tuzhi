@@ -6,7 +6,8 @@ from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
                       txt, inner, esc, cap, soup_of, frag,
-                      V3_BASE_CSS, xv_seal, xv_foot)
+                      V3_BASE_CSS, xv_seal, xv_foot,
+                      V4_BASE_CSS, xv4_activate, xv4_mark, xv4_caps, xv4_points)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 17 测字：v2 专属图鉴（仅测字注入；统一题头 / 字卡盘图 / 读法三行 / 测字总览 / 影响总表 / 拆字法卡 / 六维字象 / 七级评级 / 评级上界 / 疏解 / 注疏 / 可证伪条件 / 三处分歧 / 应期 / 白话卡 / 前后事三段 / 趋吉避凶 / 今日一小步 / 判断停在哪 / 已知分歧 / 已知风险） ===== */
@@ -1214,3 +1215,274 @@ body figure.pan-card.czv-pan .pan-foot{display:none!important}
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_CZ_V3
+
+
+# ===== v4 典藏册页（2026-12-22）：法帖卡 / 维度卷页 / 对勘牌 / 三阶时序谱 =====
+_CZ4_SIDE = ("甲", "乙", "丙", "丁", "戊", "己")
+
+
+def _cz_v4_methods(soup):
+    """2.1/2.2 十法六法：给每张法帖补 01–05 序号。"""
+    for i, sec in enumerate(soup.select(".cz-method"), 1):
+        if sec.get("data-czv4") == "1":
+            continue
+        header = sec.find("header")
+        if header is not None and header.select_one(".cz4-mno") is None:
+            header.insert(0, soup_of(f'<span class="cz4-mno">{i:02d}</span>'))
+        sec["data-czv4"] = "1"
+
+
+def _cz_v4_sides(soup):
+    """7.x 分歧并列：对勘两侧补 甲乙 方签。"""
+    for box in soup.select(".cz-sects, .cz-split, .cz-ges"):
+        if box.get("data-czv4") == "1":
+            continue
+        cards = box.select(":scope > .cz-sec, :scope > .cz-sp, :scope > .cz-ge")
+        for i, card in enumerate(cards):
+            header = card.find("header")
+            if header is not None and header.select_one(".cz4-side") is None:
+                side = _CZ4_SIDE[i] if i < len(_CZ4_SIDE) else str(i + 1)
+                header.insert(0, soup_of(f'<i class="cz4-side">{side}</i>'))
+        box["data-czv4"] = "1"
+
+
+def _cz_v4(soup):
+    if soup is None:
+        return soup
+    xv4_activate(soup, "cezi")
+    _cz_v4_methods(soup)
+    _cz_v4_sides(soup)
+    xv4_mark(soup, [
+        ".cz-sum", ".cz-impact", ".cz-thesis", ".cz-grade", ".cz-tiers",
+        ".cz-basis", ".cz-notes", ".cz-rebut", ".cz-sects", ".cz-split",
+        ".cz-ges", ".cz-when", ".cz-stages", ".cz-dim",
+    ], "xv4-panel")
+    xv4_caps(soup, ".cz-cap")
+    xv4_points(soup)
+    return soup
+
+
+_cz_v4_prev_polish = polish
+
+
+def polish(soup):
+    _cz_v4_prev_polish(soup)
+    _cz_v4(soup)
+    return soup
+
+
+CSS_CZ_V4 = r"""
+/* ===== 17 测字 v4 典藏册页：法帖卡 / 维度卷页 / 对勘牌 / 三阶时序谱 ===== */
+body[data-xv4="1"] .cz-sum,body[data-xv4="1"] .cz-impact,body[data-xv4="1"] .cz-thesis,
+body[data-xv4="1"] .cz-grade,body[data-xv4="1"] .cz-tiers,body[data-xv4="1"] .cz-basis,
+body[data-xv4="1"] .cz-notes,body[data-xv4="1"] .cz-rebut,body[data-xv4="1"] .cz-sects,
+body[data-xv4="1"] .cz-split,body[data-xv4="1"] .cz-ges,body[data-xv4="1"] .cz-when,
+body[data-xv4="1"] .cz-stages{background:#fff!important}
+/* 对勘发丝格保留 var(--line) 间隙底色 */
+body[data-xv4="1"] .cz-sects,body[data-xv4="1"] .cz-split,body[data-xv4="1"] .cz-ges{background:var(--line)!important}
+
+/* —— 1.2 测字总览：字牌 + 事实谱 —— */
+body[data-xv4="1"] .cz-sum{grid-template-columns:44mm minmax(0,1fr)!important}
+body[data-xv4="1"] .cz-sum .cz-char{margin:3.4mm 0 3.6mm 4mm!important;padding:4mm 2mm!important;
+  background:#FCFBF8!important;border:1pt solid var(--ink)!important;box-shadow:inset 0 0 0 1.6mm #fff,inset 0 0 0 2.1mm var(--line2)!important}
+body[data-xv4="1"] .cz-sum .cz-char b{font-size:52pt!important}
+body[data-xv4="1"] .cz-sum .cz-facts{margin:2.6mm 4mm 2.8mm 0!important;gap:0 7mm!important}
+body[data-xv4="1"] .cz-sum .cz-fact{grid-template-columns:17mm minmax(0,1fr)!important;padding:1.8mm 0!important;
+  font-family:var(--serif)!important;font-size:8pt!important;line-height:1.72!important}
+body[data-xv4="1"] .cz-sum .cz-fact i{font-size:5.9pt!important;letter-spacing:.1em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-sum .cz-fact:last-child:nth-child(odd){flex:1 1 100%!important;min-width:100%!important}
+
+/* —— 1.3 盘面影响总表 → 双列编目卡 —— */
+body[data-xv4="1"] .cz-impact .cz-imp-grid{display:flex!important;flex-wrap:wrap!important;
+  align-items:stretch!important;gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .cz-impact .cz-imp-card{flex:1 1 calc(50% - 1px)!important;min-width:0!important;
+  padding:3mm 4mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .cz-impact .cz-imp-card h5{font-size:11pt!important}
+body[data-xv4="1"] .cz-impact .cz-imp-val{font-size:8.6pt!important;line-height:1.7!important}
+body[data-xv4="1"] .cz-impact .cz-imp-desc{font-size:7.8pt!important;line-height:1.72!important}
+
+/* —— 2.x 十法 / 六法 → 法帖卡（左题签轨 + 右判词账） —— */
+body[data-xv4="1"] .cz-method{display:grid!important;grid-template-columns:33mm minmax(0,1fr)!important;
+  grid-template-areas:"head body"!important;margin:3.6mm 0!important;padding:0!important;background:#fff!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;border-bottom:.5pt solid var(--line2)!important;
+  border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body[data-xv4="1"] .cz-method > header.cz-method-h,body[data-xv4="1"] .cz-method > header.cz-cap{
+  grid-area:head!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:1.6mm!important;margin:0!important;padding:3.2mm 2.8mm!important;
+  background:#FCFBF8!important;border:0!important;border-right:.5pt solid var(--line)!important;
+  border-bottom:0!important;text-align:left!important}
+body[data-xv4="1"] .cz4-mno{font-family:var(--num)!important;font-size:6.6pt!important;font-weight:700!important;
+  letter-spacing:.06em!important;color:var(--fox-deep)!important;line-height:1.2!important}
+body[data-xv4="1"] .cz-method > header.cz-cap > b{display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;gap:1.6mm!important;font-family:var(--serif)!important;font-size:11pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;line-height:1.55!important;
+  color:var(--ink)!important;text-wrap:balance!important}
+body[data-xv4="1"] .cz-method > header.cz-cap > span:not(.cz4-mno){
+  font-family:var(--sans)!important;font-size:5.9pt!important;font-weight:700!important;
+  line-height:1.6!important;color:var(--muted)!important;text-align:left!important;margin:0!important}
+body[data-xv4="1"] .cz-method > .verdict-card{grid-area:body!important;margin:0!important;padding:0!important;
+  background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+body[data-xv4="1"] .cz-method > .verdict-card .vc-head{padding:2.8mm 4mm 2.2mm!important;
+  background:#FFFCF7!important;border:0!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .cz-method > .verdict-card .vc-head>span{font-family:var(--sans)!important;
+  font-size:6pt!important;font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-method > .verdict-card .vc-body{padding:0!important;background:#fff!important}
+body[data-xv4="1"] .cz-method .source-p.point.xv4-pt{grid-template-columns:26mm minmax(0,1fr)!important}
+
+/* —— 3.x 原文依据：注释 / 据典 / 存疑 账册 —— */
+body[data-xv4="1"] .cz-notes .cz-nt,body[data-xv4="1"] .cz-basis .cz-bs{padding:2.6mm 4mm!important}
+body[data-xv4="1"] .cz-nt-k{font-size:9.6pt!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-nt-v,body[data-xv4="1"] .cz-bs-v{font-size:8.4pt!important;line-height:1.82!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-bs-k{font-size:10pt!important}
+body[data-xv4="1"] .cz-tier-b b,body[data-xv4="1"] .cz-rb-b b{font-size:10.2pt!important}
+body[data-xv4="1"] .cz-tier-b p,body[data-xv4="1"] .cz-rb-v{font-size:8.4pt!important;line-height:1.8!important;text-wrap:pretty!important}
+
+/* —— 5.1 定性 / 5.3 白话：定评笺 —— */
+body[data-xv4="1"] .cz-thesis .source-p{margin:0!important;padding:3.2mm 4mm!important;
+  font-family:var(--serif)!important;font-size:9pt!important;line-height:1.92!important;color:var(--ink)!important}
+body[data-xv4="1"] .cz-thesis .source-p.point.xv4-pt{padding:0!important}
+
+/* —— 5.2 七级评级 → 定评横匾 + 七刻标尺 —— */
+body[data-xv4="1"] .cz-grade > header:not(.cz-cap){display:flex!important;align-items:baseline!important;
+  gap:3mm!important;padding:3mm 4mm 2mm!important}
+body[data-xv4="1"] .cz-grade > header:not(.cz-cap) b{font-family:var(--serif)!important;
+  font-size:12.6pt!important;font-weight:800!important;letter-spacing:.06em!important;color:var(--ink)!important}
+body[data-xv4="1"] .cz-grade > header:not(.cz-cap) em{font-size:19pt!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-grade-track{position:relative!important;height:2.4mm!important;margin:0 4mm 1.8mm!important;
+  background:var(--paper-deep)!important;border:.5pt solid var(--line)!important}
+body[data-xv4="1"] .cz-grade-track::after{content:""!important;position:absolute!important;inset:0!important;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(14.2857% - .5pt),
+    rgba(31,42,55,.28) calc(14.2857% - .5pt),rgba(31,42,55,.28) 14.2857%)!important;pointer-events:none!important}
+body[data-xv4="1"] .cz-grade-track i{position:relative!important;z-index:1!important;
+  background:linear-gradient(90deg,var(--fox),var(--fox-deep))!important}
+body[data-xv4="1"] .cz-grade p{padding:0 4mm 3.2mm!important;font-size:8.2pt!important;line-height:1.8!important;text-wrap:pretty!important}
+
+/* —— 6.x 六维 → 维度卷页（左轨序号 + 题，右栏结论 / 术语 / 落到你 / 依据 / 反例） —— */
+body[data-xv4="1"] .cz-dim{display:grid!important;grid-template-columns:26mm minmax(0,1fr)!important;
+  grid-template-areas:"head concl" "head mid" "head src" "head neg"!important;margin:4mm 0 6mm!important;
+  padding:0!important;background:#fff!important;border:0!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:.5pt solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;
+  overflow:hidden!important}
+body[data-xv4="1"] .cz-dim > header.cz-cap,body[data-xv4="1"] .cz-dim > header{
+  grid-area:head!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:1.8mm!important;margin:0!important;padding:3.4mm 2.6mm!important;
+  background:#FCFBF8!important;border:0!important;border-right:.5pt solid var(--line)!important;
+  border-bottom:0!important;text-align:left!important}
+body[data-xv4="1"] .cz-dim > header .cz-dim-no{font-family:var(--serif)!important;font-size:9pt!important;
+  font-weight:800!important;letter-spacing:.08em!important;color:var(--fox-deep)!important;line-height:1.3!important}
+body[data-xv4="1"] .cz-dim > header b{display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:1.6mm!important;font-family:var(--serif)!important;font-size:11.4pt!important;font-weight:800!important;
+  letter-spacing:.06em!important;line-height:1.5!important;color:var(--ink)!important;text-wrap:balance!important}
+body[data-xv4="1"] .cz-dim > header > span:not(.cz-dim-no){font-family:var(--sans)!important;
+  font-size:5.9pt!important;font-weight:700!important;letter-spacing:.03em!important;line-height:1.6!important;
+  color:var(--muted)!important;text-align:left!important;margin:0!important}
+body[data-xv4="1"] .cz-dim-concl{grid-area:concl!important;padding:3.2mm 4mm 2.8mm!important;
+  background:#FFFCF7!important;border:0!important;border-bottom:.5pt solid var(--line)!important;
+  font-family:var(--serif)!important;font-size:10.6pt!important;font-weight:800!important;
+  line-height:1.78!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-dim-mid{grid-area:mid!important;display:grid!important;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:1px!important;padding:0!important;
+  border:0!important;background:var(--line)!important}
+body[data-xv4="1"] .cz-dim-mid > div{padding:2.8mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .cz-dim-mid > div:first-child{background:#FCFBF8!important}
+body[data-xv4="1"] .cz-dim-mid i,body[data-xv4="1"] .cz-dim-src i,body[data-xv4="1"] .cz-dim-neg i{
+  font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-dim-term{font-size:8.2pt!important;line-height:1.8!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-dim-you{font-size:8.5pt!important;line-height:1.84!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-dim-src{grid-area:src!important;padding:2.2mm 4mm!important;background:#FCFBF8!important;
+  border:0!important;border-top:.5pt solid var(--line)!important;font-size:7.4pt!important;
+  line-height:1.72!important;color:var(--muted)!important}
+body[data-xv4="1"] .cz-dim-neg{grid-area:neg!important;margin:0!important;padding:2.4mm 4mm 2.8mm!important;
+  background:#FFFCFB!important;border:0!important;border-top:.5pt solid var(--line)!important;
+  font-family:var(--serif)!important;font-size:8pt!important;line-height:1.8!important;color:var(--ink2)!important}
+body[data-xv4="1"] .cz-dim-neg i{color:var(--cinnabar)!important}
+
+/* —— 7.x 分歧并列 → 对勘牌（甲乙签 + 语义顶线） —— */
+body[data-xv4="1"] .cz-sects,body[data-xv4="1"] .cz-split,body[data-xv4="1"] .cz-ges{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px!important}
+body[data-xv4="1"] .cz-sects .cz-cap,body[data-xv4="1"] .cz-split .cz-cap,body[data-xv4="1"] .cz-ges .cz-cap{
+  grid-column:1/-1!important}
+body[data-xv4="1"] .cz-sec,body[data-xv4="1"] .cz-sp,body[data-xv4="1"] .cz-ge{
+  padding:3.4mm 4mm 3.2mm!important;background:#fff!important;border:0!important}
+body[data-xv4="1"] .cz4-side{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:4.8mm!important;height:4.8mm!important;margin-right:2mm!important;font-style:normal!important;
+  font-family:var(--serif)!important;font-size:7.6pt!important;font-weight:800!important;line-height:1!important;
+  color:#fff!important;background:var(--ink)!important;vertical-align:middle!important;flex:0 0 4.8mm!important}
+body[data-xv4="1"] .cz-sp .cz4-side{background:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-ge .cz4-side{background:var(--ochre)!important}
+body[data-xv4="1"] .cz-sec header,body[data-xv4="1"] .cz-sp header,body[data-xv4="1"] .cz-ge header{
+  display:flex!important;align-items:center!important;gap:0!important;padding:0 0 1.6mm!important;
+  border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .cz-sec header b,body[data-xv4="1"] .cz-sp header b,body[data-xv4="1"] .cz-ge header b{
+  font-family:var(--serif)!important;font-size:10.6pt!important;font-weight:800!important;
+  letter-spacing:.03em!important;line-height:1.5!important;color:var(--ink)!important}
+body[data-xv4="1"] .cz-sec-verdict{font-size:21pt!important;font-weight:800!important;line-height:1.25!important;
+  padding:2mm 0 1.2mm!important}
+body[data-xv4="1"] .cz-sp-key{font-size:11.6pt!important;font-weight:800!important;line-height:1.55!important;
+  padding:2mm 0 1.2mm!important;text-wrap:balance!important}
+body[data-xv4="1"] .cz-sp-dir{font-size:8.2pt!important;line-height:1.76!important;padding:1.6mm 0 1.2mm!important}
+body[data-xv4="1"] .cz-ge-verdict{font-size:15.5pt!important;font-weight:800!important;line-height:1.35!important;
+  padding:2mm 0 1.2mm!important}
+body[data-xv4="1"] .cz-sec-why,body[data-xv4="1"] .cz-sp-why,body[data-xv4="1"] .cz-ge-why{
+  font-family:var(--serif)!important;font-size:8pt!important;font-weight:600!important;
+  line-height:1.8!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-sec-res{font-size:8.8pt!important;line-height:1.72!important}
+
+/* —— 8.x 应期：三阶时序谱 —— */
+body[data-xv4="1"] .cz-when .source-p{padding:2.8mm 4mm!important;font-family:var(--serif)!important;
+  font-size:8.6pt!important;line-height:1.88!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-when .source-p.point.xv4-pt{padding:0!important}
+body[data-xv4="1"] .cz-stg-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+  background:var(--line)!important}
+body[data-xv4="1"] .cz-stg{padding:3.4mm 4mm 3.2mm!important;background:#fff!important;
+  border-top:1.8pt solid var(--line2)!important}
+body[data-xv4="1"] .cz-stg.current{background:#FFFCF7!important;border-top-color:var(--fox-deep)!important;
+  box-shadow:none!important}
+body[data-xv4="1"] .cz-stg header{align-items:baseline!important;gap:2.4mm!important;
+  padding:0 0 1.8mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .cz-stg-no{font-family:var(--serif)!important;font-size:17pt!important;font-weight:800!important;
+  letter-spacing:-.02em!important;color:var(--faint)!important;line-height:1!important}
+body[data-xv4="1"] .cz-stg.current .cz-stg-no{color:var(--fox-deep)!important}
+body[data-xv4="1"] .cz-stg header b{font-family:var(--serif)!important;font-size:11.2pt!important;
+  font-weight:800!important;letter-spacing:.08em!important;color:var(--ink)!important}
+body[data-xv4="1"] .cz-stg-look{padding:2.2mm 0 1.6mm!important;font-family:var(--serif)!important;
+  font-size:8pt!important;line-height:1.76!important;color:var(--muted)!important}
+body[data-xv4="1"] .cz-stg-body{margin:auto 0 0!important;padding-top:1.6mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:8.5pt!important;line-height:1.84!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .cz-stg-src{margin-top:1.4mm!important;font-family:var(--sans)!important;
+  font-size:6.6pt!important;font-weight:700!important;line-height:1.65!important;color:var(--faint)!important}
+
+/* —— 其他卷宗留白 / 字号 —— */
+body[data-xv4="1"] .cz-impact .cz-imp-card{flex:1 1 calc(50% - 1px)!important}
+body[data-xv4="1"] .cz-rebut .cz-rb{padding:2.6mm 4mm!important}
+body[data-xv4="1"] .cz-rb-b b{font-size:9.8pt!important}
+body[data-xv4="1"] .cz-rb-v{font-size:8.2pt!important;line-height:1.8!important}
+body[data-xv4="1"] .cz-legend .vc-body,body[data-xv4="1"] .verdict-card.cz-legend{padding:0!important}
+body[data-xv4="1"] .cz-rebut{padding-top:0!important}
+
+@media (max-width:860px){
+  body[data-xv4="1"] .cz-sum{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .cz-sum .cz-char{margin:3.2mm 4mm 0!important}
+  body[data-xv4="1"] .cz-sum .cz-facts{margin:2.6mm 4mm 3mm!important}
+  body[data-xv4="1"] .cz-method{grid-template-columns:1fr!important;grid-template-areas:"head" "body"!important}
+  body[data-xv4="1"] .cz-method > header.cz-cap{border-right:0!important;
+    border-bottom:.5pt solid var(--line)!important;flex-direction:row!important;align-items:baseline!important;
+    flex-wrap:wrap!important;gap:1.4mm 3mm!important;padding:2.8mm 4mm!important}
+  body[data-xv4="1"] .cz-dim{grid-template-columns:1fr!important;
+    grid-template-areas:"head" "concl" "mid" "src" "neg"!important}
+  body[data-xv4="1"] .cz-dim > header.cz-cap{border-right:0!important;
+    border-bottom:.5pt solid var(--line)!important;flex-direction:row!important;align-items:baseline!important;
+    flex-wrap:wrap!important;gap:1.4mm 3mm!important;padding:2.8mm 4mm!important}
+  body[data-xv4="1"] .cz-sects,body[data-xv4="1"] .cz-split,body[data-xv4="1"] .cz-ges,
+  body[data-xv4="1"] .cz-stg-grid{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .cz-impact .cz-imp-card{flex:1 1 100%!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .cz-dim-mid{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .cz-sum .cz-fact{flex:1 1 100%!important;min-width:100%!important}
+  body[data-xv4="1"] .cz-method .source-p.point.xv4-pt{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_CZ_V4

@@ -386,3 +386,258 @@ def xv_foot(foot_items):
     return ('<div class="xv-foot">' + "".join(
         f'<div><i>{esc(k)}</i><p>{esc(v) if not str(v).lstrip().startswith("<") else v}</p></div>'
         for k, v in items[:3]) + '</div>')
+
+
+# ==========================================================================
+# 15–20 六术 v4「典藏册页」共用基座（2026-12-22）
+# 仅由 15_射覆 / 16_失物寻人 / 17_测字 / 18_相术 / 19_天文占 / 20_其他 六个
+# atlas_ext 模块追加并注入 body[data-xv4="1"]；不进入全局 ART_CSS，不影响 01–14。
+# 设计语言：纸白底 + 上墨线下发丝线 + 墨方印题头 + 判词账 + 名物笺 + 语义五色。
+# ==========================================================================
+
+def xv4_activate(soup, slug=""):
+    """在 body 上打 v4 作用域标记（幂等）。"""
+    if soup is None:
+        return soup
+    body = getattr(soup, "body", None)
+    if body is None and getattr(soup, "name", None) == "body":
+        body = soup
+    if body is not None:
+        body["data-xv4"] = "1"
+        if slug:
+            body["data-xv4-art"] = slug
+    return soup
+
+
+def xv4_mark(soup, selectors, cls="xv4-panel"):
+    """给匹配选择器的元素追加标记类（幂等）。"""
+    if soup is None:
+        return soup
+    for sel in selectors:
+        for el in soup.select(sel):
+            if el.find_parent("figure", class_="pan-card") is not None:
+                continue
+            c = list(el.get("class") or [])
+            if cls not in c:
+                el["class"] = c + [cls]
+    return soup
+
+
+def xv4_caps(soup, selector=".xv-cap"):
+    """给各术全部题头追加 .xv4-cap（统一 v4 题头版式）。"""
+    if soup is None:
+        return soup
+    for el in soup.select(selector):
+        c = list(el.get("class") or [])
+        if "xv4-cap" not in c:
+            el["class"] = c + ["xv4-cap"]
+    return soup
+
+
+_XV4_TONE_RULES = (
+    ("ji", r"白话|一句话定性|释义|通俗|翻译|说人话|结论"),
+    ("cin", r"反例|提醒|风险|边界|分歧|存疑|禁忌|注意|矛盾|盲|限制|不足|错"),
+    ("ochre", r"落到|套到|本盘|本卦|本命|你身上|做法|建议|转折|行动|取舍"),
+    ("ink", r"依据|原文|出处|读法|证据|凭据|来源|怎么读|原文推演|映照"),
+    ("fox", r"术语解读|解释|功能|标记|标记点|问"),
+)
+
+
+def xv4_tone_of(label, key=""):
+    """判词标签 → 语义色名（ji 青玉 / cin 朱砂 / ochre 赭金 / ink 墨灰 / fox 狐橙）。"""
+    import re as _re
+    t = (label or "") + " " + (key or "")
+    for tone, pat in _XV4_TONE_RULES:
+        if _re.search(pat, t):
+            return tone
+    return "fox"
+
+
+def xv4_points(soup, selector="p.source-p.point"):
+    """把 p.source-p.point 收敛为「判词账」：左轨标签 + 两位序 + 右栏正文。
+
+    只增包裹层 span.xv4-pk 与语义属性，不改文字/不删节点/不碰已有 .p-label；
+    幂等（已带 .xv4-pt 的跳过）。
+    """
+    if soup is None:
+        return soup
+    for p in list(soup.select(selector)):
+        cls = list(p.get("class") or [])
+        if "xv4-pt" in cls or "xv4-pt-head" in cls:
+            continue
+        lab = p.select_one(":scope > .p-label")
+        if lab is None and selector != "p.source-p.point":
+            continue
+        label_txt = txt(lab) if lab is not None else ""
+        key = p.get("data-k") or ""
+        # 收集非标签内容（保持顺序），跳过空白节点；无正文者作「判词小标」处理
+        rest = []
+        for node in list(p.contents):
+            if lab is not None and node is lab:
+                continue
+            if getattr(node, "name", None) is None and not str(node).strip():
+                continue
+            rest.append(node)
+        has_body = any(
+            (txt(node) if getattr(node, "get_text", None) is not None else str(node)).strip()
+            for node in rest)
+        if lab is not None and not has_body:
+            p["class"] = cls + ["xv4-pt-head"]
+            p["data-xv4-tone"] = xv4_tone_of(label_txt, key)
+            continue
+        pk = soup.new_tag("span")
+        pk["class"] = ["xv4-pk"]
+        for node in rest:
+            pk.append(node.extract())
+        p.append(pk)
+        p["class"] = cls + ["xv4-pt"]
+        p["data-xv4-haslabel"] = "1" if lab is not None else "0"
+        p["data-xv4-tone"] = xv4_tone_of(label_txt, key)
+    return soup
+
+
+V4_BASE_CSS = r"""
+/* ===== 15–20 六术 v4 典藏册页共用基座（2026-12-22） =====
+   仅随 15–20 六术模块 CSS_V2 追加；作用域 body[data-xv4="1"]，不影响 01–14。 */
+
+/* —— 通用排版治理：孤行/断行/长词 —— */
+body[data-xv4="1"] .page p,body[data-xv4="1"] .page li{text-wrap:pretty}
+body[data-xv4="1"] .page h2,body[data-xv4="1"] .page h3{text-wrap:balance}
+body[data-xv4="1"] .page .source-p,body[data-xv4="1"] .page .gl-q,
+body[data-xv4="1"] .page .gl-a,body[data-xv4="1"] .page .lead-p span{
+  line-break:strict!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .art-board .artb-tile{overflow:visible!important}
+body[data-xv4="1"] .art-board .artb-body{text-wrap:pretty!important;line-break:strict!important}
+
+/* —— 顶层图鉴册页框：上 1pt 墨线 + 下 .5pt 发丝线；去侧框 / 圆角 / 阴影 —— */
+body[data-xv4="1"] .xv4-panel{margin:3.6mm 0 6mm!important;padding:0!important;border:0!important;
+  border-top:1pt solid var(--ink)!important;border-bottom:.5pt solid var(--line2)!important;
+  border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body[data-xv4="1"] .xv4-panel > .xv4-cap{background:#fff!important}
+
+/* —— 统一题头：墨方印 + 11pt 衬线题 + 右附标 —— */
+body[data-xv4="1"] .xv4-cap{display:flex!important;align-items:center!important;
+  justify-content:space-between!important;flex-wrap:wrap!important;gap:1.4mm 4mm!important;
+  padding:2.6mm 4mm 2.2mm!important;background:#fff!important;border:0!important;
+  border-bottom:.5pt solid var(--ink)!important;text-align:left!important;min-height:0!important}
+body[data-xv4="1"] .xv4-cap > b{display:inline-flex!important;align-items:center!important;
+  gap:2.2mm!important;min-width:0!important;font-family:var(--serif)!important;
+  font-size:11pt!important;font-weight:800!important;letter-spacing:.12em!important;
+  line-height:1.35!important;color:var(--ink)!important;text-wrap:balance!important}
+body[data-xv4="1"] .xv4-cap > b::before,body[data-xv4="1"] .xv4-cap > b::after{
+  content:none!important;display:none!important}
+body[data-xv4="1"] .xv4-cap > b > .xv-seal,body[data-xv4="1"] .xv4-cap > .xv-seal{
+  flex:0 0 4.8mm!important;width:4.8mm!important;height:4.8mm!important;padding:0!important;
+  margin:0!important;font-size:7.2pt!important;line-height:1!important;letter-spacing:0!important;
+  transform:none!important;border-radius:0!important}
+body[data-xv4="1"] .xv4-cap > span{margin-left:auto!important;max-width:68%!important;
+  font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:700!important;
+  letter-spacing:.06em!important;line-height:1.55!important;color:var(--muted)!important;
+  text-align:right!important;white-space:normal!important;overflow-wrap:anywhere!important}
+
+/* —— 判词账：p.source-p.point → 左轨标签（两位序）+ 右栏正文 —— */
+body[data-xv4="1"] .verdict-card,body[data-xv4="1"] .xv4-panel{counter-reset:xv4pt}
+body[data-xv4="1"] .source-p.point.xv4-pt{display:grid!important;
+  grid-template-columns:30mm minmax(0,1fr)!important;column-gap:0!important;row-gap:0!important;
+  align-items:stretch!important;margin:0!important;padding:0!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important;border-radius:0!important;background:transparent!important;
+  font-family:var(--serif)!important}
+body[data-xv4="1"] .source-p.point.xv4-pt:last-child{border-bottom:0!important}
+body[data-xv4="1"] .source-p.point.xv4-pt > .p-label{display:flex!important;
+  align-items:flex-start!important;justify-content:flex-start!important;gap:1.8mm!important;
+  width:auto!important;max-width:none!important;margin:0!important;
+  padding:2.4mm 2.6mm 2.4mm 3mm!important;position:static!important;white-space:normal!important;
+  border:0!important;border-left:1.8pt solid var(--tone,var(--fox-deep))!important;
+  border-radius:0!important;background:#FCFBF8!important;color:var(--tone,var(--fox-deep))!important;
+  font-family:var(--serif)!important;font-size:8.3pt!important;font-weight:800!important;
+  letter-spacing:.04em!important;line-height:1.55!important;vertical-align:baseline!important;
+  text-wrap:balance!important}
+body[data-xv4="1"] .source-p.point.xv4-pt > .p-label::before{counter-increment:xv4pt!important;
+  content:counter(xv4pt,decimal-leading-zero)!important;display:block!important;
+  flex:0 0 auto!important;width:auto!important;height:auto!important;margin-top:.5mm!important;
+  background:none!important;border:0!important;font-family:var(--num)!important;
+  font-size:6.4pt!important;font-weight:700!important;letter-spacing:.02em!important;
+  color:var(--faint)!important;line-height:1.4!important}
+body[data-xv4="1"] .source-p.point.xv4-pt > .xv4-pk{display:block!important;min-width:0!important;
+  padding:2.4mm 0 2.4mm 4.2mm!important;font-family:var(--serif)!important;font-size:8.5pt!important;
+  font-weight:600!important;line-height:1.86!important;letter-spacing:.01em!important;
+  color:var(--ink2)!important;text-align:justify!important;text-justify:inter-ideograph!important;
+  text-wrap:pretty!important;line-break:strict!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .source-p.point.xv4-pt > .xv4-pk b{font-weight:700!important;color:var(--ink)!important}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-tone="ji"]{--tone:var(--jade-deep)}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-tone="cin"]{--tone:var(--cinnabar)}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-tone="ochre"]{--tone:var(--ochre)}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-tone="ink"]{--tone:var(--ink2)}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-tone="fox"]{--tone:var(--fox-deep)}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-haslabel="0"]{grid-template-columns:minmax(0,1fr)!important}
+body[data-xv4="1"] .source-p.point.xv4-pt[data-xv4-haslabel="0"] > .xv4-pk{padding-left:0!important}
+/* 只有标签、没有正文的点（原为分节小标）：作判词小标，不占整行空栏 */
+body[data-xv4="1"] .source-p.point.xv4-pt-head{display:flex!important;align-items:center!important;
+  gap:2mm!important;margin:2.4mm 0 .8mm!important;padding:1.2mm 0 1mm 3mm!important;
+  border:0!important;border-left:1.8pt solid var(--tone,var(--fox-deep))!important;
+  background:transparent!important;font-family:var(--serif)!important;font-size:9.4pt!important;
+  font-weight:800!important;letter-spacing:.06em!important;line-height:1.5!important;
+  color:var(--ink)!important}
+body[data-xv4="1"] .source-p.point.xv4-pt-head > .p-label{position:static!important;
+  display:inline-flex!important;align-items:center!important;gap:1.8mm!important;width:auto!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:var(--ink)!important;font-family:inherit!important;
+  font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;
+  line-height:inherit!important;white-space:normal!important}
+body[data-xv4="1"] .source-p.point.xv4-pt-head > .p-label::before{content:""!important;
+  display:block!important;width:1.8mm!important;height:1.8mm!important;margin:0!important;
+  background:var(--tone,var(--fox-deep))!important;border:0!important}
+body[data-xv4="1"] .source-p.point.xv4-pt-head[data-xv4-tone="cin"]{--tone:var(--cinnabar)}
+body[data-xv4="1"] .source-p.point.xv4-pt-head[data-xv4-tone="ji"]{--tone:var(--jade-deep)}
+body[data-xv4="1"] .source-p.point.xv4-pt-head[data-xv4-tone="ochre"]{--tone:var(--ochre)}
+body[data-xv4="1"] .source-p.point.xv4-pt-head[data-xv4-tone="ink"]{--tone:var(--ink2)}
+
+/* —— 名物小抄（术语小抄）→ 双栏名物笺 —— */
+body[data-xv4="1"] .at-gloss{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;margin:3.6mm 0 6mm!important;padding:0!important;background:var(--line)!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;border-bottom:.5pt solid var(--line2)!important;
+  counter-reset:xv4gl!important}
+body[data-xv4="1"] .atg-item{display:grid!important;grid-template-columns:24mm minmax(0,1fr)!important;
+  grid-template-areas:"term def" "term src"!important;gap:.8mm 3.2mm!important;align-items:start!important;
+  min-width:0!important;padding:3mm 4mm 3.2mm!important;background:#fff!important;border:0!important}
+body[data-xv4="1"] .atg-item b{grid-area:term!important;font-family:var(--serif)!important;
+  font-size:10.4pt!important;font-weight:800!important;line-height:1.5!important;
+  letter-spacing:.04em!important;color:var(--ink)!important}
+body[data-xv4="1"] .atg-item p{grid-area:def!important;margin:0!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;font-weight:600!important;line-height:1.82!important;color:var(--ink2)!important;
+  text-wrap:pretty!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .atg-item em{grid-area:src!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:6.4pt!important;font-weight:700!important;
+  line-height:1.6!important;letter-spacing:.03em!important;color:var(--muted)!important;
+  border:0!important;padding:0!important;margin-top:.6mm!important}
+body[data-xv4="1"] .atg-item:last-child:nth-child(odd){grid-column:1/-1!important}
+
+/* —— 经义对读 gloss：原句 / 白话 两栏账 —— */
+body[data-xv4="1"] .page .gloss{margin:2.4mm 0 3.6mm!important}
+body[data-xv4="1"] .page .gl-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
+body[data-xv4="1"] .page .gl-q{padding:2.6mm 4mm!important;font-size:8.9pt!important;
+  font-weight:600!important;line-height:1.88!important;background:#FCFBF8!important;
+  text-wrap:pretty!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .page .gl-a{padding:2.6mm 4mm!important;font-size:8.7pt!important;
+  line-height:1.88!important;background:#fff!important;text-align:justify!important;
+  text-wrap:pretty!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .page .gl-a b{font-weight:700!important;color:var(--ink)!important}
+
+/* —— 宽屏 / 窄屏 —— */
+@media (max-width:860px){
+  body[data-xv4="1"] .at-gloss{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .atg-item:last-child:nth-child(odd){grid-column:auto!important}
+  body[data-xv4="1"] .page .gl-row{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .page .gl-q{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+  body[data-xv4="1"] .xv4-cap{align-items:flex-start!important}
+  body[data-xv4="1"] .xv4-cap > span{flex:0 0 auto!important;max-width:100%!important;
+    width:100%!important;margin-left:0!important;text-align:left!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .source-p.point.xv4-pt{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .source-p.point.xv4-pt > .p-label{border-left:0!important;
+    border-top:1.8pt solid var(--tone,var(--fox-deep))!important;padding:2mm 3mm!important}
+  body[data-xv4="1"] .source-p.point.xv4-pt > .xv4-pk{padding:2.2mm 0 2.6mm!important}
+  body[data-xv4="1"] .atg-item{grid-template-columns:1fr!important;grid-template-areas:"term" "def" "src"!important}
+}
+"""

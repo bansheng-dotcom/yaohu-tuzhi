@@ -1737,6 +1737,103 @@ def main():
            and len(_t20.select(".qtv-pan .qtv-row")) == 6
            and len(_t20.select(".qtv-pan .qtv-board .qtv-hpin")) >= 2
            and len(_t20.select(".qtv-pan .qtv-lq[class*='qtv-lq--']")) == 6)
+
+        # —— 15–20 六术 v4 典藏册页（2026-12-22）——
+        # 共用基座：body[data-xv4] + 册页框 + 统一题头 + 判词账（空点转小标，不留空栏）
+        print("[15–20 六术 v4 典藏册页] 册页框 / 判词账 / 名物笺 / 逐术重排")
+        for _lab, _sf in (("15 射覆", "射覆"), ("16 失物寻人", "失物寻人"),
+                          ("17 测字", "测字"), ("18 相术", "相术"),
+                          ("19 天文占", "天文占"), ("20 其他", "其他")):
+            _vs = _soup_of(_sf)
+            _vc = _css_flat(_sf)
+            _pts = _vs.select("p.source-p.point.xv4-pt")
+            _empty_pts = [p for p in _pts
+                          if not (p.select_one(":scope > .xv4-pk")
+                                  and p.select_one(":scope > .xv4-pk").get_text(strip=True))]
+            ck(f"{_lab} v4 册页作用域已注入", _vs.body.get("data-xv4") == "1",
+               str(_vs.body.get("data-xv4")))
+            ck(f"{_lab} v4 册页框 / 统一题头齐全",
+               len(_vs.select(".xv4-panel")) >= 10 and len(_vs.select(".xv4-cap")) >= 15,
+               f"panel={len(_vs.select('.xv4-panel'))} cap={len(_vs.select('.xv4-cap'))}")
+            ck(f"{_lab} v4 判词账无空栏（标签点转小标）",
+               len(_pts) >= 30 and not _empty_pts,
+               f"pts={len(_pts)} empty={len(_empty_pts)}")
+            ck(f"{_lab} v4 共用基座样式已注入（判词账 / 名物笺 / 流式响应）",
+               "xv4-pt" in _vc and "xv4-panel" in _vc and "at-gloss" in _vc)
+            ck(f"{_lab} v4 名物笺（at-gloss 双栏改写）",
+               ".at-gloss{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important" in _vc
+               and "counter-reset:xv4gl!important" in _vc)
+
+        _s15v = _soup_of("射覆")
+        ck("射覆 v4 五关核验谱（表头 5 列 + 五行 + 语义左条）",
+           len(_s15v.select(".sf4-conds .sf4-condhead > span")) == 5
+           and len(_s15v.select(".sf4-conds .sf4-condrow")) == 5
+           and len(_s15v.select(".sf4-conds .sf4-condrow--cin")) >= 1
+           and len(_s15v.select(".sf4-conds .sf4-condrow--jade")) >= 1)
+        ck("射覆 v4 候选牌（01–06 序号 + 双列取象账）+ 四鉴 2×2",
+           len(_s15v.select(".sf-cands .sf4-cand-no")) == 6
+           and ".sf-cert{grid-template-columns:repeat(2,minmax(0,1fr))!important" in _css_flat("射覆")
+           and len(_s15v.select(".sf-bands .sf-band")) == 7
+           and len(_s15v.select(".sf-imp-grid .sf-imp-card")) >= 8
+           and "flex:11calc(50%-1px)!important" in _css_flat("射覆"))
+        _s16v = _soup_of("失物寻人")
+        ck("失物寻人 v4 六维维度卷页（左轨 + 右栏判词账）",
+           len(_s16v.select(".sw-dim[data-sww4='1']")) == 6
+           and 'grid-template-areas:"headvchead""headvcbody"!important' in _css_flat("失物寻人")
+           and ".sw-dim.vc-head{grid-area:vchead!important" in _css_flat("失物寻人"))
+        ck("失物寻人 v4 三术合议牌 01–03 + 七阶阶尺（data-step 1–7）",
+           len(_s16v.select(".sw-splits .sw-sp .sw4-no")) == 9
+           and len(_s16v.select(".sw-ladder .sw-band[data-step]")) == 7
+           and '.sw-band[data-step="7"]::after{height:6.4mm!important}' in _css_flat("失物寻人"))
+        _s17v = _soup_of("测字")
+        ck("测字 v4 法帖卡（33mm 左题签轨 + 01–05 序）+ 维度卷页",
+           len(_s17v.select(".cz-method > header .cz4-mno")) == 5
+           and len(_s17v.select(".cz-dim")) == 6
+           and ".cz-method{display:grid!important;grid-template-columns:33mmminmax(0,1fr)!important" in _css_flat("测字")
+           and 'grid-template-areas:"headconcl""headmid""headsrc""headneg"!important' in _css_flat("测字"))
+        ck("测字 v4 对勘牌甲乙签 + 三阶时序谱 + 七刻标尺",
+           len(_s17v.select(".cz4-side")) == 6
+           and len(_s17v.select(".cz-stages .cz-stg")) == 3
+           and "repeating-linear-gradient(90deg,transparent0calc(14.2857%-.5pt)" in _css_flat("测字"))
+        _s18v = _soup_of("相术")
+        ck("相术 v4 五件套判词账（6×4 条 + 结论题头去圈号）+ 事实清册 2 列",
+           len(_s18v.select(".xs-five .xv4-pt")) == 24
+           and all((x.select_one(":scope > .p-label") is not None)
+                   for x in _s18v.select(".xs-five .xv4-pt"))
+           and _s18v.select_one(".xs-five .vc-head > span").get_text(strip=True) == "结论"
+           and len(_s18v.select(".xs-facts .xs-f")) == 11
+           and ".xs-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important" in _css_flat("相术"))
+        ck("相术 v4 三停谱 / 五官谱 / 十二宫谱 / 两说对勘",
+           len(_s18v.select(".xs-santing .xs-st")) == 3
+           and len(_s18v.select(".xs-organs .xs-org")) == 4
+           and len(_s18v.select(".xs-palaces .xs-pal")) == 7
+           and len(_s18v.select(".xs-pairs .xs4-side")) == 6
+           and len(_s18v.select(".xs-six .xs-six-card")) == 6)
+        _s19v = _soup_of("天文占")
+        ck("天文占 v4 黄道星位谱（12 宫带 + 7 星位 + 7 政落位账）",
+           len(_s19v.select(".tw-sky .tw-zsign")) == 12
+           and len(_s19v.select(".tw-sky .tw-mk")) == 7
+           and len(_s19v.select(".tw-plate .tw-prow")) == 7
+           and ".tw-zsign:nth-child(even){background:#F7F4EC!important}" in _css_flat("天文占"))
+        ck("天文占 v4 三阶品第谱 / 占辞案 / 四余 2×2 / 异说三栏",
+           len(_s19v.select(".tw-tiers .tw-tier")) == 3
+           and ".tw-tiers{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important" in _css_flat("天文占")
+           and len(_s19v.select(".tw-rems .tw-rem")) == 4
+           and len(_s19v.select(".tw-says .tw-say")) == 3
+           and len(_s19v.select(".tw-clauses .tw-clause")) >= 5)
+        _s20v = _soup_of("其他")
+        ck("其他 v4 四步检索谱 / 取象链谱 / 林辞签",
+           len(_s20v.select(".qt-lookup .qt-lk-col")) == 4
+           and "grid-template-columns:repeat(4,minmax(0,1fr))!important" in _css_flat("其他")
+           and len(_s20v.select(".qt-chain .qt-chain-row")) == 3
+           and len(_s20v.select(".qt-chant .qt-chant-row")) >= 6
+           and ".qt-chain{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important" in _css_flat("其他"))
+        ck("其他 v4 卦体档案 2 列 / 两派并议 / 四层校分",
+           len(_s20v.select(".qt-board .qt-tiles .qt-tile")) == 10
+           and ".qt-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important" in _css_flat("其他")
+           and len(_s20v.select(".qt-diverge .qt-sec")) == 2
+           and len(_s20v.select(".qt-rates .qt-rate")) == 4
+           and len(_s20v.select(".qt-whys .qt-why")) == 5)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

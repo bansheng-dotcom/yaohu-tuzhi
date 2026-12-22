@@ -315,7 +315,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "v2 专属图鉴（qita 家族 22 项：qt-pan / qt-legend / qt-board / qt-lookup / qt-impact / qt-chant / qt-images / qt-chain / qt-landing / qt-gloss / qt-scope / qt-diverge / qt-ruling / qt-dim / qt-rates / qt-whys / qt-gap / qt-ops / qt-certs / qt-notime / qt-actions / qt-bound）；以 docs/其他.md 的「法 → 象 → 辞 → 断」四栏查辞、读法三行、查表型不给应期、一问一法与边界三不为骨架，覆盖 1.1–5.4、术语小抄、口径声明、分歧并列、确定性标注、应期、趋吉避凶、风险边界与重申；清理 def-list / art-ledger / art-compare / zw-impact / at-gloss / at-actions / div.tb / art-no-forecast / p.ev 旧壳，保留 qt-tiles / qt-tile 签名类与全部 verdict-card / art-quote / art-note-line；当前仅 examples/html/20_其他.html 单份样例产出（非金标），待用户验收并补第二真实案例后再定金标与冻结蓝图；v3 典藏重设计（2026-12-20）：`qtv-pan` 易林卦象盘（大卦画立牌 + 六爻账册）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
+  "goldNotes": "v2 专属图鉴（qita 家族 22 项：qt-pan / qt-legend / qt-board / qt-lookup / qt-impact / qt-chant / qt-images / qt-chain / qt-landing / qt-gloss / qt-scope / qt-diverge / qt-ruling / qt-dim / qt-rates / qt-whys / qt-gap / qt-ops / qt-certs / qt-notime / qt-actions / qt-bound）；以 docs/其他.md 的「法 → 象 → 辞 → 断」四栏查辞、读法三行、查表型不给应期、一问一法与边界三不为骨架，覆盖 1.1–5.4、术语小抄、口径声明、分歧并列、确定性标注、应期、趋吉避凶、风险边界与重申；清理 def-list / art-ledger / art-compare / zw-impact / at-gloss / at-actions / div.tb / art-no-forecast / p.ev 旧壳，保留 qt-tiles / qt-tile 签名类与全部 verdict-card / art-quote / art-note-line；当前仅 examples/html/20_其他.html 单份样例产出（非金标），待用户验收并补第二真实案例后再定金标与冻结蓝图；v3 典藏重设计（2026-12-20）：`qtv-pan` 易林卦象盘（大卦画立牌 + 六爻账册）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。；v4 典藏册页（2026-12-22）：共享 V4_BASE_CSS + 判词账；1.2 卦体档案 2 列牌位、1.3 四步检索谱、2.x 易林辞 → 林辞签（大序 + 吉绿凶朱左条）、2.4 三阶取象链谱、3.x 两派并议 2 列、4.x 维度判词账卡、5.1 四层校分 2×2、5.4 操作意义四步；20_其他.html 重出，仍为非金标样例。",
   "sectionIndex": [
     {
       "no": "1.1",

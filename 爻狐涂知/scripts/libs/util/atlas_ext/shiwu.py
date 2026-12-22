@@ -6,7 +6,8 @@ from bs4 import BeautifulSoup
 
 from ._common import (GOLD_UI_CSS, board_html, summary_html, risk_html,
                       txt, inner, esc, cap, soup_of, frag,
-                      V3_BASE_CSS, xv_seal, xv_foot)
+                      V3_BASE_CSS, xv_seal, xv_foot,
+                      V4_BASE_CSS, xv4_activate, xv4_mark, xv4_caps, xv4_points)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 16 失物寻人：v2 专属图鉴（仅失物寻人注入；统一题头 / 三术盘图 / 小六壬三宫顺数 / 六爻占失脱六亲 / 金口诀四位五动 / 盘面影响总表 / 三术并列 / 盘内矛盾 / 多维五件套 / 一句话评级 / 逐项打分 / 上下档对照 / 七级定位 / 趋吉盘 / 避凶盘 / 白话总结 / 今日一小步 / 应期刻度 / 风险边界） ===== */
@@ -1475,3 +1476,238 @@ body .swv-jk-note.key p{color:var(--ink)!important;font-weight:700!important}
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_SW_V3
+
+
+# ===== v4 典藏册页（2026-12-22）：维度卷页 / 三术合议牌 / 定级横匾 / 七阶阶尺 =====
+
+def _sw_v4_dims_css_hook(soup):
+    """给 4.x 维度卷页补 data 标记（供 CSS 左右分栏）。"""
+    for el in soup.select(".sw-dim"):
+        if el.get("data-sww4") != "1":
+            el["data-sww4"] = "1"
+
+
+def _sw_v4_splits(soup):
+    """3.x 三术合议牌：每术补 01–03 序号。"""
+    for box in soup.select(".sw-splits"):
+        if box.get("data-sww4") == "1":
+            continue
+        for i, sp in enumerate(box.select(".sw-sp"), 1):
+            sp["class"] = list(sp.get("class") or []) + ["sw4-sp"]
+            header = sp.find("header")
+            if header is not None and header.select_one(".sw4-no") is None:
+                header.insert(0, soup_of(f'<span class="sw4-no">{i:02d}</span>'))
+        box["data-sww4"] = "1"
+
+
+def _sw_v4_ladder(soup):
+    """5.5 七级定位：给七阶补阶梯序（步高递增）。"""
+    for box in soup.select(".sw-ladder"):
+        if box.get("data-sww4") == "1":
+            continue
+        for i, band in enumerate(box.select(".sw-band"), 1):
+            band["data-step"] = str(i)
+        box["data-sww4"] = "1"
+
+
+def _sw_v4(soup):
+    if soup is None:
+        return soup
+    xv4_activate(soup, "shiwu")
+    _sw_v4_dims_css_hook(soup)
+    _sw_v4_splits(soup)
+    _sw_v4_ladder(soup)
+    xv4_mark(soup, [
+        ".sw-orbit", ".sw-gua", ".sw-jk", ".sw-impact", ".sw-splits",
+        ".sw-clash", ".sw-rating", ".sw-scores", ".sw-why-not", ".sw-ladder",
+        ".sw-forecast", ".sw-legend", ".sw-gloss",
+    ], "xv4-panel")
+    xv4_caps(soup, ".sw-cap")
+    xv4_points(soup)
+    return soup
+
+
+_sw_v4_prev_polish = polish
+
+
+def polish(soup):
+    _sw_v4_prev_polish(soup)
+    _sw_v4(soup)
+    return soup
+
+
+CSS_SW_V4 = r"""
+/* ===== 16 失物寻人 v4 典藏册页：维度卷页 / 三术合议牌 / 定级横匾 / 七阶阶尺 ===== */
+body[data-xv4="1"] .sw-orbit,body[data-xv4="1"] .sw-gua,body[data-xv4="1"] .sw-jk,
+body[data-xv4="1"] .sw-impact,body[data-xv4="1"] .sw-splits,body[data-xv4="1"] .sw-clash,
+body[data-xv4="1"] .sw-rating,body[data-xv4="1"] .sw-scores,body[data-xv4="1"] .sw-why-not,
+body[data-xv4="1"] .sw-ladder,body[data-xv4="1"] .sw-forecast{background:#fff!important}
+/* 发丝格面板保留 var(--line) 间隙底色（子卡白底） */
+body[data-xv4="1"] .sw-splits,body[data-xv4="1"] .sw-clash,body[data-xv4="1"] .sw-ladder{background:var(--line)!important}
+
+/* —— 1.x 盘图后的读法/图例/说明：大字号回收 —— */
+body[data-xv4="1"] .sw-orbit .sw-cap,body[data-xv4="1"] .sw-gua .sw-cap,
+body[data-xv4="1"] .sw-jk .sw-cap{padding:2.6mm 4mm 2.2mm!important}
+body[data-xv4="1"] .sw-impact .sw-cap,body[data-xv4="1"] .sw-splits .sw-cap,
+body[data-xv4="1"] .sw-clash .sw-cap,body[data-xv4="1"] .sw-rating .sw-cap,
+body[data-xv4="1"] .sw-scores .sw-cap,body[data-xv4="1"] .sw-why-not .sw-cap,
+body[data-xv4="1"] .sw-ladder .sw-cap,body[data-xv4="1"] .sw-forecast .sw-cap{
+  grid-column:1/-1!important;padding:2.6mm 4mm 2.2mm!important}
+
+/* —— 3.x 三术合议牌（sw-splits）：01–03 序 + 语义顶线 + 判语 —— */
+body[data-xv4="1"] .sw-splits{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body[data-xv4="1"] .sw-splits .sw-sp{padding:3.4mm 3.8mm 3.2mm!important;background:#fff!important;
+  box-shadow:inset 0 2pt 0 var(--line2)!important;border:0!important}
+body[data-xv4="1"] .sw-splits .sw-sp.ji{box-shadow:inset 0 2pt 0 var(--jade-deep)!important}
+body[data-xv4="1"] .sw-splits .sw-sp.xiong{box-shadow:inset 0 2pt 0 var(--cinnabar)!important}
+body[data-xv4="1"] .sw-splits .sw-sp.mid{box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body[data-xv4="1"] .sw-splits .sw-sp header{display:flex!important;align-items:baseline!important;
+  gap:2mm!important;padding:0 0 1.6mm!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .sw4-no{font-family:var(--num)!important;font-size:6.8pt!important;font-weight:700!important;
+  letter-spacing:.04em!important;color:var(--faint)!important;line-height:1.6!important}
+body[data-xv4="1"] .sw-splits .sw-sp header b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important}
+body[data-xv4="1"] .sw-splits .sw-sp header b::before{content:none!important;display:none!important}
+body[data-xv4="1"] .sw-splits .sw-sp-verdict{padding:2.2mm 0 1.8mm!important;font-family:var(--serif)!important;
+  font-size:12.8pt!important;font-weight:800!important;line-height:1.5!important;text-wrap:balance!important}
+body[data-xv4="1"] .sw-splits .sw-sp-why{margin:auto 0 0!important;padding-top:1.6mm!important;
+  border-top:.5pt dotted var(--line2)!important;font-family:var(--serif)!important;
+  font-size:7.8pt!important;line-height:1.74!important;color:var(--muted)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .sw-splits + .verdict-card,body[data-xv4="1"] .sw-splits ~ .verdict-card{
+  margin:3.6mm 0 6mm!important}
+
+/* —— 3.4 排盘口径矛盾（sw-clash）：双卡对勘 + 本报告裁定 —— */
+body[data-xv4="1"] .sw-clash{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-xv4="1"] .sw-clash .sw-cl{padding:3.4mm 3.8mm!important;background:#fff!important;
+  box-shadow:inset 0 2pt 0 var(--ochre)!important}
+body[data-xv4="1"] .sw-clash .sw-cl header b{font-size:10.4pt!important;letter-spacing:.04em!important}
+body[data-xv4="1"] .sw-clash .sw-cl header em{font-size:5.6pt!important;padding:.15mm 1.4mm!important}
+body[data-xv4="1"] .sw-clash .sw-cl-two{margin:2mm 0 0!important;padding:2.2mm 2.8mm!important;
+  background:#FCFBF8!important;border-left:1.4pt solid var(--ochre)!important;
+  font-family:var(--serif)!important;font-size:8pt!important;line-height:1.76!important}
+body[data-xv4="1"] .sw-clash .sw-cl-fix{margin:2mm 0 0!important;padding:0 0 0 3mm!important;
+  border-left:1.8pt solid var(--fox-deep)!important;font-family:var(--serif)!important;
+  font-size:8.3pt!important;line-height:1.8!important;text-wrap:pretty!important}
+
+/* —— 4.x 六维五件套 → 维度卷页（左轨序号 + 竖题，右栏结论 + 判词账） —— */
+body[data-xv4="1"] .sw-dim{display:grid!important;grid-template-columns:25mm minmax(0,1fr)!important;
+  grid-template-areas:"head vchead" "head vcbody"!important;margin:4mm 0 6mm!important;padding:0!important;
+  background:#fff!important;border:0!important;border-top:1pt solid var(--ink)!important;
+  border-bottom:.5pt solid var(--line2)!important;border-radius:0!important;box-shadow:none!important;
+  overflow:hidden!important}
+body[data-xv4="1"] .sw-dim .sw-dim-head{grid-area:head!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:flex-start!important;gap:1.8mm!important;
+  padding:3.4mm 2.6mm!important;background:#FCFBF8!important;border:0!important;
+  border-right:.5pt solid var(--line)!important}
+body[data-xv4="1"] .sw-dim .sw-dim-no{font-family:var(--num)!important;font-size:8.4pt!important;
+  font-weight:700!important;letter-spacing:.06em!important;color:var(--fox-deep)!important;line-height:1!important}
+body[data-xv4="1"] .sw-dim .sw-dim-head b{font-family:var(--serif)!important;font-size:11.6pt!important;
+  font-weight:800!important;letter-spacing:.08em!important;line-height:1.5!important;
+  color:var(--ink)!important;text-wrap:balance!important}
+body[data-xv4="1"] .sw-dim .sw-dim-head em{margin:auto 0 0!important;font-style:normal!important;
+  font-family:var(--sans)!important;font-size:5.6pt!important;font-weight:800!important;
+  letter-spacing:.12em!important;color:var(--faint)!important;line-height:1.6!important;text-align:left!important}
+body[data-xv4="1"] .sw-dim .vc-head{grid-area:vchead!important;display:flex!important;
+  flex-direction:column!important;gap:1mm!important;padding:3.2mm 4mm 2.6mm!important;
+  background:#FFFCF7!important;border:0!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .sw-dim .vc-head > span{font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important;line-height:1.5!important}
+body[data-xv4="1"] .sw-dim .vc-head .vc-conclusion{margin:0!important;font-family:var(--serif)!important;
+  font-size:10.6pt!important;font-weight:800!important;line-height:1.78!important;
+  color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .sw-dim .vc-body{grid-area:vcbody!important;padding:0!important;background:#fff!important}
+body[data-xv4="1"] .sw-dim .source-p.point.xv4-pt{grid-template-columns:26mm minmax(0,1fr)!important}
+body[data-xv4="1"] .sw-dim .vc-body .source-p.point{padding:0!important;font-size:8.4pt!important}
+body[data-xv4="1"] .sw-dim .vc-body .source-p.point.xv4-pt > .p-label{padding:2.2mm 2.4mm 2.2mm 2.6mm!important;
+  font-size:8pt!important}
+body[data-xv4="1"] .sw-dim .vc-body .source-p.point.xv4-pt > .xv4-pk{padding:2.2mm 0 2.2mm 3.8mm!important;
+  font-size:8.4pt!important;line-height:1.82!important}
+body[data-xv4="1"] .sw-dim .sw-pt-neg{background:transparent!important;border-left:0!important;padding-left:0!important}
+
+/* —— 5.1 一句话评级 → 定级横匾 —— */
+body[data-xv4="1"] .sw-rating-main{grid-template-columns:40mm minmax(0,1fr)!important}
+body[data-xv4="1"] .sw-rating-seal{padding:3mm 4mm!important;background:#FCFBF8!important;
+  border-right:.5pt solid var(--line)!important;gap:.8mm!important}
+body[data-xv4="1"] .sw-rating-seal i{font-size:6pt!important;letter-spacing:.2em!important}
+body[data-xv4="1"] .sw-rating-seal b{font-size:24pt!important;letter-spacing:.08em!important;line-height:1.05!important}
+body[data-xv4="1"] .sw-rating-seal em{font-size:14pt!important}
+body[data-xv4="1"] .sw-rating-text{padding:3.4mm 4.4mm!important;font-size:8.8pt!important;
+  line-height:1.92!important;text-wrap:pretty!important;display:flex!important;align-items:center!important}
+
+/* —— 5.2 分项评分 → 分值账册 —— */
+body[data-xv4="1"] .sw-scores{counter-reset:swsc!important}
+body[data-xv4="1"] .sw-srow{padding:2.8mm 4mm!important;counter-increment:swsc!important}
+body[data-xv4="1"] .sw-sword,body[data-xv4="1"] .sw-sh b{font-family:var(--serif)!important;font-size:10pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important}
+body[data-xv4="1"] .sw-sh{display:flex!important;align-items:baseline!important;gap:2mm!important}
+body[data-xv4="1"] .sw-sh>span:first-child::before{content:counter(swsc,decimal-leading-zero)!important;
+  margin-right:2mm!important;font-family:var(--num)!important;font-size:6.8pt!important;
+  color:var(--faint)!important;letter-spacing:.04em!important}
+body[data-xv4="1"] .sw-snum{font-size:11.6pt!important}
+body[data-xv4="1"] .sw-strack{height:1.8mm!important;margin:1.4mm 0 1mm!important;background:var(--paper-deep)!important}
+body[data-xv4="1"] .sw-snote{font-family:var(--serif)!important;font-size:7.8pt!important;
+  line-height:1.74!important;color:var(--muted)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .sw-srow.total{background:#FFFCF7!important;box-shadow:inset 0 1.6pt 0 var(--fox-deep)!important}
+
+/* —— 5.3/5.4 差在哪：判语账 —— */
+body[data-xv4="1"] .sw-why-not .sw-wn-body{padding:3mm 4mm 3.2mm!important;font-family:var(--serif)!important;
+  font-size:8.6pt!important;line-height:1.88!important}
+
+/* —— 5.5 七级定位 → 七阶阶尺（阶梯递增 + 当前狐橙顶线） —— */
+body[data-xv4="1"] .sw-ladder{grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch!important}
+body[data-xv4="1"] .sw-ladder .sw-band{position:relative!important;justify-content:flex-start!important;
+  gap:1mm!important;padding:3mm 2.4mm 3.2mm!important;background:#fff!important;
+  border-right:.5pt solid var(--line)!important;box-shadow:none!important}
+body[data-xv4="1"] .sw-ladder .sw-band:last-child{border-right:0!important}
+body[data-xv4="1"] .sw-ladder .sw-band::after{content:""!important;position:absolute!important;
+  left:0!important;right:0!important;bottom:0!important;background:var(--line2)!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="1"]::after{height:1.6mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="2"]::after{height:2.4mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="3"]::after{height:3.2mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="4"]::after{height:4mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="5"]::after{height:4.8mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="6"]::after{height:5.6mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band[data-step="7"]::after{height:6.4mm!important}
+body[data-xv4="1"] .sw-ladder .sw-band b{font-size:11.6pt!important;font-weight:800!important;
+  line-height:1.3!important;color:var(--ink)!important}
+body[data-xv4="1"] .sw-ladder .sw-band-band{font-size:6.6pt!important;color:var(--muted)!important}
+body[data-xv4="1"] .sw-ladder .sw-band-crit{font-size:6.9pt!important;line-height:1.62!important;color:var(--ink2)!important}
+body[data-xv4="1"] .sw-ladder .sw-band-crit b{font-size:6.9pt!important}
+body[data-xv4="1"] .sw-ladder .sw-band-cur{font-size:5.4pt!important;padding:.1mm 1mm!important;margin-top:auto!important}
+body[data-xv4="1"] .sw-ladder .sw-band.current{background:#FFFCF7!important;box-shadow:inset 0 2pt 0 var(--fox-deep)!important}
+body[data-xv4="1"] .sw-ladder .sw-band.current::after{background:var(--fox-deep)!important}
+body[data-xv4="1"] .sw-ladder .sw-band.current b{color:var(--fox-deep)!important}
+body[data-xv4="1"] .sw-ladder .sw-band.current .sw-band-band,
+body[data-xv4="1"] .sw-ladder .sw-band.current .sw-band-crit{color:var(--ink2)!important}
+body[data-xv4="1"] .sw-ladder .sw-band.current .sw-band-cur{border-color:var(--fox-deep)!important;color:var(--fox-deep)!important}
+
+/* —— 应期空态：应期刻度牌 —— */
+body[data-xv4="1"] .sw-forecast .sw-fc-body{padding:3mm 4mm 3.2mm!important}
+body[data-xv4="1"] .sw-forecast .sw-fc-p{margin:0!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;line-height:1.86!important;color:var(--ink2)!important;text-wrap:pretty!important}
+
+/* —— 风险边界 / 白话总结字号回收 —— */
+body[data-xv4="1"] .sw-total .bh-lead{font-size:8.8pt!important;line-height:1.9!important;text-wrap:pretty!important}
+
+@media (max-width:860px){
+  body[data-xv4="1"] .sw-splits{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .sw-clash{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .sw-dim{grid-template-columns:1fr!important;
+    grid-template-areas:"head" "vchead" "vcbody"!important}
+  body[data-xv4="1"] .sw-dim .sw-dim-head{flex-direction:row!important;align-items:baseline!important;
+    flex-wrap:wrap!important;gap:1.6mm 3mm!important;border-right:0!important;
+    border-bottom:.5pt solid var(--line)!important;padding:3mm 4mm!important}
+  body[data-xv4="1"] .sw-dim .sw-dim-head em{margin:0 0 0 auto!important}
+  body[data-xv4="1"] .sw-dim .source-p.point.xv4-pt{grid-template-columns:26mm minmax(0,1fr)!important}
+  body[data-xv4="1"] .sw-ladder{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body[data-xv4="1"] .sw-ladder .sw-band:nth-child(3n+3){border-right:0!important}
+  body[data-xv4="1"] .sw-ladder .sw-band{border-bottom:.5pt solid var(--line)!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .sw-dim .source-p.point.xv4-pt{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .sw-ladder{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body[data-xv4="1"] .sw-rating-main{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .sw-rating-seal{border-right:0!important;border-bottom:.5pt solid var(--line)!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_SW_V4

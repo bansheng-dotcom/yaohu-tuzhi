@@ -347,7 +347,7 @@
     "css_has_art": true,
     "ok": true
   },
-  "goldNotes": "样例产出（非金标），待用户验收并补第二真实案例后再定金标。v2 专属图鉴共 18 项 tw-* 组件（tianwen-pan / legend / sky / plate / rems / aspects / tiers / clauses / divs / says / dims / rates / conds / actions / impact / gaps / timing / bound），由 scripts/libs/util/atlas_ext/tianwen.py 在通用层之后补齐；覆盖 1.1–1.4 盘面事实（黄道星位图 + 七政落位谱 + 四余 + 相位 + 观象图版）、3.1–3.7 原文条目（逐条拆解 / 断语等级阶梯）、4.1–4.3 分歧取否与数说并列、5.1–5.5 多维五件套、6.1 分项评分、6.2 条件加乘、趋吉避凶四则、盘面影响总表、附一无盘图声明、应期与边界；def-list / art-ledger / zw-impact / div.tb 已清零，既有签名类 tw-sky / tw-rems / tw-plate 保留；v3 典藏重设计（2026-12-20）：`twv-pan` 天象象目谱（总览计数 + 2×3 象目格）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。",
+  "goldNotes": "样例产出（非金标），待用户验收并补第二真实案例后再定金标。v2 专属图鉴共 18 项 tw-* 组件（tianwen-pan / legend / sky / plate / rems / aspects / tiers / clauses / divs / says / dims / rates / conds / actions / impact / gaps / timing / bound），由 scripts/libs/util/atlas_ext/tianwen.py 在通用层之后补齐；覆盖 1.1–1.4 盘面事实（黄道星位图 + 七政落位谱 + 四余 + 相位 + 观象图版）、3.1–3.7 原文条目（逐条拆解 / 断语等级阶梯）、4.1–4.3 分歧取否与数说并列、5.1–5.5 多维五件套、6.1 分项评分、6.2 条件加乘、趋吉避凶四则、盘面影响总表、附一无盘图声明、应期与边界；def-list / art-ledger / zw-impact / div.tb 已清零，既有签名类 tw-sky / tw-rems / tw-plate 保留；v3 典藏重设计（2026-12-20）：`twv-pan` 天象象目谱（总览计数 + 2×3 象目格）；全部组件题头墨方印；9 术 v3 硬门与断言；样例重出。；v4 典藏册页（2026-12-22）：共享 V4_BASE_CSS + 判词账；1.1 黄道星位谱（十二宫隔列暖纸 + 七政落位账）、1.2 四余 2×2、3.x 三阶品第谱（递增刻度条）、tw-clauses 占辞案语义左条、4.x 异说谱、6.1 四维分值账 + 合计横匾、⑨ 影响总表双列编目卡；19_天文占.html 重出，仍为非金标样例。",
   "sectionIndex": [
     {
       "no": "1.1",

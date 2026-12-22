@@ -1149,7 +1149,7 @@
       "semanticCoverage": 0.843
     },
     "shefu": {
-      "hash": "97d3b70df807afc0e523",
+      "hash": "899bea95305305352004",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1231,7 +1231,7 @@
       "semanticCoverage": 0.956
     },
     "shiwu": {
-      "hash": "0dfcb9eeed0e7793b804",
+      "hash": "6d77038d6184a81a498d",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1300,7 +1300,7 @@
       "semanticCoverage": 0.885
     },
     "cezi": {
-      "hash": "5a638e4f2b7c835bd5ff",
+      "hash": "01e24e99db15754a8595",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1377,7 +1377,7 @@
       "semanticCoverage": 0.651
     },
     "xiangshu": {
-      "hash": "1b815264476bb9fea5e4",
+      "hash": "08f4f31e6b3891fba1c2",
       "h2_titles": [
         "术语小抄",
         "〇、结构化事实表",
@@ -1399,10 +1399,10 @@
         "h3": 34,
         "verdictCards": 17,
         "tables": 0,
-        "pointRows": 35,
+        "pointRows": 59,
         "semanticKeys": {
           "evidence": 1,
-          "default": 4,
+          "default": 28,
           "landing": 15,
           "counter": 13,
           "plain": 2
@@ -1458,10 +1458,10 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.886
+      "semanticCoverage": 0.831
     },
     "tianwen": {
-      "hash": "42c813015b4a9c7f2e0d",
+      "hash": "d0b3ca72dfea9b182efc",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -1534,7 +1534,7 @@
       "semanticCoverage": 0.833
     },
     "qita": {
-      "hash": "56a7e8f18191ec2a43af",
+      "hash": "29d8876eefeaf8ff7965",
       "h2_titles": [
         "术语小抄",
         "盘面事实",

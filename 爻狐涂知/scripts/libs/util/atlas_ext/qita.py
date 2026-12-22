@@ -31,7 +31,8 @@ import re
 from bs4 import BeautifulSoup
 from ._common import (txt, inner, esc, cap, soup_of, frag,
                       GOLD_UI_CSS, board_html, summary_html, risk_html,
-                      V3_BASE_CSS, xv_seal, xv_foot)
+                      V3_BASE_CSS, xv_seal, xv_foot,
+                      V4_BASE_CSS, xv4_activate, xv4_mark, xv4_caps, xv4_points)
 
 CSS_V2 = GOLD_UI_CSS + r"""
 /* ===== 20 其他：v2 专属图鉴（仅其他注入；查表型卦卡 / 四栏查辞 / 读法三行 / 经句拆解 / 五件套 / 评级置信 / 无应期边界） ===== */
@@ -1623,3 +1624,285 @@ body figure.pan-card.qtv-pan .pan-foot{display:none!important}
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V3_BASE_CSS + "\n" + CSS_QT_V3
+
+
+# ===== v4 典藏册页（2026-12-22）：林辞签 / 取象链谱 / 四步检索谱 / 两派并议 =====
+
+def _qt_v4(soup):
+    if soup is None:
+        return soup
+    xv4_activate(soup, "qita")
+    xv4_mark(soup, [
+        ".qt-gloss", ".qt-scope", ".qt-legend", ".qt-board", ".qt-lookup",
+        ".qt-impact", ".qt-chant", ".qt-images", ".qt-chain", ".qt-diverge",
+        ".qt-rates", ".qt-whys", ".qt-gap", ".qt-ops", ".qt-certs", ".qt-notime",
+    ], "xv4-panel")
+    xv4_caps(soup, ".qt-cap")
+    xv4_points(soup)
+    return soup
+
+
+_qt_v4_prev_polish = polish
+
+
+def polish(soup):
+    if soup is not None:
+        _qt_v4_prev_polish(soup)
+        _qt_v4(soup)
+    return soup
+
+
+CSS_QT_V4 = r"""
+/* ===== 20 其他 v4 典藏册页：林辞签 / 取象链谱 / 四步检索谱 / 两派并议 ===== */
+body[data-xv4="1"] .qt-gloss,body[data-xv4="1"] .qt-scope,body[data-xv4="1"] .qt-legend,
+body[data-xv4="1"] .qt-board,body[data-xv4="1"] .qt-lookup,body[data-xv4="1"] .qt-impact,
+body[data-xv4="1"] .qt-chant,body[data-xv4="1"] .qt-images,body[data-xv4="1"] .qt-chain,
+body[data-xv4="1"] .qt-diverge,body[data-xv4="1"] .qt-rates,body[data-xv4="1"] .qt-whys,
+body[data-xv4="1"] .qt-gap,body[data-xv4="1"] .qt-ops,body[data-xv4="1"] .qt-certs,
+body[data-xv4="1"] .qt-notime{background:#fff!important}
+
+/* —— 1.1 图例 / 术语小抄 —— */
+body[data-xv4="1"] .qt-legend .qt-lg,body[data-xv4="1"] .qt-gloss .qt-gl-row{
+  grid-template-columns:26mm minmax(0,1fr) 26mm!important;gap:0 4mm!important;
+  padding:2.8mm 4mm!important;background:#fff!important;border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .qt-legend .qt-lg:last-child,body[data-xv4="1"] .qt-gloss .qt-gl-row:last-child{
+  border-bottom:0!important;background:#FCFBF8!important}
+body[data-xv4="1"] .qt-lg-k,body[data-xv4="1"] .qt-gl-k{font-family:var(--serif)!important;
+  font-size:10pt!important;font-weight:800!important;letter-spacing:.06em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .qt-lg-v,body[data-xv4="1"] .qt-gl-v{font-family:var(--serif)!important;
+  font-size:8.4pt!important;font-weight:600!important;line-height:1.84!important;color:var(--ink2)!important;
+  text-wrap:pretty!important}
+body[data-xv4="1"] .qt-gl-m{font-family:var(--sans)!important;font-size:6.6pt!important;
+  font-weight:700!important;color:var(--muted)!important;text-align:right!important}
+
+/* —— 1.2 盘面字段 → 卦体档案（题首提要 + 2 列牌位） —— */
+body[data-xv4="1"] .qt-board .qt-lead{display:flex!important;align-items:baseline!important;
+  flex-wrap:wrap!important;gap:1.4mm 3mm!important;margin:0!important;padding:3mm 4mm!important;
+  background:#FFFCF7!important;border-bottom:.5pt solid var(--line2)!important}
+body[data-xv4="1"] .qt-board .qt-lead i{font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6pt!important;font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .qt-board .qt-lead b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--ink)!important;line-height:1.5!important}
+body[data-xv4="1"] .qt-board .qt-lead b em{font-style:normal!important;font-family:var(--sans)!important;
+  font-size:6.2pt!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--muted)!important;
+  margin-left:1.8mm!important}
+body[data-xv4="1"] .qt-board .qt-lead span{font-family:var(--serif)!important;font-size:8.2pt!important;
+  font-weight:600!important;line-height:1.72!important;color:var(--ink2)!important;flex:1 1 100%!important}
+body[data-xv4="1"] .qt-board .qt-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .qt-board .qt-tile{display:flex!important;flex-direction:column!important;
+  gap:1mm!important;min-width:0!important;padding:2.8mm 3.8mm 3mm!important;background:#fff!important;
+  border:0!important;box-shadow:none!important;border-top:1.8pt solid var(--line2)!important}
+body[data-xv4="1"] .qt-board .qt-tile.is-body{border-top-color:var(--jade-deep)!important}
+body[data-xv4="1"] .qt-board .qt-tile.is-sky{border-top-color:var(--fox-deep)!important}
+body[data-xv4="1"] .qt-board .qt-tile.is-judge{border-top-color:var(--ochre)!important}
+body[data-xv4="1"] .qt-board .qt-tile i{font-style:normal!important;font-family:var(--sans)!important;
+  font-size:5.9pt!important;font-weight:800!important;letter-spacing:.14em!important;color:var(--muted)!important}
+body[data-xv4="1"] .qt-board .qt-tile b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;letter-spacing:.03em!important;color:var(--ink)!important;line-height:1.45!important}
+body[data-xv4="1"] .qt-board .qt-tile p{margin:0!important;font-family:var(--serif)!important;
+  font-size:7.9pt!important;font-weight:600!important;line-height:1.7!important;color:var(--muted)!important}
+
+/* —— 1.3 易林检索说明 → 四步检索谱 —— */
+body[data-xv4="1"] .qt-lookup .qt-lk-flow{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important;margin:0!important;padding:0!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-col{display:flex!important;flex-direction:column!important;
+  gap:1.4mm!important;min-width:0!important;padding:3.2mm 3.6mm!important;background:#fff!important;
+  border:0!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-k{display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;align-self:flex-start!important;min-width:6.4mm!important;height:6.4mm!important;
+  padding:0 1.4mm!important;border-radius:0!important;font-family:var(--serif)!important;
+  font-size:9.6pt!important;font-weight:800!important;line-height:1!important;color:#fff!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-col b{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;line-height:1.5!important;color:var(--ink)!important;text-wrap:balance!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-col b.qt-lk-quote{font-family:var(--serif)!important;font-size:8.8pt!important;
+  font-weight:700!important;line-height:1.78!important;letter-spacing:.02em!important;color:var(--ink)!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-duan b{font-size:12pt!important;color:var(--jade-deep)!important}
+body[data-xv4="1"] .qt-lookup .qt-lk-col p{margin:0!important;font-family:var(--serif)!important;
+  font-size:7.5pt!important;line-height:1.7!important;color:var(--muted)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-lookup > .source-p{padding:2.8mm 4mm 0!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;line-height:1.84!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-lookup > .source-p:last-child{padding-bottom:3.2mm!important}
+body[data-xv4="1"] .qt-lookup > .verdict-card{margin:2.6mm 4mm 3.2mm!important;padding:0!important;
+  border:0!important;border-top:1pt solid var(--line)!important;border-bottom:.5pt solid var(--line2)!important;
+  background:transparent!important}
+body[data-xv4="1"] .qt-lookup > .verdict-card .vc-head{padding:2.4mm 0 1.8mm!important;
+  border:0!important;border-bottom:.5pt solid var(--line)!important;background:transparent!important}
+body[data-xv4="1"] .qt-lookup > .verdict-card .vc-body{padding:0!important;background:transparent!important}
+
+/* —— 2.x 易林辞 → 林辞签（大序 + 吉凶左条 + 经句白话） —— */
+body[data-xv4="1"] .qt-chant-row{grid-template-columns:13mm minmax(0,1fr)!important;
+  gap:0 3.8mm!important;align-items:start!important;padding:3.4mm 4mm!important;
+  background:#fff!important;border:0!important;border-bottom:.5pt solid var(--line)!important;
+  box-shadow:none!important}
+body[data-xv4="1"] .qt-chant-row:nth-of-type(even){background:#FCFBF8!important}
+body[data-xv4="1"] .qt-chant-row:last-child{border-bottom:0!important}
+body[data-xv4="1"] .qt-chant-row.ji{box-shadow:inset 1.8pt 0 0 var(--jade-deep)!important}
+body[data-xv4="1"] .qt-chant-row.xiong{box-shadow:inset 1.8pt 0 0 var(--cinnabar)!important}
+body[data-xv4="1"] .qt-chant-row.fox{box-shadow:inset 1.8pt 0 0 var(--fox-deep)!important}
+body[data-xv4="1"] .qt-chant-no{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;
+  background:transparent!important;font-family:var(--serif)!important;font-size:13pt!important;
+  font-weight:800!important;letter-spacing:-.01em!important;line-height:1.35!important;color:var(--muted)!important}
+body[data-xv4="1"] .qt-chant-row.ji .qt-chant-no{color:var(--jade-deep)!important;
+  background:transparent!important;border:0!important}
+body[data-xv4="1"] .qt-chant-row.xiong .qt-chant-no{color:var(--cinnabar)!important;
+  background:transparent!important;border:0!important}
+body[data-xv4="1"] .qt-chant-row.fox .qt-chant-no{color:var(--fox-deep)!important;
+  background:transparent!important;border:0!important}
+body[data-xv4="1"] .qt-chant-k{font-family:var(--serif)!important;font-size:10.6pt!important;
+  font-weight:800!important;letter-spacing:.03em!important;line-height:1.55!important;
+  color:var(--ink)!important;margin:0 0 1mm!important}
+body[data-xv4="1"] .qt-chant-v{font-family:var(--serif)!important;font-size:8.6pt!important;
+  font-weight:600!important;line-height:1.88!important;color:var(--ink2)!important;
+  text-align:justify!important;text-wrap:pretty!important;overflow-wrap:anywhere!important}
+body[data-xv4="1"] .qt-chant-v b{font-weight:700!important;color:var(--ink)!important}
+
+/* —— 2.4 取象链 → 三阶取象链谱（横向节点 + 箭头） —— */
+body[data-xv4="1"] .qt-chain{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .qt-chain > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .qt-chain-row{position:relative!important;display:flex!important;
+  flex-direction:column!important;gap:1.4mm!important;min-width:0!important;padding:3.4mm 3.8mm!important;
+  background:#fff!important;border:0!important;box-shadow:none!important}
+body[data-xv4="1"] .qt-chain-row:not(:last-child)::after{content:"→"!important;position:absolute!important;
+  right:-1.6mm!important;top:50%!important;transform:translateY(-50%)!important;z-index:2!important;
+  font-family:var(--serif)!important;font-size:10pt!important;color:var(--fox-deep)!important;
+  background:#fff!important;line-height:1!important;padding:1mm 0!important}
+body[data-xv4="1"] .qt-chain-no{font-family:var(--serif)!important;font-size:16pt!important;
+  font-weight:800!important;letter-spacing:-.02em!important;color:var(--fox-deep)!important;line-height:1.1!important}
+body[data-xv4="1"] .qt-chain-b{min-width:0!important}
+body[data-xv4="1"] .qt-chain-k{font-family:var(--serif)!important;font-size:9.8pt!important;
+  font-weight:800!important;line-height:1.55!important;color:var(--ink)!important}
+body[data-xv4="1"] .qt-chain-v{margin:.8mm 0 0!important;font-family:var(--serif)!important;
+  font-size:8.4pt!important;font-weight:600!important;line-height:1.82!important;
+  color:var(--ink2)!important;text-wrap:pretty!important}
+
+/* —— 2.7 说卦观象 —— */
+body[data-xv4="1"] .qt-images .qt-img-row{padding:2.8mm 4mm!important;border-bottom:.5pt solid var(--line)!important;background:#fff!important}
+body[data-xv4="1"] .qt-images .qt-img-row:last-child{border-bottom:0!important}
+body[data-xv4="1"] .qt-img-k{font-family:var(--serif)!important;font-size:9.6pt!important;
+  font-weight:800!important;letter-spacing:.04em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .qt-img-v{font-family:var(--serif)!important;font-size:8.4pt!important;
+  line-height:1.86!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-img-v b{color:var(--ink)!important}
+
+/* —— 3.x 两派并议（qt-diverge）：甲乙议席 —— */
+body[data-xv4="1"] .qt-diverge .qt-dv-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec{display:flex!important;flex-direction:column!important;
+  gap:1.4mm!important;min-width:0!important;padding:3.4mm 4mm!important;background:#fff!important;
+  border:0!important;box-shadow:none!important}
+body[data-xv4="1"] .qt-diverge .qt-sec:nth-of-type(1){border-top:2pt solid var(--jade-deep)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec:nth-of-type(2){border-top:2pt solid var(--fox-deep)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec header{display:flex!important;align-items:baseline!important;
+  flex-wrap:wrap!important;gap:1mm 2.4mm!important;padding:0 0 1.6mm!important;
+  border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec-tag{display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;width:4.8mm!important;height:4.8mm!important;font-style:normal!important;
+  font-family:var(--serif)!important;font-size:7.6pt!important;font-weight:800!important;
+  color:#fff!important;background:var(--ink)!important;line-height:1!important}
+body[data-xv4="1"] .qt-diverge .qt-sec header b{font-family:var(--serif)!important;font-size:11pt!important;
+  font-weight:800!important;letter-spacing:.03em!important;color:var(--ink)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec header span{font-family:var(--sans)!important;font-size:6.2pt!important;
+  font-weight:700!important;color:var(--muted)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec-judge{padding:2.2mm 0 1.6mm!important;font-family:var(--serif)!important;
+  font-size:11pt!important;font-weight:800!important;line-height:1.62!important;
+  color:var(--fox-deep)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-diverge .qt-sec-why,body[data-xv4="1"] .qt-diverge .qt-sec-rel{
+  font-family:var(--serif)!important;font-size:8.2pt!important;font-weight:600!important;
+  line-height:1.82!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-diverge .qt-sec-why{padding:1.4mm 0!important;border-top:.5pt dotted var(--line2)!important}
+body[data-xv4="1"] .qt-diverge .qt-sec-rel{margin:auto 0 0!important;padding-top:1.6mm!important;
+  border-top:.5pt solid var(--line)!important;color:var(--ink)!important}
+
+/* —— 4.x 六维五件套 → 判词账卡 —— */
+body[data-xv4="1"] .verdict-card.qt-dim{margin:4mm 0 6mm!important;padding:0!important;background:#fff!important;
+  border:0!important;border-top:1pt solid var(--ink)!important;border-bottom:.5pt solid var(--line2)!important;
+  border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+body[data-xv4="1"] .qt-dim > .qt-cap,body[data-xv4="1"] .qt-dim > .xv4-cap{padding:2.6mm 4mm 2.2mm!important;
+  margin:0!important;border:0!important;border-bottom:.5pt solid var(--ink)!important;background:#fff!important}
+body[data-xv4="1"] .qt-dim .vc-head{display:flex!important;flex-direction:column!important;gap:1mm!important;
+  padding:3mm 4mm 2.6mm!important;background:#FFFCF7!important;border:0!important;
+  border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .qt-dim .vc-head > span{font-family:var(--sans)!important;font-size:6pt!important;
+  font-weight:800!important;letter-spacing:.16em!important;color:var(--fox-deep)!important}
+body[data-xv4="1"] .qt-dim .vc-conclusion{font-family:var(--serif)!important;font-size:10.8pt!important;
+  font-weight:800!important;line-height:1.78!important;color:var(--ink)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-dim .vc-body{padding:0!important;background:#fff!important}
+
+/* —— 5.1 吉凶评级 → 四层校分格 —— */
+body[data-xv4="1"] .qt-rates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .qt-rates > .xv4-cap{grid-column:1/-1!important;background:#fff!important}
+body[data-xv4="1"] .qt-rates .qt-rate{padding:3.4mm 4mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .qt-rates .qt-rate.total{background:#FFFCF7!important}
+body[data-xv4="1"] .qt-rates .qt-rate header b{font-size:10.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-rates .qt-rate-score > b{font-size:18pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-rates .qt-rate-score > em{font-size:9.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-rates .qt-rate-track{height:1.8mm!important;background:var(--paper-deep)!important}
+body[data-xv4="1"] .qt-rates .qt-rate p{font-size:8.2pt!important;line-height:1.8!important;text-wrap:pretty!important}
+
+/* —— 5.2 为什么 / 5.3 差距 / 5.4 操作意义 —— */
+body[data-xv4="1"] .qt-whys .qt-why{padding:2.8mm 4mm!important;background:#fff!important;
+  border-bottom:.5pt solid var(--line)!important}
+body[data-xv4="1"] .qt-whys .qt-why:hover{background:#fff!important}
+body[data-xv4="1"] .qt-why > b:first-child{font-family:var(--serif)!important;font-size:8.4pt!important;
+  font-weight:800!important;color:var(--fox-deep)!important;line-height:1.7!important}
+body[data-xv4="1"] .qt-why > b.qt-why-k{font-size:10pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-why span{font-family:var(--serif)!important;font-size:8.4pt!important;
+  line-height:1.82!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-gap .source-p{padding:3.2mm 4mm!important;font-family:var(--serif)!important;
+  font-size:8.6pt!important;line-height:1.88!important;background:#fff!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-ops .qt-ops-lead{padding:3mm 4mm!important;background:#FFFCF7!important;
+  font-family:var(--serif)!important;font-size:8.6pt!important;line-height:1.86!important}
+body[data-xv4="1"] .qt-ops-row{padding:3mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .qt-ops-no{width:8.8mm!important;height:8.8mm!important;font-family:var(--serif)!important;
+  font-size:9.4pt!important;font-weight:800!important;background:var(--fox-deep)!important;color:#fff!important}
+body[data-xv4="1"] .qt-ops-k{font-family:var(--serif)!important;font-size:10.4pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-ops-v{font-family:var(--serif)!important;font-size:8.4pt!important;line-height:1.8!important}
+
+/* —— 确定性标注 / 应期 / 口径 —— */
+body[data-xv4="1"] .qt-certs .qt-cert{padding:3.2mm 4mm!important;background:#fff!important}
+body[data-xv4="1"] .qt-cert-h b{font-size:10.2pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-cert-h em{font-family:var(--num)!important;font-size:11.6pt!important}
+body[data-xv4="1"] .qt-cert-track{height:1.8mm!important;background:var(--paper-deep)!important}
+body[data-xv4="1"] .qt-cert-val{font-family:var(--serif)!important;font-size:8.8pt!important;line-height:1.76!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-cert-why{font-family:var(--serif)!important;font-size:7.4pt!important;line-height:1.66!important}
+body[data-xv4="1"] .qt-notime-v{padding:3.2mm 4mm!important;background:#FFFCF7!important;
+  border-left:1.8pt solid var(--ochre)!important;font-family:var(--serif)!important;
+  font-size:8.6pt!important;line-height:1.86!important;color:var(--ink2)!important;text-wrap:pretty!important}
+body[data-xv4="1"] .qt-nt-row{padding:2.8mm 3.8mm!important;background:#fff!important}
+body[data-xv4="1"] .qt-nt-row b{font-size:9.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-nt-row em{font-family:var(--serif)!important;font-size:7.8pt!important;line-height:1.72!important}
+body[data-xv4="1"] .qt-scope .source-p{padding:3.2mm 4mm!important;font-family:var(--serif)!important;
+  font-size:8.6pt!important;line-height:1.88!important;background:#fff!important;text-wrap:pretty!important}
+
+/* —— 盘面影响总表 → 双列编目卡 —— */
+body[data-xv4="1"] .qt-iw-grid{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;
+  gap:1px!important;background:var(--line)!important}
+body[data-xv4="1"] .qt-iw-grid > .qt-iw-card{flex:1 1 calc(50% - 1px)!important;min-width:0!important;
+  padding:3mm 4mm 3.2mm!important;background:#fff!important}
+body[data-xv4="1"] .qt-iw-card h5{font-family:var(--serif)!important;font-size:10.8pt!important;font-weight:800!important}
+body[data-xv4="1"] .qt-iw-val{font-family:var(--serif)!important;font-size:8.5pt!important;line-height:1.7!important}
+body[data-xv4="1"] .qt-iw-desc{font-family:var(--serif)!important;font-size:7.8pt!important;line-height:1.72!important}
+
+@media (max-width:860px){
+  body[data-xv4="1"] .qt-board .qt-tiles{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .qt-lookup .qt-lk-flow{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body[data-xv4="1"] .qt-chain{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .qt-chain-row:not(:last-child)::after{content:"↓"!important;right:auto!important;
+    left:50%!important;top:auto!important;bottom:-2.2mm!important;transform:translateX(-50%)!important;padding:0 1mm!important}
+  body[data-xv4="1"] .qt-diverge .qt-dv-grid{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .qt-rates{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .qt-legend .qt-lg,body[data-xv4="1"] .qt-gloss .qt-gl-row{grid-template-columns:1fr!important;gap:.8mm!important}
+  body[data-xv4="1"] .qt-gl-m{text-align:left!important}
+  body[data-xv4="1"] .qt-iw-grid>.qt-iw-card{flex:1 1 100%!important}
+}
+@media (max-width:640px){
+  body[data-xv4="1"] .qt-lookup .qt-lk-flow{grid-template-columns:1fr!important}
+  body[data-xv4="1"] .qt-chant-row{grid-template-columns:10mm minmax(0,1fr)!important;gap:0 2.8mm!important}
+  body[data-xv4="1"] .qt-dim .source-p.point.xv4-pt{grid-template-columns:1fr!important}
+}
+"""
+CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_QT_V4

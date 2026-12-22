@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## [1.16.66] - 2026-12-22
+
+### 修复：15–20 六术 v4 题头灰色底块（发丝格容器透出 var(--line)）
+- **触发**：用户框选失物寻人报告里的 `div.sw-cap.xv-cap.xv4-cap`（三术并列 · 方位）反馈「这个灰色展示我不喜欢，重新设计下，不如没有颜色」。
+- **根因**：v4 为保留发丝分栏，把 `.sw-splits / .sf-profile / .tw-tiers / .xs-organs / .qt-rates` 等栅格容器背景设为 `var(--line)`；而 `xv4-cap` 题头在 v4 基座里是 `background:transparent!important`，题头作为栅格通栏子项就透出了整行 `var(--line)` 暖灰底色。
+- **修复**：`scripts/libs/util/atlas_ext/_common.py` 的 `V4_BASE_CSS` 把 `.xv4-cap` 与 `.xv4-panel > .xv4-cap` 的背景统一改为 `#fff!important`（保持下发丝线、墨方印与字号不变，不引入新色）；仅影响 v4 作用域 `body[data-xv4="1"]`，01–14 不受影响。实测六份报告全部 `.xv4-cap` 计算背景不再出现 `var(--line)` 灰底（射覆 46/46 白、失物寻人 16 个白 + 3 个维度轨暖纸、测字 25 白 + 11 个题签轨暖纸、相术 31 白 + 1 轨、天文占 21 白 + 1 轨、其他 29 白 + 9 个判词卡暖纸）。
+- **验收**：六份样例重出（15: 1,225,017 / 16: 1,203,988 / 17: 1,187,086 / 18: 1,210,989 / 19: 1,199,551 / 20: 1,206,392 字节）；`report_art.audit = True`、`design_system.audit_html` 全绿、`css_clean` 死声明 0；`render_coverage_test` 全量通过；结构快照 hash 不变（DOM 未变）；版本 1.16.65 → 1.16.66 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md` / `CHANGELOG.md`）。
+
+## [1.16.65] - 2026-12-22
+
+### 新增：15–20 六术 v4 典藏册页（共用判词账/名物笺基座 + 逐术编辑重排）
+- **触发**：用户要求对 `examples/html/15_射覆.html`、`16_失物寻人.html`、`17_测字.html`、`18_相术.html`、`19_天文占.html`、`20_其他.html` 的展示做下一轮升级，学习 `案例库/html` 的纸本典藏编辑风格，做到比现版更高级、更有设计感并重点治理排版问题；同时必须改底层生成代码，确保后续同术报告自动同规格。
+- **共用基座（`scripts/libs/util/atlas_ext/_common.py`）**：新增 `V4_BASE_CSS` 与 `xv4_activate / xv4_mark / xv4_caps / xv4_points / xv4_tone_of`，以 `body[data-xv4="1"]` 为作用域，仅由 15–20 六术 `CSS_V2` 追加、不进入全局 `ART_CSS`（01–14 不变）：
+  - 册页框 `xv4-panel` 上 1pt 墨线 + 下 `.5pt var(--line2)`，去侧框/圆角/阴影；统一题头 `xv4-cap` 透明底 + 下墨线 + 4.8mm 墨方印 + 11pt 衬线题 + 6.2pt sans 右附标（窄屏折叠整行左对齐）。
+  - **判词账**：全部 `p.source-p.point` 收敛为 `.xv4-pt`（左 30mm 轨道 = 1.8pt 语义左条 + 两位序 + 语义色标签；右 `.xv4-pk` 8.5pt 衬线 1.86 行高正文，justify + text-wrap:pretty + line-break:strict）；只有标签没有正文的点改挂 `.xv4-pt-head` 判词小标，不再产生空栏。
+  - **名物笺**：`at-gloss` 改双栏发丝格三段名物笺（名 / 释 / 出处），奇数末条通栏；`gloss` 经义对读改 8.9/8.7pt、1.88 行高；全页 `text-wrap:pretty`、标题 `text-wrap:balance`、`.artb-tile` 去裁剪。
+- **逐术重排（只增包裹层/语义类，不改原文数据）**：
+  - 15 射覆（`shefu.py`）：1.6 起例条件核对 → 五关核验谱；候选牌 01–06 序 + 9mm 方印 + 双列六面取象账；1.5 影响总表双列编目卡；7 四鉴 2×2。
+  - 16 失物寻人（`shiwu.py`）：4.x 六维 → 维度卷页（25mm 左轨 + 结论带 + 判词账）；3.x 三术合议牌 01–03；5.1 定级横匾；5.5 七阶阶尺（`data-step` 1–7 递增底条）。
+  - 17 测字（`cezi.py`）：2.x 十法/六法 → 法帖卡（33mm 左题签轨 + 01–05 序）；6.x 六维 → 维度卷页；5.2 定评横匾 + 七刻标尺；7.x 对勘甲乙签；8.2 三阶时序谱。
+  - 18 相术（`xiangshu.py`）：6.x 五件套四段落转判词账、题头去圈号归「结论」；事实清册双列；三停谱三栏；五官 2×2 / 十二宫双列末条通栏；两说对勘甲乙签；9.x 时间窗谱/止界账/行动帖。
+  - 19 天文占（`tianwen.py`）：黄道星位谱（十二宫隔列暖纸 + 七政落位账）；四余 2×2；三阶品第谱（递增刻度条）；占辞案语义左条；异说谱；四维分值账 + 合计横匾；影响总表双列编目卡。
+  - 20 其他（`qita.py`）：卦体档案 2 列牌位；四步检索谱；易林辞 → 林辞签（大序 + 吉绿凶朱左条 + 隔行暖纸）；三阶取象链谱；两派并议 2 列；四维判词账卡；四层校分 2×2。
+- **样例重出与验收**：六份样例经 `report_adapter.emit_from_source` 重出（15: 1,225,017 / 16: 1,203,988 / 17: 1,187,086 / 18: 1,210,989 / 19: 1,199,551 / 20: 1,206,392 字节），`report_art.audit = True`、`design_system.audit_html` 全绿、`css_clean` 死声明 0；DOM 审计 1280/768/390 三档无横向溢出、无裁切；`render_coverage_test` 新增「15–20 六术 v4 典藏册页」19 条断言；`design_snapshot_test --update` 仅 15–20 六术 hash 变化；六术仍为样例产出（非金标），蓝图状态不变。
+- **文档与版本**：`docs/报告视觉设计规范.md` 升 v1.89（v1.89 修订 + §7.5.43）；`docs/报告视觉设计规范.html` KPI 升 v1.89 并新增 6.61；`docs/报告设计升级总方案.md` 升 v1.46 并新增 §六十一；六术蓝图 `goldNotes` 追记 v4；版本 1.16.64 → 1.16.65 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `CHANGELOG.md`）。
+
+### 变更：15–20 六术报告版式与字号统一（v4 底层自动生效）
+- 所有后续同术报告由 `atlas_ext/<slug>.py` 自动执行 v4（`data-xv4="1"` + `CSS_<XX>_V4`），无需手工套用；旧版 `xxx-cap / xxx-panel` 样式继续保留以兼容历史底稿与 v3 断言。
+
 ## [1.16.64] - 2026-12-22
 
 ### 变更：examples 精简为每术法 1 对金标（20 底稿 + 21 HTML），技能体积净减少约 47 MB

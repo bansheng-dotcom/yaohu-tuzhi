@@ -578,7 +578,7 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
     <div class="kpi-row">
       <div class="kpi"><div class="l">适用</div><div class="v">20 术用户版报告</div><div class="s">11 术金标（34 份）为最低标准（非上限）；12–20 九术仍为样例产出（非金标）</div></div>
       <div class="kpi"><div class="l">金标</div><div class="v">11 术金标（34 份）· 已冻结蓝图 11 术</div><div class="s">六爻 5 / 梅花 3 / 小六壬 4 / 大六壬 3 / 奇门 3 / 八字 4 / 紫微 4 / 七政四余 2 / 金口诀 2 / 择日 2 / 风水 2（2026-12-21 v1.72 冻结）· 12–20 九术（投资占验 / 太乙神数 / 合婚 / 射覆 / 失物寻人 / 测字 / 相术 / 天文占 / 其他）为样例产出（非金标）· 全部 20 术已完成专属图鉴</div></div>
-      <div class="kpi"><div class="l">版本</div><div class="v">v1.87</div><div class="s">2026-12-22 · 合婚两份实测案例归档（14_合婚02/03）+ 底稿模板固化 + 规范 §7.5.42，技能 v1.16.62 · 上一版 v1.86 合婚 v5.3 四柱逐柱对勘谱 + 盘面解读合规硬门</div></div>
+      <div class="kpi"><div class="l">版本</div><div class="v">v1.89</div><div class="s">2026-12-22 · 15–20 六术 v4 典藏册页（判词账 / 名物笺 / 逐术编辑重排，题头纯白底修复）+ 规范 §7.5.43，技能 v1.16.66 · 上一版 v1.88 examples 精简与金标定案（v1.16.64）</div></div>
     </div>
   </div>
 
@@ -2382,6 +2382,19 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
     <div class="panel tone-jade"><div class="ph">底稿模板与同步</div>
       <p>新增 <code>docs/templates/合婚_厚解读_模板.md</code>：完整用法链（<code>--manifest</code> → 填模板 → <code>fcfv --strict --manifest</code> → <code>--report-from --skeleton</code>）+ 契约速记（16 段骨架、1.1–1.6 表、§2 六节三段式硬契约、③ 原文五步 ≥6 条、④ 评级层次精讲、⑤ 四则分歧、⑥ 六维五件套、附一–附六）+ 全部可变值 <code>{{…}}</code> 占位；注明合婚 v5 数字口径与「§2 缺粗标签会被形制门拒出报告」。</p>
       <p><code>docs/八字命理.md</code> 新增归档与模板段；<code>examples/骨架索引.md</code> 合婚行追注模板；<code>blueprints/hehun.json</code> samples 登记 3 份（基座 + 两实测）；<code>report_art.audit</code> / <code>design_system.audit_html</code> / <code>css_clean</code> 全绿；<code>doc_path_test</code> 死引用 0；版本 1.16.61 → 1.16.62。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="v4-15-20">
+  <h3 class="sec"><span class="n">6.61</span><span class="t">15–20 六术 v4 典藏册页：判词账 + 逐术编辑版式 · v1.89</span><span class="s">15_射覆 · 16_失物寻人 · 17_测字 · 18_相术 · 19_天文占 · 20_其他 · 技能 v1.16.65</span></h3>
+  <div class="cols">
+    <div class="panel tone-orange"><div class="ph">共用基座（V4_BASE_CSS · body[data-xv4="1"]）</div>
+      <p>仅由 15–20 六术 <code>CSS_V2</code> 追加、不进全局 <code>ART_CSS</code>：册页框上 1pt 墨线 + 下 <code>.5pt var(--line2)</code>；题头 <code>xv4-cap</code> 纯白底 <code>#fff</code>（不透明，防发丝格容器 <code>var(--line)</code> 透灰）+ 下墨线 + 4.8mm 墨方印 + 11pt 衬线题 + 6.2pt sans 右附标（窄屏折叠整行左对齐）。</p>
+      <p><b>判词账</b>：<code>p.source-p.point → .xv4-pt</code> 左 30mm 轨道（1.8pt 语义左条 + 两位序 + 语义色标签）+ 右 <code>.xv4-pk</code> 8.5pt 衬线 / 1.86 行高正文；空标签点转 <code>.xv4-pt-head</code> 判词小标不留空栏；<b>名物笺</b>：<code>at-gloss</code> 双栏发丝格三段（名 / 释 / 出处），奇数末条通栏；<code>gloss</code> 经义对读 8.9 / 8.7pt；全页 <code>text-wrap:pretty / balance</code>、<code>line-break:strict</code>、<code>.artb-tile</code> 去裁剪。</p></div>
+    <div class="panel tone-jade"><div class="ph">逐术重排（15–20）</div>
+      <p><b>15 射覆</b>：五关核验谱（序 / 关目 / 要求 / 本盘 / 核验 5 列）、候选牌 01–06 序 + 双列取象账、影响总表双列编目卡、四鉴 2×2。<br><b>16 失物寻人</b>：六维维度卷页（25mm 左轨 + 结论带 + 判词账）、三术合议牌 01–03、定级横匾、七阶阶尺（<code>data-step</code> 1–7 递增底条）。<br><b>17 测字</b>：法帖卡（33mm 左题签轨 + 01–05 序）、维度卷页、定评横匾 + 七刻标尺、分歧甲乙签、三阶时序谱。<br><b>18 相术</b>：五件套四段落转判词账（题头去圈号）、事实清册 2 列、三停谱三栏、五官 2×2 / 十二宫双列末条通栏、两说对勘甲乙签、时间窗谱 / 止界账 / 三行行动帖。<br><b>19 天文占</b>：黄道星位谱（十二宫隔列暖纸 + 七政落位账）、四余 2×2、三阶品第谱（递增刻度条）、占辞案语义左条、异说谱、四维分值账 + 合计横匾。<br><b>20 其他</b>：卦体档案 2 列牌位、四步检索谱、林辞签（大序 + 吉绿凶朱左条）、三阶取象链谱、两派并议 2 列、四层校分 2×2、操作意义四步。</p></div>
+    <div class="panel tone-cin"><div class="ph">验收与防漂移</div>
+      <p>六份 <code>examples/html/15–20</code> 经 <code>report_adapter.emit_from_source</code> 重出：<code>report_art.audit = True</code>、<code>design_system.audit_html</code> 全绿、<code>css_clean</code> 死声明 0；桌面 1280 / 平板 768 / 手机 390 三档 DOM 审计无横向溢出、无裁切；<code>render_coverage_test</code> 新增 19 条 v4 断言；<code>design_snapshot_test --update</code> 仅 15–20 六术 hash 变化；六术仍为样例产出（非金标），蓝图状态不变。版本 1.16.64 → 1.16.65。</p></div>
   </div>
 </section>
 </main>
