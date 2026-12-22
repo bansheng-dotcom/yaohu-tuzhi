@@ -40,9 +40,15 @@
 - 新增紫微模块需要重设计为「图」而非「表」时，先跑标准产线 `cast.py ziwei --report-from <底稿> --out <前缀>`，确认 `fcfv --strict` 与 `render_coverage_test` 全绿后再更新金标样例。
 - **兜底零容忍（交付门硬拒）**：`report_adapter._gate_structure` 已加入 Art 覆盖审计硬门——出现 `art-fallback` 兜底框、未覆盖顶层块、裸列表、裸表、代码残留即抛 `ReportGateError` 拒绝出报告（不落盘）；紫微报告额外禁止 `at-mosaic` / `at-dossiers` / `art-ledger` / `chart-cols` / `ch-grid` / `art-fallback` 且强制校验核心专属图鉴（`pn-ziwei`、`zw-gloss`、`zw-palaces`、`zw-huaflow`、`zw-flying`、`zw-geju`、`zw-daxian`、`zw-impact`）齐全。
 
+## 5.6 产出总规范：严格遵守技能 + 金标只是最低标准（2026-12-23 用户定稿）
+
+- **严格遵守**：所有产出（文案、底稿、报告、HTML）必须逐条照 `爻狐涂知/SKILL.md` 第零节 + `docs/<术>.md`「输出格式」+ `docs/解读层标准.md` + 各 RULE_SPEC 完美执行；不跳步、不删段、不并段、不降格、不简写，一条不合即不合格，退回重做。
+- **金标案例/样板只是最低标准（及格线，不是上限、不是可抄的模板）**：`examples/厚解读/`、`examples/html/`、`examples/*_FCFV样例.md`、`cases/_gold/` 全部视为下限；以后每一份产出报告都必须**明显优于金标**——盘面覆盖更全、原文考据更实、解读层更厚、白话更通、反例与边界更严、结构图文更完整，且仍过全部交付门（`fcfv --strict`、形制门、骨架对拍、`render_coverage_test`）。
+- **交付前自检**：拿同术金标逐项对比，凡「持平 / 照抄 / 略低」的项补到超越再交付；「不如金标」不得交付。（紫微按 §5.5 双金标硬指标执行，同样只当下限。）
+
 ## 6. 版本号与更新日志（每次更新必做）
 
-- 当前版本为 **v1.16.78**（2026-12-22，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
+- 当前版本为 **v1.16.79**（2026-12-23，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
 - 版本号语义（SemVer）：`MAJOR` 不兼容变更 / `MINOR` 新增功能 / `PATCH` 修复与样式微调。
 - 版本号同步点（缺一不可）：`pyproject.toml` `version`、`CITATION.cff` `version` + `date-released`、`爻狐涂知/VERSION`、`爻狐涂知/scripts/mcp_server.py` `SERVER_INFO`、`爻狐涂知/scripts/api_server.py` `FastAPI(version=...)`。
 - 更新日志写在仓库根 `CHANGELOG.md` 顶部：新版本一节置于最上，含日期与「新增 / 变更 / 修复」分类；已发布版本不删改。
