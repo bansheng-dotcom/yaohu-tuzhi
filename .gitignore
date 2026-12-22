@@ -34,5 +34,7 @@ workplace/
 *.html
 # 例外：20 术报告 HTML 作为版式金标准示例入库，供产线对齐、避免产出跑偏
 !爻狐涂知/examples/html/*.html
+# 例外：全量实测案例库（含 57 份实测 HTML）入库归档
+!案例库/html/*.html
 爻狐涂知/tests/event_backtest/reports/_cache/
 
