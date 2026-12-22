@@ -12950,14 +12950,33 @@ def _shiwu(soup):
             raw_lab = lab
             lp = strip_tags(lab).strip()
             if lp in ("人元", "贵神", "将神", "地分"):
+                vraw = strip_tags(val).strip()
+                mv = re.match(r"^(.+?)[（(](.+?)[）)]\s*$", vraw)
+                if mv:
+                    vmain, vmeta = mv.group(1).strip(), mv.group(2).strip()
+                else:
+                    vmain, vmeta = vraw, ""
+                mcls = "sw-four-meta"
+                if "凶" in vmeta:
+                    mcls += " sw-meta--xiong"
+                elif "吉" in vmeta:
+                    mcls += " sw-meta--ji"
                 four.append(
                     f'<article class="sw-four-c"><i>{esc(lp)}</i>'
-                    f'<b>{esc(strip_tags(val))}</b><em>{note}</em></article>')
+                    f'<b class="sw-four-main">{esc(vmain)}</b>'
+                    f'<em class="{mcls}">{esc(vmeta)}</em>'
+                    f'<p class="sw-four-note">{note}</p></article>')
             elif lp.startswith("五动") or lp.startswith("生克断"):
-                core = ("<b" in raw_lab) or ("核心信号" in strip_tags(note))
+                note_txt = strip_tags(note)
+                core = ("<b" in raw_lab) or ("核心信号" in note_txt)
+                note_clean = re.sub(r"\s*[←<\-—]+\s*本盘核心信号\s*$", "", note).strip()
+                val_clean = val.strip()
+                if val_clean.startswith("<b>") and val_clean.endswith("</b>"):
+                    val_clean = val_clean[3:-4].strip()
+                lab_html = esc(lp) + ('<em class="sw4-core-tag">本盘核心</em>' if core else "")
                 dongs.append(
-                    f'<article class="sw-dong{" core" if core else ""}"><i>{esc(lp)}</i>'
-                    f'<b>{val}</b><p>{note}</p></article>')
+                    f'<article class="sw-dong{" core" if core else ""}"><i>{lab_html}</i>'
+                    f'<b>{val_clean}</b><p>{note_clean}</p></article>')
             else:
                 facts.append(_sw_tile(lp, val, note))
         replace(el, f'<div class="sw-panel"><div class="sw-four">{"".join(four)}</div>'
@@ -13031,9 +13050,11 @@ def _shiwu(soup):
             lp = strip_tags(lab).strip()
             vp = strip_tags(val).strip()
             nt = strip_tags(note).strip().lstrip("—－- ").strip()
-            cur = ("<b" in raw_lab) or ("本盘" in nt) or ("42" in nt)
-            rows.append({"name": lp, "band": vp, "crit": nt, "cur": cur,
-                         "tag": "本盘 · 42" if ("42" in nt) else "本盘"})
+            cur = ("<b" in raw_lab) or ("本盘" in nt) or ("◀" in nt)
+            mcur = re.search(r"本盘\s*(\d+)", nt)
+            crit = re.sub(r"^[◀▶\s]*本盘\s*\d+\s*[·—\-]?\s*", "", nt).strip()
+            rows.append({"name": lp, "band": vp, "crit": crit, "cur": cur,
+                         "tag": ("本盘 · " + mcur.group(1)) if mcur else "本盘"})
         _render_band_ladder(el, rows)
     # 7.2 立刻去做 → 行动清单
     _run_kv_actions(soup, "7.2")

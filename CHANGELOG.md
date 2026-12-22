@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [1.16.69] - 2026-12-22
+
+### 变更：失物寻人 v4.2 金口诀式盘 / 七阶标尺 / 应期刻度牌重设计（含题头核心信号动态化）
+- **触发**：用户框选 `div.sw-jk`（金口诀 · 四位五动盘整块）、`div.sw-ladder`（七级定位 · 档位标尺）、`div.sw-forecast`（应期刻度），反馈排版和设计不好，要求重新设计并具高级感、设计感，同时改底层生成代码让同术全部报告自动同规格。
+- **金口诀 · 四位式盘（`scripts/libs/util/report_atlas.py` 的 `_shiwu` 1.3 + `atlas_ext/shiwu.py` `CSS_SW_V4` v4.2）**：把 `戊土（阳）` / `青龙（木，阳，吉）` 等值拆为**主名 `.sw-four-main`**（21pt 衬线，不再让 22pt 长串「青龙（木，阳，吉）」折成三行）+ **属性签 `.sw-four-meta`**（纸底小签，含「吉」转青玉、「凶」转朱砂）+ **位注 `.sw-four-note`**（底部点线分隔）；位名加前导方点，核心位/凶位方点与顶线着色（狐橙/朱砂），修复旧版四位卡宽窄不一、主字折行逼边问题。
+- **动象判词账 + 断案账**：动象账 `sw-dong` 改 `8mm 26mm 1.02fr 1.24fr` 四栏（序号默认浅墨、核心狐橙/凶象朱砂；核心行暖纸底 + 2.4pt 狐橙左条 + 行内实心「本盘核心」章，源文 `← 本盘核心信号` 箭头文案收进章内不再留在句尾）；去掉嵌套 `<b><b>`；断案账 `sw-tile` 改 `30mm 1.04fr 1.2fr` 三栏并加 `01–05` 序号与 `tone-x/tone-f` 左条；小节题签 `sw4-sub` 改暖纸底（上 1pt 墨线 + 下发丝线）。
+- **题头核心信号动态化（修 bug）**：`_panels` 不再硬编码「贼动（神克将）为本盘核心信号」，改为读取 `.sw-dong.core` 实际类目 + 关系生成（如「官动（神克干）」「财动（将克神）」），同步更新 `.sw-pan-jk .pan-cap span`（续盘 · 金口诀四位盘）的「为核心信号」题头，消除与正文核心行不一致。
+- **七级定位 · 七阶标尺**：删除旧递增底条与 v4.1 暗墨整块两套冲突规则（此前 `[data-step]` 底块高度因选择器优先级残留，形成灰块）；改为开放刻度标尺——七列、每列左上 `01–07` 序、16.4pt 宋体档名、7.6pt 等宽分带、底部通栏 `var(--line)` 刻度轨（当前档整段狐橙、暖纸底 + 2.4pt 狐橙顶线 + 狐橙「本盘 · 41」章），`.sw-band-crit:empty` 隐藏；860 / 640 改为七行账册式列表（左序 / 中档名 + 分带 / 右现位章，当前行狐橙左条）。
+- **应期刻度牌（`_forecast` 改结构 + CSS）**：空态由单条米色横条改为「期牌轨 + 观察刻度」——左 24mm 暖纸轨（19pt「期」+ 竖排「观察刻度」），右主句 9.4pt 衬线 + 括注（源文括号内提醒拆为 `.sw-fc-note`，赭金左条、7.8pt 墨灰）+ 底部无刻度空尺（发丝刻度线，不编造刻度）；题头墨印改赭金；640 轨转横排。
+- **测试与验收**：`tests/render_coverage_test.py` 更新为 3 条 v4.2 断言（式盘主名/属性签/位注/核心章与列宽 CSS；影响索引账 + 阶尺现位狐橙与动态分值；应期牌四件套），全量 20 术通过；`design_system_test.py` 全绿；`examples/html/16_失物寻人.html` 重出（1,288,897 字节）；两份产线报告 `workplace/report/失物寻人_赤口_20261212.html`（1,257,633）与 `失物寻人_速喜_20261212.html`（1,259,551）走 `cast.py shiwu --report-from --skeleton` 标准门重出通过；Playwright 1280 / 768 / 390 三档核验四区无横向溢出、截图复核新排版；`design_snapshot_test --update` 仅失物寻人 hash 变化。
+- **文档与蓝图**：`docs/报告视觉设计规范.md` 升 v1.91（v1.91 修订 + §7.5.45）；`docs/报告视觉设计规范.html` KPI 升 v1.91 新增 6.63；`docs/报告设计升级总方案.md` 升 v1.48（§六十一 追记 v4.2）；`design-system/blueprints/shiwu.json` `goldNotes` 追记 v4.2。
+- **版本**：1.16.68 → 1.16.69 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md` / `CHANGELOG.md`）。
+
+## [1.16.68] - 2026-12-22
+
+### 变更：失物寻人 v4.1 四区重设计（金口诀动象判词账 / 断案账 / 影响索引账 / 七阶阶尺现位墨章）
+- **触发**：用户框选失物寻人报告里的 `div.sw-dongs`（五动三条）、`div.sw-jkf`（用爻 / 旺衰 / 总断 / 事类 / 寻人五条）、`div.sw-impact`（影响权重图谱）、`div.sw-ladder`（七级定位），反馈「这些部分的排版和设计不好，需要重新设计，修改我们的代码」，要求高级感与设计感，并必须改底层生成代码让同术报告自动同规格。
+- **金口诀动象判词账（`scripts/libs/util/atlas_ext/shiwu.py` 新增 `_sw_v4_jinkou` + `CSS_SW_V4` v4.1）**：`.sw-dongs` 前加小节题签 `.sw4-sub`（上墨线 + 狐橙方点 + 11pt 衬线题 + 右附标）；每条改竖排编号判词账 `counter-reset:swdong!important`，四列 `9mm 25mm minmax(0,1.06fr) minmax(0,1.22fr)`——`::before` 输出 `01/02…`、`i` 类目、`b` 关系、`p` 释义（左发丝线），`.core` 狐橙左条 2.2pt + 暖纸底、`.xiong` 朱砂左条、奇偶 `#FDFCF9` 微纸底；任意条数自动铺满，消除旧 2 列 3 项留下的空半格。
+- **金口诀断案账（`.sw-jkf`）**：题签 `.sw4-sub--sw-jkf`；每条改三栏制 `28mm minmax(0,1.04fr) minmax(0,1.2fr)`——标签 / 判词 / 说明，说明左发丝线且末栏去尾空格（`padding-right:0`）；`tone-x` 朱砂、`tone-f` 狐橙；消除旧 3 列 5 项留下的空格。
+- **影响总表 → 影响索引账（`.sw-impact`）**：`.sw-imp-spec` 改封面式 2 列（左 14pt 标题，右 64mm 比例条 + 大数字图例，`grid-template-areas:"top bar" "top legend"`）；分组间上 1pt 墨线；`.sw-imp-card` 改四列索引账行 `13mm 34mm minmax(0,1.02fr) minmax(0,1.16fr)`（01–14 序号 / 卡名 / 取值 / 说明），左 2.2pt 语义色条 + 隔行暖纸，`desc` 7.7pt 左发丝线。
+- **七级定位 → 七阶阶尺现位墨章（`.sw-ladder`）**：旧 `data-step` 递增底条改七列等高卡（`min-height:32mm`，`counter-reset:swband` 右上输出 `01–07`，底部发丝线），档名 15pt 宋体、分带 7.8pt 等宽、说明 7.4pt；当前档 `background:var(--ink)!important` 暗墨实底白字 + `inset 0 2.4pt 0 var(--fox-deep)` 狐橙顶线，`.sw-band-cur` 狐橙底白字签；`_ladder` 与 `report_atlas._shiwu` 从 `.current` 行正则解析实际分值，题头动态输出「本盘 62 落『中平』」/「本盘 41 落『中下』」，删除硬编码 42 与「两档之间」。
+- **响应式**：860 断开——四位 2 列（偶数去右线、第 3 条起去底线）、动象改编号左列 + 三段堆叠、断案账 2 列 + 说明通栏、影响规格头单列纵向 + 卡片序 / 内容堆叠、阶尺 2 列（末条通栏）；640 断开阶尺单列。
+- **测试与验收**：`tests/render_coverage_test.py` 新增 2 条 v4.1 断言（动象判词账 + 断案账无留空格 / 影响索引账 + 阶尺现位墨章动态分值），全量 20 术通过；`design_system_test.py` 全绿；`examples/html/16_失物寻人.html` 经 `report_adapter.emit_from_source` 重出（1,283,509 字节）；两份产线报告 `workplace/report/失物寻人_速喜_20261212.html` / `失物寻人_赤口_20261212.html` 走 `cast.py --report-from` 标准门重出通过；`design_snapshot_test --update` 仅失物寻人 hash 变化（`5aaabbd6c19be7cb2e98`）；桌面 912 视口四组件宽 665px 无横向溢出，阶尺 7 列各 95px 等高 121px，当前档背景 `rgb(28,25,22)` 白字。
+- **文档与蓝图**：`docs/报告视觉设计规范.md` 升 v1.90（v1.90 修订 + 新增 §7.5.44）；`docs/报告视觉设计规范.html` KPI 升 v1.90 并新增 6.62；`docs/报告设计升级总方案.md` 升 v1.47 并在 §六十一追记 v4.1；`design-system/blueprints/shiwu.json` 的 `goldNotes` 追记 v4.1（仍为非金标样例）。
+- **版本**：1.16.67 → 1.16.68 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md` / `CHANGELOG.md`）。
+
 ## [1.16.67] - 2026-12-22
 
 ### 新增：docs/templates 补齐 15–20 六术厚解读底稿模板

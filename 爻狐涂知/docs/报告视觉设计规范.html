@@ -578,7 +578,7 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
     <div class="kpi-row">
       <div class="kpi"><div class="l">适用</div><div class="v">20 术用户版报告</div><div class="s">11 术金标（34 份）为最低标准（非上限）；12–20 九术仍为样例产出（非金标）</div></div>
       <div class="kpi"><div class="l">金标</div><div class="v">11 术金标（34 份）· 已冻结蓝图 11 术</div><div class="s">六爻 5 / 梅花 3 / 小六壬 4 / 大六壬 3 / 奇门 3 / 八字 4 / 紫微 4 / 七政四余 2 / 金口诀 2 / 择日 2 / 风水 2（2026-12-21 v1.72 冻结）· 12–20 九术（投资占验 / 太乙神数 / 合婚 / 射覆 / 失物寻人 / 测字 / 相术 / 天文占 / 其他）为样例产出（非金标）· 全部 20 术已完成专属图鉴</div></div>
-      <div class="kpi"><div class="l">版本</div><div class="v">v1.89</div><div class="s">2026-12-22 · 15–20 六术 v4 典藏册页（判词账 / 名物笺 / 逐术编辑重排，题头纯白底修复）+ 规范 §7.5.43，技能 v1.16.66 · 上一版 v1.88 examples 精简与金标定案（v1.16.64）</div></div>
+      <div class="kpi"><div class="l">版本</div><div class="v">v1.91</div><div class="s">2026-12-22 · 失物寻人 v4.2（金口诀四位式盘 / 七阶标尺刻度轨 / 应期刻度牌，题头核心信号动态化）+ 规范 §7.5.45，技能 v1.16.69 · 上一版 v1.90 失物寻人 v4.1 四区重设计（v1.16.68）</div></div>
     </div>
   </div>
 
@@ -2395,6 +2395,35 @@ font-family:var(--serif);font-size:8.2pt;font-weight:700;line-height:1}
       <p><b>15 射覆</b>：五关核验谱（序 / 关目 / 要求 / 本盘 / 核验 5 列）、候选牌 01–06 序 + 双列取象账、影响总表双列编目卡、四鉴 2×2。<br><b>16 失物寻人</b>：六维维度卷页（25mm 左轨 + 结论带 + 判词账）、三术合议牌 01–03、定级横匾、七阶阶尺（<code>data-step</code> 1–7 递增底条）。<br><b>17 测字</b>：法帖卡（33mm 左题签轨 + 01–05 序）、维度卷页、定评横匾 + 七刻标尺、分歧甲乙签、三阶时序谱。<br><b>18 相术</b>：五件套四段落转判词账（题头去圈号）、事实清册 2 列、三停谱三栏、五官 2×2 / 十二宫双列末条通栏、两说对勘甲乙签、时间窗谱 / 止界账 / 三行行动帖。<br><b>19 天文占</b>：黄道星位谱（十二宫隔列暖纸 + 七政落位账）、四余 2×2、三阶品第谱（递增刻度条）、占辞案语义左条、异说谱、四维分值账 + 合计横匾。<br><b>20 其他</b>：卦体档案 2 列牌位、四步检索谱、林辞签（大序 + 吉绿凶朱左条）、三阶取象链谱、两派并议 2 列、四层校分 2×2、操作意义四步。</p></div>
     <div class="panel tone-cin"><div class="ph">验收与防漂移</div>
       <p>六份 <code>examples/html/15–20</code> 经 <code>report_adapter.emit_from_source</code> 重出：<code>report_art.audit = True</code>、<code>design_system.audit_html</code> 全绿、<code>css_clean</code> 死声明 0；桌面 1280 / 平板 768 / 手机 390 三档 DOM 审计无横向溢出、无裁切；<code>render_coverage_test</code> 新增 19 条 v4 断言；<code>design_snapshot_test --update</code> 仅 15–20 六术 hash 变化；六术仍为样例产出（非金标），蓝图状态不变。版本 1.16.64 → 1.16.65。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="v41-shiwu">
+  <h3 class="sec"><span class="n">6.62</span><span class="t">失物寻人 v4.1 四区重设计：动象判词账 / 断案账 / 影响索引账 / 七阶阶尺现位墨章 · v1.90</span><span class="s">16_失物寻人 · 技能 v1.16.68</span></h3>
+  <div class="cols">
+    <div class="panel tone-orange"><div class="ph">重设计对象（atlas_ext/shiwu.py + report_atlas._shiwu）</div>
+      <p>用户框选 <code>.sw-dongs</code> / <code>.sw-jkf</code> / <code>.sw-impact</code> / <code>.sw-ladder</code> 反馈排版设计不佳。改底层生成代码，同术全部报告自动同规格：</p>
+      <p><b>动象判词账</b>（<code>.sw-dongs</code>）：小节题签 <code>.sw4-sub</code> + 四列索引账 <code>counter-reset:swdong</code>，<code>9mm 25mm 1.06fr 1.22fr</code>——<code>01/02…</code> 序 / 类目 / 关系 / 释义；核心狐橙左条暖纸、凶象朱砂左条，奇偶微纸底，任意条数无空格。<br><b>断案账</b>（<code>.sw-jkf</code>）：三栏制 <code>28mm 1.04fr 1.2fr</code>（标签 / 判词 / 说明），末栏去尾空格；<code>tone-x</code> 朱砂、<code>tone-f</code> 狐橙。</p></div>
+    <div class="panel tone-jade"><div class="ph">影响索引账 + 七阶阶尺</div>
+      <p><b>影响索引账</b>（<code>.sw-impact</code>）：<code>.sw-imp-spec</code> 封面式 2 列（左 14pt 标题 / 右 64mm 比例条 + 大数字图例，<code>grid-template-areas:"top bar" "top legend"</code>）；分组上墨线；<code>.sw-imp-card</code> 四列索引账行 <code>13mm 34mm 1.02fr 1.16fr</code>（01–14 序 / 卡名 / 取值 / 说明，语义左条 2.2pt、隔行 <code>#FDFCF9</code>）。</p>
+      <p><b>七阶阶尺</b>（<code>.sw-ladder</code>）：七列等高卡（<code>min-height:32mm</code>，右上 <code>01–07</code> 序 counter，底部发丝线）；档名 15pt 宋体；当前档改暗墨实底 <code>background:var(--ink)!important</code> + 狐橙顶线 2.4pt 白字，<code>.sw-band-cur</code> 狐橙底白字；<code>_ladder</code> 与 <code>_shiwu</code> 从当前行动态解析分值，题头「本盘 62 落「中平」」/「本盘 41 落「中下」」，删除硬编码 42 与「两档之间」。</p></div>
+    <div class="panel tone-cin"><div class="ph">验收与防漂移</div>
+      <p>860 / 640 两档响应式同步重排（四位 2 列、动象编号左列 + 三段堆叠、断案账 2 列 + 说明通栏、影响卡序 + 内容堆叠、阶尺 2 列→单列）；<code>render_coverage_test</code> 新增 2 条 v4.1 断言；<code>examples/html/16_失物寻人.html</code>（1,283,509 字节）与两份 workplace 失物寻人报告（速喜 / 赤口）经标准门重出，<code>report_art.audit</code> / <code>design_system.audit_html</code> / <code>css_clean</code> 全绿；<code>design_snapshot_test --update</code> 仅失物寻人 hash 变化；912 视口四组件宽 665px 无横向溢出。版本 1.16.67 → 1.16.68。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="v42-shiwu">
+  <h3 class="sec"><span class="n">6.63</span><span class="t">失物寻人 v4.2：金口诀式盘 / 七阶标尺 / 应期刻度牌 · v1.91</span><span class="s">16_失物寻人 · 技能 v1.16.69</span></h3>
+  <div class="cols">
+    <div class="panel tone-orange"><div class="ph">四位式盘 + 动象账 / 断案账</div>
+      <p><code>_shiwu</code> 把「戊土（阳）」「青龙（木，阳，吉）」拆为 <code>.sw-four-main</code> 21pt 主名 + <code>.sw-four-meta</code> 属性签（吉 <code>sw-meta--ji</code> 青玉 / 凶 <code>sw-meta--xiong</code> 朱砂）+ <code>.sw-four-note</code> 位注；位名前导方点按核心 / 凶位着色，消除 22pt 长串折行逼边。</p>
+      <p>动象账 <code>8mm 26mm 1.02fr 1.24fr</code>（序号默认浅墨，核心行内实心「本盘核心」章替代源文箭头，去掉嵌套 <code>&lt;b&gt;</code>）；断案账 <code>30mm 1.04fr 1.2fr</code> + <code>counter-reset:swdan</code> 01–05 序、<code>tone-x/tone-f</code> 左条；子题签暖纸底。</p>
+      <p><b>题头修复</b>：<code>_panels</code> 读 <code>.sw-dong.core</code> 生成「{类目}（{关系}）为本盘核心信号」，同步 <code>.sw-pan-jk .pan-cap span</code>，不再硬编码「贼动（神克将）」。</p></div>
+    <div class="panel tone-jade"><div class="ph">七阶标尺（开放刻度轨）</div>
+      <p>删除旧递增底条与 v4.1 暗墨整块两套规则；新设计七列开放刻度尺（<code>min-height:25mm</code>）：左上 <code>01–07</code> 序、16.4pt 档名、7.6pt 分带、底部通栏 2.4mm <code>var(--line)</code> 刻度轨（<code>right:1px</code> 留缝）；当前档暖纸底 + 2.4pt 狐橙顶线 + 狐橙序 / 档名 + 狐橙刻度段 + 狐橙「本盘 · 41」章；860 / 640 改七行账册列表（现位狐橙左条）。</p></div>
+    <div class="panel tone-cin"><div class="ph">应期刻度牌 + 验收</div>
+      <p><code>_forecast</code> 改「左 24mm 期牌轨（19pt 期 + 竖排观察刻度）/ 右主句 9.4pt + 括注 <code>.sw-fc-note</code>（赭金左条 7.8pt）+ <code>.sw-fc-meter</code> 空刻度尺」，源文括号内提醒不再挤在米色横条里；题头墨印转赭金 <code>var(--ochre)</code>；640 轨转横排。</p>
+      <p><code>render_coverage_test</code> 3 条 v4.2 断言全量通过；<code>design_system_test</code> 全绿；<code>examples/html/16_失物寻人.html</code> 1,288,897 字节；赤口 1,257,633 / 速喜 1,259,551 经 cast 标准门重出；Playwright 1280 / 768 / 390 无横向溢出截图复核；<code>design_snapshot_test --update</code> 仅失物寻人 hash 变化。版本 1.16.68 → 1.16.69。</p></div>
   </div>
 </section>
 </main>

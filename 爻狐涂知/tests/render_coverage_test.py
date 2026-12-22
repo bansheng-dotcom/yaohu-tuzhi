@@ -1784,7 +1784,39 @@ def main():
         ck("失物寻人 v4 三术合议牌 01–03 + 七阶阶尺（data-step 1–7）",
            len(_s16v.select(".sw-splits .sw-sp .sw4-no")) == 9
            and len(_s16v.select(".sw-ladder .sw-band[data-step]")) == 7
-           and '.sw-band[data-step="7"]::after{height:6.4mm!important}' in _css_flat("失物寻人"))
+           and "counter-reset:swband!important" in _css_flat("失物寻人"))
+        ck("失物寻人 v4.2 金口诀式盘（主名/属性签/位注）+ 动象判词账 + 断案账",
+           len(_s16v.select(".sw-jk .sw-four-c .sw-four-main")) == 4
+           and len(_s16v.select(".sw-jk .sw-four-c .sw-four-meta")) == 4
+           and len(_s16v.select(".sw-jk .sw-four-c .sw-four-note")) == 4
+           and len(_s16v.select(".sw-jk .sw-four-meta.sw-meta--ji")) >= 1
+           and len(_s16v.select(".sw-jk .sw4-sub")) >= 2
+           and len(_s16v.select(".sw-jk .sw-dongs .sw-dong")) >= 2
+           and all(x.find("i") is not None and x.find("b") is not None and x.find("p") is not None
+                   for x in _s16v.select(".sw-jk .sw-dongs .sw-dong"))
+           and len(_s16v.select(".sw-jk .sw-dongs .sw-dong.core .sw4-core-tag"))
+           == len(_s16v.select(".sw-jk .sw-dongs .sw-dong.core"))
+           and len(_s16v.select(".sw-jk .sw-jkf .sw-tile")) >= 3
+           and "counter-reset:swdong!important" in _css_flat("失物寻人")
+           and "grid-template-columns:8mm26mmminmax(0,1.02fr)minmax(0,1.24fr)!important" in _css_flat("失物寻人")
+           and "counter-reset:swdan!important" in _css_flat("失物寻人")
+           and "grid-template-columns:30mmminmax(0,1.04fr)minmax(0,1.2fr)!important" in _css_flat("失物寻人")
+           and "五动·" not in _s16v.select_one(".sw-jk .sw-cap").get_text())
+        ck("失物寻人 v4.2 影响索引账 + 七阶标尺刻度轨（动态分值 · 现位狐橙）",
+           len(_s16v.select(".sw-impact .sw-imp-card")) >= 10
+           and "grid-template-columns:13mm34mmminmax(0,1.02fr)minmax(0,1.16fr)!important" in _css_flat("失物寻人")
+           and len(_s16v.select(".sw-ladder .sw-band.current")) == 1
+           and "counter-reset:swband!important" in _css_flat("失物寻人")
+           and "box-shadow:inset02.4pt0var(--fox-deep)!important" in _css_flat("失物寻人")
+           and "落「" in _s16v.select_one(".sw-ladder .sw-cap").get_text()
+           and "两档之间" not in _s16v.select_one(".sw-ladder .sw-cap").get_text())
+        ck("失物寻人 v4.2 应期刻度牌（期牌轨 + 主句 + 括注 + 空刻度尺）",
+           len(_s16v.select(".sw-forecast .sw-fc-rail")) == 1
+           and len(_s16v.select(".sw-forecast .sw-fc-main .sw-fc-p")) == 1
+           and len(_s16v.select(".sw-forecast .sw-fc-note")) == 1
+           and len(_s16v.select(".sw-forecast .sw-fc-meter")) == 1
+           and "grid-template-columns:24mmminmax(0,1fr)!important" in _css_flat("失物寻人")
+           and "writing-mode:vertical-rl!important" in _css_flat("失物寻人"))
         _s17v = _soup_of("测字")
         ck("测字 v4 法帖卡（33mm 左题签轨 + 01–05 序）+ 维度卷页",
            len(_s17v.select(".cz-method > header .cz4-mno")) == 5
