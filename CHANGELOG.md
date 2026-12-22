@@ -1,5 +1,132 @@
 # CHANGELOG
 
+## [1.16.78] - 2026-12-23
+
+### 重设计：卷首第一页改「紧凑题头」（报告为连续长卷，不做分页式大封面）
+- **问题**：报告本体是连续长卷、不按页分；旧版 `.brand-cover` 定死 `min-height:247mm` 并强制分页，造成整页大量留白，且封面信息与后续正文割裂、元素重复（大标题、大狐狸图、大印章、重复的落款栏）。
+- **底层方案（`report.py` 新增 `_COVER_CSS`，经 `_desktop_fit_lock()` 以 `<style id="yaohu-cover-v1">` 注入，每次输出先移除旧版再注入当前版）**：
+  - `.brand-cover` 取消 `min-height` 与分页：`min-height:0; page-break-after:auto; break-after:auto`，只保留紧凑内边距，正文紧随其后；
+  - 版头 `.bc-masthead` 压缩：logo 10.5mm、品牌字 14pt、印 7mm，下划发丝线；
+  - 主区 `.bc-layout` 改 `minmax(0,1fr) 52mm` 紧凑两栏：左侧 kicker 6.2pt → 标题 26pt → 30mm 橙色短线 → 问事条（黑标签 + 左橙边浅底）→ 一句话结论（左橙边浅底卡片，11pt 正文）；
+  - 右侧吉祥兽限高 48mm / 宽 50mm，保留小图注，隐藏叠在图上多余 `一爻知几` 方印；
+  - 隐藏重复元素：`.sub`（与 KPI 行重复的方法/日期）、`.bc-colophon`（与版头重复的品牌栏）、`.bc-seal`（重复印章）；
+  - `.kpi-row` 改为紧凑三列信息条（术法 / 占期 / 置信），仅 2.2mm 上下内边距。
+- **效果**：封面高度由约 237mm 压到约 95–105mm，原整页空白被清除，所有报告内容自然衔接。
+- **同步**：30 份 HTML（21 金标 + 9 workplace 报告）全部移除旧 cover 样式并注入 `yaohu-cover-v1`；两案经标准产线重出。
+- **版本**：1.16.77 → 1.16.78 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.77] - 2026-12-23
+
+### 底层改造：卷末页脚 v4（去掉左框线/渐变底 + 落款句重写为古雅短句）
+- **反馈**：v3 页脚左侧框线与渐变底色多余；「势在盘上，路在脚下。」偏 AI、不好听；要求改底层产出代码，保证以后每份报告产出都生效，而不是只改单个报告。
+- **底层代码改动（`scripts/libs/util/report.py`）**：
+  - `_FOOTER_CSS` 升级为 `yaohu-footer-v4`：`.be-grid` 去除左侧 2.2pt 竖线与狐橙渐变底，改纯纸面透明底 + 上下 .5pt 发丝线；去掉落款标题竖线与缩进，改单行题签排版（12pt、字距 .12em、后半句狐橙深）；吉祥兽保持 24mm 干净主标（无圆框/方框/底托/水印）；
+  - 报告生成器落款文案由「势在盘上，路在脚下。」改为 **「观其象，玩其辞，知其几。」**（化用《周易·系辞》「观其象而玩其辞」「知几其神乎」，贴合爻狐涂知「一爻知几」与涂青玉书卷气）；
+  - `_desktop_fit_lock()` 注入逻辑改为：**每次输出前先移除任意旧版 `yaohu-footer-v*` 再注入当前 v4**，保证以后新增产出自动使用最新页脚；`design-system/tools/build_preview.py` 预览文案同步。
+- **产物同步**：30 份 HTML（21 金标 + 9 workplace 报告）全部替换落款文案并注入 v4；两案经标准产线重出；结构快照基线已按预期更新。
+- **版本**：1.16.76 → 1.16.77 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.76] - 2026-12-23
+
+### 重设计：卷末页脚 v3 · 去青玉绿、去吉祥兽圆框与底托、重排落款诗句
+- **反馈**：用户认为 v2 的青玉绿不符合当前主题色；吉祥兽被放进圆圈、后面还有小方框底托不好看；「势在盘上，路在脚下。」需要重新设计。
+- **改动（`report.py` `_FOOTER_CSS` 升级为 `yaohu-footer-v3`）**：
+  - **彻底去绿**：删除全部 jade 变量引用；恢复品牌主题——狐橙 `--fox` / 狐橙深 `--fox-deep` + 墨色 `--ink` + 朱砂 `--cinnabar` + 暖米纸底（淡淡狐橙暖晕渐层）；
+  - **吉祥兽去框**：`.be-art` 去掉圆形底、青玉环、背景色、边框、圆角与裁剪；仅保留干净的 24mm 灵狐主标（`mix-blend-mode:multiply` 融入纸面），取消「玉」字水印；
+  - **落款诗句重排**：改为双行错落两行诗式排版——左侧 1.6pt 狐橙竖线，第一行「势在盘上，」墨色，第二行「路在脚下。」狐橙深色并右缩进 4.8mm，字号 11.8pt、字距 .16em、行高 1.62；
+  - 免责声明左侧标记改狐橙深色；落款条保持 .5pt 上下发丝线 + 左 2.2pt 狐橙竖标，高约 24mm；
+  - 题眉、朱砂小印（4.8mm「爻」）保留，去掉多余装饰。
+- **同步**：30 份 HTML 由 `_desktop_fit_lock()` 自动移除旧 `yaohu-footer-v2` 并注入 `yaohu-footer-v3`；版本 1.16.75 → 1.16.76。
+- **版本**：同步 `VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`。
+
+
+## [1.16.75] - 2026-12-23
+
+### 重设计：卷末页脚改为「青玉题签」窄幅细收束（涂青玉品牌）
+- **问题**：旧版 `.end-note` 页脚体量过大——免责声明 9.4pt + 大段留白、落款标题 27pt 双行、48mm 狐狸大图、84pt 爻字水印，视觉头重脚轻且占据大量卷末版面。
+- **新设计（`report.py` 新增 `_FOOTER_CSS`，经 `_desktop_fit_lock()` 以 `<style id="yaohu-footer-v2">` 注入所有报告，覆盖旧规则）**：
+  - 免责声明压缩为 7.8pt / 1.78 行高细字说明带（上下 .5pt 发丝线 + 左侧青玉圆点），上下留白收紧；
+  - `.be-grid` 改为「青玉题签」窄条：通栏细线 + 左侧 2.2pt 青玉竖标 + 淡青玉→米白渐层底；高度由约 60mm 收至约 26mm；
+  - 落款标题 27pt 双行改 12.6pt 单行（前半墨色，后半青玉深色），去掉大爻字水印改用 38pt 淡青玉「玉」字底纹；
+  - `爻狐涂知 · 一爻知几` 题眉改青玉深色 + 狐橙小方点；`涂青玉 · 敬呈` 配 4.8mm 朱砂小印（去掉重投影与旋转幅度）；
+  - 狐狸主标缩至 21mm 圆形青玉底徽章（`--jade-soft` 底 + `--jade` 细环，mix-blend-multiply 融入纸面）。
+- **同步**：30 份 HTML（21 金标 + 9 workplace 报告）全部注入新页脚样式；两案走标准产线重出，`<script>` 数仍为 0。
+- **版本**：1.16.74 → 1.16.75 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.74] - 2026-12-23
+
+### 全 20 术统一防灰块总闸：任意条数灰底缝隙网格末行自动补位（_GRID_FILL_CSS）
+- **需求**：所有报告产出时都不得出现灰块；保留已有排版适配结果，只解决末行空缺露灰的问题。
+- **实现**：从 20 术金标 + 实际产出中提取全部灰底 `display:grid` 缝隙组件（按计算样式：灰底 #E3E5E1/#C9CEC8、gap 1px、单一列宽子项），自动生成 246 条「子项数 mod 列数 → 末项 grid-column:span」补位规则，写入 `report.py` 的 `_GRID_FILL_CSS`，由 `_desktop_fit_lock()` 以 `<style id="yaohu-grid-fill">` 注入全部报告 `<head>`，覆盖所有条数而非固定条数。
+- **覆盖**：2 列 / 3 列 / 4 列 / 5 列 / 6 列 / 7 列 / 12 列灰底网格共 86 个组件类（at-gloss、bz-*、cz-*、fs-*、jk-*、lj-*、ly-*、mh-*、qz-*、sf-*、sw-*、tw-*、ty-*、tz-*、xl-*、xs-*、zr-*、artb-ring 等）；跳过已自带跨列逻辑的 multi 网格。
+- **同步**：30 份 HTML（21 份金标 + 9 份 workplace 报告）全部由 `_desktop_fit_lock` 注入新总闸；两案经标准产线重出，`<script>` 数仍为 0。
+- **验收**：`tests/gray_gap_test.py` 30 份全过；`design_system_test`、`doc_path_test` 通过。
+- **版本**：1.16.73 → 1.16.74 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.73] - 2026-12-23
+
+### 修复：灰底缝隙网格末行空缺露出灰块（射覆六维画像 / 六维画像表 / 盲区）+ 全量灰块回归门
+- **现象**：射覆报告的「六维画像」`.sf-profile`（7 维落 3 列）、「六维画像表」`.sfv-dims`（7 项落 3 列）、「盲区」`.sf-blind`（2 张卡落 3 列）在末行留出空单元格，容器 `background:var(--line)` 的灰底直接露出，形成成片灰块；旧报告 `射覆_震离坎_20261222` 同样命中。
+- **根因**：发丝网格用「容器灰底 + gap:1px」画分隔线；子项数不能被列数整除时，空单元格没有子项覆盖。射覆六维维度数随盘面可 6/7 变化，属可变条数网格，此前没有为末项补位。
+- **修复（`scripts/libs/util/atlas_ext/shefu.py` 新增 `CSS_SF_FILL` 并追加到 CSS_V2）**：
+  - 带通栏题头的 3 列网格（`.sf-profile / .sf-blind / .sf-conds / .sf-flow / .sf-six / .sf-chuans / .sfv-chuans`）：子项 mod 3 = 1 末项 `grid-column:span 3`，mod 3 = 2 末项 `grid-column:span 2`；
+  - 无题头 3 列网格 `.sfv-dims`：按项数 mod 3 = 1 / 2 分别 span 3 / span 2；
+  - 带题头 2 列网格 `.sf-cert / .sf-qs`：奇数项末项 span 2。
+- **全量排查**：逐页展开 details 对 20 术金标 + 全部 workplace 报告做灰底网格几何审计；除射覆外其余 19 术当前样例无成片灰块，根因属共享「灰底缝隙网格」写法，后续条数变化仍需同类补位规则。
+- **新增测试**：`tests/gray_gap_test.py`（展开全部 details，检查所有灰底 grid 容器末行右侧空白 >30px × 行高 >20px 即失败）；当前 30 份报告全通过（20 术金标 21 份 + workplace 9 份）。
+- **重出与同步**：`射覆_左手物品_20261222`、`射覆_震离坎_20261222` 走标准门重出；`examples/html/15_射覆.html` 注入同一补位 CSS；`射覆_太常玄武六合` 经审计无空洞。
+- **版本**：1.16.72 → 1.16.73 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.72] - 2026-12-22
+
+### 修复：整页等比缩放改为纯 CSS（不注入任何脚本，过报告回归「无 script 标签」门）
+- **根因**：`report_regression.py` 硬门要求报告 HTML 不含 `<script>`；1.16.71 的 `yaohu-desktop-fit-js` 触发 3 项失败（无 script 标签 / 嵌图后仍无 script / 通用报告无 script），且 `_strip_emoji_output()` 的空括号清理会误删 JS 中的 `()`。
+- **改为纯 CSS**：`_DESKTOP_FIT_CSS` 使用 `body .page{zoom:min(1, calc(100vw / 793.7px))}`（793.7px＝210mm@96dpi），按屏宽精确等比缩放、桌面端自动封顶 1；另加 `@supports not (zoom: min(1, calc(100vw / 793.7px)))` 回退（按 392/360/340/320/280 断点给保守 zoom），老旧浏览器也能整页看全不横向滚动；移除全部 JS 注入。
+- **保留**：停用 max-width 响应式重排（追加 `and (min-width:99999px)`）、`overflow-x:hidden`、viewport 允许双指放大；`_desktop_fit_lock` 对已注入样式幂等（跳过 `id="yaohu-desktop-fit"`）。
+- **验证**：21 份金标 + 两案在 390/360/320px 下 `zoom=0.49137/0.453572/0.403175`、页宽严格等于视口、scrollWidth＝视口宽、无横向滚动、梅花五卦盘仍 5 列；1440px 下页宽 793.7、zoom=1；HTML 中 `<script>` 数为 0。
+- **版本**：1.16.71 → 1.16.72 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.71] - 2026-12-22
+
+### 变更：手机端改为与电脑端同一 A4 版面（整页等比缩放），不再响应式重排
+- **需求确认**：用户明确要求「手机端看到的报告和电脑端看到的一样」，并在三项选择中确认：**整页等比缩放**、**不允许横向滑动必须整页看全**、**全部 20 术 + 金标统一改**；可双指放大看细节。
+- **实现（`scripts/libs/util/report.py` 新增 `_desktop_fit_lock()`，在 `to_html()` 末道执行）**：
+  - 停用全部含 `max-width` 的响应式媒体查询（追加 `and (min-width:99999px)`，桌面/平板/手机统一走桌面样式；`@media print` 保留）；
+  - 注入 `yaohu-desktop-fit` 样式：`html,body{max-width:100%;overflow-x:hidden}` + `body .page{zoom:var(--yaohu-fit-zoom,1)}`；
+  - 注入 `yaohu-desktop-fit-js` 脚本：按 `vw / (210mm@96dpi=793.7px)` 计算缩放比（上限 1），在 `DOMContentLoaded / load / resize / orientationchange` 时更新 `--yaohu-fit-zoom`；手机端整页按屏宽等比缩放、不重排、不横向滚动；桌面端（≥794px）zoom=1，A4 版面保持原样；
+  - viewport 更新为 `width=device-width,initial-scale=1,minimum-scale=0.25,maximum-scale=5,user-scalable=yes`，保留双指放大。
+- **清理**：移除 `report_atlas.py` 中已停用的 `MOBILE_CSS` 响应式重排注入（上一版 1.16.70 方案被本版取代）；21 份 `examples/html/*.html` 全部经 `_desktop_fit_lock` 重写为同一规则。
+- **产线重出**：梅花·家猫此刻状态、射覆·左手物品两份报告走 `cast.py --report-from --skeleton` 标准门重出；390 / 360 / 320px 下整页缩放落屏、无横向滚动、五卦盘保持电脑端五列；1440px 下 `.page` 仍为 794px 居中、zoom=1。
+- **测试**：重写 `tests/mobile_layout_test.py`——静态契约（zoom 变量 / 停 max-width 重排 / viewport 可放大 / 末道调用）+ Playwright 实机审计（21 份金标 × 390/320 整页落屏与 1440 桌面版面不变，梅花五列盘列数=5）。
+- **版本**：1.16.70 → 1.16.71 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+
+## [1.16.70] - 2026-12-22
+
+### 修复：全 20 术移动端排版适配总闸 + 梅花/射覆两案按金标以上标准重出
+- **触发**：用户复核两案（梅花·家猫此刻状态 / 射覆·左手物品）指出：实际产出未逐项对照金标、内容厚度不足、手机端排版差（梅花五卦盘被裁切、七政流年矩阵挤压、合婚四柱对勘截断、金口诀四位盘右栏压成窄条）。
+- **根因**：多术专属扩展的 `!important` 规则在移动端媒体查询之后再次覆盖列宽（梅花 `g5-grid` 被锁 5 列、七政 `qz-fy-row` 被锁 4 列、金口诀 `jk-vp` 被锁 2 列、大限谱被锁 4 列）；`pn-yao` 固定 22mm 无 `max-width`；合婚四柱对勘谱在 640 以下仍锁多列且 `hh5-cm-fn` 强制 nowrap。
+- **移动端适配总闸（`scripts/libs/util/report_atlas.py` 新增 `MOBILE_CSS`，注入顺序在所有术法 CSS 之后）**：
+  - 通用：`pan-card` 内 `.pn-yao` 改为 `width:100%` 且 `max-width:22mm`、爻线高度自适应、`svg` 等比缩放；
+  - 梅花：五卦盘改为 3 列（3+2）分行、末格自动跨 2 列补满，360 以下 2 列，爻线随格宽缩放不再裁切；
+  - 七政四余：流年矩阵 2/3/4/5 列均改单列行账、隐藏表头行；大限谱改 `8mm 1fr auto` 并让注文通栏；洞微限、观星稿 360 以下单列；修复 320 下 `.qz-dx-*` 溢出；
+  - 金口诀：四位立盘纵向堆叠（四位在上、生克图在下），四位行改两行制（位名/大字 + 标签/说明），盘面提要与生克账单列；`jk-cap` 标题允许换行；
+  - 合婚：640 以下四柱对勘谱改为单柱卡片账（左语义色条 + 行标直显 + 括注换行），消除截断；
+  - 太乙：分档论证 / 事态进度三段题头与内容在 360 以下可换行不溢出。
+- **金标同步**：21 份 `examples/html/*.html` 注入同一 `MOBILE_CSS` 并同步 `.pn-yao{max-width:100%}`，金标本身在 390/360/320 三档无横向溢出、无裁切。
+- **实际产出重出（标准产线 `cast.py --report-from --skeleton`，门禁全开）**：
+  - 梅花·家猫此刻状态：底稿按金标结构补齐原文五步（八条原文的逐句白话全部改为 `「原句」——白话` 对读，触发 `gloss/gl-row` 45 行）、扩写体用/卦象/分步/三处分歧/结论与行动，底稿汉字 12,533 → 18,706，HTML 正文 17,123 → 25,121 字（汉字 19,329；金标 02_梅花 24,664 字 / 17,627 汉字）；
+  - 射覆·左手物品：12 条原文逐句白话全部重构为 `「原句」——白话` 对读（`gloss/gl-row` 47 行），底稿汉字 18,317 → 19,764，HTML 正文汉字 20,757（金标 15_射覆 16,898 汉字）；
+  - 两案均通过 `fcfv_test --strict`、底稿预检、设计系统契约门、形制门，Playwright 390/360/320 三档无溢出无裁切。
+- **测试**：新增 `tests/mobile_layout_test.py`（静态契约 + Playwright 可选布局审计：390/320 两档检查梅花/七政/金口诀/合婚样例与两案无横向溢出、无裁切）。
+- **版本**：1.16.69 → 1.16.70 全同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.16.69] - 2026-12-22
 
 ### 变更：失物寻人 v4.2 金口诀式盘 / 七阶标尺 / 应期刻度牌重设计（含题头核心信号动态化）

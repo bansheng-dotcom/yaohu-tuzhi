@@ -1678,3 +1678,29 @@ body[data-xv4="1"] .sf-risk .vc-body .source-p{font-size:8.5pt!important;line-he
 }
 """
 CSS_V2 = CSS_V2 + "\n" + V4_BASE_CSS + "\n" + CSS_SF_V4
+
+# ===== 灰底 1px 缝隙网格防空洞：末行最后一张卡片按余数列自动补位（v1.16.73） =====
+CSS_SF_FILL = r"""
+/* 带通栏题头的 3 列网格：子项数 mod 3 = 1 时末项占满整行；mod 3 = 2 时末项跨 2 列 */
+body .sf-chuans>.sf-cap~:last-child:nth-child(3n+2),
+body .sf-profile>.sf-cap~:last-child:nth-child(3n+2),
+body .sf-blind>.sf-cap~:last-child:nth-child(3n+2),
+body .sf-conds>.sf-cap~:last-child:nth-child(3n+2),
+body .sf-flow>.sf-cap~:last-child:nth-child(3n+2),
+body .sf-six>.sf-cap~:last-child:nth-child(3n+2),
+body .sfv-chuans>.sf-cap~:last-child:nth-child(3n+2){grid-column:span 3!important}
+body .sf-chuans>.sf-cap~:last-child:nth-child(3n),
+body .sf-profile>.sf-cap~:last-child:nth-child(3n),
+body .sf-blind>.sf-cap~:last-child:nth-child(3n),
+body .sf-conds>.sf-cap~:last-child:nth-child(3n),
+body .sf-flow>.sf-cap~:last-child:nth-child(3n),
+body .sf-six>.sf-cap~:last-child:nth-child(3n),
+body .sfv-chuans>.sf-cap~:last-child:nth-child(3n){grid-column:span 2!important}
+/* 无题头的 3 列网格（六维画像表）：按子项数补位 */
+body .sfv-dims>:last-child:nth-child(3n+1){grid-column:span 3!important}
+body .sfv-dims>:last-child:nth-child(3n+2){grid-column:span 2!important}
+/* 带通栏题头的 2 列网格（四层核验 / 辨识两问）：奇数项末项占满整行 */
+body .sf-cert>.sf-cap~:last-child:nth-child(2n),
+body .sf-qs>.sf-cap~:last-child:nth-child(2n){grid-column:span 2!important}
+"""
+CSS_V2 = CSS_V2 + "\n" + CSS_SF_FILL

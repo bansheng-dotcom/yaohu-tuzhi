@@ -316,7 +316,7 @@ doc = f"""<!DOCTYPE html>
   </section>
 
   <footer class="gx-foot">
-    <b>势在盘上，路在脚下。</b>
+    <b>观其象，玩其辞，知其几。</b>
     爻狐涂知 · 报告设计系统 v1.0.0 · 冻结 2026-12-16。校验器：<code>python design-system/tools/validate_design_system.py</code>。本页由 <code>tools/build_preview.py</code> 生成，仅作规格总览；最终视觉以金标与设计系统令牌/组件注册表为准。
   </footer>
 </main>

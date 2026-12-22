@@ -4111,7 +4111,7 @@ padding:2.2mm 2mm;border-radius:0;border-top:1pt dotted var(--line)}
 /* ===== 逐术主题：已统一并入品牌最新视觉（全部 20 术同一套狐橙 / 青玉 / 朱砂，不再逐术换色） ===== */
 /* ===== 逐术盘图 ===== */
 .pan-card{position:relative}
-.pn-yao{display:grid;gap:1.1mm;width:22mm;margin:2mm auto 1.6mm}
+.pn-yao{display:grid;gap:1.1mm;width:22mm;max-width:100%;margin:2mm auto 1.6mm}
 .pn-yao i{display:flex;gap:1.9mm;height:2.1mm}
 .pn-yao i b{flex:1 1 0;background:var(--ink);border-radius:.4mm}
 /* 梅花：五卦并置 */
@@ -7120,6 +7120,408 @@ margin:0;padding:0;border:0;page-break-inside:avoid;break-inside:avoid}
 """
 
 
+_GRID_FILL_CSS = """<style id="yaohu-grid-fill">
+/* 全 20 术灰底缝隙网格防空洞总闸：末行按「子项数 mod 列数」自动补位（any count），避免空单元格露出灰底 */
+body .page .artb-ring > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .artb-ring > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .at-gloss > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .bz-lucky > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .bz-lucky > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .bz-rel > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .bz-ws > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .bz-ws-basis > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .bz-ws-basis > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .bz-ws-basis > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .cz-ges > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .cz-sects > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .cz-split > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .cz-stg-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .cz-stg-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .fs-certs-sum > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .fs-certs-sum > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .fs-overlay > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .fs-overlay > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .fs-sects > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .fs-stg-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .fs-stg-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .fs-td-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .fs-td-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .fs-xk-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .fs-xk-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .fs-you > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .fs-you > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .g5-grid > :last-child:nth-child(5n+1){grid-column:span 5!important}
+body .page .g5-grid > :last-child:nth-child(5n+2){grid-column:span 4!important}
+body .page .g5-grid > :last-child:nth-child(5n+3){grid-column:span 3!important}
+body .page .g5-grid > :last-child:nth-child(5n+4){grid-column:span 2!important}
+body .page .hhv-pillars > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .hhv-pillars > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .hhv-pillars > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .jk-branch-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .jk-cands > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .jk-dv-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .jk-dv-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .jk-km-four > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .jk-km-four > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .jk-km-four > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .jk-km-seals > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .jk-tally-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .jk-void-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .jk-yong > :last-child:nth-child(4n+2){grid-column:span 4!important}
+body .page .jk-yong > :last-child:nth-child(4n+3){grid-column:span 3!important}
+body .page .jk-yong > :last-child:nth-child(4n){grid-column:span 2!important}
+body .page .lj-bd-kes > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .lj-four > :last-child:nth-child(4n+2){grid-column:span 4!important}
+body .page .lj-four > :last-child:nth-child(4n+3){grid-column:span 3!important}
+body .page .lj-four > :last-child:nth-child(4n){grid-column:span 2!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+1){grid-column:span 12!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+2){grid-column:span 11!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+3){grid-column:span 10!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+4){grid-column:span 9!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+5){grid-column:span 8!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+6){grid-column:span 7!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+7){grid-column:span 6!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+8){grid-column:span 5!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+9){grid-column:span 4!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+10){grid-column:span 3!important}
+body .page .lj-lk-row > :last-child:nth-child(12n+11){grid-column:span 2!important}
+body .page .lj-stages > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .lj-stages > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .lj-three > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .lj-three > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .lj-xd-chuan > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .lj-xd-chuan > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .lj-xd-meta > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .ly-bingyao > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .ly-dv-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .ly-dv-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .ly-fives > :last-child:nth-child(5n+2){grid-column:span 5!important}
+body .page .ly-fives > :last-child:nth-child(5n+3){grid-column:span 4!important}
+body .page .ly-fives > :last-child:nth-child(5n+4){grid-column:span 3!important}
+body .page .ly-fives > :last-child:nth-child(5n){grid-column:span 2!important}
+body .page .mh-camp-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .mh-stages > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .mh-stages > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .mh-ticks > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .palace-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .palace-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .qm-dirs > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .qm-dirs > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .qm-ju-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .qm-ju-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .qm-l1-map > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .qm-l1-map > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .qm-pal-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .qm-pal-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .qt-chain > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .qt-chain > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .qt-dv-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .qt-lk-flow > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .qt-lk-flow > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .qt-lk-flow > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .qt-nt-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .qt-rates > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .qt-tiles > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .qz-dw-mq-list > :last-child:nth-child(6n+1){grid-column:span 6!important}
+body .page .qz-dw-mq-list > :last-child:nth-child(6n+2){grid-column:span 5!important}
+body .page .qz-dw-mq-list > :last-child:nth-child(6n+3){grid-column:span 4!important}
+body .page .qz-dw-mq-list > :last-child:nth-child(6n+4){grid-column:span 3!important}
+body .page .qz-dw-mq-list > :last-child:nth-child(6n+5){grid-column:span 2!important}
+body .page .qz-four > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .qz-fourqa > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .qz-geju > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+1){grid-column:span 7!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+2){grid-column:span 6!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+3){grid-column:span 5!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+4){grid-column:span 4!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+5){grid-column:span 3!important}
+body .page .qz-grade-bar > :last-child:nth-child(7n+6){grid-column:span 2!important}
+body .page .qz-palaces > :last-child:nth-child(4n+2){grid-column:span 4!important}
+body .page .qz-palaces > :last-child:nth-child(4n+3){grid-column:span 3!important}
+body .page .qz-palaces > :last-child:nth-child(4n){grid-column:span 2!important}
+body .page .qz-six > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .qz-six > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sf-blind > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sf-blind > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sf-cert > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .sf-chuans > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sf-chuans > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sf-flow > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sf-flow > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sf-profile > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sf-profile > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sf-qs > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .sf-six > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sf-six > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sfv-chuans > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .sfv-chuans > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .sfv-dims > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .sfv-dims > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .sw-clash > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .sw-jkf > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .sw-rail > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .sw-rail > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .sw-rail > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .sw-splits > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .sw-splits > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .sw-tiles > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .sw-tiles > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .swv-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .swv-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .swv-jk-board > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .tw-rems > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .tw-says > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .tw-says > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .tw-tiers > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .tw-tiers > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .twv-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .ty-gc-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .ty-gc-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .tyv-ckpis > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .tyv-ckpis > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .tz-cant > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .tz-two > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .tzv-guas > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .tzv-guas > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .w6-row > :last-child:nth-child(6n+1){grid-column:span 6!important}
+body .page .w6-row > :last-child:nth-child(6n+2){grid-column:span 5!important}
+body .page .w6-row > :last-child:nth-child(6n+3){grid-column:span 4!important}
+body .page .w6-row > :last-child:nth-child(6n+4){grid-column:span 3!important}
+body .page .w6-row > :last-child:nth-child(6n+5){grid-column:span 2!important}
+body .page .xl-cards > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .xl-cards > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .xl-compass-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .xl-lg-notes > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .xl-lg-notes > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .xl-orbit > :last-child:nth-child(6n+1){grid-column:span 6!important}
+body .page .xl-orbit > :last-child:nth-child(6n+2){grid-column:span 5!important}
+body .page .xl-orbit > :last-child:nth-child(6n+3){grid-column:span 4!important}
+body .page .xl-orbit > :last-child:nth-child(6n+4){grid-column:span 3!important}
+body .page .xl-orbit > :last-child:nth-child(6n+5){grid-column:span 2!important}
+body .page .xl-st-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .xl-st-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .xl-step-meta > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .xs-imp-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .xs-organs > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .xs-pairs > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .xs-santing > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .xs-santing > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .xs-six > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .xs-six > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .xs-tiers > :last-child:nth-child(7n+1){grid-column:span 7!important}
+body .page .xs-tiers > :last-child:nth-child(7n+2){grid-column:span 6!important}
+body .page .xs-tiers > :last-child:nth-child(7n+3){grid-column:span 5!important}
+body .page .xs-tiers > :last-child:nth-child(7n+4){grid-column:span 4!important}
+body .page .xs-tiers > :last-child:nth-child(7n+5){grid-column:span 3!important}
+body .page .xs-tiers > :last-child:nth-child(7n+6){grid-column:span 2!important}
+body .page .xs-times > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zr-cands-grid > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zr-clash-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .zr-clock > :last-child:nth-child(12n+1){grid-column:span 12!important}
+body .page .zr-clock > :last-child:nth-child(12n+2){grid-column:span 11!important}
+body .page .zr-clock > :last-child:nth-child(12n+3){grid-column:span 10!important}
+body .page .zr-clock > :last-child:nth-child(12n+4){grid-column:span 9!important}
+body .page .zr-clock > :last-child:nth-child(12n+5){grid-column:span 8!important}
+body .page .zr-clock > :last-child:nth-child(12n+6){grid-column:span 7!important}
+body .page .zr-clock > :last-child:nth-child(12n+7){grid-column:span 6!important}
+body .page .zr-clock > :last-child:nth-child(12n+8){grid-column:span 5!important}
+body .page .zr-clock > :last-child:nth-child(12n+9){grid-column:span 4!important}
+body .page .zr-clock > :last-child:nth-child(12n+10){grid-column:span 3!important}
+body .page .zr-clock > :last-child:nth-child(12n+11){grid-column:span 2!important}
+body .page .zr-compass > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .zr-compass > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .zr-dv-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .zr-dy-five > :last-child:nth-child(5n+1){grid-column:span 5!important}
+body .page .zr-dy-five > :last-child:nth-child(5n+2){grid-column:span 4!important}
+body .page .zr-dy-five > :last-child:nth-child(5n+3){grid-column:span 3!important}
+body .page .zr-dy-five > :last-child:nth-child(5n+4){grid-column:span 2!important}
+body .page .zr-dy-top > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .zr-hours > :last-child:nth-child(6n+2){grid-column:span 6!important}
+body .page .zr-hours > :last-child:nth-child(6n+3){grid-column:span 5!important}
+body .page .zr-hours > :last-child:nth-child(6n+4){grid-column:span 4!important}
+body .page .zr-hours > :last-child:nth-child(6n+5){grid-column:span 3!important}
+body .page .zr-hours > :last-child:nth-child(6n){grid-column:span 2!important}
+body .page .zr-legend > :last-child:nth-child(3n+2){grid-column:span 3!important}
+body .page .zr-legend > :last-child:nth-child(3n){grid-column:span 2!important}
+body .page .zr-pillars > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .zr-pillars > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .zr-pillars > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .zr-pillars4 > :last-child:nth-child(4n+2){grid-column:span 4!important}
+body .page .zr-pillars4 > :last-child:nth-child(4n+3){grid-column:span 3!important}
+body .page .zr-pillars4 > :last-child:nth-child(4n){grid-column:span 2!important}
+body .page .zr-rub-asides > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .zr-says-grid > :last-child:nth-child(3n+1){grid-column:span 3!important}
+body .page .zr-says-grid > :last-child:nth-child(3n+2){grid-column:span 2!important}
+body .page .zr-schools-grid > :last-child:nth-child(2n+1){grid-column:span 2!important}
+body .page .zr-spirits > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zr-verdict > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zr-wide > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zr-yiji > :last-child:nth-child(2n){grid-column:span 2!important}
+body .page .zw-se-row > :last-child:nth-child(5n+1){grid-column:span 5!important}
+body .page .zw-se-row > :last-child:nth-child(5n+2){grid-column:span 4!important}
+body .page .zw-se-row > :last-child:nth-child(5n+3){grid-column:span 3!important}
+body .page .zw-se-row > :last-child:nth-child(5n+4){grid-column:span 2!important}
+body .page .zw-zs-grid > :last-child:nth-child(4n+1){grid-column:span 4!important}
+body .page .zw-zs-grid > :last-child:nth-child(4n+2){grid-column:span 3!important}
+body .page .zw-zs-grid > :last-child:nth-child(4n+3){grid-column:span 2!important}
+body .page .zwf-head > :last-child:nth-child(5n+1){grid-column:span 5!important}
+body .page .zwf-head > :last-child:nth-child(5n+2){grid-column:span 4!important}
+body .page .zwf-head > :last-child:nth-child(5n+3){grid-column:span 3!important}
+body .page .zwf-head > :last-child:nth-child(5n+4){grid-column:span 2!important}
+</style>"""
+
+_FOOTER_CSS = """<style id="yaohu-footer-v4">
+/* 卷末落款 v4 · 爻狐暖橙极简题签：纯纸面、无左框线、无渐变底；单行古雅落款句 */
+body .page .end-note{position:relative!important;margin:5mm 0 2mm!important;padding:0!important;border:0!important;background:transparent!important}
+body .page .end-note footer{display:block!important;margin:0 0 3.2mm!important;padding:2mm 0!important;border:0!important;
+ border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line)!important;
+ font-family:var(--sans)!important;font-size:7.8pt!important;line-height:1.78!important;letter-spacing:.02em!important;
+ color:var(--muted)!important;max-width:none!important;text-wrap:pretty!important}
+body .page .end-note footer::before{content:"";display:inline-block;width:1.4mm;height:1.4mm;margin-right:2mm;
+ background:var(--fox-deep)!important;vertical-align:.1em}
+body .page .end-note .be-grid{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 25mm!important;
+ gap:4mm!important;align-items:center!important;margin:0!important;padding:2.6mm 0!important;border:0!important;
+ border-top:.5pt solid var(--line)!important;border-bottom:.5pt solid var(--line)!important;
+ background:transparent!important;box-shadow:none!important;page-break-inside:avoid!important;break-inside:avoid!important}
+body .page .end-note .be-grid::after{content:none!important;display:none!important}
+body .page .end-note .be-copy{position:relative!important;z-index:1!important;min-width:0!important;order:1!important}
+body .page .end-note .be-kicker{display:inline-flex!important;align-items:center!important;gap:1.6mm!important;
+ font-family:var(--sans)!important;font-size:6pt!important;font-weight:800!important;letter-spacing:.22em!important;
+ color:var(--fox-deep)!important;line-height:1.4!important}
+body .page .end-note .be-kicker::before{content:""!important;width:1.3mm!important;height:1.3mm!important;background:var(--fox)!important}
+body .page .end-note .be-title{margin:1.8mm 0 0!important;padding-left:0!important;position:static!important;
+ font-family:var(--serif)!important;font-size:12pt!important;font-weight:800!important;letter-spacing:.12em!important;
+ line-height:1.5!important;color:var(--ink)!important;display:flex!important;flex-direction:row!important;
+ align-items:baseline!important;flex-wrap:wrap!important;gap:0!important}
+body .page .end-note .be-title::before{content:none!important;display:none!important}
+body .page .end-note .be-title span{display:inline!important;padding-left:0!important}
+body .page .end-note .be-title span:last-child{color:var(--fox-deep)!important}
+body .page .end-note .be-sign{display:inline-flex!important;align-items:center!important;gap:1.8mm!important;
+ margin-top:2mm!important;font-family:var(--serif)!important;font-size:7.4pt!important;font-weight:700!important;
+ letter-spacing:.14em!important;color:var(--ink2)!important;line-height:1.4!important}
+body .page .end-note .be-stamp{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:4.8mm!important;height:4.8mm!important;border:.5pt solid var(--cinnabar)!important;background:var(--cinnabar)!important;
+ color:#fff!important;box-shadow:none!important;font-family:var(--serif)!important;font-size:6.2pt!important;
+ font-weight:700!important;line-height:1!important;transform:rotate(-2deg)!important}
+body .page .end-note .be-art{position:relative!important;z-index:1!important;order:2!important;display:flex!important;
+ align-items:center!important;justify-content:flex-end!important;width:auto!important;height:auto!important;
+ padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;
+ overflow:visible!important;box-shadow:none!important}
+body .page .end-note .be-art img{display:block!important;width:24mm!important;max-width:24mm!important;height:auto!important;
+ mix-blend-mode:multiply!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+</style>"""
+
+_COVER_CSS = """<style id="yaohu-cover-v1">
+/* 卷首题头 v1：本报告为连续长卷、不按页分隔；封面压缩为紧凑题头，清除整页留白与重复元素 */
+body .page .brand-cover{display:block!important;min-height:0!important;height:auto!important;
+ padding:0 0 3.6mm!important;margin:0 0 4.2mm!important;page-break-after:auto!important;break-after:auto!important;
+ overflow:visible!important}
+body .page .brand-cover .bc-masthead{display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:5mm!important;padding:0 0 2.4mm!important;margin:0 0 4.2mm!important;border-bottom:.5pt solid var(--line2)!important}
+body .page .brand-cover .bc-logo .logo-mark{width:10.5mm!important;height:10.5mm!important;flex:0 0 10.5mm!important}
+body .page .brand-cover .bc-logo .logo-word .bw{font-size:14pt!important;line-height:1.15!important}
+body .page .brand-cover .bc-logo .logo-word .bs{font-size:5.6pt!important;letter-spacing:.28em!important}
+body .page .brand-cover .bc-logo .logo-seal{width:7mm!important;height:7mm!important}
+body .page .brand-cover .bc-imprint{font-size:6.2pt!important;letter-spacing:.12em!important}
+body .page .brand-cover .bc-layout{display:grid!important;grid-template-columns:minmax(0,1fr) 52mm!important;
+ gap:7mm!important;align-items:center!important;margin:0!important}
+body .page .brand-cover .bc-copy{min-width:0!important}
+body .page .brand-cover .ck{display:inline-flex!important;align-items:center!important;gap:1.6mm!important;
+ margin:0!important;padding:0!important;background:transparent!important;color:var(--fox-deep)!important;
+ font-family:var(--sans)!important;font-size:6.2pt!important;font-weight:800!important;letter-spacing:.26em!important}
+body .page .brand-cover .ck::before{content:""!important;display:inline-block!important;width:1.4mm!important;
+ height:1.4mm!important;background:var(--fox)!important}
+body .page .brand-cover h1{margin:2mm 0 0!important;font-family:var(--serif)!important;font-size:26pt!important;
+ font-weight:900!important;letter-spacing:.02em!important;line-height:1.24!important;color:var(--ink)!important}
+body .page .brand-cover .rule{width:30mm!important;height:1.6mm!important;margin:2.8mm 0 0!important}
+body .page .brand-cover .sub{display:none!important}
+body .page .brand-cover .stand{display:inline-flex!important;align-items:baseline!important;max-width:100%!important;
+ margin:2.6mm 0 0!important;padding:1.2mm 2.2mm!important;border:0!important;
+ border-left:1.6pt solid var(--fox-deep)!important;background:rgba(251,235,221,.4)!important;
+ font-family:var(--serif)!important;font-size:8.8pt!important;line-height:1.7!important;color:var(--ink2)!important}
+body .page .brand-cover .stand i{margin-right:2mm!important;padding:.2mm 1.2mm!important;background:var(--ink)!important;
+ color:#fff!important;font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:700!important;
+ letter-spacing:.1em!important}
+body .page .brand-cover .cover-verdict{margin:3mm 0 0!important;padding:2mm 3mm!important;border:0!important;
+ border-left:2pt solid var(--fox)!important;background:#FCFBF8!important}
+body .page .brand-cover .cover-verdict .cv-l{font-size:6pt!important;letter-spacing:.16em!important;
+ color:var(--fox-deep)!important}
+body .page .brand-cover .cover-verdict .cv-v{margin:1mm 0 0!important;font-family:var(--serif)!important;
+ font-size:11pt!important;font-weight:700!important;line-height:1.72!important;color:var(--ink)!important}
+body .page .brand-cover .bc-art{display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;margin:0!important;padding:0!important}
+body .page .brand-cover .bc-art img{display:block!important;width:auto!important;max-width:50mm!important;
+ max-height:48mm!important;height:auto!important;mix-blend-mode:multiply!important;border:0!important}
+body .page .brand-cover .bc-art figcaption{margin-top:1.2mm!important;font-size:6pt!important;
+ letter-spacing:.08em!important;color:var(--muted)!important}
+body .page .brand-cover .bc-art .bc-seal{display:none!important}
+body .page .brand-cover .kpis{margin:3.4mm 0 0!important;padding:0!important}
+body .page .brand-cover .kpi-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:0!important;border:0!important;border-top:.5pt solid var(--line2)!important;border-bottom:.5pt solid var(--line)!important;
+ padding:2.2mm 0!important;margin:0!important}
+body .page .brand-cover .kpi{padding:0 4mm!important;border:0!important;border-left:.5pt solid var(--line)!important;
+ background:transparent!important}
+body .page .brand-cover .kpi:first-child{padding-left:0!important;border-left:0!important}
+body .page .brand-cover .kpi .l{font-family:var(--sans)!important;font-size:5.8pt!important;font-weight:800!important;
+ letter-spacing:.18em!important;color:var(--fox-deep)!important;line-height:1.4!important}
+body .page .brand-cover .kpi .l::before{width:1.4mm!important;height:1.4mm!important;margin-right:1.4mm!important}
+body .page .brand-cover .kpi .v{margin-top:.5mm!important;font-family:var(--serif)!important;font-size:9.4pt!important;
+ font-weight:700!important;line-height:1.45!important;color:var(--ink)!important}
+body .page .brand-cover .kpi .s{margin-top:.2mm!important;font-size:5.8pt!important;color:var(--muted)!important}
+body .page .brand-cover .bc-colophon{display:none!important}
+</style>"""
+
+_DESKTOP_FIT_CSS = """<style id="yaohu-desktop-fit">
+/* 手机端与电脑端保持同一 A4 版面：桌面样式不重排，整页按屏宽等比缩放；不横向滚动，可双指放大（纯 CSS，无需脚本） */
+html,body{max-width:100%;overflow-x:hidden}
+body .page{zoom:min(1, calc(100vw / 793.7px))}
+@supports not (zoom: min(1, calc(100vw / 793.7px))){
+  body .page{zoom:0.49}
+  @media (max-width:392px){body .page{zoom:0.45}}
+  @media (max-width:360px){body .page{zoom:0.40}}
+  @media (max-width:340px){body .page{zoom:0.37}}
+  @media (max-width:320px){body .page{zoom:0.34}}
+  @media (max-width:280px){body .page{zoom:0.30}}
+}
+</style>"""
+
+
+def _desktop_fit_lock(html):
+    """手机端与电脑端同一版面：停用 max-width 响应式重排 + 整页 A4 等比缩放（不横向滚动、可双指放大）。"""
+    if not isinstance(html, str):
+        return html
+    if 'name="viewport"' in html:
+        html = re.sub(
+            r'<meta\s+name="viewport"[^>]*>',
+            '<meta name="viewport" content="width=device-width,initial-scale=1,'
+            'minimum-scale=0.25,maximum-scale=5,user-scalable=yes">',
+            html, count=1)
+
+    def _lock_style(m):
+        css = m.group(0)
+        if 'id="yaohu-desktop-fit"' in css:
+            return css
+
+        def _disable_max(mm):
+            head = mm.group(1)
+            if 'min-width:99999px' in head:
+                return mm.group(0)
+            return head + ' and (min-width:99999px){'
+
+        return re.sub(r'(@media[^{]*max-width[^{]*)\{', _disable_max, css)
+
+    html = re.sub(r'<style[^>]*>[\s\S]*?</style>', _lock_style, html)
+    if 'id="yaohu-desktop-fit"' not in html:
+        html = html.replace('</head>', _DESKTOP_FIT_CSS + '\n</head>', 1)
+    if 'id="yaohu-grid-fill"' not in html:
+        html = html.replace('</head>', _GRID_FILL_CSS + '\n</head>', 1)
+    html = re.sub(r'\n?<style id="yaohu-footer-v\d+">[\s\S]*?</style>', '', html)
+    html = html.replace('</head>', _FOOTER_CSS + '\n</head>', 1)
+    html = re.sub(r'\n?<style id="yaohu-cover-v\d+">[\s\S]*?</style>', '', html)
+    html = html.replace('</head>', _COVER_CSS + '\n</head>', 1)
+    return html
+
+
 def to_html(doc):
     meta = doc["meta"]
     digest = _reading_digest(doc)
@@ -7413,7 +7815,7 @@ def to_html(doc):
         + '<div class="be-grid">'
         f'<div class="be-art"><img src="data:image/jpeg;base64,{hero_b64}" alt="{hero_alt}"></div>'
         '<div class="be-copy"><div class="be-kicker">爻狐涂知 · 一爻知几</div>'
-        '<p class="be-title"><span>势在盘上，</span><span>路在脚下。</span></p>'
+        '<p class="be-title"><span>观其象，玩其辞，</span><span>知其几。</span></p>'
         '<div class="be-sign"><span class="be-stamp">爻</span><span>涂青玉 · 敬呈</span></div></div>'
         '</div></section>')
 
@@ -7465,7 +7867,9 @@ def to_html(doc):
             out, _cc_stats = _cc_mod.clean_html(out)
         except Exception:
             pass
-    return _strip_emoji_output(out)
+    out = _strip_emoji_output(out)
+    out = _desktop_fit_lock(out)
+    return out
 
 
 def check_sections(md, html=None):
