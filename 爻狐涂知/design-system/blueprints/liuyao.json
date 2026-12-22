@@ -10,11 +10,7 @@
   ],
   "sample": "examples/厚解读/01_六爻_厚解读.md",
   "golds": [
-    "examples/html/01_六爻.html",
-    "examples/html/01_六爻02样例.html",
-    "examples/html/01_六爻03_求财应收货款.html",
-    "examples/html/01_六爻04_事业晋升.html",
-    "examples/html/01_六爻05_考学资格考试.html"
+    "examples/html/01_六爻.html"
   ],
   "dedicatedSignatures": [
     "ly-hero",
@@ -519,17 +515,9 @@
     "已完成 v2-v5：1.1-8.4 六爻专属图鉴重设计；双金标通过 fcfv --strict / 设计系统审计 / Art 审计，蓝图冻结。"
   ],
   "goldSources": [
-    "examples/厚解读/01_六爻_厚解读.md",
-    "examples/厚解读_variants/01_六爻_水山蹇样例_厚解读.md",
-    "examples/厚解读_variants/01_六爻_求财应收货款_厚解读.md",
-    "examples/厚解读_variants/01_六爻_事业晋升_厚解读.md",
-    "examples/厚解读_variants/01_六爻_考学资格考试_厚解读.md"
+    "examples/厚解读/01_六爻_厚解读.md"
   ],
   "samples": [
-    "examples/html/01_六爻.html",
-    "examples/html/01_六爻02样例.html",
-    "examples/html/01_六爻03_求财应收货款.html",
-    "examples/html/01_六爻04_事业晋升.html",
-    "examples/html/01_六爻05_考学资格考试.html"
+    "examples/html/01_六爻.html"
   ]
 }

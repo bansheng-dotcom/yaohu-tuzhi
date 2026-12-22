@@ -828,7 +828,7 @@ def main():
            and ".ly-gt-chip.chong" in _lyg_css
            and ".ly-gt-chip.he" in _lyg_css)
         # 变体样张重出 + 旧底稿反算兜底（_ly_guati_derive）：从卦象眼/卦体档案 DOM 调纳甲内核实算五值
-        _old_src = os.path.join(ROOT, "examples", "厚解读_variants", "01_六爻_水山蹇样例_厚解读.md")
+        _old_src = os.path.join(ROOT, "tests", "fixtures", "01_六爻_水山蹇样例_厚解读.md")
         _old_md, _old_html = report_adapter.emit_from_source(
             "六爻", _old_src, os.path.join(tmp, "ly_legacy_guati"))
         _old_txt = open(_old_html, encoding="utf-8").read()
@@ -916,7 +916,7 @@ def main():
             ("06_八字_坤造样例_厚解读.md", 17, 44),
         ]
         for _bi, (_bfn, _bcard, _bmiss) in enumerate(_bz_variants):
-            _bsrc = os.path.join(ROOT, "examples", "厚解读_variants", _bfn)
+            _bsrc = os.path.join(ROOT, "tests", "fixtures", _bfn)
             _bm, _bh = report_adapter.emit_from_source(
                 "八字", _bsrc, os.path.join(tmp, f"bz_variant_{_bi}"))
             _bhtml = open(_bh, encoding="utf-8").read()
@@ -1323,9 +1323,9 @@ def main():
         _xls2 = _soup_of("小六壬")
         ck("小六壬 掌诀：最终落宫与掌位/口诀同宫 / 口诀分句成行",
            len(_xls2.select(".xl-zhangjue .xl-zj-gong")) == 1
-           and _xls2.select_one(".xl-zhangjue .xl-zj-gong").get_text(strip=True) == "小吉"
+           and _xls2.select_one(".xl-zhangjue .xl-zj-gong").get_text(strip=True) == "大安"
            and _xls2.select_one(".xl-zhangjue .xl-zj-pos") is not None
-           and _xls2.select_one(".xl-zhangjue .xl-zj-pos").get_text(strip=True) == "无名指根部（子位）"
+           and _xls2.select_one(".xl-zhangjue .xl-zj-pos").get_text(strip=True) == "食指根部（寅位）"
            and len(_xls2.select(".xl-zhangjue .xl-zj-verse p")) >= 2)
         _xl_variants = [
             ("03_小六壬_爻狐验收_厚解读.md", "速喜", "中指指尖（午位）", "速喜喜来临"),
@@ -1334,7 +1334,7 @@ def main():
             ("03_小六壬_爻狐打磨_厚解读.md", "赤口", "无名指指尖（未位）", "赤口主口舌"),
         ]
         for _vi, (_vfn, _vgong, _vpos, _vjue) in enumerate(_xl_variants):
-            _vsrc = os.path.join(ROOT, "examples", "厚解读_variants", _vfn)
+            _vsrc = os.path.join(ROOT, "tests", "fixtures", _vfn)
             _vm, _vh = report_adapter.emit_from_source(
                 "小六壬", _vsrc, os.path.join(tmp, f"xlr_variant_{_vi}"))
             _vs = BeautifulSoup(open(_vh, encoding="utf-8").read(), "html.parser")
@@ -1351,12 +1351,12 @@ def main():
         _ljseals = {_s.select_one("span").get_text(strip=True): _s.select_one("b").get_text(strip=True)
                     for _s in _ljx.select(".lj-xd-seal")} if _ljx else {}
         ck("大六壬 旬遁：旬首/旬空/三传遁干齐全（主样张）",
-           _ljx is not None and _ljseals.get("旬首") == "甲寅"
-           and _ljseals.get("旬空") in ("子丑", "子、丑")
+           _ljx is not None and _ljseals.get("旬首") == "甲子"
+           and _ljseals.get("旬空") in ("戌亥", "戌、亥")
            and len(_ljx.select(".lj-xd-c")) == 3
            and _ljx.select_one(".lj-xd-gan") is not None
            and _ljx.select_one(".lj-xd-gan").get_text(strip=True) == "乙"
-           and len(_ljx.select(".lj-xd-c.empty")) == 2)
+           and len(_ljx.select(".lj-xd-c.empty")) == 1)
         _dlr_variants = [
             ("04_大六壬_生意成交_厚解读.md", "戌、亥",
              [("初传", "乙", "木"), ("中传", "空亡", None), ("末传", "辛", "金")]),
@@ -1366,7 +1366,7 @@ def main():
              [("初传", "壬", "水"), ("中传", "空亡", None), ("末传", "丙", "火")]),
         ]
         for _di, (_dfn, _dxk, _dcs) in enumerate(_dlr_variants):
-            _dsrc = os.path.join(ROOT, "examples", "厚解读_variants", _dfn)
+            _dsrc = os.path.join(ROOT, "tests", "fixtures", _dfn)
             _dm, _dh = report_adapter.emit_from_source(
                 "大六壬", _dsrc, os.path.join(tmp, f"dlr_variant_{_di}"))
             _ds = BeautifulSoup(open(_dh, encoding="utf-8").read(), "html.parser")

@@ -152,7 +152,7 @@
       "semanticCoverage": 0.831
     },
     "xiaoliuren": {
-      "hash": "a7873884c82f660b8f0a",
+      "hash": "be43fee5c906531dae50",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -169,23 +169,25 @@
       ],
       "metrics": {
         "h2": 12,
-        "h3": 35,
-        "verdictCards": 21,
+        "h3": 37,
+        "verdictCards": 22,
         "tables": 0,
-        "pointRows": 64,
+        "pointRows": 68,
         "semanticKeys": {
           "plain": 11,
-          "default": 13,
-          "counter": 11,
-          "landing": 23,
+          "default": 14,
+          "counter": 12,
+          "landing": 25,
           "evidence": 6
         },
         "components": [
           "ac-item",
+          "art-ledger",
           "art-note-line",
           "art-quote",
           "art-toc",
           "at-cert",
+          "at-dossiers",
           "bh-summary",
           "brand-cover",
           "end-note",
@@ -224,10 +226,10 @@
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.797
+      "semanticCoverage": 0.794
     },
     "daliuren": {
-      "hash": "2699b385f3cb5101f9ea",
+      "hash": "0d3ab0c60e5488adc951",
       "h2_titles": [
         "术语小抄",
         "盘面事实",
@@ -240,30 +242,31 @@
         "应期",
         "趋吉避凶",
         "风险边界",
-        "分歧 甲 · 宗门取法",
-        "分歧 乙 · 三传修正",
-        "分歧 丙 · 课体归属",
+        "分歧 甲 · 成败定性：能成而带折（先难后成）与 难成",
+        "分歧 乙 · 天将起法：排盘阳贵申（初龙·末后）与 大全歌诀昼贵子",
+        "分歧 丙 · 五行长生：五行生墓（丑冠带·戌养·未墓）与 十干阴逆",
         "结论总结",
         "免责声明"
       ],
       "metrics": {
         "h2": 16,
-        "h3": 38,
-        "verdictCards": 20,
+        "h3": 45,
+        "verdictCards": 26,
         "tables": 0,
-        "pointRows": 67,
+        "pointRows": 89,
         "semanticKeys": {
           "evidence": 7,
-          "default": 11,
-          "plain": 7,
-          "landing": 29,
-          "counter": 13
+          "default": 16,
+          "plain": 8,
+          "landing": 39,
+          "counter": 19
         },
         "components": [
           "art-note-line",
           "art-quote",
           "art-toc",
           "at-cert",
+          "at-dossiers",
           "bh-summary",
           "brand-cover",
           "end-note",
@@ -283,6 +286,7 @@
           "lj-gates",
           "lj-grade",
           "lj-legend",
+          "lj-lookup",
           "lj-notes",
           "lj-pan",
           "lj-plate-wrap",
@@ -301,16 +305,17 @@
           "source-p",
           "source-sub",
           "step-line",
+          "tbl-cap",
           "verdict-card",
           "zw-impact"
         ]
       },
       "dsOk": true,
       "artOk": true,
-      "semanticCoverage": 0.836
+      "semanticCoverage": 0.82
     },
     "qimen": {
-      "hash": "ecb157c6ac70770b2955",
+      "hash": "caa4c94d19f938ab0cdb",
       "h2_titles": [
         "术语小抄",
         "一眼摘要",
@@ -330,8 +335,8 @@
       ],
       "metrics": {
         "h2": 15,
-        "h3": 36,
-        "verdictCards": 14,
+        "h3": 38,
+        "verdictCards": 15,
         "tables": 0,
         "pointRows": 56,
         "semanticKeys": {

@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [1.16.64] - 2026-12-22
+
+### 变更：examples 精简为每术法 1 对金标（20 底稿 + 21 HTML），技能体积净减少约 47 MB
+- **触发**：用户要求压缩技能体积，按每个术法挑出内容最优的 1 份厚解读底稿与 1 份 HTML 作为金标案例，其余文件在已备份后删除。
+- **选样口径与结果**：按「fcfv --strict 通过 + 当前预检通过 + 配套 HTML 可对应」为门槛，用盘面总表 F 行数、结论数、检索留痕、章节数、表格行数、字节数六维综合评分定案：
+  - **03 小六壬 → 爻狐交付**（大安 / 食指根部（寅位））、**04 大六壬 → 生意成交**（甲子旬 / 旬空戌亥）、**05 奇门 → 求职面试**（阳遁七局中元）：综合评分显著高于原 12-12 通用样例，主金标底稿与 HTML 按当前渲染重出（`03_小六壬.html` / `04_大六壬.html` / `05_奇门.html`）。
+  - 其余 17 术保留原主金标：01 六爻（0.930 > 变体最高 0.892）、02 梅花（变体最高仅 +0.9%，且内部自指问事；平手保留主金标）、06 八字（变体「坤造样例」现役预检 1.8 大运表契约未过，不合格）、09 金口诀（0.964 > 失物 0.953）、14 合婚（1.000 为本组最优）；07/08/10–13/15–20 无同题厚解读变体。
+- **examples 精简**：删除 36 份非金标 HTML（HTML 目录 70.9 MB → 25.8 MB，减 45.1 MB）与 `examples/厚解读_variants/` 全部 41 份底稿（3.4 MB，其中 1.1 MB 作为测试夹具迁入 `tests/fixtures/`，净减 2.3 MB；目录已移除）；保留 `examples/厚解读/` 20 份主金标底稿（1.5 MB）与 `examples/html/` 20 术主金标 + `07_紫薇02样例.html`（与 `07_紫微.html` 字节一致，按 CLAUDE 规则保留双金标）共 21 份。
+- **测试夹具**：被 `render_coverage_test` 专项断言引用的 12 份变体底稿迁入 `tests/fixtures/`（约 1.1 MB），测试路径改指 fixtures；随 03/04/05 金标换案更新 2 条主样张数值断言（小六壬落宫大安 / 大六壬旬首甲子·旬空戌亥·空亡 1 传）。
+- **文档与蓝图**：9 份文档中指向已删文件的路径统一改为 `〈已归档〉` 标注（`doc_path_test` 死引用 0）；`docs/报告视觉设计规范.md` 升 v1.88（金标清单重写为 20 术 1 对 + v1.88 修订行）；`design-system/blueprints/*.json` 的 golds / goldSources / samples 收敛为现存金标，`validate_design_system.py` 冻结口径由「至少两份金标」改为「至少一份金标」；`design_system/baselines/render_snapshots.json` 同步小六壬 / 大六壬 / 奇门三术新基线。
+- **验收**：`render_coverage_test` 全绿、`design_snapshot_test` 20 术一致、`design_system_test` 全绿、`doc_path_test` 死引用 0、`pan_manifest_test` / `draft_preflight_test` / `zeri_preflight_test` 全绿；版本 1.16.63 → 1.16.64 全同步（VERSION / pyproject / CITATION / mcp_server / api_server / CHANGELOG / CLAUDE.md）。
+
 ## [1.16.63] - 2026-12-22
 
 ### 修复：合婚 1.1 盘图骨架生成器与解析器格式不一致

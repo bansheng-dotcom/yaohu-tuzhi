@@ -10,9 +10,7 @@
   ],
   "sample": "examples/厚解读/05_奇门_厚解读.md",
   "golds": [
-    "examples/html/05_奇门01_求财洽谈.html",
-    "examples/html/05_奇门02_出行方位.html",
-    "examples/html/05_奇门03_求职面试.html"
+    "examples/html/05_奇门.html"
   ],
   "dedicatedSignatures": [
     "qm-palaces",
@@ -527,18 +525,8 @@
   ],
   "samples": [
     {
-      "report": "examples/html/05_奇门01_求财洽谈.html",
-      "draft": "examples/厚解读_variants/05_奇门_求财洽谈_厚解读.md",
-      "case": "乙丑日辛巳时·阳遁一局上元·大雪·求财洽谈"
-    },
-    {
-      "report": "examples/html/05_奇门02_出行方位.html",
-      "draft": "examples/厚解读_variants/05_奇门_出行方位_厚解读.md",
-      "case": "丙寅日壬辰时·阳遁一局上元·大雪·出行方位"
-    },
-    {
-      "report": "examples/html/05_奇门03_求职面试.html",
-      "draft": "examples/厚解读_variants/05_奇门_求职面试_厚解读.md",
+      "report": "examples/html/05_奇门.html",
+      "draft": "examples/厚解读/05_奇门_厚解读.md",
       "case": "丁卯日癸卯时·阳遁七局中元·大雪·求职面试"
     }
   ]

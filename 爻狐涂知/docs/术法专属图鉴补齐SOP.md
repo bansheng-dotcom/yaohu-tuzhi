@@ -23,9 +23,9 @@
 | --- | --- |
 | 术法文档 | `docs/奇门遁甲.md`、`docs/大六壬.md` |
 | 厚解读底稿 | `examples/厚解读/05_奇门_厚解读.md`、`examples/厚解读/04_大六壬_厚解读.md` |
-| 第二案例底稿（若有） | `examples/厚解读_variants/01_六爻_水山蹇样例_厚解读.md` |
+| 第二案例底稿（若有） | `〈已归档〉01_六爻_水山蹇样例_厚解读` |
 | 现有金标（仅四份） | `examples/html/07_紫微.html`、`examples/html/07_紫薇02样例.html`、`examples/html/06_八字.html`、`examples/html/06_八字02样例.html` |
-| 样例产出（非金标） | `examples/html/05_奇门.html`、`examples/html/04_大六壬.html`、`examples/html/01_六爻.html`、`examples/html/01_六爻02样例.html`、`examples/html/02_梅花.html`、`examples/html/08_七政四余.html` |
+| 样例产出（非金标） | `examples/html/05_奇门.html`、`examples/html/04_大六壬.html`、`examples/html/01_六爻.html`、`〈已归档〉01_六爻02样例.html`、`examples/html/02_梅花.html`、`examples/html/08_七政四余.html` |
 | 渲染器 | `scripts/libs/util/report_atlas.py`、`scripts/libs/util/report_art.py`、`scripts/libs/util/report.py`、`scripts/libs/util/design_system.py` |
 | 注册表与蓝图 | `design-system/registry/components.json`、`design-system/blueprints/qimen.json`、`design-system/blueprints/daliuren.json` |
 | 校验与测试 | `design-system/tools/validate_design_system.py`、`tests/render_coverage_test.py`、`tests/design_snapshot_test.py`、`tests/design_system_test.py`、`tests/report_regression.py`、`tests/doc_path_test.py`、`tests/architecture_test.py` |
@@ -133,7 +133,7 @@ python tests/design_snapshot_test.py
 
 ### Phase 8 双金标与冻结（后续补）
 
-1. 第二份真实案例厚解读写入 `examples/厚解读_variants/`，通过 `fcfv_test --strict` 后渲染为第二金标。
+1. 第二份真实案例厚解读写入 `〈已归档底稿目录〉`，通过 `fcfv_test --strict` 后渲染为第二金标。
 2. 两份金标均通过审计、CSS 逐字节一致后，才把蓝图 `status` 改为 `frozen`，写入 `golds` 与 `goldSources`，并补“专属签名/必需组件”硬门禁。
 3. 未冻结前，文档与总方案必须保留“样例产出（非金标）、待补第二案例”字样。
 
@@ -173,13 +173,13 @@ python tests/design_snapshot_test.py
 ## 六、当前进度与下一步（2026-12-16）
 
 - **现有金标（仅四份）**：紫微双金标（`examples/html/07_紫微.html`、`examples/html/07_紫薇02样例.html`，21 必需类）；八字双金标（`examples/html/06_八字.html`、`examples/html/06_八字02样例.html`，33 项必需组件）。
-- **样例产出（非金标）**：六爻两份样例（`examples/html/01_六爻.html`、`examples/html/01_六爻02样例.html`，27 项必需组件 + v6/v7 补齐）；奇门 `examples/html/05_奇门.html`（18 项 `qm-*`，v2 基础 + v3 补齐，必需组件 28 项）；大六壬 `examples/html/04_大六壬.html`（17 项 `lj-*`，v2 基础 + v3 补齐，必需组件 27 项）；梅花易数 `examples/html/02_梅花.html`（18 项 `mh-*`，v2，必需组件 28 项）；七政四余 `examples/html/08_七政四余.html`（22 项 `qz-*`，v2，必需组件 32 项）。**本轮（v1.6.0）补齐 13 术（均为样例产出，非金标）**：小六壬 17 项 `xl-*`（`03_小六壬.html`，667,299 字符）、金口诀 29 项 `jk-*`（`09_金口诀.html`，655,524）、择日 30 项 `zr-*`（`10_择日.html`，677,279）、风水 17 项 `fs-*`（`11_风水.html`，650,727）、投资占验 35 项 `tz-*`（`12_投资占验.html`，659,289）、太乙神数 22 项 `ty-*`（`13_太乙神数.html`，661,037）、合婚 27 项 `hh-*`（`14_合婚.html`，670,642）、射覆 27 项 `sf-*`（`15_射覆.html`，673,001）、失物寻人 17 项 `sw-*`（`16_失物寻人.html`，668,546）、测字 22 项 `cz-*`（`17_测字.html`，663,001）、相术 27 项 `xs-*`（`18_相术.html`，671,431）、天文占 18 项 `tw-*`（`19_天文占.html`，673,434）、其他 22 项 `qt-*`（`20_其他.html`，670,564）。以上均待用户验收并补第二真实案例后再定金标、冻结蓝图。
+- **样例产出（非金标）**：六爻两份样例（`examples/html/01_六爻.html`、`〈已归档〉01_六爻02样例.html`，27 项必需组件 + v6/v7 补齐）；奇门 `examples/html/05_奇门.html`（18 项 `qm-*`，v2 基础 + v3 补齐，必需组件 28 项）；大六壬 `examples/html/04_大六壬.html`（17 项 `lj-*`，v2 基础 + v3 补齐，必需组件 27 项）；梅花易数 `examples/html/02_梅花.html`（18 项 `mh-*`，v2，必需组件 28 项）；七政四余 `examples/html/08_七政四余.html`（22 项 `qz-*`，v2，必需组件 32 项）。**本轮（v1.6.0）补齐 13 术（均为样例产出，非金标）**：小六壬 17 项 `xl-*`（`03_小六壬.html`，667,299 字符）、金口诀 29 项 `jk-*`（`09_金口诀.html`，655,524）、择日 30 项 `zr-*`（`10_择日.html`，677,279）、风水 17 项 `fs-*`（`11_风水.html`，650,727）、投资占验 35 项 `tz-*`（`12_投资占验.html`，659,289）、太乙神数 22 项 `ty-*`（`13_太乙神数.html`，661,037）、合婚 27 项 `hh-*`（`14_合婚.html`，670,642）、射覆 27 项 `sf-*`（`15_射覆.html`，673,001）、失物寻人 17 项 `sw-*`（`16_失物寻人.html`，668,546）、测字 22 项 `cz-*`（`17_测字.html`，663,001）、相术 27 项 `xs-*`（`18_相术.html`，671,431）、天文占 18 项 `tw-*`（`19_天文占.html`，673,434）、其他 22 项 `qt-*`（`20_其他.html`，670,564）。以上均待用户验收并补第二真实案例后再定金标、冻结蓝图。
 - **术语口径**：本 SOP 中「金标」仅指现有四份（紫微双金标 + 八字双金标）；其余术法产出统称「样例产出（非金标）」，直至用户验收并补齐第二真实案例后才升级为金标。下文「重出金标 / 金标验收」步骤对未定标术法按「重出样例产出」执行。
 - **2026-12-17 第二轮整改（v1.6.1）**：20 术「趋吉避凶」已按四份金标统一（趋吉盘 `art-board--ji` → 避凶盘 `art-board--bi` → `bh-summary` 白话总结 → `div.step-line` 一小步）；「风险边界」统一为独立 H2 + `verdict-card.art-vc-plain`（保留各术旧边界根类）+ `art-note-line`；全报告空白格清零（无白色补丁 `::after`）；新增交付硬门 `report_adapter._gate_gold_layout()` 与 `render_coverage_test` 18 术断言；老 5 术也已补 `atlas_ext/<slug>.py` 模块。18 份非金标样例重出，四份金标未改动。
 - **2026-12-17 第三轮重点图鉴整改（v1.6.2）**：太乙 `ty-cures`、投资占验七个 `tz-*` 图鉴 + 分段推理链 `tz-reason`、择日 `zr-cands/zr-clash/zr-schools/zr-src-grid` + 5.3 判词卡 `zr-vcard` + `at-cert`、金口诀 `jk-cands/jk-yong/jk-cross` + `at-cert` 统一「细线牙版」；根容器栅格病（题头占格 / 多列根栅格只放一个内层网格）与奇数留空全部修正；新增 `render_coverage_test` 8 项断言守卫；版式细则见 `docs/报告视觉设计规范.md` §7.5.9。
 - **2026-12-17 第四轮重点图鉴编辑版式整改（v1.6.3）**：太乙 `ty-cures` 改病/药方章药方笺（实心朱/青章 + 浅底 + 编号 + 右下小签）；投资占验 `tz-qa/tz-nodes/tz-verify/tz-risks/tz-says/tz-six/tz-windows` 一图一形改行式账册 / 竖向时间轴 / 判语票；择日修复 `zr-cand-split` 行内混排折断、`zr-src-grid` 15 条 3×5 满铺（取消末条跨行空洞）、`zr-vcard` 置信行高/中/低分色（`zr-conf-k`）、`at-cert` 状态签置顶；金口诀 `jk-cands` 去内联样式、`jk-cross` 三态签（`jk-xc-ok/warn/unknown`）与末条三维横排、`jk-yong` 用爻狐章。版式细则见规范 §7.5.10；新增第四轮断言守卫并重出四份样例。
 - **2026-12-17 第五轮金口诀确定性标注升级（v1.6.4）**：金口诀 `at-cert` 改「典藏证书 · 三鉴录」`at-cert.jk-cert`：题头 `.jk-cap`「确定性清单」+ 朱砂「鉴」印；三段左缘状态细条 + 竖排双线方章 + 竖向分隔线 + 右栏 01–03 序 / 12.6pt 衬线母题 / 8.8pt 小题 / 1.4pt 状态短横 / 9.4pt 衬线证词 / 9pt 朱砂「×」方章条款 + 右缘 32pt 极淡水印（定/疑/辨）；窄屏单列。版式细则见规范 §7.5.11；`09_金口诀.html` 重出。
 - **2026-12-17 第六轮金口诀四维交叉验证升级（v1.6.5 / v1.6.6）**：金口诀 `jk-cross` 先由 2×2 卡片墙改编辑长表（被否为「表」），再改版为「九宫核验板」：左题签 `.jk-xc-hero`（朱砂「核」印 + 两行衬线题「三径 / 核验谱」+ 九项计数 + 三径狐橙线样图例）；右 3×3 九牌共享 `.5pt` 发丝网格（状态方印序号 + 11.6pt 衬线题 + 衬线判词方点 + 小注 + 三条狐橙径线托字：实线/虚线/点线 + 实圆/菱/空圆）；05 用爻居中格暖纸狐框焦点；窄屏单列题签居首。版式细则见规范 §7.5.12；`09_金口诀.html` 重出。
-- **待办**：20 术专属图鉴已全部补齐，下一步为各术补第二份真实案例厚解读（`examples/厚解读_variants/`，`fcfv_test --strict` 通过）后定双金标并冻结对应蓝图；冻结前产物一律称「样例产出（非金标）」。
+- **待办**：20 术专属图鉴已全部补齐，下一步为各术补第二份真实案例厚解读（`〈已归档底稿目录〉`，`fcfv_test --strict` 通过）后定双金标并冻结对应蓝图；冻结前产物一律称「样例产出（非金标）」。
 - **13 术专属实现位置**：`scripts/libs/util/atlas_ext/<slug>.py`（导出 `CSS_V2` 专属 CSS 常量 + `polish(soup)` 后置补齐变换），由 `report_atlas._inject_css` 按 `shufa` 条件追加到 `ART_CSS` 之后、`apply()` 在 `TRANSFORMS` 与 `report_art.enrich` 之后调用；新增组件同步登记 `components.json` 与蓝图 `dedicatedComponents` / `requiredComponents`（仅在最终样例确认出现后列入 required）。
 - 注册表规模：495 组件 / 20 术蓝图；当前技能版本见 `爻狐涂知/VERSION`（v1.6.7）。

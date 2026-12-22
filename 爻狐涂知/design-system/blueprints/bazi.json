@@ -10,10 +10,7 @@
   ],
   "sample": "examples/厚解读/06_八字_厚解读版.md",
   "golds": [
-    "examples/html/06_八字.html",
-    "examples/html/06_八字02_坤造19920318.html",
-    "examples/html/06_八字03_坤造20000720.html",
-    "examples/html/06_八字04_乾造19881103.html"
+    "examples/html/06_八字.html"
   ],
   "dedicatedSignatures": [
     "bz-dayun",
@@ -551,12 +548,7 @@
     "bz-shensha"
   ],
   "goldSources": [
-    "examples/厚解读/06_八字_厚解读版.md",
-    "examples/厚解读_variants/06_八字_坤造样例_厚解读.md",
-    "examples/厚解读_variants/06_八字_坤造20000720_报告.md",
-    "examples/厚解读_variants/06_八字_乾造19881103_报告.md"
+    "examples/厚解读/06_八字_厚解读版.md"
   ],
-  "sampleVariants": [
-    "examples/厚解读_variants/06_八字_坤造样例_厚解读.md"
-  ]
+  "sampleVariants": []
 }

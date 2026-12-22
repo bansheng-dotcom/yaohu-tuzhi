@@ -10,8 +10,7 @@
   ],
   "sample": "examples/厚解读/09_金口诀_厚解读.md",
   "golds": [
-    "examples/html/09_金口诀02_求财.html",
-    "examples/html/09_金口诀03_失物.html"
+    "examples/html/09_金口诀.html"
   ],
   "dedicatedSignatures": [
     "jk-four",
@@ -535,9 +534,7 @@
     }
   ],
   "samples": [
-    "examples/html/09_金口诀.html",
-    "examples/html/09_金口诀02_求财.html",
-    "examples/html/09_金口诀03_失物.html"
+    "examples/html/09_金口诀.html"
   ],
   "dedicatedComponents": [
     "jinkoujue-pan",

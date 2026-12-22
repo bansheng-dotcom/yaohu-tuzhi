@@ -195,8 +195,8 @@ def main(argv=None):
             fail(f"蓝图 {slug} 缺 renderOutline")
         if bp.get("status") == "frozen":
             golds = bp.get("golds") or []
-            if len(golds) < 2:
-                fail(f"冻结蓝图 {slug} 必须有至少两份金标（当前 {len(golds)}）")
+            if len(golds) < 1:
+                fail(f"冻结蓝图 {slug} 必须有至少一份金标（当前 {len(golds)}）")
             for g in golds:
                 if not os.path.exists(os.path.join(ROOT, g)):
                     fail(f"冻结蓝图 {slug} 金标不存在: {g}")

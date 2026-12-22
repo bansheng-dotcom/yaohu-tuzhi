@@ -11,9 +11,7 @@
   "sample": "examples/厚解读/07_紫微_厚解读.md",
   "golds": [
     "examples/html/07_紫微.html",
-    "examples/html/07_紫薇02样例.html",
-    "examples/html/07_紫微03_坤造19900914.html",
-    "examples/html/07_紫微04_乾造19780327.html"
+    "examples/html/07_紫薇02样例.html"
   ],
   "dedicatedSignatures": [
     "zw-palaces",

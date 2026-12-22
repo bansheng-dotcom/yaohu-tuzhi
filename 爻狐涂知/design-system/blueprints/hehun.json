@@ -9,7 +9,9 @@
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/14_合婚_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/14_合婚.html"
+  ],
   "dedicatedSignatures": [
     "hh-dims",
     "hh-compare",
@@ -559,9 +561,7 @@
     }
   ],
   "samples": [
-    "examples/html/14_合婚.html",
-    "examples/html/14_合婚02_1987男1989女.html",
-    "examples/html/14_合婚03_1993男1995女.html"
+    "examples/html/14_合婚.html"
   ],
   "dedicatedComponents": [
     "hehun-pan",

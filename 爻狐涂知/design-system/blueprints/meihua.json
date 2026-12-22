@@ -10,9 +10,7 @@
   ],
   "sample": "examples/厚解读/02_梅花_厚解读.md",
   "golds": [
-    "examples/html/02_梅花01_爻狐验收.html",
-    "examples/html/02_梅花02_爻狐推广.html",
-    "examples/html/02_梅花03_爻狐交付.html"
+    "examples/html/02_梅花.html"
   ],
   "dedicatedSignatures": [
     "mh-hexes",
@@ -507,9 +505,6 @@
     "meihua-notes"
   ],
   "samples": [
-    "examples/html/02_梅花.html",
-    "examples/html/02_梅花01_爻狐验收.html",
-    "examples/html/02_梅花02_爻狐推广.html",
-    "examples/html/02_梅花03_爻狐交付.html"
+    "examples/html/02_梅花.html"
   ]
 }

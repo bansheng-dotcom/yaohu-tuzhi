@@ -10,8 +10,7 @@
   ],
   "sample": "examples/厚解读/10_择日_厚解读.md",
   "golds": [
-    "examples/html/10_择日02_婚嫁.html",
-    "examples/html/10_择日03_开业.html"
+    "examples/html/10_择日.html"
   ],
   "dedicatedSignatures": [
     "zr-hours",
@@ -603,8 +602,6 @@
     "zeri-risk"
   ],
   "samples": [
-    "examples/html/10_择日.html",
-    "examples/html/10_择日02_婚嫁.html",
-    "examples/html/10_择日03_开业.html"
+    "examples/html/10_择日.html"
   ]
 }

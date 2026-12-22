@@ -9,7 +9,9 @@
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/13_太乙神数_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/13_太乙神数.html"
+  ],
   "dedicatedSignatures": [
     "ty-gongs",
     "ty-gong"
@@ -427,9 +429,7 @@
     }
   ],
   "samples": [
-    "examples/html/13_太乙神数.html",
-    "examples/html/13_太乙神数02_20250320.html",
-    "examples/html/13_太乙神数03_20270815.html"
+    "examples/html/13_太乙神数.html"
   ],
   "dedicatedComponents": [
     "taiyi-pan",
