@@ -39,13 +39,17 @@ from judge import qimen_keying  # noqa: E402
 
 # ============================ 独立真值表（不复用 rules 的表） ============================
 # 八门五行 / 九宫五行 —— 出处《奇门遁甲统宗》门宫生克（休水/生土/伤杜木/景火/死土/惊开金）。
-_MEN_WX = {"休": "水", "生": "土", "伤": "木", "杜": "木", "景": "火", "死": "土", "惊": "金", "开": "金"}
-_GONG_WX = {"坎": "水", "坤": "土", "震": "木", "巽": "木", "中": "土", "乾": "金", "兑": "金", "艮": "土", "离": "火"}
+_MEN_WX = {"休": "水", "生": "土", "伤": "木", "杜": "木", "景": "火", "死": "土", "惊": "金", "开": "金",
+           "傷": "木", "驚": "金", "開": "金"}
+_GONG_WX = {"坎": "水", "坤": "土", "震": "木", "巽": "木", "中": "土", "乾": "金", "兑": "金", "艮": "土", "离": "火",
+            "兌": "金", "離": "火"}
 _KE = {"木": "土", "土": "水", "水": "火", "火": "金", "金": "木"}
+_MEN_SIMP = {"傷": "伤", "驚": "惊", "開": "开"}
+_GONG_SIMP = {"兌": "兑", "離": "离"}
 
 # 六仪击刑落宫：六仪所带地支(甲子戊→子…甲寅癸→寅)与落宫地支相刑。
 # 子卯刑→戊落震；戌未刑→己落坤；申寅刑→庚落艮；午午自刑→辛落离；辰辰自刑→壬落巽；寅巳刑→癸落巽。
-_JIXING = {"戊": "震", "己": "坤", "庚": "艮", "辛": "离", "壬": "巽", "癸": "巽"}
+_JIXING = {"戊": "震", "己": "坤", "庚": "艮", "辛": "離", "壬": "巽", "癸": "巽"}
 
 # 三奇六仪入墓宫：乙木墓未(坤)、丙丁火墓戌(乾)、戊己土墓辰(巽)、庚辛金墓丑(艮)、壬癸水墓辰(巽)。
 # ⚠ 壬癸水墓有流派分歧（阴水癸墓未），本表采《秘笈大全》通行口径（壬癸同墓辰/巽），与 rules 对齐。
@@ -133,7 +137,7 @@ def derive_detection(pan):
     xing_fuyin = all(sky.get(g) == earth.get(g) for g in earth if g != 5)
     xing_fanyin = all(sky.get(g) == earth.get(_DUI[g]) for g in earth if g != 5)
     # 门伏吟/反吟：门是否在原宫/对宫（原门表：休坎/生艮/伤震/杜巽/景离/死坤/惊兑/开乾）
-    _MEN_ORIG = {1: "休", 8: "生", 3: "伤", 4: "杜", 9: "景", 2: "死", 7: "惊", 6: "开"}
+    _MEN_ORIG = {1: "休", 8: "生", 3: "傷", 4: "杜", 9: "景", 2: "死", 7: "驚", 6: "開"}
     men_fuyin = all(men.get(g) == _MEN_ORIG.get(g) for g in _MEN_ORIG)
     men_fanyin = all(men.get(g) == _MEN_ORIG.get(_DUI[g]) for g in _MEN_ORIG if _DUI[g] in _MEN_ORIG)
 
@@ -176,7 +180,7 @@ def cross_check(pan):
         men = _norm(pan.get("門")).get(g)
         if not men:
             continue
-        main_ji = _r_ji(rules.qimen_menpo(men, gong))
+        main_ji = _r_ji(rules.qimen_menpo(_MEN_SIMP.get(men, men), _GONG_SIMP.get(gong, gong)))
         main_hit = main_ji == "凶"
         if indep_hit != main_hit:
             cmp.append(("门迫", g, f"{men}门落{gong}宫", indep_hit, main_hit))
@@ -187,7 +191,7 @@ def cross_check(pan):
         gong = _GONG_GUA[g]
         if not gan or gan not in "戊己庚辛壬癸":
             continue
-        main_ji = _r_ji(rules.qimen_jixing(gan, gong))
+        main_ji = _r_ji(rules.qimen_jixing(gan, _GONG_SIMP.get(gong, gong)))
         main_hit = main_ji == "凶"
         if indep_hit != main_hit:
             cmp.append(("击刑", g, f"{gan}落{gong}宫", indep_hit, main_hit))
@@ -198,7 +202,7 @@ def cross_check(pan):
         gong = _GONG_GUA[g]
         if not gan:
             continue
-        main_ji = _r_ji(rules.qimen_rumu(gan, gong))
+        main_ji = _r_ji(rules.qimen_rumu(gan, _GONG_SIMP.get(gong, gong)))
         main_hit = main_ji == "凶"
         if indep_hit != main_hit:
             cmp.append(("入墓", g, f"{gan}落{gong}宫", indep_hit, main_hit))

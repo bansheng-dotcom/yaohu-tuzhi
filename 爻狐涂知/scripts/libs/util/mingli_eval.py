@@ -22,8 +22,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corpus
 
-CASE_DIR = corpus.case_dir()
-BAZI_DIR = os.path.join(CASE_DIR, "八字紫微")
+def _bazi_dir():
+    """惰性定位八字紫微案例目录，避免 import 阶段触发语料获取（克隆/fetch）。"""
+    return os.path.join(corpus.case_dir(), "八字紫微")
 
 # 有信号 / 无信号 分类（据 SKILL.md 第十五节 MingLi-Bench 实测）
 _SIGNAL = {
@@ -34,7 +35,7 @@ _SIGNAL = {
 
 def parse_cases(case_dir=None):
     """解析 benchmark 表，返回 [{题号,类别,题目,选项,预测,答案,后验,命中,案例}]。"""
-    base = case_dir or BAZI_DIR
+    base = case_dir or _bazi_dir()
     rows = []
     if not os.path.isdir(base):
         print(f"[mingli_eval] 案例目录不存在：{base}")
@@ -144,7 +145,7 @@ def chain_bench(case_dir=None):
     """
     import re
     from judge import bazi_chain
-    base = case_dir or BAZI_DIR
+    base = case_dir or _bazi_dir()
     if not os.path.isdir(base):
         print(f"[chain_bench] 案例目录不存在：{base}")
         return []

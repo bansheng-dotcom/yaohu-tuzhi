@@ -209,7 +209,7 @@ def bazi_tianke_dichong(liunian_gz, rizhu_gz):
     """八字·天克地冲（流年干克日干且流年支冲日支）。R-BZ-05"""
     lg, lz = liunian_gz[0], liunian_gz[1]
     rg, rz = rizhu_gz[0], rizhu_gz[1]
-    ke = xingchong.gan_relation(lg, rg)["关系"] == "相克"
+    ke = xingchong.gan_ke_directed(lg, rg)
     chong = any(x["关系"] == "六冲" for x in xingchong.zhi_relation(lz, rz)["关系列表"])
     if ke and chong:
         return _r("凶", "高", "R-BZ-05",

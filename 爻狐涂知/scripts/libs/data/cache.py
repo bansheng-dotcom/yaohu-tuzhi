@@ -15,25 +15,26 @@ _CACHE_DIR = os.path.join(_CACHE_ROOT, "market")
 TTL = int(os.environ.get("YAOHU_MARKET_TTL", "21600"))  # 6 小时
 
 
-def _paths(code, market, period):
+def _paths(code, market, period, lookback_days=None):
     os.makedirs(_CACHE_DIR, exist_ok=True)
-    key = f"{str(market).strip().lower()}_{str(code).strip().lower()}_{str(period).strip().lower()}"
+    lb = f"_lb{int(lookback_days)}" if lookback_days is not None else ""
+    key = f"{str(market).strip().lower()}_{str(code).strip().lower()}_{str(period).strip().lower()}{lb}"
     return (os.path.join(_CACHE_DIR, key + ".csv"),
             os.path.join(_CACHE_DIR, key + ".meta.json"))
 
 
-def save(df, code, market, period):
+def save(df, code, market, period, lookback_days=None):
     """写入缓存。df 须含 date 列。"""
-    csv_path, meta_path = _paths(code, market, period)
+    csv_path, meta_path = _paths(code, market, period, lookback_days)
     df.to_csv(csv_path, index=False, encoding="utf-8")
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump({"fetched_at": time.time(), "rows": int(len(df))}, f, ensure_ascii=False)
 
 
-def load(code, market, period, ttl=None):
+def load(code, market, period, ttl=None, lookback_days=None):
     """读取未过期缓存。返回 (df, meta) 或 (None, None)。"""
     ttl = TTL if ttl is None else ttl
-    csv_path, meta_path = _paths(code, market, period)
+    csv_path, meta_path = _paths(code, market, period, lookback_days)
     if not (os.path.exists(csv_path) and os.path.exists(meta_path)):
         return None, None
     try:
@@ -48,9 +49,9 @@ def load(code, market, period, ttl=None):
         return None, None
 
 
-def load_any(code, market, period):
+def load_any(code, market, period, lookback_days=None):
     """降级用：忽略 TTL，只要有缓存文件就返回（标 stale=True）。"""
-    csv_path, meta_path = _paths(code, market, period)
+    csv_path, meta_path = _paths(code, market, period, lookback_days)
     if not os.path.exists(csv_path):
         return None, None
     try:

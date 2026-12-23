@@ -132,9 +132,9 @@ def zhi_relation(z1, z2):
         rels.append({"关系": "自刑", "含义": SAN_XING[z1 + z1]["含义"], "吉凶": "凶"})
     elif (z1 == "子" and z2 == "卯") or (z1 == "卯" and z2 == "子"):
         rels.append({"关系": "无礼之刑", "含义": SAN_XING["子卯"]["含义"], "吉凶": "凶"})
-    elif {z1, z2} <= set("寅巳申"):
+    elif z1 != z2 and {z1, z2} <= set("寅巳申"):
         rels.append({"关系": "无恩之刑（二刑）", "含义": "潜在刑伤，流年逢之则发", "吉凶": "半凶"})
-    elif {z1, z2} <= set("丑戌未"):
+    elif z1 != z2 and {z1, z2} <= set("丑戌未"):
         rels.append({"关系": "恃势之刑（二刑）", "含义": "潜在是非，流年逢之则发", "吉凶": "半凶"})
     if not rels:
         return {"关系列表": [], "主关系": "平", "吉凶": "中"}
@@ -157,12 +157,19 @@ def zhi_relation(z1, z2):
 
 
 def gan_relation(g1, g2):
-    """两天干关系（五合 / 相克 / 平）。返回 {关系, 含义, 吉凶}。"""
+    """两天干关系（五合 / 相克 / 平）。相克为双向关系；需要方向语义时用 gan_ke_directed。"""
     if GAN_HE.get(g1) == g2:
         return {"关系": "五合", "含义": GAN_HE_MEANING[g1], "吉凶": "吉"}
     if GAN_KE.get(g1) == g2:
         return {"关系": "相克", "含义": f"{g1}克{g2}", "吉凶": "凶"}
+    if GAN_KE.get(g2) == g1:
+        return {"关系": "相克", "含义": f"{g2}克{g1}", "吉凶": "凶"}
     return {"关系": "平", "含义": f"{g1}{g2}无合无克", "吉凶": "中"}
+
+
+def gan_ke_directed(g1, g2):
+    """g1 是否克 g2（有向），用于天克地冲等需要方向判断的场景。"""
+    return GAN_KE.get(g1) == g2
 
 
 class XingChongHeHai:

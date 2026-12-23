@@ -131,8 +131,18 @@ def fetch_a_share(code, lookback_days=60):
         return ak.stock_zh_a_hist_em(
             symbol=raw, period="daily", start_date=s, end_date=e, adjust="qfq"), "em"
 
-    df, src = _try_multi([_sina, _em])
-    return _standardize(df, src, kind="stock")
+    # 逐源「拉取 + 标准化」一起试：主源返回空表不抛异常时也要继续尝试备源
+    import pandas as pd
+    errs = []
+    for fn in (_sina, _em):
+        try:
+            df, src = _try(fn)
+            std = _standardize(df, src, kind="stock")
+            cutoff = pd.Timestamp.now() - pd.Timedelta(days=lookback_days + 30)
+            return std[std["date"] >= cutoff].reset_index(drop=True)
+        except DataUnavailable as err:
+            errs.append(f"{fn.__name__}: {err}")
+    raise DataUnavailable("所有数据源均不可用 — " + " | ".join(errs))
 
 
 def fetch_etf(code, lookback_days=60):
@@ -165,8 +175,8 @@ def fetch_etf(code, lookback_days=60):
             std = _standardize(df, src, kind="etf")
             cutoff = pd.Timestamp.now() - pd.Timedelta(days=lookback_days + 30)
             return std[std["date"] >= cutoff].reset_index(drop=True)
-        except DataUnavailable as e:
-            errs.append(f"{fn.__name__}: {e}")
+        except DataUnavailable as err:
+            errs.append(f"{fn.__name__}: {err}")
     raise DataUnavailable("所有数据源均不可用 — " + " | ".join(errs))
 
 

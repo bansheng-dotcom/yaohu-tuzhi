@@ -87,7 +87,7 @@ def main():
 
     print("[4/6] 缓存命中跳过网络")
     fake = _make_df()
-    cache.save(fake, "600519", "a", "daily")
+    cache.save(fake, "600519", "a", "daily", lookback_days=60)
 
     def _boom(*a, **k):
         raise AssertionError("缓存命中时不应调用网络")
@@ -99,7 +99,7 @@ def main():
     print("[5/6] 联网失败降级过期缓存")
     # 让缓存过期
     import time
-    csv_p, meta_p = cache._paths("600519", "a", "daily")
+    csv_p, meta_p = cache._paths("600519", "a", "daily", 60)
     with open(meta_p, "w", encoding="utf-8") as f:
         import json
         json.dump({"fetched_at": time.time() - 99999, "rows": 10}, f)

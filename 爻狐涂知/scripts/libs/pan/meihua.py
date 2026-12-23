@@ -62,14 +62,17 @@ def cast_time(dt=None):
         from lunar_python import Solar
         l = Solar.fromYmd(now.year, now.month, now.day).getLunar()
         m, d = abs(l.getMonth()), l.getDay()
+        n_year = DIZHI.index(l.getYearZhi()) + 1   # 年支数取农历年支(子1...亥12)
+        lunar_year = l.getYear()
     except Exception:
         m, d = now.month, now.day
+        n_year = (now.year - 4) % 12 + 1
+        lunar_year = now.year
         print("[梅花易数] 警告：农历换算失败，退用公历月日，结果可能不准")
     shi = (now.hour + 1) // 2 % 12
-    n_year = (now.year - 4) % 12 + 1       # 年支数(子1...亥12)
     n_shi = shi + 1
     return _calc(n_year, m, d, n_shi,
-                 note=f"公历{now:%Y-%m-%d %H:%M} 农历{now.year}年{m}月{d}日 {DIZHI[shi]}时",
+                 note=f"公历{now:%Y-%m-%d %H:%M} 农历{lunar_year}年{m}月{d}日 {DIZHI[shi]}时",
                  month_zhi=DIZHI[(m + 1) % 12])
 
 
@@ -79,7 +82,7 @@ def cast_num(nums):
         return _calc(nums[0], 0, 0, 0, note=f"单数起卦: {nums[0]}")
     if len(nums) == 2:
         a, b = nums
-        return _build(gua_num(a), gua_num(b), gua_num(a + b) % 6 or 6,
+        return _build(gua_num(a), gua_num(b), (a + b) % 6 or 6,
                       note=f"数字起卦: {a},{b}")
     a, b, c = nums
     return _build(gua_num(a), gua_num(b), c % 6 or 6,
@@ -92,7 +95,7 @@ def cast_num_dt(nums, dt=None):
     if len(nums) < 2:
         return cast_num(nums)
     a, b = nums[0], nums[1]
-    return _build(gua_num(a), gua_num(b), gua_num(a + b) % 6 or 6,
+    return _build(gua_num(a), gua_num(b), (a + b) % 6 or 6,
                   note=f"数字起卦: {a},{b}", month_zhi=_month_zhi(dt))
 
 

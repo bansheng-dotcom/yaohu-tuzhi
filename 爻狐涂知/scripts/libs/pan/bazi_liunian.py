@@ -224,12 +224,14 @@ _ZHI_HE_WX = {"子": "土", "丑": "土", "寅": "木", "亥": "木", "卯": "�
 _SAN_HE_WX = {"申子辰": "水", "亥卯未": "木", "寅午戌": "火", "巳酉丑": "金"}
 
 
-def hehua_judge(hua_wx, ec):
-    """判断合化是否成化：化神五行得月令/透干/有本气根 → 成化；否则合而不化。"""
+def hehua_judge(hua_wx, ec, skip_idx=()):
+    """判断合化是否成化：化神五行得月令/透干/有本气根 → 成化；否则合而不化。
+    skip_idx 为参与合化的天干下标（年月日时=0..3），这些天干自身不计作化神透干。"""
     yue_wx = _ZHI_WX[ec.getMonthZhi()]
     de_ling = (yue_wx == hua_wx) or (_SHENG.get(yue_wx) == hua_wx)
     gans = [ec.getYearGan(), ec.getMonthGan(), ec.getDayGan(), ec.getTimeGan()]
-    tou_gan = any(_WX[g] == hua_wx for g in gans)
+    skip = set(skip_idx or ())
+    tou_gan = any(_WX[g] == hua_wx for i, g in enumerate(gans) if i not in skip)
     you_gen = False
     for hg in (ec.getYearHideGan(), ec.getMonthHideGan(),
                ec.getDayHideGan(), ec.getTimeHideGan()):
@@ -248,7 +250,7 @@ def hehua_report(ec):
         a, b = gans[i], gans[i + 1]
         if xingchong.GAN_HE.get(a) == b:
             out.append({"类型": "天干五合", "组合": f"{a}{b}",
-                        "化神": _GAN_HE_WX[a], "判定": hehua_judge(_GAN_HE_WX[a], ec)})
+                        "化神": _GAN_HE_WX[a], "判定": hehua_judge(_GAN_HE_WX[a], ec, skip_idx=(i, i + 1))})
     # 地支六合（相邻紧贴）
     for i in range(len(zhis) - 1):
         a, b = zhis[i], zhis[i + 1]
@@ -408,12 +410,12 @@ def _tianke_dichong(liu_gan, liu_zhi, pillars, dayun_gz):
     """天克地冲：流年干克X干 且 流年支冲X支。X=日柱或大运。返回说明字符串或 ''。"""
     out = []
     rigan, rizhi = pillars["日"][0], pillars["日"][1]
-    if xingchong.gan_relation(liu_gan, rigan)["关系"] == "相克" and \
+    if xingchong.gan_ke_directed(liu_gan, rigan) and \
             any(r["关系"] == "六冲" for r in xingchong.zhi_relation(liu_zhi, rizhi)["关系列表"]):
         out.append("天克地冲日柱")
     if dayun_gz:
         dg, dz = dayun_gz[0], dayun_gz[1]
-        if xingchong.gan_relation(liu_gan, dg)["关系"] == "相克" and \
+        if xingchong.gan_ke_directed(liu_gan, dg) and \
                 any(r["关系"] == "六冲" for r in xingchong.zhi_relation(liu_zhi, dz)["关系列表"]):
             out.append("岁运天克地冲")
     return "、".join(out)

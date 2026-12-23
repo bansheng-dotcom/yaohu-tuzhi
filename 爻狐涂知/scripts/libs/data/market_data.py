@@ -35,7 +35,7 @@ def get_kline(code, market, period="daily", lookback_days=60):
         return result
 
     # 2. 缓存命中（未过期）
-    df, meta = cache.load(code, market, period)
+    df, meta = cache.load(code, market, period, lookback_days=lookback_days)
     if df is not None and len(df) > 0:
         result.update({"df": df, "available": True, "source": "cache",
                        "fetched_at": meta.get("fetched_at")})
@@ -43,7 +43,7 @@ def get_kline(code, market, period="daily", lookback_days=60):
 
     # 3. 离线模式：不联网，尝试过期缓存降级
     if _OFFLINE:
-        df2, meta2 = cache.load_any(code, market, period)
+        df2, meta2 = cache.load_any(code, market, period, lookback_days=lookback_days)
         if df2 is not None and len(df2) > 0:
             result.update({"df": df2, "available": True, "source": "stale-cache",
                            "fetched_at": meta2.get("fetched_at"), "stale": True,
@@ -58,7 +58,7 @@ def get_kline(code, market, period="daily", lookback_days=60):
         df = fetcher(code, lookback_days=lookback_days)
     except sources.DataUnavailable as e:
         # 联网失败：用过期缓存降级
-        df2, meta2 = cache.load_any(code, market, period)
+        df2, meta2 = cache.load_any(code, market, period, lookback_days=lookback_days)
         if df2 is not None and len(df2) > 0:
             result.update({"df": df2, "available": True, "source": "stale-cache",
                            "fetched_at": meta2.get("fetched_at"), "stale": True,
@@ -73,7 +73,7 @@ def get_kline(code, market, period="daily", lookback_days=60):
 
     # 5. 写缓存并返回
     try:
-        cache.save(df, code, market, period)
+        cache.save(df, code, market, period, lookback_days=lookback_days)
     except Exception:  # noqa: BLE001 — 缓存写失败不影响返回
         pass
     result.update({"df": df, "available": True,

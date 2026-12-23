@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("未安装 fastapi/uvicorn：pip install fastapi uvicorn\n")
     raise SystemExit(2)
 
-app = FastAPI(title="爻狐涂知 API", version="1.16.78",
+app = FastAPI(title="爻狐涂知 API", version="1.16.79",
               description="确定性起盘 + 断语质检。仅供传统文化研究，不构成决策依据。")
 
 METHODS = ["bazi", "ziwei", "liuyao", "qimen", "liuren", "meihua", "xiaoliuren",
@@ -40,6 +40,7 @@ class CastReq(BaseModel):
     method: str
     time: str | None = None
     question: str | None = None
+    direction: str | None = None
     seed: int | None = None
     y: int | None = None
     m: int | None = None
@@ -75,15 +76,18 @@ def _cast(req):
         if not (req.y and req.m and req.d):
             raise HTTPException(400, "bazi 需要 y/m/d")
         from pan import bazi_json
-        return bazi_json.cast_json(req.y, req.m, req.d, req.h or 12, 0, 0,
-                                   req.gender or 1, lon=req.lon)
+        hh = 12 if req.h is None else req.h
+        gender = 1 if req.gender is None else req.gender
+        return bazi_json.cast_json(req.y, req.m, req.d, hh, 0, 0,
+                                   gender, lon=req.lon)
     if m == "ziwei":
         if not (req.y and req.m and req.d and req.h is not None):
             raise HTTPException(400, "ziwei 需要 y/m/d/h")
         from pan import zhiwei
+        gender = 1 if req.gender is None else req.gender
         with contextlib.redirect_stdout(io.StringIO()):
             return {"schema": "ziwei-panfact-v1",
-                    **zhiwei.cast(req.y, req.m, req.d, req.h, req.gender or 1)}
+                    **zhiwei.cast(req.y, req.m, req.d, req.h, gender)}
     if m == "liuyao":
         from pan import liuyao
         q = req.question or "通用"
@@ -122,7 +126,8 @@ def _cast(req):
             return {"schema": "qizheng-panfact-v1", **qizheng.qizheng_pan(req.time)}
     if m == "fengshui":
         from pan import fengshui
-        return fengshui.pan_json(fengshui.fengshui_pan(req.y or 1990, req.question, "男"))
+        gender = "女" if req.gender == 0 else "男"
+        return fengshui.pan_json(fengshui.fengshui_pan(req.y or 1990, req.direction, gender))
     if m == "zeri":
         from pan import zeri
         d = _dt(req.time)

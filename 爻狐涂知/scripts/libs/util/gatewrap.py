@@ -106,7 +106,11 @@ def run(main_fn):
     argv = sys.argv[1:]
     rest, opts = _split(argv)
     if opts["nogate"]:
-        return main_fn()
+        sys.argv = [sys.argv[0]] + rest
+        try:
+            return main_fn()
+        finally:
+            sys.argv = [sys.argv[0]] + argv
 
     explicit = opts["review"] or opts["strict"] or opts["draft"] or opts["pan"] or opts["corpus"]
 

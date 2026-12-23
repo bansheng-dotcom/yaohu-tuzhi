@@ -167,14 +167,16 @@ def wangshuai_qicha(r, question=""):
 
 
 def _zonghe(name, x, zhi, r, is_fu):
-    """七查综合结论（规则推演）。通用空破墓优先，再按爻角色给「生用/克用/助忌/待扶」。"""
+    """七查综合结论（规则推演）。通用空破墓优先，再按爻角色给「生用/克用/助忌/待扶」。
+    伏神 dict 无 本卦/动 字段，按静爻处理并跳过空亡判定。"""
     lv = najia._wx_level(zhi, r["月建"], r["日辰"])["等级"]
     mu = _rumu(zhi, r["月建"] or "", r["日辰"] or "")
-    kong = _kong_status(x, r)
+    kong = "—" if is_fu else _kong_status(x, r)
     po = bool(r["月建"] and zhi == _CHONG.get(r["月建"]))
+    dong_bool = False if is_fu else bool(x["动"])
     if kong == "真空(静而休囚)":
         return "真空＝无用"
-    if po and x["动"]:
+    if po and dong_bool:
         return "动而月破＝力减"
     if po:
         return "月破＝力减，当月缓"
@@ -187,7 +189,7 @@ def _zonghe(name, x, zhi, r, is_fu):
     if name == "用神":
         return f"{lv}（{'得生可进' if lv in ('旺', '相') else '待生扶'}）"
     role = {"原神": "生用", "忌神": "克用", "仇神": "助忌"}.get(name, name)
-    dong = "动" if x["动"] else "静"
+    dong = "动" if dong_bool else "静"
     return f"{lv}{dong}（{role}{'有力' if lv in ('旺', '相') else '无力'}）"
 
 

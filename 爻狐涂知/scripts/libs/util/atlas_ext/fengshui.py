@@ -534,8 +534,22 @@ def _lab_content(el):
     return lab, inner(el).strip()
 
 
+def _report_year(soup):
+    """从报告正文提取流年/干支年份，取不到时退回当前年份。"""
+    import datetime as _dt
+    text = soup.get_text(" ", strip=True)
+    for pat in (r"流年飞星\s*(20\d{2})",
+                r"(20\d{2})\s*[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]年",
+                r"(20\d{2})\s*年"):
+        m = re.search(pat, text)
+        if m:
+            return m.group(1)
+    return str(_dt.date.today().year)
+
+
 def _advice(soup):
     """9.1 趋吉 / 9.2 避凶：两块 fs-advice 图版 → 金标双翼行动盘（根类保留 fs-advice）。"""
+    _year = _report_year(soup)
     for block in list(soup.select("div.fs-advice")):
         prev = block.find_previous(["h2", "h3"])
         kind = "bi" if "避凶" in txt(prev) else "ji"
@@ -567,9 +581,9 @@ def _advice(soup):
         if not items:
             continue
         if kind == "ji":
-            html = board_html("fs-advice", "ji", "趋吉", "2026 年全年 · 宜做与宜摆", items)
+            html = board_html("fs-advice", "ji", "趋吉", f"{_year} 年全年 · 宜做与宜摆", items)
         else:
-            html = board_html("fs-advice", "bi", "避凶", "2026 年全年 · 忌讳与化解", items)
+            html = board_html("fs-advice", "bi", "避凶", f"{_year} 年全年 · 忌讳与化解", items)
         if html:
             block.replace_with(soup_of(html))
 

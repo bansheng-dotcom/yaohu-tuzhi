@@ -301,13 +301,11 @@ def engine_check(start=(2024, 1, 1), end=(2024, 12, 31), hours=(0, 6, 12, 18)):
                 r = Qimen(d.year, d.month, d.day, h, 0).pan(2)
             except Exception as e:  # noqa: BLE001
                 stats["crash"].append((str(d), h, repr(e)))
-                d += datetime.timedelta(days=1)
                 continue
             ju = _parse_ju(r.get("排局"))
             hgz = _parse_shiganzhi(r.get("干支"))
             if not ju or not hgz:
                 stats["mismatch"].append((str(d), h, "排局/时干支解析失败", r.get("排局"), r.get("干支")))
-                d += datetime.timedelta(days=1)
                 continue
             yy, k = ju
             stats["局覆盖"][f"{yy}遁{k}局"] += 1

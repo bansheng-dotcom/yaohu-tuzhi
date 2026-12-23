@@ -27,10 +27,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import select
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 DEFAULT_WHEEL = (
@@ -77,6 +78,20 @@ class Session:
             ) from exc
         except OSError as exc:
             raise McpUnavailable(f"无法启动 liuyao-mcp：{exc}") from exc
+        self._lines: "queue.Queue[str | None]" = queue.Queue()
+        threading.Thread(target=self._reader_loop, daemon=True).start()
+
+    def _reader_loop(self) -> None:
+        """后台线程逐行读取 stdout，跨平台（Windows 上 select 不支持管道）。"""
+        out = self.proc.stdout
+        try:
+            if out is not None:
+                for line in out:
+                    self._lines.put(line)
+        except Exception:
+            pass
+        finally:
+            self._lines.put(None)
 
     def _send(self, payload: dict) -> None:
         if self.proc.stdin is None:
@@ -98,7 +113,6 @@ class Session:
         return text[-limit:]
 
     def _read_message(self, deadline: float) -> dict:
-        assert self.proc.stdout is not None
         while True:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -106,11 +120,11 @@ class Session:
                     f"等待 MCP 响应超时（{self.timeout}s）；首次运行需下载运行时与知识库，"
                     "可联网重试，或直接走离线流程"
                 )
-            ready, _, _ = select.select([self.proc.stdout], [], [], remaining)
-            if not ready:
+            try:
+                line = self._lines.get(timeout=remaining)
+            except queue.Empty:
                 raise McpUnavailable(f"MCP 在 {self.timeout}s 内未响应")
-            line = self.proc.stdout.readline()
-            if not line:
+            if line is None:
                 code = self.proc.poll()
                 tail = self._stderr_tail()
                 raise McpUnavailable(

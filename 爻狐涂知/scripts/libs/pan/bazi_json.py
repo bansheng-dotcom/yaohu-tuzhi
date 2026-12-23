@@ -25,6 +25,14 @@ def _shishen(day_gan, g):
     return ev._shishen(day_gan, g)
 
 
+def apply_zishi(y, mo, d, hh=12, mi=0, ss=0, zishi="same"):
+    """晚子时换日：zishi=='next' 且 23 点时推进到次日同一时刻。"""
+    if zishi == "next" and hh == 23:
+        t = _dt.datetime(y, mo, d, hh, mi, ss) + _dt.timedelta(days=1)
+        return (t.year, t.month, t.day, t.hour, t.minute, t.second)
+    return (y, mo, d, hh, mi, ss)
+
+
 def _pillar(ec, key):
     """lunar_python EightChar 一柱 -> 结构化 dict。"""
     gan = getattr(ec, f"get{key}Gan")()
@@ -60,7 +68,8 @@ def cast_json(y, mo, d, hh=12, mi=0, ss=0, gender=1, lon=None, dst=False, zishi=
     """盘面事实层 JSON（含主路径 + 独立评估双层分析）。"""
     raw = _dt.datetime(y, mo, d, hh, mi, ss)
     corr, notes = taiyangshi.correct(raw, lon, dst)
-    y2, mo2, d2, h2, mi2, s2 = corr.year, corr.month, corr.day, corr.hour, corr.minute, corr.second
+    y2, mo2, d2, h2, mi2, s2 = apply_zishi(
+        corr.year, corr.month, corr.day, corr.hour, corr.minute, corr.second, zishi)
 
     ec = Solar.fromYmdHms(y2, mo2, d2, h2, mi2, s2).getLunar().getEightChar()
     lun = Solar.fromYmdHms(y2, mo2, d2, h2, mi2, s2).getLunar()
@@ -132,7 +141,9 @@ def enumerate_range(y, mo, d, range_str, gender=1, step_min=1, lon=None, dst=Fal
     cur = t
     while cur <= end:
         c, _ = taiyangshi.correct(cur, lon, dst)
-        ec = Solar.fromYmdHms(c.year, c.month, c.day, c.hour, c.minute, c.second).getLunar().getEightChar()
+        cy, cmo, cd, ch, cmi, cs = apply_zishi(
+            c.year, c.month, c.day, c.hour, c.minute, c.second, zishi)
+        ec = Solar.fromYmdHms(cy, cmo, cd, ch, cmi, cs).getLunar().getEightChar()
         for key in ("Year", "Month", "Day", "Time"):
             gz = getattr(ec, f"get{key}")()
             cand.setdefault(key, []).append((cur.strftime("%H:%M"), gz))
@@ -197,13 +208,14 @@ def wx_count(ec):
     return cnt
 
 
-def summary_card(y, mo, d, hh=12, mi=0, ss=0, gender=1, lon=None, dst=False):
+def summary_card(y, mo, d, hh=12, mi=0, ss=0, gender=1, lon=None, dst=False, zishi="same"):
     """一眼摘要卡：日主/身强弱/喜忌/五行统计/宫位/大运地势吉凶。"""
     import io
     import contextlib
     raw = _dt.datetime(y, mo, d, hh, mi, ss)
     corr, _ = taiyangshi.correct(raw, lon, dst)
-    y2, mo2, d2, h2, mi2, s2 = corr.year, corr.month, corr.day, corr.hour, corr.minute, corr.second
+    y2, mo2, d2, h2, mi2, s2 = apply_zishi(
+        corr.year, corr.month, corr.day, corr.hour, corr.minute, corr.second, zishi)
     ec = Solar.fromYmdHms(y2, mo2, d2, h2, mi2, s2).getLunar().getEightChar()
     day_gan = ec.getDayGan()
     buf = io.StringIO()

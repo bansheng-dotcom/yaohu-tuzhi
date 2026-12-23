@@ -102,7 +102,6 @@ from pan import ziwei_horoscope
 from judge import trend
 from pan import bazi_liunian
 from pan import bazi_json
-from util import mingli_eval
 from judge import shefu_portrait
 from judge import rules
 from judge import miaogong_shefu
@@ -125,24 +124,31 @@ def _parse_time(args):
     while i < len(args):
         if args[i] in ("--time", "-t") and i + 1 < len(args):
             s = args[i + 1]
+            _parsed = False
             for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
                 try:
                     dt = _dt.datetime.strptime(s, fmt)
+                    _parsed = True
                     break
                 except ValueError:
                     continue
+            if not _parsed:
+                print(f"[参数警告] --time 无法解析：{s!r}（支持 YYYY-MM-DD[ HH:MM[:SS]]），"
+                      "已忽略，将使用当前系统时间起盘", file=sys.stderr)
             i += 2
         elif args[i] == "--seed" and i + 1 < len(args):
             try:
                 seed = int(args[i + 1])
             except ValueError:
-                pass
+                print(f"[参数警告] --seed 无法解析为整数：{args[i + 1]!r}，已忽略（将使用随机种子）",
+                      file=sys.stderr)
             i += 2
         elif args[i] == "--lon" and i + 1 < len(args):
             try:
                 lon = float(args[i + 1])
             except ValueError:
-                pass
+                print(f"[参数警告] --lon 无法解析为数值：{args[i + 1]!r}，已忽略（不做真太阳时校正）",
+                      file=sys.stderr)
             i += 2
         elif args[i] in ("--dst", "-dst"):
             dst = True
@@ -386,54 +392,45 @@ def main():
         if time_range and len(args) >= 3:
             print(bazi_json._fmt_range(bazi_json.enumerate_range(
                 args[0], args[1], args[2], time_range,
-                args[3] if len(args) > 3 else 1, lon=lon, dst=dst)))
+                args[3] if len(args) > 3 else 1, lon=lon, dst=dst, zishi=zishi)))
         else:
             if args:
                 b = bazi.cast(*args, lon=lon, dst=dst, zishi=zishi)
             else:
                 b = bazi.cast(lon=lon, dst=dst, zishi=zishi)
+            # 与 bazi.cast 同一子时换日口径：下游摘要/分析/JSON 统一用换算后时间
+            if len(args) >= 3:
+                _ay, _amo, _ad, _ah, _ami, _as = bazi_json.apply_zishi(
+                    args[0], args[1], args[2],
+                    args[3] if len(args) > 3 else 12,
+                    args[4] if len(args) > 4 else 0,
+                    args[5] if len(args) > 5 else 0, zishi)
             # 一眼摘要卡（五行统计/宫位/大运地势吉凶，借鉴卜易居/元亨利贞的「看得懂」层）
             if len(args) >= 3:
                 print()
                 print(bazi_json._fmt_summary(bazi_json.summary_card(
-                    args[0], args[1], args[2],
-                    args[3] if len(args) > 3 else 12,
-                    args[4] if len(args) > 4 else 0,
-                    args[5] if len(args) > 5 else 0,
+                    _ay, _amo, _ad, _ah, _ami, _as,
                     gender, lon=lon, dst=dst)))
             # P1：旺衰量化得分 + 格局成破救应 + 干支合化判断
             if len(args) >= 3:
                 print()
-                bazi_liunian.mingli_analysis(args[0], args[1], args[2],
-                                             args[3] if len(args) > 3 else 12,
-                                             args[4] if len(args) > 4 else 0,
-                                             args[5] if len(args) > 5 else 0,
-                                             gender)
+                bazi_liunian.mingli_analysis(_ay, _amo, _ad, _ah, _ami, _as, gender)
             # 推演链（推演链）：五行力量量化 → 旺衰五档 → 用神五法
             # 与上方「四指标加权」互补：本链是权威推演链，四指标作交叉印证
             if args:
                 print()
                 print(bazi_chain.print_chain_report(bazi_chain.quad_from_eightchar(b)))
                 _chain("八字", bazi_json.cast_json(
-                    args[0], args[1], args[2],
-                    args[3] if len(args) > 3 else 12,
-                    args[4] if len(args) > 4 else 0,
-                    args[5] if len(args) > 5 else 0,
-                    gender, lon=lon, dst=dst))
+                    _ay, _amo, _ad, _ah, _ami, _as, gender, lon=lon, dst=dst))
             # 前事反推（命理文案第 8 段「时间节奏」的回溯半段；三术各走各的通道）
             if _qs and args:
-                _print_qianshi("八字", args[0], args[1], args[2],
-                               args[3] if len(args) > 3 else 12, gender, lon)
+                _print_qianshi("八字", _ay, _amo, _ad, _ah, gender, lon)
             # 结构化双轨：盘面事实层 JSON（--json，与散文并存，机读可校验）
             if json_out and len(args) >= 3:
                 print()
                 print("【盘面事实层 JSON】schema=bazi-panfact-v1（机读，与上方散文并存）")
                 print(bazi_json._fmt_json(bazi_json.cast_json(
-                    args[0], args[1], args[2],
-                    args[3] if len(args) > 3 else 12,
-                    args[4] if len(args) > 4 else 0,
-                    args[5] if len(args) > 5 else 0,
-                    gender, lon=lon, dst=dst)))
+                    _ay, _amo, _ad, _ah, _ami, _as, gender, lon=lon, dst=dst)))
             if html:
                 htmlpan.bazi_html(b, gender, f"八字命盘_{_dt.datetime.now().strftime('%Y%m%d_%H%M%S')}.html")
     elif cmd == "liuren":
@@ -774,6 +771,7 @@ def main():
         bazi_liunian.liuyue_deep(y, mo, d, gender, year)
     elif cmd == "mingli-eval":
         # MingLi-Bench 本地评测：mingli-eval [--cat 类别]（分品类/总体命中率 + 随机/众数基线）
+        from util import mingli_eval
         _filter = None
         if "--cat" in a:
             _i = a.index("--cat")

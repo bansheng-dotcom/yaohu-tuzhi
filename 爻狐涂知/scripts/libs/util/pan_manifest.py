@@ -226,7 +226,7 @@ def _sixqin_rows(pan):
     yong = _s((pan.get("分析") or {}).get("用神") or "")
     yuan = _inv(_SHENG, yong)
     ji = _inv(_KE, yong)
-    chou = _KE.get(yuan, "")
+    chou = _inv(_KE, yuan)
     out = []
     if yuan:
         out.append(("原神", "%s（生%s者）｜落%s" % (yuan, yong, _liuqin_where(pan, yuan))))

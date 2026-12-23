@@ -1811,11 +1811,21 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
         you = re.findall(r"(?m)^\|\s*F\d+\s*\|\s*游年九星\s*\|\s*([^|\n]+)", raw)
         if you:
             set_essence("游年", max(you, key=len))
-        fly_line = next((ln for ln in raw.splitlines()
-                         if ln.startswith("| F08") and "流年飞星 2026" in ln and "一白" in ln), "")
-        stars = re.findall(r"五黄正南|八白正东|九紫东南", fly_line)
-        if stars:
-            set_essence("飞星", " · ".join(stars))
+        fly_vals = []
+        for ln in raw.splitlines():
+            if not (ln.startswith("| F") and "流年飞星" in ln):
+                continue
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            val = cells[2] if len(cells) > 2 else ""
+            if val:
+                fly_vals.append(val)
+        if fly_vals:
+            val = max(fly_vals, key=lambda v: (len(re.findall(r"五黄|二黑|八白|九紫|一白", v)), len(v)))
+            stars = re.findall(r"(?:五黄|二黑|八白|九紫)[^、，\s|]*", val)
+            if stars:
+                set_essence("飞星", " · ".join(stars))
+            elif val:
+                set_essence("飞星", val)
 
     return {
         "schema": "duan-v1",

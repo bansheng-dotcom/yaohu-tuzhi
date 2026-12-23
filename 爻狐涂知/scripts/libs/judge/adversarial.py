@@ -33,7 +33,16 @@ def bazi(y, mo, d, hh=12, mi=0, ss=0, gender=1):
 
     findings = []
     # 旺衰：方向必须一致（弱 vs 强 = 硬矛盾；弱 vs 中和偏弱 = 边界差异）
-    same_dir = ("弱" in ws_m and "弱" in ws_i) or ("强" in ws_m and "强" in ws_i)
+    def _ws_dir(label):
+        s = str(label)
+        if s in ("强", "中和", "弱"):
+            return s
+        if "旺" in s:
+            return "强"
+        if "弱" in s:
+            return "弱"
+        return "中和"
+    same_dir = _ws_dir(ws_m) == _ws_dir(ws_i)
     if not same_dir:
         findings.append(f"旺衰分歧：主判「{ws_m}」vs 独立判「{ws_i}」（旺相休囚死口径）")
     # 格局
@@ -133,9 +142,12 @@ def qimen(pan):
     ji = sum(1 for h in hits if "吉" in str(h.get("吉凶", "")))
     xiong = sum(1 for h in hits if "凶" in str(h.get("吉凶", "")))
     menpo = 0
+    _men_simp = {"傷": "伤", "驚": "惊", "開": "开"}
+    _gong_simp = {"兌": "兑", "離": "离"}
     for gong, men in (sj.get("門") or sj.get("门") or {}).items():
         try:
-            if (rules.qimen_menpo(men, gong) or {}).get("judgment") == "凶":
+            if (rules.qimen_menpo(_men_simp.get(men, men),
+                                  _gong_simp.get(gong, gong)) or {}).get("judgment") == "凶":
                 menpo += 1
         except Exception:  # noqa: BLE001
             continue

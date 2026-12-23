@@ -15,8 +15,11 @@
 
 依赖 BeautifulSoup；若环境缺少 bs4，则只注入样式、不改 HTML（并在 stderr 告警）。
 """
+import datetime as _dt
 import re
 import sys
+
+_CUR_YEAR = str(_dt.date.today().year)
 
 try:
     from bs4 import BeautifulSoup
@@ -1073,7 +1076,7 @@ def do_rcs(soup):
                         gz = strip_tags(v)
                     else:
                         rows.append(f'<div class="at-f"><i>{esc(strip_tags(k))}</i><span>{v}</span></div>')
-                cur = key.strip() == "2026"
+                cur = key.strip() == _CUR_YEAR or _is_marked_current(key)
                 cards.append(
                     f'<article class="at-year{" current" if cur else ""}">'
                     f'<header><b>{esc(key)}</b><span>{esc(gz)}</span></header>'
@@ -2541,7 +2544,7 @@ def _ziwei(soup):
                 hua_html.append(f'<span>{esc(tok)}</span>')
         tier = re.sub(r"<[^>]+>", "", _pick(fields, "档位"))
         note = _pick(fields, "读法", "解读")
-        cur = year.strip() == "2026" or _is_marked_current(year, tier, note)
+        cur = year.strip() == _CUR_YEAR or _is_marked_current(year, tier, note)
         years.append(
             f'<article class="zwy{" current" if cur else ""}">'
             f'<div class="zwy-top"><b class="zwy-y">{esc(year)}</b>'
@@ -8110,7 +8113,7 @@ def _bazi(soup):
                 sc_cls = " xiong"
             elif "喜" in score:
                 sc_cls = " ji"
-            cur = " current" if year == "2026" else ""
+            cur = " current" if (year == _CUR_YEAR or _is_marked_current(year, tier, score, read)) else ""
             cards.append(
                 f'<article class="bz-year{cur}"><header><b>{esc(year)}</b><em>{esc(gz)}</em></header>'
                 f'<div class="bz-year-tags"><span>{esc(tier)}</span>'

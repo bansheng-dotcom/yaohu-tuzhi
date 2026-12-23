@@ -246,13 +246,28 @@ def _shehai_v2(e2s, sike, idxs, day_gan, day_zhi, day_yy):
     return _shun_chuan(e2s, first)
 
 
+_XING_MAP = {"子": "卯", "卯": "子", "寅": "巳", "巳": "申", "申": "寅",
+             "丑": "戌", "戌": "未", "未": "丑",
+             "辰": "辰", "午": "午", "酉": "酉", "亥": "亥"}
+
+
 def _fuyin_chuan(e2s, day_gan, day_zhi):
-    """伏吟：无克，刚日(自任)取干上神、柔日(自信)取支上神为初传。"""
+    """伏吟：无克，刚日(自任)取干上神、柔日(自信)取支上神为初传。
+    中传取初传所刑，末传取中传所刑；若初传自刑则中传取另一上神，
+    若中传自刑则末传取中传之冲。"""
     if yinyang(day_gan) == "阳":
         first = e2s[_JIGONG[day_gan]]
+        alt = e2s[day_zhi]
     else:
         first = e2s[day_zhi]
-    return _shun_chuan(e2s, first)
+        alt = e2s[_JIGONG[day_gan]]
+    second = _XING_MAP.get(first, first)
+    if second == first:            # 初传自刑：中传取支上神/干上神
+        second = alt
+    third = _XING_MAP.get(second, second)
+    if third == second:            # 中传自刑：末传取中传之冲
+        third = _ZHI[(_ZHI.index(second) + 6) % 12]
+    return [first, second, third]
 
 
 def _fanyin_chuan(e2s, day_zhi, sike, rels, day_gan):

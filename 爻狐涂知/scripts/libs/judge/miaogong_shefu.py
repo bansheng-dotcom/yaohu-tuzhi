@@ -252,8 +252,11 @@ def shifu_xingzhuang(yong_zhi, wangshuai=""):
         ws_shape = {"旺": "圆软", "相": "方嫩", "死": "硬", "囚": "碎细", "休": "轻形不全"}.get(wangshuai, "")
         if ws_shape:
             shape += f"；{wangshuai}气{ws_shape}"
+    grade = ("孟" if yong_zhi in _SI_MENG else
+             "仲" if yong_zhi in _SI_ZHONG else
+             "季" if yong_zhi in _SI_JI else "?")
     return _r(shape, "高", "R-LR-07",
-              f"用神{yong_zhi}（{_SI_MENG and '孟' or _SI_ZHONG and '仲' or _SI_JI and '季'}）→ {shape}"
+              f"用神{yong_zhi}（{grade}）→ {shape}"
               f"（{SOURCE}·论形状诀 / 课名用神物之所主）")
 
 

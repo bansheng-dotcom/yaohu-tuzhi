@@ -286,10 +286,8 @@ def get_liu_nian_fei_xing(year: int) -> Dict:
     规则：中宫飞星按年递减，逢5入中后递减
     """
     if year < 2024 or year > 2043:
-        # 通用算法
-        zhong_gong = (11 - (year - 2000) % 9) % 9
-        if zhong_gong == 0:
-            zhong_gong = 9
+        # 通用算法：以 2024=3 为基准逐年递减循环（与表内 2024-2043 规律一致）
+        zhong_gong = (2024 - year + 2) % 9 + 1
     else:
         zhong_gong = LIU_NIAN_FEI_XING.get(year, 1)
 

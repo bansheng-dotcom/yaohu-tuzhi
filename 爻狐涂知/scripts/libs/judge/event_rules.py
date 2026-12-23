@@ -209,7 +209,7 @@ def _p(f): return _流年干透(f, "正印") or _流年干透(f, "偏印")
 
 
 @pred("身旺")
-def _p(f): return "旺" in f["身强弱档次"]
+def _p(f): return "强" in f["身强弱档次"]
 @pred("身弱")
 def _p(f): return "弱" in f["身强弱档次"]
 

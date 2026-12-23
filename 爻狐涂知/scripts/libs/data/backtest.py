@@ -93,15 +93,17 @@ def _window_pct(code, market, start_date, days):
     import pandas as pd
     df = r["df"]
     sd = pd.Timestamp(start_date)
-    seg = df[df["date"] >= sd]
-    # 数据覆盖不足：行情起点明显晚于登记日，无法定位真实期初
-    if len(seg) == 0 or seg["date"].iloc[0] > sd + pd.Timedelta(days=10):
+    # 期初取登记日（含）之前最近一个交易日的收盘价；非交易日登记时回退到上一交易日
+    hist = df[df["date"] <= sd]
+    if len(hist) == 0:
         return None, None, None, "no_data"
-    if len(seg) < days + 1:
+    base = hist.iloc[-1]
+    forward = df[df["date"] > base["date"]]
+    if len(forward) < days:
         return None, None, None, "not_ready"
-    seg = seg.iloc[:days + 1]
-    open_price = float(seg["close"].iloc[0])
-    close_price = float(seg["close"].iloc[-1])
+    end_row = forward.iloc[days - 1]
+    open_price = float(base["close"])
+    close_price = float(end_row["close"])
     if open_price == 0:
         return None, None, None, "no_data"
     return close_price / open_price - 1, open_price, close_price, "ok"
@@ -136,11 +138,13 @@ def auto_check(path=None):
             report["details"].append(f"{rec['id']} 未到期（交易日不足 {days} 个），跳过")
             continue
         if status == "no_data":
-            verdict, actual = "未知", f"无法获取 {code}（{market}）行情数据"
-        else:
-            verdict = judge_outcome(direction, pct)
-            actual = (f"窗口期涨跌 {pct * 100:+.2f}%（期初 {open_p:.2f} → 期末 {close_p:.2f}，"
-                      f"口径：±{THRESHOLD * 100:.0f}% 内为横盘）")
+            # 临时拉取失败/数据暂缺不应写死为终局「未知」，保留 pending 以便下次重试
+            report["skipped"] += 1
+            report["details"].append(f"{rec['id']} 行情暂不可用或覆盖不足，保留待回填")
+            continue
+        verdict = judge_outcome(direction, pct)
+        actual = (f"窗口期涨跌 {pct * 100:+.2f}%（期初 {open_p:.2f} → 期末 {close_p:.2f}，"
+                  f"口径：±{THRESHOLD * 100:.0f}% 内为横盘）")
         try:
             outcome.fill(rec["id"], actual, [verdict], path=path)
             report["filled"] += 1

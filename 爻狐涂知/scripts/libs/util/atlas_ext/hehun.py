@@ -1361,7 +1361,7 @@ def _hh_v3_pan(soup):
         tm = re.search(r"([+＋−-]?\d+)", total_txt)
         score = tm.group(1).replace("＋", "+").replace("−", "-") if tm else ""
         verdict = re.sub(r"^.*?→\s*", "", total_txt).strip()
-        verdict = re.sub(r"^\s*合计\s*[+＋−-]?\d+\s*分?\s*→?\s*", "", total_txt).strip()
+        verdict = re.sub(r"^\s*(?:合计|总分|综合合计|四柱合计)\s*[+＋−-]?\d+(?:\.\d+)?\s*分?\s*→?\s*", "", verdict).strip()
         total_html = ('<div class="hhv-total"><span>合计</span>'
                       f'<b>{esc(score)}</b><span>分</span>'
                       f'<em>{esc(verdict or total_txt)}</em></div>')

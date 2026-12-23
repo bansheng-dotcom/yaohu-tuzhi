@@ -45,6 +45,9 @@ class GejuAdapter(BaseAdapter):
             return self.ming
         if P in self.by_name:
             return self.by_name[P]
+        short_full = str(P) + "宫"
+        if short_full in self.by_name:
+            return self.by_name[short_full]
         if P in self.by_zhi:
             return self.by_zhi[P]
         raise ValueError(f"不是宫名或地支：{P!r}")
@@ -128,15 +131,16 @@ class GejuAdapter(BaseAdapter):
             b = self._star_brightness(idx, c["star"])
             return b in c["in"]
         if "sihua" in c:  # 某宫(或三方四正)某星化某四化；不指定 star 则任意星化该四化即真
-            si = c["si"]
-            if "sanfang" in c:  # 命三方四正有化某四化
-                zs = zhiwei.sanfang_sizheng(self._idx(c["sanfang"]))
-                if "star" in c:
-                    return any(self._star_sihua(q, c["star"]) == si for q in zs)
+            sc = c["sihua"] if isinstance(c["sihua"], dict) else c
+            si = sc["si"]
+            if "sanfang" in sc:  # 命三方四正有化某四化
+                zs = zhiwei.sanfang_sizheng(self._idx(sc["sanfang"]))
+                if "star" in sc:
+                    return any(self._star_sihua(q, sc["star"]) == si for q in zs)
                 return any(s == si for q in zs for n, b, s in self.palaces[q]["主星"])
-            idx = self._idx(c["at"])
-            if "star" in c:
-                return self._star_sihua(idx, c["star"]) == si
+            idx = self._idx(sc["at"])
+            if "star" in sc:
+                return self._star_sihua(idx, sc["star"]) == si
             return any(s == si for n, b, s in self.palaces[idx]["主星"])
         if "kongwang" in c:  # 某宫支 / 某星落宫支 在生年旬空（空亡）支里
             kong = set(self.chart.get("空亡", []))
@@ -205,7 +209,7 @@ GEJU_RULES = [
      "text": "月生滄海 月在子宮守田宅是也",
      "note": "太阴在子守田宅，主田宅丰厚、家业安稳、晚福绵长",
      "topic": "格局", "src": S,
-     "cond": {"and": [{"stars": ["太阴"], "at": "田宅"}, {"zhi": "田宅", "in": ["子"]}]},
+     "cond": {"and": [{"stars": ["太阴"], "at": "田宅宫"}, {"zhi": "田宅宫", "in": ["子"]}]},
      "reading": "太阴在子守田宅"},
 
     {"id": "geju-qisha", "name": "七杀朝斗", "verdict": "吉",
