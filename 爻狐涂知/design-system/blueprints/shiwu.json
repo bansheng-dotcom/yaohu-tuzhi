@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "art": "失物寻人",
   "slug": "shiwu",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/16_失物寻人_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/16_失物寻人.html"
+  ],
   "dedicatedSignatures": [
     "sw-rail",
     "sw-four",

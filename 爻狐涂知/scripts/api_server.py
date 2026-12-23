@@ -9,6 +9,8 @@
   GET  /api/methods                支持的术法清单
   POST /api/cast                   起盘（返回盘面事实层 JSON）
   POST /api/review                 断语结构化质检
+  POST /api/cross                  多术互参合并报告（读多份单术报告 → md/html + cross.json）
+  POST /api/cross/outcome          多术互参后验登记（预注册结论回填实际结果）
   GET  /                           极简排盘页（表单 → /api/cast）
 
 启动：
@@ -29,7 +31,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("未安装 fastapi/uvicorn：pip install fastapi uvicorn\n")
     raise SystemExit(2)
 
-app = FastAPI(title="爻狐涂知 API", version="1.16.80",
+app = FastAPI(title="爻狐涂知 API", version="1.17.0",
               description="确定性起盘 + 断语质检。仅供传统文化研究，不构成决策依据。")
 
 METHODS = ["bazi", "ziwei", "liuyao", "qimen", "liuren", "meihua", "xiaoliuren",
@@ -54,6 +56,22 @@ class CastReq(BaseModel):
 class ReviewReq(BaseModel):
     payload: dict
     pan_json: dict | None = None
+
+
+class CrossReq(BaseModel):
+    reports: list[str]
+    question: str | None = None
+    moment: str | None = None
+    out_prefix: str | None = None
+    allow_mismatch: bool = False
+    gate: bool = True
+
+
+class CrossOutcomeReq(BaseModel):
+    source: str
+    actual: str = ""
+    verdict: str = "待验"
+    note: str | None = None
 
 
 def _dt(s):
@@ -98,6 +116,33 @@ def cast_api(req: CastReq):
 def review_api(req: ReviewReq):
     from gate import review
     return review.review_structured(req.payload, pan_json=req.pan_json)
+
+
+@app.post("/api/cross")
+def cross_api(req: CrossReq):
+    from util import cross_report
+    try:
+        res = cross_report.build(
+            req.reports, out_prefix=req.out_prefix, question=req.question or "",
+            moment=req.moment or "", gate=bool(req.gate),
+            allow_mismatch=bool(req.allow_mismatch))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    import json as _json
+    with open(res["json"], encoding="utf-8") as f:
+        summary = _json.load(f)
+    return {"html": res["html"], "md": res["md"], "draft": res["draft"],
+            "json": res["json"], "summary": summary}
+
+
+@app.post("/api/cross/outcome")
+def cross_outcome_api(req: CrossOutcomeReq):
+    from util import cross_report
+    try:
+        return cross_report.record_outcome(req.source, actual=req.actual,
+                                           verdict=req.verdict, note=req.note or "")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/", response_class=HTMLResponse)

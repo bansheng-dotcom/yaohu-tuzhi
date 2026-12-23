@@ -1,5 +1,124 @@
 # CHANGELOG
 
+## [1.17.0] - 2026-12-24
+
+### 多术互参整链升级（P0–P6 全部落地）
+- **P0 契约冻结**：新增 `docs/多术互参_cross-thick-v1.md`，逐环写明输入/输出/质量校验（单术报告 → ArtBundle → 一致性+五维融合 → 统一厚解读 → 渲染 → 落盘产物），并列为多术链路唯一权威契约；`docs/多术互参.md` 同步为八章结构（含 ④原文依据）、test 清单与 pan_renderer 说明。
+- **P1 单术标准包**：新增 `scripts/libs/util/art_bundle.py`（`art-bundle-v1`）：从 `parse_source` 组装逐术标准包（结构化 facts、带锚点引文、pan_fact、sha256），`validate_all` 硬拒 <2 份 / 缺字段 / 非法评级 / 来源文件不存在 / 引文不完整 / 同术重复；`cross_report.build()` 接入校验并落盘 `workplace/manifest/<前缀>_artbundle.json`，`cross.json` 逐术带 `bundle_schema` / `bundle_sha256`。
+- **P2 盘面展卷渲染库化**：新增 `scripts/libs/util/pan_renderer.py`（`split_css_rules / dom_classes / scope_selector / scoped_pan_css / render_scope_html`）；`cross_report.py` 删除重复旧实现（含未使用的 `_subset_css` / `SLUG_TOKENS`），末尾保留同名别名兼容；`inject_panels` 统一调 `render_scope_html`，展卷只含原盘面 DOM、不夹带自造文本。
+- **P3 合参编译层严格校验**：新增 `scripts/libs/util/cross_fcfv.py`（`cross-thick-v1`）：八章 H2/H3 齐全、每术分卷 11 字段（本术分工/盘面形态/本术盘眼/盘面图位/本术结论/依据/原文依据/分册锚点/术语解读/落到你身上/反例）、命理三术命理视角、每卷 ≥260 字、总厚度 ≥ max(1500, 600×术数)、禁内部标签/甩锅占位/模板占位、4.1 取典表逐术有行、4.2 取典同异三要素；`build()` 以 `assert_strict` 硬门拦截，不过不落盘。
+- **`compose_markdown` 补齐**：无 `pan_essence` 的 md 输入也输出真实 `**本术盘眼**`（盘面直读），消除字段缺口。
+- **P4 渲染**：趋避沿用金标行动盘 `art-board.art-board--ji|bi.xh-aboard > .xh-aboard-grid > article.artb-tile`，术语小抄转 `xh-gloss`；展卷样式 `<style id="xh-embed-css">` 追加在 `<head>` 末尾并严格作用域化。
+- **P5 回归**：新增 `tests/cross_fcfv_regression.py`（ArtBundle / pan_renderer / cross_fcfv 正反例 25 项）；全套回归通过：cross_report 78/0、cross_20arts 119/0、cross_gold 64/0、cross_fcfv 25/0、doc_path_test、design_system_test、report_regression、gatewrap_regression 全绿。多术互参金标仍待用户验收后再定（`duoshu` 仍 draft）。
+- **P6 收尾**：清理 `cross_report.py` 被覆盖的重复实现与未用 `_subset_css`；更新 `SKILL.md` 第十节、`CLAUDE.md` 5.6、`docs/多术互参.md`、`docs/多术互参_cross-thick-v1.md`；同步已安装技能目录。
+- **版本**：1.16.90 → 1.17.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.90] - 2026-12-24
+
+### 删除多术互参金标样例（用户要求）
+- 删除 `examples/html/21_多术互参.html`（仓库与已安装技能目录同步删除）；`design-system/blueprints/duoshu.json` 状态退回 `draft`，`sample=""`、`golds=[]`，不再宣称多术互参达到金标。
+- `report_adapter._gate_structure`：移除多术互参专属金标硬门块；通用蓝图签名门只对 `status=frozen` 的蓝图生效（20 术继续硬守，duoshu 不纳入）。
+- 清理 `SKILL.md` 零·第 9 条、`CLAUDE.md` 5.6、`docs/多术互参.md`、`docs/templates/多术互参_厚解读_模板.md` 中对 21_多术互参金标的引用，改为「多术互参暂未冻结金标，待整链重做后再立」。
+- `tests/cross_gold_regression.py` 收敛为 **20 术金标最低标准回归**（蓝图冻结/金标在位/签名齐全/缺签名拒产；duoshu draft 无金标断言），不再依赖已删除的多术互参金标。
+- **版本**：1.16.89 → 1.16.90 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.89] - 2026-12-24
+
+### 多术互参：去掉组合夹带文本 + 趋吉避凶改金标行动盘 + 原文依据章（各术取典求同存异）
+- **盘面展卷只留原盘面**：`inject_panels` 不再插入我自造的 `xh-pan-scope-cap` / `xh-pan-essence` 标题与盘眼说明（这些文字原单术产线没有，属组合夹带）；`section.xh-pan-scope` 内只保留源报告原盘图/图例/原图鉴 DOM 与作用域化原样式；删除对应 `xh-pan-scope-cap / xh-pan-essence / xh-pe` CSS；金标门去掉 `xh-pan-essence` 必需要求。
+- **趋吉避凶改金标同款行动盘**：`atlas_ext/duoshu.py` `_mark_action_boards` 不再只给 `art-ledger` 贴 `art-board--ji/bi`，而是按金标 `art-board / artb-tile` 结构重排为 `.art-board.art-board--ji|bi.xh-aboard > .xh-aboard-grid > article.artb-tile`（复用金标 `.artb-head/.artb-no/.artb-title/.artb-body` 样式与双翼色线），属于标准 `report_atlas.polish` 渲染链而非事后改 HTML；删除通用 ledger 版式规则。
+- **新增 ④ 原文依据（各术取典对照）章**：厚解读底稿新增 4.1 各术取典一览（术/典籍/原文摘录/用在哪）与 4.2 取典同异（共同取典 / 各术专取 / 取典原则），每术只展示其实际选用的原句，做到求同存异；原自动占位「本次断语依断法规则推演」不再出现。后续章号顺延：⑤综合结论 / ⑥应期 / ⑦趋吉避凶（7.1–7.4）/ ⑧风险边界；模板同步。
+- **金标重建**：`examples/html/21_多术互参.html` 以《明日运势》真实一案按新产线重出并覆盖冻结（约 1.50MB）。
+- **测试**：`cross_report_regression` 78/0、`cross_gold_regression` 103/0、`cross_20arts_regression` 119/0 全过。
+- **版本**：1.16.88 → 1.16.89 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.88] - 2026-12-24
+
+### 多术互参金标重建（改用《明日运势》真实一案）+ 修复 `.page` 祖先选择器丢样式
+- **金标重建**：`examples/html/21_多术互参.html` 不再用 repo 示例 02/03/10 拼的旧样，改由真实《明日运势》三份成稿（梅花 21:20 / 小六壬 21:20 / 择日 21:45，`--allow-mismatch` 带口径提示）经 `cast.py cross` 正常产线重出并冻结（1.46MB）；`design-system/blueprints/duoshu.json` 仍指向它。
+- **修复盘图样式漏规则**：`_scope_selector` 原先把 `body .page figure.pan-card` 改成 `.xh-pan-scope… .page figure.pan-card`，但展卷内部没有 `.page`，导致源报告「图鉴外框去左右侧框」等以 `.page` 为祖先的规则失效；现剥掉前端 `html / body / .page` 祖先链再前缀作用域，三术 `figure.pan-card` 规则均命中、无 `.xh-pan-scope… .page` 残留。
+- **测试**：`cross_gold_regression` 增「`.page` 祖先规则已改写进作用域」断言（100 → 103 项全过）；`cross_report_regression` / `cross_20arts_regression` / `doc_path_test` 通过。
+- **版本**：1.16.87 → 1.16.88 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.87] - 2026-12-24
+
+### 全 20 术金标最低标准统一硬门 + 补冻 6 术蓝图 + 重写多术互参厚解读模板
+- **全术金标统一执行门**：`report_adapter._gate_structure` 新增通用断言——读取该术 `design-system/blueprints/<slug>.json` 的 `dedicatedSignatures`，任一签名缺失即 `ReportGateError` 拒产（对照蓝图 `golds`）；多术互参专属金标门继续保留。
+- **蓝图全量冻结**：补冻 `cezi / qita / shefu / shiwu / tianwen / xiangshu`（指向 `examples/html/17_测字.html` 等对应金标）并把 `hehun / taiyi / touzi` 状态统一为 `frozen`；至此 20 术 + 多术互参共 21 份蓝图全部 `status=frozen`、golds 指向实存金标、金标内专属签名全数在位。
+- **校验器同步**：`design-system/tools/validate_design_system.py` 蓝图集合补 `duoshu`；`duoshu.json` 增 `renderOutline`（多术总览→各术盘面展卷→异同对照→综合结论→应期→趋吉避凶→风险边界）。
+- **重写多术互参厚解读模板**：`docs/templates/多术互参_厚解读_模板.md` 全面对齐 v1.16.86 金标结构（①总览+口径提示 → ②一术一盘展卷含盘眼/盘面图位/原文依据/分册锚点/命理视角/五档摘要/无盘说明 → ③异同对照 3.1–3.6 五维裁决 → ④综合结论 → ⑤应期 → ⑥趋避 → ⑦风险边界 + 金标最低标准附录）。
+- **文档**：`SKILL.md` 零·第 9 条写明「全 20 术 + 多术互参金标即最低产出标准」及签名硬拒；`CLAUDE.md` 5.6 补全 20 术范围。
+- **测试**：`tests/cross_gold_regression.py` 扩至 **100 通过 / 0 失败**（21 蓝图冻结/金标存在/签名齐全 + 缺签名被金标门拒绝）；`design_system_test` / `validate_design_system`（21 蓝图）/ `report_regression` / `gatewrap_regression` / `cross_report_regression` / `cross_20arts_regression` 全过。
+- **版本**：1.16.86 → 1.16.87 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.86] - 2026-12-24
+
+### 多术互参金标冻结 + 真实执行最低标准硬门（回应「必须严格按金标案例作为最低产出标准」）
+- **金标冻结**：新增 `examples/html/21_多术互参.html`（由 02_梅花 / 03_小六壬 / 10_择日 金标成稿合并冻结）；`duoshu.json` `status=frozen`、`sample/golds` 指向它，`requiredClasses` 增 `xh-compare-board`/`xh-fusion-board`。
+- **盘面样式不再猜前缀过滤**：`_subset_css`（按 `mh-/xl-/zr-` 前缀猜）改为 `_scoped_pan_css`——按嵌入 DOM 实际类名保留源样式全部命中规则（含通用类、`:root/body` CSS 变量、`@media`），逐个选择器改写到 `.xh-pan-scope[data-src="…"]` 作用域，保留原顺序；`<style id="xh-embed-css">` 从 `<head>` 最前改为**追加在本卷基础样式之后**；删除 `.xh-pan-raw *{max-width:100%!important;box-sizing:border-box}` 等篡改原盘图内部尺寸的全局强制规则。实测三术嵌入源规则命中零丢失、小六壬/梅花/择日变量作用域化、HTML 约 1.47MB。
+- **通用兜底清除**：自动生成的「术语小抄」原 `at-mosaic` 拼贴由 `atlas_ext/duoshu.py` `_convert_glossary` 改为金标同族定义账 `xh-gloss`；多术互参金标门禁禁 `art-fallback / at-mosaic / ch-grid / chart-cols`。
+- **执行级硬门**：`report_adapter._gate_structure` 新增「多术互参」金标最低标准断言（缺 `xh-arts/art-cross/xh-compare-board/xh-fusion-board/xh-gloss?…/xh-pan-scope/xh-embed-css/art-board--ji|bi/bh-summary/verdict-card/art-note-line` 或出现兜底外观即 `ReportGateError` 不落盘）；`SKILL.md` 零·第 9 条写明「金标即最低产出标准（全术+多术互参），不得以门禁全绿代替达到金标」；`CLAUDE.md` 新增 5.6 多术互参最低标准；`docs/多术互参.md` 补金标最低标准节。
+- **测试**：新增 `tests/cross_gold_regression.py` **35 通过 / 0 失败**（金标签名/无兜底/设计系统审计/蓝图冻结/重出结构对齐/源规则零丢失/变量作用域化/嵌入样式置后）；`cross_report_regression`、`cross_20arts_regression` 同步通过；`doc_path_test` 通过。
+- **版本**：1.16.85 → 1.16.86 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.85] - 2026-12-24
+
+### 多术互参 P2：MCP/API 接入 + 20 术真实样例回归 + 后验回填闭环 + HTML 交付门
+- **MCP**（`scripts/mcp_server.py`）：新增 `cross_report`（reports[]/question/moment/out_prefix/allow_mismatch/gate → 返回 md/html/draft/json 路径 + cross-report-v1 摘要）与 `cross_outcome` 工具。
+- **API**（`scripts/api_server.py`）：新增 `POST /api/cross`、`POST /api/cross/outcome`（参数与校验错误转 400）。
+- **后验回填**：`cast.py cross-outcome <cross.json|前缀> --actual "…" --verdict 命中|部分命中|未命中|未知|待验 [--note "…"]` + `cross_report.record_outcome`，追加 `workplace/cases/cross_outcomes.jsonl`（cross-outcome-v1；非法 verdict 拒绝）。
+- **HTML 交付门** `gate_cross_html`：禁 `<script>`、体积上限 8MB、有原盘嵌入必须有 scoped `xh-embed-css`；不过拒绝出报告。
+- **20 术兼容修复**：`_pick_art` 剥离文件名数字前缀并优先标题/前 40 行，修 06_八字/10_择日/11_风水/17_测字/18_相术 被误判为六爻/梅花；`cross_facts` 评级支持变体（太乙主方、合婚六阶品第、投资占验「评级 中平·中」、天文占/其他「中平偏下/中平偏吉」归一七级）；投资占验五档摘要改取盘眼，不再误抓校验句。
+- **测试**：新增 `tests/cross_20arts_regression.py` **119 通过 / 0 失败**（20 术解析、一人事/命理/投资无盘三组端到端、MCP、后验登记）；`cross_report_regression` 77/0 仍全过；`report_regression`、`doc_path_test` 通过。
+- **版本**：1.16.84 → 1.16.85 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.84] - 2026-12-24
+
+### 多术互参 P1：证据摘录与分册锚点 / JSON 摘要 / 专项模板 / 异同对照板 / CSS 子集瘦身
+- **证据与锚点**：`cross_facts` 新增 `quotes`（从分册原文依据摘最多 2 条 `《书名》「引文」`）；合并报告 ② 每术补「原文依据」与「分册锚点」（分册文件名 + 字段来源：结构化元数据/分册正文）；无引文时明写「依断法规则推演」。
+- **JSON 摘要**：`cast.py cross` 每次落盘 `<前缀>.cross.json`（`schema: cross-report-v1`：问事/占时、融合结论、五维裁决、一致性提示、逐术 grade/band/quotes/rhythm/yiji/pan_essence/file_label/facts_source），已剥离内嵌盘图/CSS，实跑 13.7KB。
+- **专项模板**：命理三术摘「大运/大限 + 前事」并注明不作一事吉凶加权；投资占验摘五档时间窗并注明分维度看；无盘术（测字/相术/天文占/其他）写「无盘术说明」+ 起法依据摘录。
+- **专属异同对照板**：`inject_panels` 将 3.2 通用表替换为 `xh-compare-board`（各术 × 盘面/关注维度/方向等级/节奏/宜忌/时机 + 同侧/共识/共提/区间脚注）、3.3 换成 `xh-fusion-board` 五维裁决卡（`duoshu.py` 新增 scoped CSS）；3.4 边界长文去重改为指向第七节。
+- **CSS 子集瘦身**：`_subset_css` 只保留该术前缀规则（`mh-/xl-/zr-…`、`pan-` 专用类、`data-shufa` 直配规则）并递归过滤 `@media`；同一三术成稿合并 HTML 由 3.53MB → 1.52MB；源样式规则经真机数据验证保留（mh-pan/xl-orbit/zr-dayu 等均在）。
+- **测试**：`tests/cross_report_regression.py` 扩至 **77 通过 / 0 失败**（新增引文摘录、命理/投资/无盘专项、CSS 子集过滤、JSON 摘要、对照板/裁决板在位）；`doc_path_test` 通过。
+- **版本**：1.16.83 → 1.16.84 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.83] - 2026-12-24
+
+### 多术互参 P0：结构化互参事实 + 五维融合 + 合并前一致性校验
+- **cross-facts-v1 结构化事实**（新增 `util/cross_facts.py`）：各术分级带（强/偏强/中平/偏弱/弱）、方向（吉/中/凶）、节奏三段（小六壬月/日/时宫、梅花本/互/变卦 + 吉凶）、宜忌、时机、风险、盘眼统一抽取；单术产线 `report_adapter.payload_from_text` 写入 payload，`report.to_html` 输出 `<meta name="yaohu-cross-facts">`；合并报告优先读 meta（`facts_source=meta`），旧成稿回退文本抽取。
+- **五维融合裁决**（`util/cross_report.py` `fuse_dimensions`）：方向（等级带）/ 节奏（三段）/ 宜忌 / 时机 / 风险分别裁决；修正「中下 vs 中平也判一致」——同侧同向不同档改判「同向档位差（并列）」不硬合；冲突仍降级「仅供参考」。报告新增 `3.2 维度信号对照`、`3.3 融合三态（五维裁决）`；节奏共识（如梅花「天水讼·凶」×小六壬「空亡·凶」→ 收尾同趋「凶」）进入 3.5 共识汇总。
+- **问事/占时一致性校验**（`validate_consistency` / `consistency_notes`）：各术问事或占时不一致直接拒绝并指名差异；`--allow-mismatch` 显式放行时合并报告在 ① 章明写「口径提示」。实跑三份《明日运势》成稿即发现择日占期 21:45 与梅花/小六壬 21:20 不一致，已按此规则带提示重出。
+- **测试**：`tests/cross_report_regression.py` 扩至 66 项全过（新增 cross-facts 抽取/元数据优先/五维裁决/档位差/节奏共识/问事与占时不一致拒收/allow-mismatch/单术 HTML 带 meta）；`report_regression` 全过（cross-facts 文本已剥离内部层标签，不泄漏）；`design_snapshot_test` 20 术一致；`doc_path_test` 通过。
+- **版本**：1.16.82 → 1.16.83 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.82] - 2026-12-24
+
+### 重设计：多术互参报告改为「一术一盘 + 异同对照 + 共识汇总」（对齐投资占验多术范式）
+- **反馈**：用户认为 v1.16.81 合并报告表现很差——最基础的是必须先展示每个术法各自不同的东西（尤其是各自的盘面），再找出不同点、汇总相同点，而不是只给一张摘要表。
+- **一术一盘原盘展卷**（`util/cross_report.py` `_extract_embed` + `inject_panels`）：输入单术 `.html` 成稿时，自动抽取该术 `figure.pan-card` 主盘图 + 盘图读法图例 + 本术独有盘面图鉴（梅花 `mh-hexes/mh-tiyong/mh-camp`、小六壬 `xl-steps/xl-palaces`、择日 `zr-dayu/zr-spirits/zr-yiji/zr-hours` 等，未登记术按专属前缀兜底）+ 本术 `section.pan-essence` 盘眼原值，合成「## ② 各术盘面展卷（一术一盘）」；源成稿样式表插入 `<head>` 最前（本卷样式优先生效），其中 `body[data-shufa="<该术>"]` 选择器重定向为 `body[data-shufa="duoshu"] .xh-pan-scope[data-src="<该术>"]`，盘图原样显示且不污染其他章节。
+- **异同对照（找不同 + 汇总相同）**：「## ③ 异同对照」新增 3.1 盘面形态对照表（术 / 盘面形态 / 本术盯什么 / 评级 / 结论）、3.2 差异清单（盘面形态不同 / 关注维度不同 / 评级口径不同 / 能断边界不同）、3.3 共识汇总（同侧一致 / 共同等级区间（`_grade_span_note`）/ 多术共同提醒与单术特有提醒（`shared_themes` 主题归并）/ 共通边界）、3.4 融合三态、3.5 融合小结；`PAN_META` 补齐 20 术盘面形态与关注维度。
+- **可读性补强**：新增 `fusion_narrative()` 把融合裁决写成人话（同侧一致口径 / 异侧互补 / 冲突降级），用于 ④ 综合结论与 6.3 白话总结。
+- **样式**（`util/atlas_ext/duoshu.py`）：新增 `xh-pan-scope / xh-pan-scope-cap / xh-pan-essence / xh-pe / xh-pan-raw` 样式，沿用设计系统令牌；新增 HTML 展卷回归 `test_embed_panels`（原盘图/图鉴/盘眼/源样式重定向）。
+- **实跑验证**：用三份《明日运势》成稿 HTML 重出合并报告——3 个术各带原盘图（`pn-gua5`/`pn-wheel6`/`pn-hours`）+ 图鉴原样嵌入，报告 3.44MB；`tests/cross_report_regression.py` 46 通过 / 0 失败；`doc_path_test` 通过。
+- **版本**：1.16.81 → 1.16.82 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.16.81] - 2026-12-23
+
+### 新增：多术互参合并报告（`cast.py cross`）——同一问事不再只交 N 份独立报告
+- **命令**：`python scripts/cast.py cross --from <单术报告1.md|html> <单术报告2.md|html> [...] --out 多术互参_<问事简称>`；读多份单术报告（成稿 .md/.html 或厚解读底稿），合成一份《多术互参报告》（`.md` + `.html`），合并底稿留档 `workplace/drafts/<前缀>_厚解读.md`。
+- **融合裁决**（`util/cross_report.py` + `judge/cross.py`）：补齐 17 术 `ASPECT` 与 `SIDE`/`same_side` 同侧分组（一事成败 / 时机方位 / 终身命理等）；同侧直接比吉凶，异侧只互补不强行比吉凶；复用 `rules.fusion_mark` 三态（一致 / 冲突 / 互补），同侧吉凶相反即降级为「信号冲突，仅供参考」并把综合置信降一级；至少 2 术、同术重复拒收。
+- **合并报告结构（七章）**：多术总览（`xh-arts` 卡阵）→ 多术互参表（`art-cross` 台账）→ 逐术断语摘要 → 交叉验证与融合三态 / 融合小结（`xh-fuse`）→ 综合结论 → 应期与观察刻度 → 趋吉避凶（`art-board--ji`/`art-board--bi`/`bh-summary`/`step-line`）→ 风险边界（`verdict-card` + `art-note-line`）+ 免责。
+- **渲染与门禁**：新增 `duoshu` 设计系统 slug（`report.py`/`design_system.py`/`report_art.py` 映射、`design-system/blueprints/duoshu.json`、`util/atlas_ext/duoshu.py` 专属图鉴与 CSS）；`report_art._DESIGN_PREFIXES` 增 `xh-`；形制门 + 设计系统契约（requiredClasses `xh-arts`/`art-cross`/`art-board--ji`/`art-board--bi`/`bh-summary`）全过才落盘，拒收即不写文件。
+- **文档**：新增 `docs/多术互参.md`、`docs/templates/多术互参_厚解读_模板.md`；`SKILL.md` 零·5 交付路径、三·选术交互、四·跨术能力文档表、十·多术互参四处改为硬性「必须逐术出单术报告 + `cast.py cross` 合成一份合并报告，不得只交独立报告」。
+- **测试**：新增 `tests/cross_report_regression.py`（40 项）；实跑三份《明日运势》单术报告 → 合并报告（融合判定「一致」，置信 中）通过。
+
+### 修复：执行不严格导致的两类产出缺陷（底层修，后续报告自动生效）
+- **梅花 8.2 误套「缺项与降级声明」**：`report_atlas.py` 梅花 v2 收尾把剩余所有 `def-list` 一律转成 `mh-gaps`（标「缺项与降级声明」），把 8.2「三法冲突时取谁」也误标成缺项。现仅对标题含「缺项/降级/口径/未给/缺参数」的小节生效，其余 `def-list` 保留原义渲染。
+- **结论总结术语被替换损坏**：`report.py` `_METHOD_WORDS["梅花"]` 把「互卦/变卦/体卦/用卦」全局替换成「过程/结果/你这一方」，导致结论总结出现「依据：过程乾为天」「结果天水讼」「你这一方金在子月为休」等病句与专业术语丢失。现仅保留生克关系口语化（体克用/用生体等），不再替换四卦术语；并清理「依据：；」这类空引用残标点。
+- **测试基线**：`tests/design_snapshot_test.py --update` 仅梅花、风水两术结构哈希随上述修复人工确认更新；实跑 `cross_report_regression`（40/40）、`doc_path_test`（0 死引用 / 59 文档）、`draft_preflight_test`（117）、`judge_modules_regression`、`report_regression` 全过。
+- **版本**：1.16.80 → 1.16.81 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.16.80] - 2026-12-23
 
 ### 优化：代码架构与性能审查（review-729577e7）14 项修复

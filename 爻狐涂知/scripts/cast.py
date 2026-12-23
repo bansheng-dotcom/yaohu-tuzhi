@@ -42,6 +42,10 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
   python cast.py liuyao-knowledge [查询词]              六爻·理法知识包(王虎应体系; MCP 未连时离线 RAG 回退, 无参打印说明)
   python cast.py shefu <liuren|meihua|miaogong> <信号...>  射覆·画像速断(大六壬/梅花/苗公射覆)
   python cast.py shiwu <xiaoliuren|liuyao|jinkoujue> <信号...>  失物·寻人(小六壬落宫/六爻财官子孙/金口诀地支生克)
+  python cast.py cross --from <单术报告1> <单术报告2> [...] --out <前缀> [--question "问事"] [--time "占时"] [--no-gate] [--allow-mismatch]
+                                                     多术互参·合并报告(读多份单术报告 → 一术一盘展卷 → 五维异同 → 融合三态 → 一份合并报告)
+  python cast.py cross-outcome <cross.json|报告前缀> --actual "实际结果" --verdict 命中|部分命中|未命中|未知|待验 [--note "备注"]
+                                                     多术互参·后验登记(把融合结论作为预注册回填后验，落 workplace/cases/cross_outcomes.jsonl)
 
   所有时间起盘的方法均可加 --time "YYYY-MM-DD HH:MM" 指定占时，缺省用当前系统时间。
 
@@ -1010,6 +1014,95 @@ def _report_from_source(cmd, src, out, gate=True, skeleton=None):
     print(f"【报告】已由文案装配（{shufa}·未重跑术法）：\n  {src}\n  {md_p}\n  {html_p}")
 
 
+def _cross_cli(args):
+    """多术互参合并报告：cast.py cross --from a.md b.md [...] --out 前缀。"""
+    from util import cross_report
+
+    srcs, out, question, moment, title = [], None, "", "", ""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--from", "--inputs"):
+            i += 1
+            while i < len(args) and not args[i].startswith("--"):
+                srcs.append(args[i])
+                i += 1
+            continue
+        if a in ("--out", "-o") and i + 1 < len(args):
+            out = args[i + 1]
+            i += 2
+            continue
+        if a == "--question" and i + 1 < len(args):
+            question = args[i + 1]
+            i += 2
+            continue
+        if a in ("--time", "--moment") and i + 1 < len(args):
+            moment = args[i + 1]
+            i += 2
+            continue
+        if a == "--title" and i + 1 < len(args):
+            title = args[i + 1]
+            i += 2
+            continue
+        i += 1
+    if len(srcs) < 2:
+        print("用法：cast.py cross --from <单术报告1.md> <单术报告2.md> [...] --out <前缀> "
+              "[--question \"问事\"] [--time \"占时\"] [--no-gate]")
+        raise SystemExit(2)
+    gate = "--no-gate" not in args
+    allow_mismatch = "--allow-mismatch" in args
+    try:
+        res = cross_report.build(srcs, out_prefix=out, question=question, moment=moment,
+                                 title=title, gate=gate, allow_mismatch=allow_mismatch)
+    except Exception as e:  # noqa: BLE001
+        print(f"【拒绝出报告】多术互参：{e}")
+        raise SystemExit(1)
+    fus = res["fusion"]
+    print("【多术互参】融合判定：%s（置信 %s%s）" % (
+        fus["verdict"], fus["confidence"], "，已降级" if fus["downgrade"] else ""))
+    for r in res["reports"]:
+        print("  - %s｜%s｜%s %s｜%s" % (
+            r["short"], r["aspect"], r["grade"], r["score"] or "", r["one_line"][:40]))
+    for p in fus["pairs"]:
+        print("  · %s×%s（%s）：%s" % (p["a"], p["b"], p["relation"], p["mark"]))
+    print("【报告】多术互参合并报告已生成：\n  底稿：%s\n  %s\n  %s\n  摘要：%s"
+          % (res["draft"], res["md"], res["html"], res.get("json", "")))
+    for n in res.get("consistency_notes") or []:
+        print("  ⚠ 口径提示：%s" % n)
+
+
+def _cross_outcome_cli(args):
+    """多术后验登记：cast.py cross-outcome <cross.json|前缀> --actual "..." --verdict 命中|部分命中|未命中|未知|待验 [--note "..."]"""
+    from util import cross_report
+
+    src, actual, verdict, note = "", "", "待验", ""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--actual", "--事实") and i + 1 < len(args):
+            actual = args[i + 1]; i += 2; continue
+        if a in ("--verdict", "--判定") and i + 1 < len(args):
+            verdict = args[i + 1]; i += 2; continue
+        if a in ("--note", "--备注") and i + 1 < len(args):
+            note = args[i + 1]; i += 2; continue
+        if not a.startswith("--") and not src:
+            src = a
+        i += 1
+    if not src:
+        print("用法：cast.py cross-outcome <cross.json|报告前缀> --actual \"实际发生了什么\" "
+              "--verdict 命中|部分命中|未命中|未知|待验 [--note \"备注\"]")
+        raise SystemExit(2)
+    try:
+        res = cross_report.record_outcome(src, actual=actual, verdict=verdict, note=note)
+    except Exception as e:  # noqa: BLE001
+        print(f"【后验登记失败】{e}")
+        raise SystemExit(1)
+    print("【后验登记】已写入：%s" % res["path"])
+    print("  预注册：%s（置信 %s）→ 本次判定：%s%s" % (
+        res["record"]["fusion_verdict"], res["record"]["fusion_confidence"],
+        res["record"]["verdict"], ("；" + res["record"]["actual"]) if res["record"]["actual"] else ""))
+
+
 def _run_with_manifest(argv, out_md):
     """跑一遍术法，从盘面 JSON 生成底账骨架（盘图 + 八列总表 + 附录五件）。"""
     from util import report_adapter
@@ -1027,6 +1120,12 @@ if __name__ == "__main__":
     from util import gatewrap
 
     _argv = sys.argv[1:]
+    if _argv and _argv[0] == "cross":
+        _cross_cli(_argv[1:])
+        raise SystemExit(0)
+    if _argv and _argv[0] == "cross-outcome":
+        _cross_outcome_cli(_argv[1:])
+        raise SystemExit(0)
     _cmd = _cmd_of(_argv)
     if "--manifest" in _argv:
         _rest, _md = _take_opt(_argv, "--manifest")

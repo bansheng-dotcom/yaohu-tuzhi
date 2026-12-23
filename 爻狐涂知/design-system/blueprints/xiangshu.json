@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "art": "相术",
   "slug": "xiangshu",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/18_相术_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/18_相术.html"
+  ],
   "samples": [
     "examples/html/18_相术.html"
   ],

@@ -43,6 +43,7 @@ _SHUFA_SLUGS = (
     ("风水", "fengshui"), ("投资", "touzi"), ("太乙", "taiyi"),
     ("射覆", "shefu"), ("失物", "shiwu"),
     ("测字", "cezi"), ("相术", "xiangshu"), ("天文", "tianwen"),
+    ("多术互参", "duoshu"),
     ("其他", "qita"),
 )
 _CUR = {"slug": "qita", "name": ""}
@@ -456,6 +457,7 @@ def build(payload, pan=None, chain=None, meta=None, diagram=None, include_raw=Tr
         "terms": _terms(payload.get("terms")),
         "source_sections": payload.get("source_sections") or [],
         "content_ir": payload.get("content_ir") or {},
+        "cross_facts": payload.get("cross_facts") or {},
         # 新增段（N1–N9）结构化入口：after 指定插在哪一段之后，缺省放末尾
         "extra_sections": [x for x in (payload.get("extra_sections") or [])
                            if isinstance(x, dict) and x.get("title") and x.get("body")],
@@ -847,9 +849,10 @@ _LIUYAO_WORDS = (
 
 # 各术结论总结里的术语 → 日常说法（只作用于结尾这段白话，不改正文断语）
 _METHOD_WORDS = {
+    # 梅花：只把生克关系说成人话；互卦/变卦/体卦/用卦是术语与卦名本体
+    #（如「互卦乾为天」「变卦天水讼」），不得替换成「过程/结果/你这一方」以免损坏专业表述。
     "梅花": (("用克体", "事压着你"), ("体克用", "你能压住事"), ("用生体", "事来帮你"),
-             ("体生用", "你一直往外贴力气"), ("比和", "两边合得上"),
-             ("互卦", "过程"), ("变卦", "结果"), ("体卦", "你这一方"), ("用卦", "对方")),
+             ("体生用", "你一直往外贴力气"), ("比和", "两边合得上")),
     "奇门": (("值符", "主事的那一方"), ("日干", "你这一方"), ("时干", "这件事"),
              ("生门得九天", "生门又得高处之力"), ("生门", "生路"), ("死门", "死路"),
              ("反吟", "反复"), ("伏吟", "原地打转"), ("空亡", "落空"), ("九星", "那几颗星")),
@@ -925,6 +928,7 @@ def _summary_words(text, method=""):
     s = s.replace("。；", "；").replace("；。", "；")
     s = re.sub(r"([\u4e00-\u9fa5A-Za-z0-9]{2,12})（\1）", r"\1", s)
     s = re.sub(r"[（(]\s*[）)]", "", s)
+    s = re.sub(r"[：:]\s*[；;]+", "：", s)
     s = re.sub(r"[，、]{2,}", "，", s)
     s = re.sub(r"。{2,}", "。", s)
     s = s.replace("。，", "。")
@@ -7861,6 +7865,15 @@ def to_html(doc):
                         _e(cir.get("section_count", 0)),
                         _e(cir.get("semantic_coverage", 1.0))))
             out = out.replace("</head>", metas + "</head>", 1)
+    cf = doc.get("cross_facts") or {}
+    if cf and 'name="yaohu-cross-facts"' not in out:
+        try:
+            import json as _json
+            _cfj = _json.dumps(cf, ensure_ascii=False, separators=(",", ":"))
+            out = out.replace("</head>",
+                              '<meta name="yaohu-cross-facts" content="%s">\n</head>' % _e(_cfj), 1)
+        except Exception:
+            pass
     _cc_mod = _cssclean()
     if _cc_mod is not None:
         try:

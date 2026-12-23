@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "art": "太乙神数",
   "slug": "taiyi",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],

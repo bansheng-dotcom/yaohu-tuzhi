@@ -42,7 +42,7 @@ CLI_SHUAFA = {
     "qizheng": "七政四余", "fengshui": "风水", "zeri": "择日", "hehun": "八字合婚",
     "touzi": "投资占验", "shefu": "射覆", "shiwu": "失物寻人",
     "cezi": "测字", "xiangshu": "相术", "tianwen": "天文占", "tianwenzhan": "天文占",
-    "qita": "其他", "other": "其他",
+    "qita": "其他", "other": "其他", "cross": "多术互参",
 }
 
 LIMITATION = ("本报告只呈现该术在本次盘面能断的范围（倾向、关系、应期提示）；"
@@ -394,6 +394,20 @@ def _gate_structure(shufa, md_text, html_text):
                 if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
         if _bad:
             fails.append("%s报告出现通用兜底外观：%s" % (shufa, "、".join(_bad)))
+    # 全术统一金标最低标准（20 术 + 多术互参）：蓝图冻结的专属图鉴签名必须全部在位
+    try:
+        from util import design_system as _gds
+        _bp = _gds.blueprint_for(shufa)
+    except Exception:
+        _bp = {}
+    _sigs = list((_bp or {}).get("dedicatedSignatures") or [])
+    if (_bp or {}).get("status") == "frozen" and _sigs:
+        _miss_sig = [c for c in _sigs
+                     if not re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', html_text)]
+        if _miss_sig:
+            _gold = ((_bp or {}).get("golds") or ["该术金标样例"])[0]
+            fails.append("%s报告未达金标最低标准：缺专属图鉴签名 %s（对照 %s）"
+                         % (shufa, "、".join(_miss_sig), _gold))
     if shufa == "合婚":
         # 合婚 v5.3 硬门（2026-12-21）：典藏图鉴在位 + ②盘面解读六节须走三段式（术语解读/白话/提醒点）
         _hh_miss = []
@@ -1786,6 +1800,15 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
         or f"本次{shufa}的判断见各专题章节。"
     essence = _pan_essence(shufa, parsed_sections)
 
+    # 结构化互参事实（cross-facts-v1）：写进报告 meta，多术互参优先读它，HTML 文本抽取只作兜底
+    try:
+        from util import cross_facts as _xf
+        cross_facts_data = _xf.build_facts(
+            shufa, raw, question=(question or question_text),
+            moment=(moment or (dm.group(0) if dm else "")), essence=essence, source="md")
+    except Exception:
+        cross_facts_data = {}
+
     def set_essence(label, value):
         value = _essence_value(value)
         if not value:
@@ -1860,6 +1883,7 @@ def payload_from_text(shufa, text, question="", moment="", title=None):
         "baihua": {"shuyu": term_summary, "wenshi": question_summary},
         "limitation": LIMITATION,
         "disclaimer": DISCLAIMER,
+        "cross_facts": cross_facts_data,
     }
 
 

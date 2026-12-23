@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "art": "射覆",
   "slug": "shefu",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/15_射覆_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/15_射覆.html"
+  ],
   "dedicatedSignatures": [
     "sf-cands",
     "sf-cand"

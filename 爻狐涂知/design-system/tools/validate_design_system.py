@@ -159,7 +159,7 @@ def main(argv=None):
     print("[4/5] 蓝图")
     expected_slugs = {"liuyao", "meihua", "xiaoliuren", "daliuren", "qimen", "bazi", "ziwei", "qizheng",
                       "jinkoujue", "zeri", "fengshui", "touzi", "taiyi", "hehun", "shefu", "shiwu",
-                      "cezi", "xiangshu", "tianwen", "qita"}
+                      "cezi", "xiangshu", "tianwen", "qita", "duoshu"}
     shared = load_json("blueprints/_shared.json")
     bdir = os.path.join(BASE, "blueprints")
     found = {f[:-5] for f in os.listdir(bdir) if f.endswith(".json") and not f.startswith("_")}
@@ -176,7 +176,8 @@ def main(argv=None):
                 ziwei_gold_classes.update(el.get("class", []))
     for slug in sorted(found):
         bp = load_json(f"blueprints/{slug}.json")
-        if not bp.get("art") or not bp.get("docFiles") or not bp.get("sample"):
+        if not bp.get("art") or not bp.get("docFiles") or (
+                bp.get("status") == "frozen" and not bp.get("sample")):
             fail(f"蓝图 {slug} 缺基础字段")
             continue
         for rel in bp.get("docFiles", []) + [bp.get("sample")] + bp.get("golds", []):

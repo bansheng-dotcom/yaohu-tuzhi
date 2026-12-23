@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "art": "测字",
   "slug": "cezi",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/17_测字_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/17_测字.html"
+  ],
   "dedicatedSignatures": [
     "cz-sum",
     "cz-char",

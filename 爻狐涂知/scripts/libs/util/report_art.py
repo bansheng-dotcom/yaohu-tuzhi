@@ -1799,7 +1799,7 @@ SHUFA_META = {
     "zeri": ("择日", "择"), "fengshui": ("风水", "风"), "touzi": ("投资占验", "资"),
     "taiyi": ("太乙神数", "太"), "hehun": ("合婚", "合"), "shefu": ("射覆", "覆"),
     "shiwu": ("失物寻人", "失"), "cezi": ("测字", "字"), "xiangshu": ("相术", "相"),
-    "tianwen": ("天文占", "天"), "qita": ("其他", "易"),
+    "tianwen": ("天文占", "天"), "duoshu": ("多术互参", "参"), "qita": ("其他", "易"),
 }
 
 _CODE_ID_MAP = {
@@ -2470,7 +2470,7 @@ def audit(html_text, soup=None):
 _DESIGN_PREFIXES = (
     "ly-", "mh-", "xl-", "lj-", "qm-", "bz-", "qz-", "jk-", "zr-", "fs-", "tz-",
     "ty-", "hh-", "sf-", "sw-", "cz-", "xs-", "tw-", "qt-", "zw-", "art-", "at-",
-    "pan-", "pn-", "tb", "imp-", "sb-", "st-", "mx-", "fc-",
+    "pan-", "pn-", "tb", "imp-", "sb-", "st-", "mx-", "fc-", "xh-",
 )
 _DESIGN_EXACT = {
     "page", "cover", "brand-cover", "pan-essence", "meta-strip", "source-sub",

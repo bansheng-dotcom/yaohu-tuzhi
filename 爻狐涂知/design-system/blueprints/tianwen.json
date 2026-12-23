@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "art": "天文占",
   "slug": "tianwen",
-  "status": "draft-pending-migration",
+  "status": "frozen",
   "docFiles": [
     "docs/报告视觉设计规范.md"
   ],
   "sample": "examples/厚解读/19_天文占_厚解读.md",
-  "golds": [],
+  "golds": [
+    "examples/html/19_天文占.html"
+  ],
   "samples": [
     "examples/html/19_天文占.html"
   ],

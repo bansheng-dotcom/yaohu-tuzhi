@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "system": "爻狐涂知 · 术数报告设计系统",
+  "version": "1.0.0",
+  "art": "多术互参",
+  "slug": "duoshu",
+  "status": "draft",
+  "docFiles": [
+    "docs/多术互参.md",
+    "docs/报告视觉设计规范.md"
+  ],
+  "sample": "",
+  "golds": [],
+  "dedicatedSignatures": [
+    "xh-arts",
+    "xh-art",
+    "art-cross",
+    "xh-cross",
+    "xh-fuse",
+    "xh-compare-board",
+    "xh-fusion-board",
+    "xh-pan-scope"
+  ],
+  "docOutputFormats": [],
+  "requiredClasses": [
+    "xh-arts",
+    "art-cross",
+    "xh-compare-board",
+    "xh-fusion-board",
+    "art-board--ji",
+    "art-board--bi",
+    "bh-summary"
+  ],
+  "requiredComponents": [],
+  "forbiddenComponents": [
+    "art-fallback"
+  ],
+  "renderOutline": [
+    "多术总览",
+    "各术盘面展卷",
+    "异同对照",
+    "综合结论",
+    "应期",
+    "趋吉避凶",
+    "风险边界"
+  ],
+  "sectionIndex": []
+}

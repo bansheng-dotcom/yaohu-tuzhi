@@ -6778,8 +6778,14 @@ def _mh_v2_polish(soup):
                 + "".join(cards) + "</div>", "html.parser").find()
             first_dl.replace_with(new)
 
-    # 1.6 缺项与降级声明：剩余 def-list → mh-gaps
+    # 1.6 缺项与降级声明：仅「缺项/降级/口径」小节的 def-list → mh-gaps
+    # （其余小节的 def-list——如 8.2 应期三法冲突取舍——不得误套成「缺项与降级声明」）
+    _GAP_KEYS = ("缺项", "降级", "口径", "未给", "缺参数")
     for dl in list(soup.select("div.def-list")):
+        h3 = dl.find_previous("h3")
+        _h3t = txt(h3) if h3 is not None else ""
+        if not any(k in _h3t for k in _GAP_KEYS):
+            continue
         items = []
         for r in dl.select(".def-row"):
             k = txt(r.select_one(".def-k"))

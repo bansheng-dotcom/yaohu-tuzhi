@@ -40,9 +40,17 @@
 - 新增紫微模块需要重设计为「图」而非「表」时，先跑标准产线 `cast.py ziwei --report-from <底稿> --out <前缀>`，确认 `fcfv --strict` 与 `render_coverage_test` 全绿后再更新金标样例。
 - **兜底零容忍（交付门硬拒）**：`report_adapter._gate_structure` 已加入 Art 覆盖审计硬门——出现 `art-fallback` 兜底框、未覆盖顶层块、裸列表、裸表、代码残留即抛 `ReportGateError` 拒绝出报告（不落盘）；紫微报告额外禁止 `at-mosaic` / `at-dossiers` / `art-ledger` / `chart-cols` / `ch-grid` / `art-fallback` 且强制校验核心专属图鉴（`pn-ziwei`、`zw-gloss`、`zw-palaces`、`zw-huaflow`、`zw-flying`、`zw-geju`、`zw-daxian`、`zw-impact`）齐全。
 
+## 5.6 多术互参现状（2026-12-24 用户定稿，金标样例已删除）
+
+- **多术互参目前没有冻结金标**：原 `examples/html/21_多术互参.html` 已删除，`design-system/blueprints/duoshu.json` 状态退回 `draft`，不得自称达到金标；后续需先完成整链（排盘→多术厚解读→渲染）的代码级设计后再重新定金标。
+- **20 术金标制不变**：`design-system/blueprints/*.json` 中 20 术全数 `status=frozen` 并指向对应 `examples/html/` 金标；`report_adapter._gate_structure` 对 20 术缺失 `dedicatedSignatures` 即拒产；金标不是上限而是最低线。
+- `tests/cross_gold_regression.py` 只守 20 术金标（蓝图冻结/金标在位/签名齐全/缺签名拒产）；`tests/cross_20arts_regression.py` 守多术互参 20 术兼容。
+- 整链已按 P0–P6 落地：契约 `docs/多术互参_cross-thick-v1.md`；单术包 `util/art_bundle.py`（`art-bundle-v1`）；盘面展卷 `util/pan_renderer.py`；统一厚解读严格校验 `util/cross_fcfv.py`（`cross-thick-v1`，`build()` 强制 `assert_strict`，不过不落盘）。**改多术链路必跑 `tests/cross_fcfv_regression.py` + `cross_report_regression.py` + `cross_20arts_regression.py`。**
+- 多术金标重立前置条件：先经用户浏览器（仅 TRAE 内置浏览器且须获同意）视觉/打印验收，未获同意前不得自行冻结 `examples/html/21_多术互参.html`。
+
 ## 6. 版本号与更新日志（每次更新必做）
 
-- 当前版本为 **v1.16.80**（2026-12-23，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
+- 当前版本为 **v1.17.0**（2026-12-24，见 `爻狐涂知/VERSION`；v1.0.0 为首个正式基线）。以后每次更新技能，**必须同步升版本号并写更新日志**，不得只改代码不改版本。
 - 版本号语义（SemVer）：`MAJOR` 不兼容变更 / `MINOR` 新增功能 / `PATCH` 修复与样式微调。
 - 版本号同步点（缺一不可）：`pyproject.toml` `version`、`CITATION.cff` `version` + `date-released`、`爻狐涂知/VERSION`、`爻狐涂知/scripts/mcp_server.py` `SERVER_INFO`、`爻狐涂知/scripts/api_server.py` `FastAPI(version=...)`。
 - 更新日志写在仓库根 `CHANGELOG.md` 顶部：新版本一节置于最上，含日期与「新增 / 变更 / 修复」分类；已发布版本不删改。

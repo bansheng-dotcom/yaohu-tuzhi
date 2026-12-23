@@ -147,7 +147,7 @@ def _shufa_slug(shufa):
         ("金口诀", "jinkoujue"), ("择日", "zeri"), ("风水", "fengshui"),
         ("投资", "touzi"), ("太乙", "taiyi"), ("射覆", "shefu"),
         ("失物", "shiwu"), ("测字", "cezi"), ("相术", "xiangshu"),
-        ("天文", "tianwen"), ("其他", "qita"),
+        ("天文", "tianwen"), ("多术互参", "duoshu"), ("其他", "qita"),
     )
     for k, s in pairs:
         if k in txt:

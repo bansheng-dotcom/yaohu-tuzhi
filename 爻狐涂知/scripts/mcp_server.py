@@ -3,7 +3,7 @@
 
 暴露工具：
   cast_bazi / cast_ziwei / cast_liuyao / cast_qimen / cast_liuren / cast_meihua
-  search_classics / review_output
+  search_classics / review_output / cross_report / cross_outcome
 
 设计原则：
 - 只返回**盘面事实层 JSON**（与 cast.py --json 同 schema），断语仍由调用方模型生成，
@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.16.80"}
+SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.17.0"}
 
 TOOLS = [
     {"name": "cast_bazi", "description": "八字四柱排盘（盘面事实层 JSON）",
@@ -73,6 +73,23 @@ TOOLS = [
                      "properties": {"payload": {"type": "object",
                                                 "description": "duan-v1 结构化断语"},
                                     "pan_json": {"type": "object", "description": "盘面事实层 JSON"}}}},
+    {"name": "cross_report", "description": "多术互参合并报告（读多份单术报告 → 一术一盘展卷 → 五维异同 → 融合三态 → md/html + cross.json）",
+     "inputSchema": {"type": "object", "required": ["reports"],
+                     "properties": {"reports": {"type": "array", "items": {"type": "string"},
+                                                "description": "单术报告路径列表（.md/.html 成稿或底稿，至少 2 份）"},
+                                    "question": {"type": "string"},
+                                    "moment": {"type": "string", "description": "占时 YYYY-MM-DD HH:MM"},
+                                    "out_prefix": {"type": "string", "description": "输出前缀（相对路径落 workplace/report）"},
+                                    "allow_mismatch": {"type": "boolean", "default": False,
+                                                       "description": "各术问事/占时不一致时是否放行（放行会写口径提示）"},
+                                    "gate": {"type": "boolean", "default": True}}}},
+    {"name": "cross_outcome", "description": "多术互参后验登记（把融合结论作为预注册回填实际结果）",
+     "inputSchema": {"type": "object", "required": ["source", "verdict"],
+                     "properties": {"source": {"type": "string", "description": "cross.json 路径或报告前缀"},
+                                    "actual": {"type": "string"},
+                                    "verdict": {"type": "string",
+                                                "enum": ["命中", "部分命中", "未命中", "未知", "待验"]},
+                                    "note": {"type": "string"}}}},
 ]
 
 
@@ -117,6 +134,23 @@ def _cast(name, args):
     if name == "review_output":
         from gate import review
         return review.review_structured(args["payload"], pan_json=args.get("pan_json"))
+    if name == "cross_report":
+        from util import cross_report
+        res = cross_report.build(
+            args.get("reports") or [], out_prefix=args.get("out_prefix"),
+            question=args.get("question") or "", moment=args.get("moment") or "",
+            gate=bool(args.get("gate", True)),
+            allow_mismatch=bool(args.get("allow_mismatch", False)))
+        with open(res["json"], encoding="utf-8") as f:
+            summary = json.load(f)
+        return {"html": res["html"], "md": res["md"], "draft": res["draft"],
+                "json": res["json"], "summary": summary}
+    if name == "cross_outcome":
+        from util import cross_report
+        return cross_report.record_outcome(args.get("source") or "",
+                                           actual=args.get("actual") or "",
+                                           verdict=args.get("verdict") or "待验",
+                                           note=args.get("note") or "")
     raise ValueError(f"未知工具：{name}")
 
 
