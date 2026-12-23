@@ -207,16 +207,20 @@ def inject_contract(html, shufa):
     return html
 
 
-def _has_component(soup, root_or_id):
+def _has_component(soup, root_or_id, class_set=None, rc_map=None):
     """检查组件是否存在于 HTML（按注册表 rootClass 或直接 class）。"""
-    rc_map = _root_class_map()
+    rc_map = rc_map if rc_map is not None else _root_class_map()
     rc = rc_map.get(root_or_id, root_or_id)
     if "或" in str(rc):
-        return any(_has_component(soup, x.strip()) for x in str(rc).split("或") if x.strip())
+        return any(_has_component(soup, x.strip(), class_set, rc_map)
+                   for x in str(rc).split("或") if x.strip())
     if not rc:
         return False
     if rc in ("h2", "h3"):
         return soup.find(rc) is not None
+    # 简单 class 名：直接查一次遍历得到的 class 集合，避免每个组件都整树 select
+    if class_set is not None and re.match(r"^[A-Za-z][\w-]*$", str(rc)):
+        return rc in class_set
     # 支持 "source-p" / "def-list.bound" / "zw-path.zw-luopan" 等复合选择器
     try:
         if re.match(r"^[A-Za-z]", rc):
@@ -226,9 +230,11 @@ def _has_component(soup, root_or_id):
         return False
 
 
-def audit_html(html, shufa):
-    """设计系统组件级审计：必需/禁止组件、data-key 语义键、令牌与版本注入。"""
-    from bs4 import BeautifulSoup
+def audit_html(html, shufa, soup=None):
+    """设计系统组件级审计：必需/禁止组件、data-key 语义键、令牌与版本注入。
+
+    `soup` 可由调用方传入已解析的 BeautifulSoup，避免重复解析同一份 HTML。
+    """
     fails, warns = [], []
     if not html:
         return {"ok": False, "fails": ["empty html"], "warnings": [], "metrics": {}}
@@ -236,8 +242,16 @@ def audit_html(html, shufa):
         fails.append("未注入 design-system 契约样式（DS_CSS_MARKER 缺失）")
     if "body[data-shufa]" not in html or "--fox:" not in html:
         fails.append("未找到 design-system 最终令牌（body[data-shufa] / --fox）")
-    soup = BeautifulSoup(html, "html.parser")
+    if soup is None:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
     body = soup.body or soup
+    rc_map = _root_class_map()
+    class_set = set()
+    for el in [body] + list(body.find_all(True)):
+        cls = el.get("class")
+        if cls:
+            class_set.update(cls)
     if body.get("data-ds-version") != DS_VERSION:
         fails.append("body 缺 data-ds-version")
     if not body.get("data-shufa"):
@@ -260,10 +274,10 @@ def audit_html(html, shufa):
         ok_any = False
         for alt in alts:
             if alt == "zw-luopan":
-                if re.search(r'class="[^"]*\bzw-luopan\b', str(body)) or re.search(r'class="[^"]*\bzw-path\b', str(body)):
+                if "zw-luopan" in class_set or "zw-path" in class_set:
                     ok_any = True
                     break
-            elif re.search(r'class="[^"]*\b' + re.escape(alt) + r'\b', str(body)):
+            elif alt in class_set:
                 ok_any = True
                 break
         if not ok_any:
@@ -274,7 +288,7 @@ def audit_html(html, shufa):
     if _shufa_slug(shufa) != "ziwei":
         miss_comp = []
         for cid in bp.get("requiredComponents") or []:
-            if not _has_component(soup, cid):
+            if not _has_component(soup, cid, class_set=class_set, rc_map=rc_map):
                 miss_comp.append(cid)
         if miss_comp:
             fails.append("缺失蓝图必需组件：%s" % ", ".join(miss_comp))
@@ -284,9 +298,8 @@ def audit_html(html, shufa):
         forbidden = list(components().get("forbiddenForZiwei") or forbidden)
     present_forbidden = []
     for c in forbidden:
-        if c and c in str(body) and ('class="' + c in str(body) or " " + c in str(body)):
-            if re.search(r'class="[^"]*\b' + re.escape(c) + r'\b', str(body)):
-                present_forbidden.append(c)
+        if c and c in class_set:
+            present_forbidden.append(c)
     if present_forbidden:
         fails.append("出现禁止组件：%s" % ", ".join(present_forbidden))
     # 语义键覆盖

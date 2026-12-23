@@ -14,11 +14,22 @@
 """
 import datetime
 
-try:
-    from py_iztro import Astro
-    _HAS_IZTRO = True
-except ImportError:  # pragma: no cover - 环境已装 py-iztro
-    _HAS_IZTRO = False
+_ASTRO = None
+_ASTRO_TRIED = False
+
+
+def _astro():
+    """惰性加载 py_iztro.Astro：pythonmonkey 启动成本高，只有真正排运限时才导入。"""
+    global _ASTRO, _ASTRO_TRIED
+    if not _ASTRO_TRIED:
+        _ASTRO_TRIED = True
+        try:
+            from py_iztro import Astro
+            _ASTRO = Astro
+        except ImportError:  # pragma: no cover - 环境已装 py-iztro
+            _ASTRO = None
+    return _ASTRO
+
 
 SOURCE = "《紫微斗数全书》·运限四化"
 
@@ -59,7 +70,8 @@ def _extract_stars(stars):
 
 def horoscope(sy, sm, sd, hour, gender, target=None):
     """排运限。target 为目标日期（YYYY-MM-DD，缺省今天）。gender 1 男 0 女。"""
-    if not _HAS_IZTRO:
+    Astro = _astro()
+    if Astro is None:
         return {"可用": False, "说明": "py-iztro 未安装，运限不可用"}
 
     target = target or datetime.datetime.now().strftime("%Y-%m-%d")

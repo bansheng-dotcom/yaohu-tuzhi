@@ -2396,11 +2396,15 @@ def _css_text(soup):
     return "\n".join(s.get_text() for s in soup.find_all("style"))
 
 
-def audit(html_text):
-    """审计渲染覆盖：裸列表、裸表、Art 组件、样式注入。"""
+def audit(html_text, soup=None):
+    """审计渲染覆盖：裸列表、裸表、Art 组件、样式注入。
+
+    `soup` 可由调用方传入已解析的 BeautifulSoup，避免重复解析同一份 HTML。
+    """
     if BeautifulSoup is None:
         return {"ok": False, "error": "缺少 beautifulsoup4"}
-    soup = BeautifulSoup(html_text, "html.parser")
+    if soup is None:
+        soup = BeautifulSoup(html_text, "html.parser")
     body = soup.body or soup
     plain_lists = []
     for el in body.find_all(["ul", "ol"]):

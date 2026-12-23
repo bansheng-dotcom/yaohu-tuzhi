@@ -25,9 +25,12 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 _MARKER = "三命通会"
+_SYNC_LOCK = threading.Lock()
+_SYNC_STATE = {"thread": None}
 _REPO = os.environ.get("YAOHU_REPO", "https://github.com/bansheng-dotcom/yaohu-tuzhi.git")
 _CACHE = os.environ.get("YAOHU_CACHE") or os.path.join(
     os.path.expanduser("~"), ".cache", "yaohu-tuzhi")
@@ -183,6 +186,52 @@ def _clone_repo():
     return corpus
 
 
+def _maybe_sync_async(corpus):
+    """后台触发云端同步：读取热路径立即返回，不等待网络。
+
+    保留 YAOHU_SYNC_TTL / YAOHU_OFFLINE / YAOHU_REFRESH 原语义；同步失败由
+    _sync_cache 静默保留旧缓存。显式同步用 `corpus.py --sync`（sync_now）。
+    """
+    if os.environ.get("YAOHU_OFFLINE") == "1":
+        return
+    try:
+        ttl = int(os.environ.get("YAOHU_SYNC_TTL", "1800"))
+    except ValueError:
+        ttl = 1800
+    if ttl < 0:
+        return
+    stamp = os.path.join(_CACHE, ".last_sync")
+    if ttl:
+        try:
+            if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < ttl:
+                return
+        except OSError:
+            pass
+    with _SYNC_LOCK:
+        th = _SYNC_STATE.get("thread")
+        if th is not None and th.is_alive():
+            return
+        th = threading.Thread(target=_sync_cache_worker, args=(corpus,), daemon=True)
+        _SYNC_STATE["thread"] = th
+        th.start()
+
+
+def _sync_cache_worker(corpus):
+    try:
+        _sync_cache(corpus)
+    except Exception:  # noqa: BLE001 — 后台同步失败不影响读取
+        pass
+
+
+def sync_now():
+    """显式同步云端语料到缓存（阻塞，供 CLI 或需要最新语料的场景调用）。"""
+    corpus = cache_dir()
+    if not _has_corpus(corpus) or os.environ.get("YAOHU_REFRESH") == "1":
+        return _clone_repo()
+    _sync_cache(corpus)
+    return corpus
+
+
 def txt_dir():
     env = os.environ.get("YAOHU_CORPUS", "").strip()
     if env:
@@ -194,8 +243,7 @@ def txt_dir():
     cached = cache_dir()
     has_cache = _has_corpus(cached)
     if has_cache and os.environ.get("YAOHU_REFRESH") != "1":
-        if os.environ.get("YAOHU_OFFLINE") != "1":
-            _sync_cache(cached)
+        _maybe_sync_async(cached)
         return cached
 
     if os.environ.get("YAOHU_OFFLINE") == "1":
@@ -219,4 +267,7 @@ def case_dir():
 
 
 if __name__ == "__main__":
-    print(txt_dir())
+    if "--sync" in sys.argv[1:]:
+        print(sync_now())
+    else:
+        print(txt_dir())

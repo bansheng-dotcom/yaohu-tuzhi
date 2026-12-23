@@ -11,27 +11,16 @@ import io
 import contextlib
 import datetime
 
-LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "libs")
-sys.path.insert(0, LIB)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _common import Checker, bootstrap  # noqa: E402
 
-for _s in (sys.stdout, sys.stderr):
-    try:
-        _s.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
-
-_PASS = 0
-_FAIL = 0
+ROOT = bootstrap()
+LIB = os.path.join(ROOT, "scripts", "libs")
+_CHECK = Checker()
 
 
 def check(name, got, want):
-    global _PASS, _FAIL
-    if got == want:
-        _PASS += 1
-        print(f"  ✓ {name}: {got}")
-    else:
-        _FAIL += 1
-        print(f"  ✗ {name}: 得 {got!r}，期望 {want!r}")
+    return _CHECK.check(name, got, want)
 
 
 def test_bazi():
@@ -298,17 +287,26 @@ def test_liuyao_seed():
 
 
 def test_cli_seed():
-    """命令行层的 seed 断链：曾经只解析不传，摇卦退化为随机（样例声称可重放却不成立）。"""
-    import subprocess
+    """命令行层的 seed 断链：曾经只解析不传，摇卦退化为随机（样例声称可重放却不成立）。
+
+    同一进程内直接调用 cast.main()（保留 argv 解析链路），避免重复启动子进程。
+    """
     print("[命令行] --seed 必须真的传到摇卦")
-    script = os.path.join(os.path.dirname(LIB), "cast.py")
+    import cast
 
     def run():
-        p = subprocess.run([sys.executable, script, "liuyao", "求财", "--seed", "20261212",
-                            "--time", "2026-10-07 10:00"],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-        seed_line = next((ln.strip() for ln in p.stdout.splitlines() if "seed=" in ln), "")
-        gua = next((ln.strip() for ln in p.stdout.splitlines() if ln.startswith("本卦")), "")
+        old_argv = sys.argv
+        buf = io.StringIO()
+        try:
+            sys.argv = ["cast.py", "liuyao", "求财", "--seed", "20261212",
+                        "--time", "2026-10-07 10:00"]
+            with contextlib.redirect_stdout(buf):
+                cast.main()
+        finally:
+            sys.argv = old_argv
+        out = buf.getvalue()
+        seed_line = next((ln.strip() for ln in out.splitlines() if "seed=" in ln), "")
+        gua = next((ln.strip() for ln in out.splitlines() if ln.startswith("本卦")), "")
         return seed_line, gua
 
     s1, g1 = run()
@@ -878,8 +876,7 @@ def main():
     test_trend_html()
     test_trace()
     test_feedback()
-    print(f"\n结果: {_PASS} 通过 / {_FAIL} 失败")
-    sys.exit(1 if _FAIL else 0)
+    sys.exit(_CHECK.finish("结果"))
 
 
 if __name__ == "__main__":

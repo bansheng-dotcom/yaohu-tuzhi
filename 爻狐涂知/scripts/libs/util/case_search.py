@@ -21,7 +21,13 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corpus
 
-CASE_DIR = corpus.case_dir()
+# 导入期不联网：只做离线 resolve，缺失时在真正检索时再解析
+_CASE_ROOT = corpus.resolve()
+CASE_DIR = os.path.join(_CASE_ROOT, "案例库") if _CASE_ROOT else ""
+
+
+def _case_dir(case_dir=None):
+    return case_dir or CASE_DIR or corpus.case_dir()
 
 
 def _tokenize(text):
@@ -57,7 +63,8 @@ def _extract(path, method):
             "question": question or title, "text": text}
 
 
-def load(case_dir=CASE_DIR):
+def load(case_dir=None):
+    case_dir = _case_dir(case_dir)
     cases = []
     for method in sorted(os.listdir(case_dir)):
         sub = os.path.join(case_dir, method)
@@ -72,8 +79,9 @@ def load(case_dir=CASE_DIR):
     return cases
 
 
-def build(case_dir=CASE_DIR):
+def build(case_dir=None):
     """构建 TF-IDF 索引，返回 (cases, doc_vectors, idf)。"""
+    case_dir = _case_dir(case_dir)
     cases = load(case_dir)
     N = len(cases)
     docs = [Counter(_tokenize(c["text"])) for c in cases]
@@ -102,7 +110,7 @@ def _match_method(m, method):
     return m == method or method in m or m in method
 
 
-def search(query, case_dir=CASE_DIR, k=10, method=None):
+def search(query, case_dir=None, k=10, method=None):
     """按相关性返回 top-k 相似案例（[{score, method, title, question, path}]）。"""
     cases, vecs, idf = build(case_dir)
     qt = Counter(_tokenize(query))

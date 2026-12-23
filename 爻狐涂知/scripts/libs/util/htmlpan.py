@@ -480,66 +480,6 @@ def qimen_html(sj, path):
     save(path, f"奇门遁甲 · {sj.get('排局', '')}", body)
 
 
-# —— 大六壬四课三传图 ——
-_TIANJIANG_FULL = {"貴": "贵人", "蛇": "螣蛇", "雀": "朱雀", "合": "六合", "勾": "勾陈",
-                   "龍": "青龙", "空": "天空", "虎": "白虎", "常": "太常", "玄": "玄武",
-                   "陰": "太阴", "后": "天后"}
-# 三传六亲简称 -> 全称
-_LIUQIN_FULL = {"父": "父母", "財": "妻财", "财": "妻财", "官": "官鬼", "子": "子孙", "兄": "兄弟"}
-
-
-def liuren_html(r, path):
-    """大六壬 -> HTML（课体格局 + 三传六亲 + 四课 + 天地盘十二宫）"""
-    def jiang_full(j):
-        return _TIANJIANG_FULL.get(j, j)
-
-    ju = r.get("格局", []) or []
-    ju_tags = "".join(f'<span class="tag">{_esc(j)}</span>' for j in ju) or "—"
-
-    chuan = r.get("三傳", {}) or {}
-    chuan_cells = []
-    for label, key in (("初传", "初傳"), ("中传", "中傳"), ("末传", "末傳")):
-        item = chuan.get(key)
-        if not item:
-            continue
-        liuqin = _LIUQIN_FULL.get(item[2], item[2]) if len(item) > 2 else ""
-        extra = item[3] if len(item) > 3 else ""
-        extra_label = "旬空" if extra == "空" else (f"遁{extra}" if extra else "")
-        stars = f"{_esc(jiang_full(item[1]))} · {_esc(liuqin)}"
-        if extra_label:
-            stars += f" · <span class='dx'>{_esc(extra_label)}</span>"
-        chuan_cells.append(f'<div class="palace"><div class="name">{label}</div>'
-                           f'<div class="gz">{_esc(item[0])}</div>'
-                           f'<div class="stars">{stars}</div></div>')
-
-    ke = r.get("四課", {}) or {}
-    ke_cells = []
-    for label, key in (("四课", "四課"), ("三课", "三課"), ("二课", "二課"), ("一课", "一課")):
-        item = ke.get(key)
-        if not item:
-            continue
-        ke_cells.append(f'<div class="palace"><div class="name">{label}</div>'
-                        f'<div class="gz">{_esc(item[0])}</div>'
-                        f'<div class="stars">{_esc(jiang_full(item[1]))}</div></div>')
-
-    dz = "子丑寅卯辰巳午未申酉戌亥"
-    ztp = r.get("地轉天盤", {}) or {}
-    ztj = r.get("地轉天將", {}) or {}
-    pan = []
-    for z in dz:
-        pan.append(f'<div class="palace"><div class="name">{z}</div>'
-                   f'<div class="gz">天 {_esc(ztp.get(z, "—"))}</div>'
-                   f'<div class="stars">{_esc(jiang_full(ztj.get(z, ""))) or "—"}</div></div>')
-
-    body = f"""
-<div class="sub">{_esc(r.get('日期', ''))}　{_esc(r.get('節氣', ''))}　日马 {_esc(r.get('日馬', ''))}</div>
-<div class="card" style="text-align:center"><h2>课体格局</h2><div style="font-size:22px;letter-spacing:4px;color:#8c2f1f">{ju_tags}</div></div>
-<div class="card"><h2>三传（天将 · 六亲）</h2><div class="grid">{''.join(chuan_cells)}</div></div>
-<div class="card"><h2>四课（上神 · 下神 · 天将）</h2><div class="grid">{''.join(ke_cells)}</div></div>
-<div class="card"><h2>天地盘（地盘十二宫 · 天盘 · 天将）</h2><div class="grid">{''.join(pan)}</div></div>"""
-    save(path, f"大六壬 · {r.get('日期', '')}", body)
-
-
 # —— 太乙神数 ——
 _TAIYI_GONG = {1: "乾", 2: "午", 3: "艮", 4: "卯", 5: "中", 6: "酉", 7: "坤", 8: "子", 9: "巽"}
 

@@ -71,6 +71,10 @@ jobs:
       - name: 双格式报告（Markdown + 自包含 HTML）
         run: python tests/report_regression.py
 
+      - name: 统一测试入口（补充快速回归，非阻塞标注）
+        run: python tests/run_all.py --group fast-extra
+        continue-on-error: true
+
       - name: 典籍索引校验
         run: python scripts/classical_search.py --validate
         continue-on-error: true

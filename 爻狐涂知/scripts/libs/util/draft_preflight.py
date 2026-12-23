@@ -15,65 +15,16 @@ import io
 import os
 import re
 
-HOUR_ZHI = "子丑寅卯辰巳午未申酉戌亥"
-ALLOWED_DEGREES = {"决定", "修正", "刻度", "取象", "不适用", "无影响"}
-BOX_CHARS = "│┌┐└┘─├┤┬┴┼━┃┏┓┗┛═║╭╮╰╯┼"
-
-
-def _clean(s):
-    return re.sub(r"[*`]", "", s or "").strip()
-
-
-def _plain(s):
-    return re.sub(r"\s+", "", _clean(s))
-
-
-def _lines(text):
-    return text.splitlines()
-
-
-def _find_head(lines, pat):
-    for i, ln in enumerate(lines):
-        if re.match(pat, ln):
-            return i
-    return -1
-
-
-def block(text, pat):
-    lines = _lines(text)
-    i = _find_head(lines, pat)
-    if i < 0:
-        return ""
-    lvl = len(re.match(r"^(#+)", lines[i]).group(1))
-    j = i + 1
-    while j < len(lines):
-        m = re.match(r"^(#+)\s", lines[j])
-        if m and len(m.group(1)) <= lvl:
-            break
-        j += 1
-    return "\n".join(lines[i:j])
-
-
-def sub_block(text, num):
-    return block(text, r"^###\s+" + re.escape(num) + r"\b")
-
-
-def tables(blk):
-    out, cur = [], []
-    for ln in blk.splitlines():
-        s = ln.strip()
-        if s.startswith("|") and s.endswith("|"):
-            cells = [c.strip() for c in s.strip("|").split("|")]
-            if all(re.fullmatch(r":?-{2,}:?", c.replace(" ", "")) for c in cells):
-                continue
-            cur.append(cells)
-        else:
-            if cur:
-                out.append(cur)
-                cur = []
-    if cur:
-        out.append(cur)
-    return out
+try:
+    from .md_blocks import (HOUR_ZHI, ALLOWED_DEGREES, BOX_CHARS_FULL as BOX_CHARS,
+                            block, sub_block, tables,
+                            clean as _clean, plain as _plain, lines as _lines,
+                            find_head as _find_head)
+except ImportError:  # 作为顶层脚本导入时的回退
+    from md_blocks import (HOUR_ZHI, ALLOWED_DEGREES, BOX_CHARS_FULL as BOX_CHARS,
+                           block, sub_block, tables,
+                           clean as _clean, plain as _plain, lines as _lines,
+                           find_head as _find_head)
 
 
 def h3_blocks(text):

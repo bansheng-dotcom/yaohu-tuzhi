@@ -24,76 +24,24 @@ except Exception:  # pragma: no cover — 作为顶层脚本导入时的回退
         def _cell_clean(s):
             return re.sub(r"[\s*`]", "", s or "")
 
-HOUR_ZHI = "子丑寅卯辰巳午未申酉戌亥"
+try:
+    from .md_blocks import (HOUR_ZHI, ALLOWED_DEGREES, BOX_CHARS,
+                            block, sub_block, tables,
+                            clean as _clean, plain as _plain, lines as _lines,
+                            find_head as _find_head)
+except ImportError:  # 作为顶层脚本导入时的回退
+    from md_blocks import (HOUR_ZHI, ALLOWED_DEGREES, BOX_CHARS,
+                           block, sub_block, tables,
+                           clean as _clean, plain as _plain, lines as _lines,
+                           find_head as _find_head)
+
 ALLOWED_MARKS = set("▲△○●·・∙•➖❌✗✖×⭕◯—–-＋+吉平凶")
-ALLOWED_DEGREES = {"决定", "修正", "刻度", "取象", "不适用", "无影响"}
-BOX_CHARS = "│┌┐└┘─├┤┬┴┼━┃┏┓┗┛═║"
-
-
-def _clean(s: str) -> str:
-    return re.sub(r"[*`]", "", s or "").strip()
-
-
-def _plain(s: str) -> str:
-    return re.sub(r"\s+", "", _clean(s))
 
 
 def _norm_name(s: str) -> str:
     x = _clean(s)
     x = re.sub(r"[（(][^）)]*[）)]", "", x).strip()
     return re.sub(r"\s+", "", x)
-
-
-def _lines(text: str):
-    return text.splitlines()
-
-
-def _find_head(lines, pat):
-    for i, ln in enumerate(lines):
-        if re.match(pat, ln):
-            return i
-    return -1
-
-
-def _block_at(lines, i):
-    lvl = len(re.match(r"^(#+)", lines[i]).group(1))
-    j = i + 1
-    while j < len(lines):
-        m = re.match(r"^(#+)\s", lines[j])
-        if m and len(m.group(1)) <= lvl:
-            break
-        j += 1
-    return "\n".join(lines[i:j])
-
-
-def block(text: str, pat: str) -> str:
-    lines = _lines(text)
-    i = _find_head(lines, pat)
-    return "" if i < 0 else _block_at(lines, i)
-
-
-def sub_block(text: str, num: str) -> str:
-    """取 `### <num>` 小节（到下一个 ## / ### 为止）。"""
-    return block(text, r"^###\s+" + re.escape(num) + r"\b")
-
-
-def tables(blk: str):
-    """抽出块内所有 Markdown 表格：[[header, row, ...], ...]。"""
-    out, cur = [], []
-    for ln in blk.splitlines():
-        s = ln.strip()
-        if s.startswith("|") and s.endswith("|"):
-            cells = [c.strip() for c in s.strip("|").split("|")]
-            if all(re.fullmatch(r":?-{2,}:?", c.replace(" ", "")) for c in cells):
-                continue
-            cur.append(cells)
-        else:
-            if cur:
-                out.append(cur)
-                cur = []
-    if cur:
-        out.append(cur)
-    return out
 
 
 def _find_col(header, *keys):

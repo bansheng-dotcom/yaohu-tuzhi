@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("未安装 fastapi/uvicorn：pip install fastapi uvicorn\n")
     raise SystemExit(2)
 
-app = FastAPI(title="爻狐涂知 API", version="1.16.79",
+app = FastAPI(title="爻狐涂知 API", version="1.16.80",
               description="确定性起盘 + 断语质检。仅供传统文化研究，不构成决策依据。")
 
 METHODS = ["bazi", "ziwei", "liuyao", "qimen", "liuren", "meihua", "xiaoliuren",
@@ -57,88 +57,24 @@ class ReviewReq(BaseModel):
 
 
 def _dt(s):
-    import datetime as dt
-    if not s:
-        return None
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
-        try:
-            return dt.datetime.strptime(s, fmt)
-        except ValueError:
-            continue
-    raise HTTPException(400, f"时间格式不支持：{s}")
+    """解析时间（统一走 util.dispatch，非法时间转 400）。"""
+    from util import dispatch
+    try:
+        return dispatch.parse_time(s)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 def _cast(req):
-    import contextlib
-    import io
+    from util import dispatch
     m = req.method
-    if m == "bazi":
-        if not (req.y and req.m and req.d):
-            raise HTTPException(400, "bazi 需要 y/m/d")
-        from pan import bazi_json
-        hh = 12 if req.h is None else req.h
-        gender = 1 if req.gender is None else req.gender
-        return bazi_json.cast_json(req.y, req.m, req.d, hh, 0, 0,
-                                   gender, lon=req.lon)
-    if m == "ziwei":
-        if not (req.y and req.m and req.d and req.h is not None):
-            raise HTTPException(400, "ziwei 需要 y/m/d/h")
-        from pan import zhiwei
-        gender = 1 if req.gender is None else req.gender
-        with contextlib.redirect_stdout(io.StringIO()):
-            return {"schema": "ziwei-panfact-v1",
-                    **zhiwei.cast(req.y, req.m, req.d, req.h, gender)}
-    if m == "liuyao":
-        from pan import liuyao
-        q = req.question or "通用"
-        with contextlib.redirect_stdout(io.StringIO()):
-            ben, bian, dong, r = liuyao.cast(_dt(req.time), question=q, seed=req.seed)
-        return liuyao.pan_json(ben, bian, dong, r, q)
-    if m == "qimen":
-        from pan import qimen
-        with contextlib.redirect_stdout(io.StringIO()):
-            return qimen.pan_json(qimen.cast(_dt(req.time)))
-    if m == "liuren":
-        from pan import liuren
-        with contextlib.redirect_stdout(io.StringIO()):
-            return liuren.pan_json(liuren.cast(_dt(req.time)))
-    if m == "meihua":
-        from pan import meihua
-        with contextlib.redirect_stdout(io.StringIO()):
-            r = meihua.cast_num(req.nums) if req.nums else meihua.cast_time(_dt(req.time))
-        return meihua.pan_json(r)
-    if m == "xiaoliuren":
-        from pan import xiaoliuren
-        with contextlib.redirect_stdout(io.StringIO()):
-            d = xiaoliuren.cast(_dt(req.time), full=True)
-        return xiaoliuren.pan_json(d["落宫"], d)
-    if m == "jinkoujue":
-        from pan import jinkoujue
-        with contextlib.redirect_stdout(io.StringIO()):
-            return jinkoujue.pan_json(jinkoujue.cast(_dt(req.time)))
-    if m == "taiyi":
-        from pan import taiyi
-        with contextlib.redirect_stdout(io.StringIO()):
-            return taiyi.pan_json(taiyi.cast(_dt(req.time)))
-    if m == "qizheng":
-        from pan import qizheng
-        with contextlib.redirect_stdout(io.StringIO()):
-            return {"schema": "qizheng-panfact-v1", **qizheng.qizheng_pan(req.time)}
-    if m == "fengshui":
-        from pan import fengshui
-        gender = "女" if req.gender == 0 else "男"
-        return fengshui.pan_json(fengshui.fengshui_pan(req.y or 1990, req.direction, gender))
-    if m == "zeri":
-        from pan import zeri
-        d = _dt(req.time)
-        if d:
-            return zeri.pan_json(zeri.get_day_summary(d.year, d.month, d.day,
-                                                      req.question or "general", d.hour))
-        import datetime as _now
-        n = _now.datetime.now()
-        return zeri.pan_json(zeri.get_day_summary(n.year, n.month, n.day,
-                                                  req.question or "general", n.hour))
-    raise HTTPException(400, f"未支持的方法：{m}")
+    params = {"time": req.time, "question": req.question, "direction": req.direction,
+              "seed": req.seed, "y": req.y, "m": req.m, "d": req.d, "h": req.h,
+              "gender": req.gender, "lon": req.lon, "nums": req.nums}
+    try:
+        return dispatch.cast_pan(m, params)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/health")

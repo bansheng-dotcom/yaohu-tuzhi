@@ -10,6 +10,7 @@
 6. 模拟结构漂移（未知术法 / 缺章节的紫微 HTML）时，Art 层仍能兜底，
    不退回默认列表或裸表，且不抛异常。
 """
+import hashlib
 import io
 import os
 import re
@@ -81,20 +82,46 @@ def ck(name, cond, detail=""):
 
 def main():
     tmp = tempfile.mkdtemp(prefix="yaohu_render_cov_")
+    cache_dir = os.environ.get("YAOHU_RENDER_CACHE") or os.path.join(
+        tempfile.gettempdir(), "yaohu_render_cache")
+    # 代码指纹：渲染代码/规则一改，缓存自动失效（只缓存 HTML，断言每次照跑）
+    _mt = []
+    for _base in (os.path.join(ROOT, "scripts", "libs", "util"), os.path.join(ROOT, "scripts")):
+        for _dp, _dn, _fns in os.walk(_base):
+            for _fn in _fns:
+                if _fn.endswith(".py"):
+                    try:
+                        _mt.append("%s:%s" % (_fn, os.path.getmtime(os.path.join(_dp, _fn))))
+                    except OSError:
+                        pass
+    code_sig = hashlib.sha1(",".join(sorted(_mt)).encode("utf-8")).hexdigest()[:10]
     try:
         print("[20 术] 厚解读底稿 → 报告")
         rendered = {}
         for fn, shufa in CASES:
             src = os.path.join(ROOT, "examples", "厚解读", fn)
             prefix = os.path.join(tmp, os.path.splitext(fn)[0] + "_" + shufa)
-            import io
             err = io.StringIO()
             old = sys.stderr
             sys.stderr = err
             h = ""
             try:
-                _m, h = report_adapter.emit_from_source(shufa, src, prefix)
-                html = open(h, encoding="utf-8").read()
+                _key = hashlib.sha1(
+                    (code_sig + "\n" + shufa + "\n" + open(src, encoding="utf-8").read()
+                     ).encode("utf-8")).hexdigest()[:16]
+                cached = os.path.join(cache_dir, _key + ".html")
+                if os.path.exists(cached) and os.path.getsize(cached) > 200000:
+                    h = cached
+                    html = open(cached, encoding="utf-8").read()
+                else:
+                    _m, h = report_adapter.emit_from_source(shufa, src, prefix)
+                    html = open(h, encoding="utf-8").read()
+                    try:
+                        os.makedirs(cache_dir, exist_ok=True)
+                        with open(cached, "w", encoding="utf-8") as _cf:
+                            _cf.write(html)
+                    except OSError:
+                        pass
             except Exception as exc:  # noqa: BLE001
                 html = ""
                 err.write(f"EXC {type(exc).__name__}: {exc}")

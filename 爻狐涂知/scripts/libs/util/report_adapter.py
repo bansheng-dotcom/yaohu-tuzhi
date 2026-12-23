@@ -24,10 +24,11 @@
 免责与边界每次必附。
 """
 import datetime as _dt
+import contextlib
 import html
+import io
 import os
 import re
-import subprocess
 import sys
 
 # cast.py 子命令 → 术法名
@@ -195,10 +196,6 @@ class ReportGateError(RuntimeError):
     """底稿没过交付门：内容（fcfv 五率）或形制（盘图／评分条／附录）不达标，拒绝出报告。"""
 
 
-_TESTS_DIR = os.path.normpath(os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests"))
-
-
 def _guard_no_overwrite(src_path, out_prefix):
     """底稿与产物同名会互相覆盖（回写稿顶掉底稿），这里先拦下来。"""
     from util import workplace
@@ -256,13 +253,15 @@ def _resolve_skeleton(shufa, src_path, explicit=None):
 
 
 def _gate_content(shufa, src_path, skeleton=None):
-    """内容门：fcfv_test --strict（五率 + 盘图 + 被否分支 + 可证伪）+ 骨架对拍。
+    """内容门：gate.fcfv --strict（五率 + 盘图 + 被否分支 + 可证伪）+ 骨架对拍。
 
     骨架对拍：把拿到的盘面骨架当「应到清单」，漏行即不合格——正式 gate 强制执行。
+    实现位于生产包 scripts/libs/gate/fcfv.py，不再启动子进程调用 tests/ 下脚本。
     """
-    script = os.path.join(_TESTS_DIR, "fcfv_test.py")
-    if not os.path.isfile(script):
-        raise ReportGateError("找不到内容门脚本：%s（不降级放行）" % script)
+    try:
+        from gate import fcfv
+    except Exception as exc:  # noqa: BLE001
+        raise ReportGateError("找不到内容门模块 gate.fcfv：%s（不降级放行）" % exc)
     man, why = _resolve_skeleton(shufa, src_path, explicit=skeleton)
     if not man:
         raise ReportGateError("内容门未过：骨架对拍无法执行——%s" % why)
@@ -272,14 +271,14 @@ def _gate_content(shufa, src_path, skeleton=None):
         raise ReportGateError(
             "内容门未过：骨架与底稿术法不一致——底稿为「%s」，骨架 %s 开头不是「# %s · 盘面骨架」"
             % (shufa, man, shufa))
-    p = subprocess.run([sys.executable, script, src_path, "--strict", "--manifest", man],
-                       capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    if p.returncode != 0:
-        tail = "\n".join((p.stdout or "").strip().splitlines()[-14:])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = fcfv.main([src_path, "--strict", "--manifest", man])
+    if rc != 0:
+        tail = "\n".join(buf.getvalue().strip().splitlines()[-14:])
         raise ReportGateError(
             "内容门未过（fcfv --strict --manifest 退出 %d）：\n骨架：%s\n%s"
-            % (p.returncode, man, tail))
+            % (rc, man, tail))
 
 
 _H2_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)
@@ -422,6 +421,12 @@ def _gate_structure(shufa, md_text, html_text):
                     "底稿每节补 **术语解读**：／**白话**：／**这条要提醒的地方**｜**这条给的做法**：）"
                     % "、".join(map(str, _badpos)))
     # 兜底外观硬门：任何兜底/未覆盖/裸列表/裸表/代码残留一律拒绝出报告，不得静默降级
+    _shared_soup = None
+    try:
+        from bs4 import BeautifulSoup as _BS4
+        _shared_soup = _BS4(html_text, "html.parser")
+    except Exception:  # noqa: BLE001
+        _shared_soup = None
     try:
         from util import report_art as _art
     except Exception:
@@ -431,7 +436,7 @@ def _gate_structure(shufa, md_text, html_text):
             _art = None
     if _art is not None:
         try:
-            rep = _art.audit(html_text)
+            rep = _art.audit(html_text, soup=_shared_soup)
         except Exception as exc:  # pragma: no cover
             rep = None
             fails.append("Art 覆盖审计执行失败：%s" % exc)
@@ -460,7 +465,7 @@ def _gate_structure(shufa, md_text, html_text):
             _ds = None
     if _ds is not None:
         try:
-            ds_rep = _ds.audit_html(html_text, shufa)
+            ds_rep = _ds.audit_html(html_text, shufa, soup=_shared_soup)
         except Exception as exc:  # pragma: no cover
             ds_rep = {"ok": False, "fails": ["设计系统审计执行失败：%s" % exc]}
         if not ds_rep.get("ok", True):

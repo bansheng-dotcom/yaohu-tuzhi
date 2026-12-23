@@ -19,7 +19,6 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-from py_iztro import Astro
 from pan import zhiwei
 
 _ZHI = "子丑寅卯辰巳午未申酉戌亥"
@@ -36,6 +35,11 @@ def _norm_sihua(m):
 
 
 def main():
+    try:
+        from py_iztro import Astro
+    except ImportError:
+        print("[紫微] 未安装 py-iztro，跳过逐星对拍（可选慢依赖）")
+        return 0
     diff_name = diff_sihua = diff_bright = 0
     diff_zhuzhu = diff_shen = diff_zashi = 0
     detail = []
@@ -93,8 +97,8 @@ def main():
 
     fail = (diff_name or diff_sihua or diff_bright or diff_zhuzhu or diff_shen or diff_zashi)
     print(f"\n结果: {'失败' if fail else '通过'}（主星名/四化/庙旺/命主身主/十二神/杂曜 全维度与 iztro 一致）")
-    sys.exit(1 if fail else 0)
+    return 1 if fail else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

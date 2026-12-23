@@ -32,8 +32,21 @@ import hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "libs", "util"))
 import corpus
 
-TXT_DIR = corpus.txt_dir()
-INDEX_PATH = os.path.join(TXT_DIR, ".classical_index.json")
+# 导入期不联网：先离析缓存/本地副本，缺失时由 _txt_dir() 在真正检索时才解析
+TXT_DIR = corpus.resolve() or ""
+
+
+def _txt_dir():
+    global TXT_DIR
+    if not TXT_DIR:
+        TXT_DIR = corpus.txt_dir()
+    return TXT_DIR
+
+
+def _index_path():
+    return os.path.join(_txt_dir(), ".classical_index.json")
+
+
 # 不索引的子目录（案例库是占验案例，不是典籍原文）
 SKIP_DIRS = {"案例库", "_去重备份", "_去重"}
 SKIP_PREFIXES = (".", "_")
@@ -49,9 +62,10 @@ def _reconf():
 
 def _locate_corpus():
     """定位典籍目录；路径不符时用 Glob 兜底。"""
-    if os.path.isdir(TXT_DIR) and any(
-            "三命通会" in f and f.endswith(".txt") for f in os.listdir(TXT_DIR)):
-        return TXT_DIR
+    d = _txt_dir()
+    if d and os.path.isdir(d) and any(
+            "三命通会" in f and f.endswith(".txt") for f in os.listdir(d)):
+        return d
     return None
 
 
@@ -92,7 +106,7 @@ def build_index(corpus=None):
     """生成元数据索引：{slug: {file, lines, sha1, category}}。"""
     corpus = corpus or _locate_corpus()
     if not corpus:
-        raise SystemExit(f"未找到典籍目录（当前解析为 {TXT_DIR}）。请克隆语料仓库并设置 YAOHU_CORPUS 指向仓库根目录")
+        raise SystemExit(f"未找到典籍目录（当前解析为 {_txt_dir()}）。请克隆语料仓库并设置 YAOHU_CORPUS 指向仓库根目录")
     books = list_books(corpus)
     idx = {"corpus": corpus, "books": {}}
     for b in books:
@@ -108,16 +122,16 @@ def build_index(corpus=None):
             "lines": len(raw.splitlines()),
             "sha1": hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12],
         }
-    with open(INDEX_PATH, "w", encoding="utf-8") as fp:
+    with open(_index_path(), "w", encoding="utf-8") as fp:
         json.dump(idx, fp, ensure_ascii=False, indent=1)
     return idx
 
 
 def load_index(rebuild=False):
-    if rebuild or not os.path.exists(INDEX_PATH):
+    if rebuild or not os.path.exists(_index_path()):
         return build_index()
     try:
-        with open(INDEX_PATH, encoding="utf-8") as fp:
+        with open(_index_path(), encoding="utf-8") as fp:
             idx = json.load(fp)
     except Exception:
         return build_index()
@@ -163,25 +177,12 @@ def passage(pid, context=1, corpus=None, rebuild=False):
 
 
 def search(query, book=None, limit=10, corpus=None):
-    """全文检索，返回 [{id, text, book, line}]（命中子串，含行号即段落 ID）。"""
-    books = list_books(corpus)
-    if book:
-        books = [b for b in books if b["slug"] == book or book in b["slug"]]
-    out = []
-    pat = query
-    for b in books:
-        try:
-            with open(b["file"], encoding="utf-8") as fp:
-                lines = fp.read().splitlines()
-        except Exception:
-            continue
-        for i, ln in enumerate(lines, 1):
-            if pat in ln:
-                out.append({"id": f"{b['slug']}:{i}", "book": b["slug"],
-                            "line": i, "text": ln})
-                if len(out) >= limit:
-                    return out
-    return out
+    """全文检索，返回 [{id, text, book, line}]（统一走 corpus_search：FTS 优先/线性回退）。"""
+    import corpus_search
+    root = corpus or _txt_dir()
+    rows = corpus_search.search(query, book=book, limit=limit, root=root, max_text=0)
+    return [{"id": r["ref"], "book": r["book"], "line": r["line"], "text": r["text"]}
+            for r in rows]
 
 
 def validate(corpus=None):

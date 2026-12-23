@@ -23,8 +23,8 @@ for _s in (sys.stdout, sys.stderr):
 try:
     from playwright.sync_api import sync_playwright
 except Exception:
-    print("未安装 Playwright，跳过灰块布局审计")
-    sys.exit(0)
+    print("[SKIP] 未安装 Playwright，无法执行灰块布局审计（退出码 2：手工门禁未执行）")
+    sys.exit(2)
 
 from util import report  # noqa: E402
 
@@ -84,8 +84,17 @@ JS = r"""
 """
 
 files = sorted(glob.glob(os.path.join(ROOT, "examples", "html", "*.html")))
-work = glob.glob(r"D:\卜算01\workplace\report\*.html")
-files += sorted(work)
+# 额外报告目录：命令行参数或环境变量 YAOHU_GRAY_REPORT_DIR（不再硬编码开发机盘符路径）
+_extra_dirs = [x for x in sys.argv[1:] if not x.startswith("-")]
+_env_dir = os.environ.get("YAOHU_GRAY_REPORT_DIR", "").strip()
+if _env_dir:
+    _extra_dirs.append(_env_dir)
+for _d in _extra_dirs:
+    files += sorted(glob.glob(os.path.join(_d, "*.html")))
+files = sorted(set(files))
+if not files:
+    print("未找到待测 HTML（默认 examples/html；可用参数或 YAOHU_GRAY_REPORT_DIR 指定报告目录）")
+    sys.exit(2)
 fails = []
 with sync_playwright() as p:
     b = p.chromium.launch()

@@ -71,50 +71,70 @@ for _stream in (sys.stdout, sys.stderr):
 LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libs")
 sys.path.insert(0, LIB)
 
-from pan import meihua
-from pan import xiaoliuren
-from pan import touzi
-from judge import touzi as touzi_judge
-try:
-    from data import backtest as touzi_backtest  # 行情数据层可选
-except Exception:  # noqa: BLE001 — 数据层未安装时不影响起盘
-    touzi_backtest = None
-from pan import liuyao
-from util import liuyao_knowledge
-from pan import bazi
-from pan import liuren
-from regress import liuren_regress
-from pan import jinkoujue
-from pan import qimen
-from pan import taiyi
-from pan import zhiwei
-from judge import ziwei_geju
-from pan import ziwei_liunian
-from judge import ziwei_yanqian
-from pan import qizheng
-from pan import liunian
-from pan import fengshui
-from pan import zeri
-from pan import hehun
-from util import htmlpan
-from lifa import almanac
-from pan import ziwei_horoscope
-from judge import trend
-from pan import bazi_liunian
-from pan import bazi_json
-from judge import shefu_portrait
-from judge import rules
-from judge import miaogong_shefu
-from judge import shiwu_xunren
-from judge import bazi_chain
-from judge import liuyao_duanyu
-from judge import liuren_zhanshi
-from judge import qianshi
-from judge import yuanqu
-from judge import event_rules
-from judge import adjudicator
-from judge import refiner
-from judge import channel
+# 按子命令惰性导入：只加载当前命令所需的 pan/judge 模块，
+# 避免把全部 17 术及其重型可选依赖（py_iztro、pandas、太乙引擎等）带进每次启动。
+_CMD_DEPS = {
+    "meihua-time": (("meihua", "pan.meihua"), ("shefu_portrait", "judge.shefu_portrait")),
+    "meihua": (("meihua", "pan.meihua"), ("shefu_portrait", "judge.shefu_portrait")),
+    "meihua-num": (("meihua", "pan.meihua"),),
+    "meihua-guanwu": (("meihua", "pan.meihua"),),
+    "meihua-shengyin": (("meihua", "pan.meihua"),),
+    "meihua-zishu": (("meihua", "pan.meihua"),),
+    "meihua-duanfa": (("meihua", "pan.meihua"),),
+    "xiaoliuren": (("xiaoliuren", "pan.xiaoliuren"),),
+    "liuyao": (("liuyao", "pan.liuyao"), ("liuyao_duanyu", "judge.liuyao_duanyu")),
+    "touzi": (("touzi", "pan.touzi"), ("touzi_judge", "judge.touzi")),
+    "touzi-check": (),
+    "bazi": (("bazi", "pan.bazi"), ("bazi_json", "pan.bazi_json"),
+             ("bazi_liunian", "pan.bazi_liunian"), ("bazi_chain", "judge.bazi_chain")),
+    "liuren": (("liuren", "pan.liuren"), ("liuren_zhanshi", "judge.liuren_zhanshi"),
+               ("shefu_portrait", "judge.shefu_portrait")),
+    "jinkoujue": (("jinkoujue", "pan.jinkoujue"), ("rules", "judge.rules"),
+                  ("shefu_portrait", "judge.shefu_portrait")),
+    "qimen": (("qimen", "pan.qimen"),),
+    "taiyi": (("taiyi", "pan.taiyi"),),
+    "zhiwei": (("zhiwei", "pan.zhiwei"), ("ziwei_geju", "judge.ziwei_geju"),
+               ("ziwei_horoscope", "pan.ziwei_horoscope")),
+    "zhiwei-liunian": (("ziwei_liunian", "pan.ziwei_liunian"),),
+    "zhiwei-yanqian": (("ziwei_yanqian", "judge.ziwei_yanqian"),),
+    "qianshi": (("qianshi", "judge.qianshi"),),
+    "yuanqu": (("yuanqu", "judge.yuanqu"),),
+    "event-rules": (("yuanqu", "judge.yuanqu"), ("event_rules", "judge.event_rules"),
+                    ("adjudicator", "judge.adjudicator"), ("refiner", "judge.refiner")),
+    "events": (("channel", "judge.channel"),),
+    "qizheng": (("qizheng", "pan.qizheng"),),
+    "qizheng-liunian": (("liunian", "pan.liunian"),),
+    "fengshui": (("fengshui", "pan.fengshui"),),
+    "zeri": (("zeri", "pan.zeri"), ("almanac", "lifa.almanac")),
+    "zeri-month": (("zeri", "pan.zeri"),),
+    "hehun": (("hehun", "pan.hehun"),),
+    "bazi-liunian": (("bazi_liunian", "pan.bazi_liunian"), ("trend", "judge.trend")),
+    "liuyue": (("bazi_liunian", "pan.bazi_liunian"),),
+    "liuyao-knowledge": (("liuyao_knowledge", "util.liuyao_knowledge"),),
+    "shefu": (("shefu_portrait", "judge.shefu_portrait"),
+              ("miaogong_shefu", "judge.miaogong_shefu")),
+    "shiwu": (("shiwu_xunren", "judge.shiwu_xunren"),),
+}
+
+
+def _load_dotted(dotted):
+    import importlib
+    return importlib.import_module(dotted)
+
+
+def _load_cmd_deps(cmd):
+    """按命令加载所需模块并写入模块全局，名字与原先顶层 import 保持一致。"""
+    for alias, dotted in _CMD_DEPS.get(cmd, ()):
+        globals()[alias] = _load_dotted(dotted)
+
+
+def _try_data_backtest():
+    """行情回测层可选：缺失时返回 None（仅 touzi / touzi-check 需要）。"""
+    try:
+        from data import backtest as _bt
+        return _bt
+    except Exception:  # noqa: BLE001 — 数据层未安装时不影响起盘
+        return None
 def _parse_time(args):
     """提取 --time/-t 占时、--lon 经度、--dst 夏令时回拨、--html 可视化、--ref 校验、--zishi 子时换日、--json 结构化双轨、--range 时间不确定枚举、--future 后事年数、--seed 铜钱摇卦种子"""
     dt, lon, dst, html, ref, zishi, json_out, time_range, future, seed = \
@@ -124,15 +144,10 @@ def _parse_time(args):
     while i < len(args):
         if args[i] in ("--time", "-t") and i + 1 < len(args):
             s = args[i + 1]
-            _parsed = False
-            for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
-                try:
-                    dt = _dt.datetime.strptime(s, fmt)
-                    _parsed = True
-                    break
-                except ValueError:
-                    continue
-            if not _parsed:
+            from util import dispatch
+            try:
+                dt = dispatch.parse_time(s)
+            except ValueError:
                 print(f"[参数警告] --time 无法解析：{s!r}（支持 YYYY-MM-DD[ HH:MM[:SS]]），"
                       "已忽略，将使用当前系统时间起盘", file=sys.stderr)
             i += 2
@@ -194,6 +209,11 @@ def main():
     a, dt, lon, dst, html, ref, zishi, json_out, time_range, future, seed = \
         _parse_time(sys.argv[1:])
     cmd = a[0] if a else "meihua-time"
+    _load_cmd_deps(cmd)
+    if html:
+        globals()["htmlpan"] = _load_dotted("util.htmlpan")
+    if ref and cmd == "liuren":
+        globals()["liuren_regress"] = _load_dotted("regress.liuren_regress")
     if cmd in ("meihua-time", "meihua"):
         r = meihua.cast_time(dt)
         print()
@@ -273,6 +293,7 @@ def main():
             htmlpan.liuyao_html(r, ben, bian, dong,
                                 f"六爻卦图_{_dt.datetime.now().strftime('%Y%m%d_%H%M%S')}.html")
     elif cmd == "touzi":
+        touzi_backtest = _try_data_backtest()
         args = a[1:]
         opts, code, i = {}, "", 0
         with_data = False
@@ -376,6 +397,7 @@ def main():
             print(json.dumps(out, ensure_ascii=False, indent=2))
     elif cmd == "touzi-check":
         # 投资后验：扫描到期预测，自动拉行情回填四态裁决
+        touzi_backtest = _try_data_backtest()
         if touzi_backtest is None:
             print("[投资后验] 数据层未安装，无法回填")
             raise SystemExit(2)

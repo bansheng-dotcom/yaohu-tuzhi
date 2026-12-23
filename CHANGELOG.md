@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [1.16.80] - 2026-12-23
+
+### 优化：代码架构与性能审查（review-729577e7）14 项修复
+- **启动惰性化（F1–F4）**：`cast.py` 顶层 39 条 import 改为 `_CMD_DEPS` 按子命令惰性加载（`data.backtest` 仅 touzi/touzi-check、`liuren_regress` 仅 `--ref`、`htmlpan` 仅 `--html`）；`pan/ziwei_horoscope.py` 顶层 py_iztro 改 `_astro()` 惰性导入；`data/__init__.py` 改 PEP 562 惰性导出、`data/indicators.py` 移除未使用的顶层 pandas/numpy 导入；`engines/taiyi/__init__.py` 改惰性导出 kintaiyi/config。实测 xiaoliuren/meihua/liuyao/bazi 等由约 9.3–9.9s 降至约 0.55–0.60s（jinkoujue/fengshui/zeri/hehun 约 0.23–0.33s）。
+- **语料与检索（F5–F6）**：`corpus.txt_dir()` 热路径改后台线程异步同步（新增 `sync_now()` / `--sync` 显式同步），`classical_search`/`case_search` 导入期改用不联网的 `corpus.resolve()`；新增 `util/corpus_search.py` 统一检索（有 fts.db 优先 FTS5，否则统一线性回退），MCP `_search` 与 `classical_search.search` 复用。
+- **报告与交付门（F7–F8）**：`design_system.audit_html` 一次遍历收集 class 集合、消除循环内 `str(body)` 与逐组件整树 select；`report_art.audit` / `design_system.audit_html` 支持复用共享 soup，`_gate_structure` 复用一次解析；内容门 fcfv 下沉至生产包 `scripts/libs/gate/fcfv.py`，`report_adapter._gate_content` 进程内调用，`tests/fcfv_test.py` 改为薄 CLI 包装并移除 `_TESTS_DIR` 与 subprocess。
+- **入口/预检/盘图（F12–F14）**：`draft_preflight` 与 `zeri_preflight` 共用新增 `util/md_blocks.py`；两个 CLI 共用 `util/preflight_cli.py` 并改为薄包装；新增 `util/dispatch.py`（`parse_time` + `cast_pan`）供 `cast.py`/`mcp_server.py`/`api_server.py` 共用；删除 `htmlpan.py` 被覆盖的旧版 `liuren_html`，`cast.py` 仅 `--html` 分支加载 htmlpan。
+- **测试（F9–F11）**：新增 `tests/_common.py` 与统一入口 `tests/run_all.py`（ci/fast-extra/manual/all 分组）、`regression_test.py` 接入公共断言器；`test_cli_seed` 改同进程调用 `cast.main()`（去掉两次 9s 级子进程）；`ziwei_iztro_regression.py` 顶层 import 改 `main()` 内惰性导入；`render_coverage_test.py` 增加按代码指纹+底稿哈希的渲染 HTML 缓存；`gray_gap_test.py` 移除 `D:\卜算01...` 硬编码（改参数/`YAOHU_GRAY_REPORT_DIR`），缺 Playwright 时退出码 2；CI 追加 `run_all --group fast-extra` 非阻塞步骤。
+- **测试与验证**：新增 `tests/performance_architecture_regression.py`（50 项）；实跑 `architecture_test` / `doc_path_test` / `draft_preflight_test`(117 项) / `zeri_preflight_test`(27 项) / `gatewrap_regression` / `review_structured_regression` / `design_system_test` / `regression_test`(346/0) / `pan_manifest_test` / `report_regression` / `reasoning_chain_regression` / `judge_modules_regression` 均通过；`gold_regression` 仅剩两处既有样本 sha256 漂移（与本次无关，未修改冻结数据）。
+- **版本**：1.16.79 → 1.16.80 同步（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.16.79] - 2026-12-23
 
 ### 修复：代码审查报告（review-42c49d5f）34 项缺陷

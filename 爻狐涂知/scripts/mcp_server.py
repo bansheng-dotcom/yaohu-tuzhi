@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 PROTOCOL = "2024-11-05"
-SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.16.79"}
+SERVER_INFO = {"name": "yaohu-tuzhi", "version": "1.16.80"}
 
 TOOLS = [
     {"name": "cast_bazi", "description": "八字四柱排盘（盘面事实层 JSON）",
@@ -77,15 +77,19 @@ TOOLS = [
 
 
 def _time(s):
-    import datetime as dt
-    if not s:
-        return None
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
-        try:
-            return dt.datetime.strptime(s, fmt)
-        except ValueError:
-            continue
-    raise ValueError(f"时间格式不支持：{s}")
+    """解析时间字符串（统一走 util.dispatch，与 CLI/API 同口径）。"""
+    from util import dispatch
+    return dispatch.parse_time(s)
+
+
+_CAST_METHODS = {
+    "cast_bazi": "bazi",
+    "cast_ziwei": "ziwei",
+    "cast_liuyao": "liuyao",
+    "cast_qimen": "qimen",
+    "cast_liuren": "liuren",
+    "cast_meihua": "meihua",
+}
 
 
 def _ctx():
@@ -96,45 +100,18 @@ def _ctx():
 
 
 def _cast(name, args):
-    import contextlib
-    import io
+    from util import dispatch
 
-    if name == "cast_bazi":
-        from pan import bazi_json
-        return bazi_json.cast_json(args["y"], args["m"], args["d"],
-                                   args.get("h", 12), args.get("mi", 0), args.get("ss", 0),
-                                   args.get("gender", 1), lon=args.get("lon"))
-    if name == "cast_ziwei":
-        from pan import zhiwei
-        with contextlib.redirect_stdout(io.StringIO()):
-            r = zhiwei.cast(args["y"], args["m"], args["d"], args["h"], args.get("gender", 1))
-        return {"schema": "ziwei-panfact-v1", **r}
-    if name == "cast_liuyao":
-        from pan import liuyao
-        q = args.get("question", "通用")
-        with contextlib.redirect_stdout(io.StringIO()):
-            ben, bian, dong, r = liuyao.cast(_time(args.get("time")), question=q,
-                                             seed=args.get("seed"))
-        return liuyao.pan_json(ben, bian, dong, r, q)
-    if name == "cast_qimen":
-        from pan import qimen
-        with contextlib.redirect_stdout(io.StringIO()):
-            return qimen.pan_json(qimen.cast(_time(args.get("time"))))
-    if name == "cast_liuren":
-        from pan import liuren
-        with contextlib.redirect_stdout(io.StringIO()):
-            return liuren.pan_json(liuren.cast(_time(args.get("time"))))
-    if name == "cast_meihua":
-        from pan import meihua
-        with contextlib.redirect_stdout(io.StringIO()):
-            if args.get("nums"):
-                r = meihua.cast_num(args["nums"])
-            else:
-                r = meihua.cast_time(_time(args.get("time")))
-        return meihua.pan_json(r)
+    if name in _CAST_METHODS:
+        return dispatch.cast_pan(_CAST_METHODS[name], args)
     if name == "search_classics":
         from util import corpus as _corpus
-        root = _corpus.txt_dir() if hasattr(_corpus, "txt_dir") else None
+        root = _corpus.resolve()
+        if not root:
+            try:
+                root = _corpus.txt_dir()
+            except SystemExit:
+                root = None
         hits = _search(args["query"], args.get("book"), args.get("limit", 5), root)
         return {"query": args["query"], "hits": hits}
     if name == "review_output":
@@ -144,31 +121,11 @@ def _cast(name, args):
 
 
 def _search(query, book, limit, root):
-    """在本地语料 txt 里做子串检索，返回带 书名:行号 的命中。"""
-    out = []
+    """典籍检索：统一走 util.corpus_search（FTS 优先、无索引回退线性扫描）。"""
     if not root or not os.path.isdir(root):
         return [{"error": "知识库未就位（设置 YAOHU_CORPUS 指向仓库根目录）"}]
-    for dirpath, _dirs, files in os.walk(root):
-        for fn in files:
-            if not fn.endswith(".txt"):
-                continue
-            stem = fn[:-4]
-            name = stem
-            if stem.startswith("[") and "]" in stem:
-                name = stem.split("]", 1)[1].strip()
-            if book and book not in name:
-                continue
-            try:
-                with open(os.path.join(dirpath, fn), encoding="utf-8", errors="ignore") as f:
-                    for i, line in enumerate(f, 1):
-                        if query in line:
-                            out.append({"book": name, "line": i,
-                                        "ref": f"{name}:{i}", "text": line.strip()[:200]})
-                            if len(out) >= limit:
-                                return out
-            except OSError:
-                continue
-    return out
+    from util import corpus_search
+    return corpus_search.search(query, book=book, limit=limit, root=root, max_text=200)
 
 
 def handle(req):

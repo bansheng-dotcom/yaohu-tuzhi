@@ -6,9 +6,6 @@
 """
 import math
 
-import numpy as np
-import pandas as pd
-
 
 def ma(series, n):
     return series.rolling(n, min_periods=1).mean()
