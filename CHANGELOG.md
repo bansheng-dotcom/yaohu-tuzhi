@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [1.23.2] - 2026-12-24
+
+### 梅花五卦盘卦名展示全名 + 字体排版重做
+- **问题**：梅花报告 1.1 五卦盘（`.mh-pan .g5-hero`）的卦名取自底稿 1.1 字符画里的简称（比 / 剥 / 坎 / 大有 / 师），与同报告 1.2 五卦全字段表、1.5 总表里的全名（水地比 / 山地剥 / 坎为水 / 火天大有 / 地水师）不一致，读者看图只见到单字，卦名信息被截断。
+- **修复**：`report_pans.pan_gua5` 新增 `_hex_full_name()`——由「上卦·下卦」经 `libs/gua.py::GUA64` 反查六十四卦全名再写入 `.g5-hero`（坎上坤下 → 水地比），缺上下卦时退回原简称；4 字卦名（如 火天大有）追加 `len4` 类走小一号字号。
+- **排版**：新增 `atlas_ext/meihua.py::CSS_V8`（梅花最后注入，压过 `MEIHUA_REDESIGN_CSS_V2` 的 22pt）——3 字 16pt / 4 字 13.5pt，衬线加粗、字距 .08em / .02em、行高 1.2、`white-space:nowrap` 居中、五行色不变；格内间距与上下卦行距收紧；窄屏 13pt / 11pt。`report.py` 基础 `.pn-gua5 .g5-hero` 同步加粗与 nowrap，避免多术互参展卷等非 `mh-pan` 场景折行。
+- **金标重出**：`examples/html/02_梅花.html` 按标准产线 `cast.py meihua --report-from examples/厚解读/02_梅花_厚解读.md` 重出（`fcfv --strict` + 形制门 + `design_system`/`report_art` 审计全过），重算 `design-system/gold_minimums.json`（梅花正文 22,742 字、专属类 74）。
+- **文档同步**：`docs/报告视觉设计规范.md` 升 v1.93（v1.93 修订 + §7.5.5 五卦盘图行）、`docs/报告视觉设计规范.html` §6.13 同步；`docs/templates/梅花_厚解读_模板.md` 1.1 盘图由通用占位框换成真实五卦并列字符画（含全名）+ 1.2 `卦` 列一律写全名的说明；`docs/梅花易数.md` 底稿契约 1.1 条同步。
+- **回归**：`gold_minimum_gate_test` 11/0、`cross_gold_regression` 66/0、`render_coverage_test` 全过、`pan_manifest_test` 通过。
+- **版本**：1.23.1 → 1.23.2（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.23.1] - 2026-12-24
+
+### 修复：py-iztro 版本约束指向不存在的版本，导致一键安装必失败
+- **根因**：`爻狐涂知/requirements.txt` 与 `pyproject.toml`（`ziwei` / `all` 两处 extra）写的是 `py-iztro>=0.9,<1`，而 PyPI 上 py-iztro 最高只有 `0.1.5`（本机已装副本 `importlib.metadata` 证实为 `0.1.5`，依赖写死 `pydantic==2.10.6` / `pythonmonkey==1.1.0`）。该约束由 `9b1c6fe0` 从无约束 `py-iztro` 收紧时引入，结果 `pip install -r requirements.txt` 与 `pip install -e ".[all]"` 在依赖解析阶段直接报 `No matching distribution found`，CI 的 3.11/3.12/3.13 × 三系统共 9 个矩阵任务、以及云端全新环境安装全部卡在这一步；技能内紫微运限则一直降级为「py-iztro 未安装」。
+- **修复**：三处统一改为 `py-iztro>=0.1.5,<1`（真实存在的版本区间）。
+- **连带修复（pyproject.toml 带 UTF-8 BOM）**：`pyproject.toml` 首字节是 `EF BB BF`，`tomllib` 在解析第 1 行即抛 `TOMLDecodeError: Invalid statement (at line 1, column 1)`，导致 `requirements.txt` 头部写明的另一条安装路径 `pip install -e ".[all]"` 必失败（实测 `pip wheel . --no-deps` 同样报错）。已去除 BOM，去除后 `pip wheel .` 成功产出 `yaohu_tuzhi-1.23.1-py3-none-any.whl`。
+- **补充说明**：py-iztro 0.1.5 把依赖 pin 在 `pydantic==2.10.6` / `pythonmonkey==1.1.0`，这两个版本无 Python 3.14 wheel，故 Python 3.14 下无法直接 `pip install -r`；`requirements.txt` 内补注释给出 3.14 的绕过安装命令（先装 `pythonmonkey>=1.3` / `pydantic>=2.13`，再 `pip install --no-deps py-iztro==0.1.5`）。Python 3.11–3.13 直接安装即可（仓库 `.python-version` 为 3.13）。
+- **版本**：1.23.0 → 1.23.1（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.23.0] - 2026-12-24
 
 ### 多术互参金标归档（21_多术互参）+ 蓝图冻结

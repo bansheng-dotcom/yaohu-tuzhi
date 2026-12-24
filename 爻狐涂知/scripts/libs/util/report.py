@@ -4124,7 +4124,9 @@ padding:2.2mm 2mm;border-radius:0;border-top:1pt dotted var(--line)}
 border:1pt solid var(--line2);border-top:2pt solid var(--line2);background:var(--card)}
 .pn-gua5 .g5-cell.key{border-top-color:var(--fox);background:var(--fox-soft)}
 .pn-gua5 .g5-k{font-size:6.8pt;font-weight:700;letter-spacing:.16em;color:var(--muted)}
-.pn-gua5 .g5-hero{font-family:var(--serif);font-size:14pt;line-height:1.3;color:var(--ink)}
+.pn-gua5 .g5-hero{font-family:var(--serif);font-size:14pt;font-weight:700;letter-spacing:.06em;
+line-height:1.25;color:var(--ink);white-space:nowrap;text-align:center}
+.pn-gua5 .g5-hero.len4{font-size:12pt;letter-spacing:.02em}
 .pn-gua5 .g5-sub{margin-top:.6mm;font-size:7pt;color:var(--faint);text-align:center}
 /* 小六壬：六宫链 */
 .pn-wheel6 .w6-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4mm;padding:3mm}

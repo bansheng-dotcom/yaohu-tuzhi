@@ -113,6 +113,21 @@ def _bars(bits, cls=""):
 
 
 # ---------------------------------------------------------------- 梅花：五卦并置
+_GUA_NO = {"乾": 1, "兑": 2, "离": 3, "離": 3, "震": 4, "巽": 5, "坎": 6, "艮": 7, "坤": 8}
+
+
+def _hex_full_name(up, dn, fallback=""):
+    """由「X上／Y下」补全六十四卦全名（坎上坤下 → 水地比）；缺上下卦则退回原简称。"""
+    u, d = _GUA_NO.get(up[:1]), _GUA_NO.get(dn[:1])
+    if not (u and d):
+        return fallback
+    try:
+        from gua import GUA64
+    except Exception:
+        return fallback
+    return GUA64.get((u, d), fallback)
+
+
 def pan_gua5(b):
     cells = b.get("cells") or []
     if len(cells) < 3:
@@ -126,9 +141,11 @@ def pan_gua5(b):
         art = _bars(bits) if len(bits) == 6 else ""
         role = _t(c.get("name"))
         cls = " key" if role in ("本卦", "变卦") else ""
+        hero = _hex_full_name(up, dn, lines[0] if lines else "")
+        lcls = f" len{len(hero)}" if len(hero) >= 4 else ""
         items.append(
             f'<div class="g5-cell{cls}"><span class="g5-k">{_e(role)}</span>{art}'
-            f'<b class="g5-hero">{_e(lines[0] if lines else "")}</b>'
+            f'<b class="g5-hero{lcls}">{_e(hero)}</b>'
             f'<span class="g5-sub">{_e(up)}·{_e(dn)}</span></div>')
     body = f'<div class="g5-grid">{"".join(items)}</div>'
     return _frame("pn-gua5", b.get("cap") or "卦盘", body, b.get("foot"))

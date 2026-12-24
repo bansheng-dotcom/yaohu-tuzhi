@@ -558,3 +558,21 @@ body .mh-camp-grid .mh-ci.wx-tu b,body .mh-camp-grid .mh-ci.wx-tu i{color:#7A3F1
 """
 
 CSS_V2 = CSS_V2 + CSS_V7
+
+
+# ================= 梅花 v8 五卦盘卦名排版：全名（水地比 / 火天大有）衬线主标题 =================
+CSS_V8 = r"""
+/* ===== 梅花 v8：五卦盘卦名由单字简称改全名，按 3 字 / 4 字分档定字号，字距与行高统一 ===== */
+body .mh-pan .g5-cell{gap:1.1mm!important;padding:3.2mm 1.8mm 3mm!important}
+body .mh-pan .g5-hero{font-family:var(--serif)!important;font-size:16pt!important;font-weight:700!important;
+ letter-spacing:.08em!important;line-height:1.2!important;white-space:nowrap!important;text-align:center!important;
+ color:var(--wxc,#1C1916)!important}
+body .mh-pan .g5-hero.len4{font-size:13.5pt!important;letter-spacing:.02em!important}
+body .mh-pan .g5-sub{margin-top:.2mm!important;letter-spacing:.04em!important}
+@media screen and (max-width:760px){
+ body .mh-pan .g5-hero{font-size:13pt!important;letter-spacing:.04em!important}
+ body .mh-pan .g5-hero.len4{font-size:11pt!important;letter-spacing:0!important}
+}
+"""
+
+CSS_V2 = CSS_V2 + CSS_V8
