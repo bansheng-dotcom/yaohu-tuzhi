@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""20 术金标最低标准回归（多术互参无冻结金标，duoshu 蓝图 draft 不纳入）。"""
+"""20 术 + 多术互参金标回归（duoshu 自 v1.23.0 冻结，单列金标校验，不纳入 20 术逐项基线）。"""
 import json
 import os
 import re
@@ -23,8 +23,19 @@ def test_all_arts_gold():
         d = json.load(open(os.path.join(bdir, fn), encoding="utf-8"))
         slug = d.get("slug") or fn[:-5]
         if slug == "duoshu":
-            CK.check("duoshu 未冻结金标", d.get("status"), "draft")
-            CK.ck("duoshu 无金标指向", not (d.get("golds") or []))
+            # 多术互参金标（v1.23.0 冻结）：21_多术互参.html + 厚解读底稿；不纳入逐项 20 术金标基线
+            CK.check("多术互参 蓝图冻结", d.get("status"), "frozen")
+            dg = next((os.path.join(ROOT, g) for g in (d.get("golds") or [])
+                       if os.path.isfile(os.path.join(ROOT, g))), None)
+            CK.ck("多术互参 有金标", bool(dg), str(d.get("golds")))
+            CK.ck("多术互参 金标底稿在位",
+                  os.path.isfile(os.path.join(ROOT, d.get("sample") or "")), d.get("sample"))
+            sigs = d.get("dedicatedSignatures") or []
+            if dg and sigs:
+                html = open(dg, encoding="utf-8").read()
+                miss = [s for s in sigs
+                        if not re.search(r'class="[^"]*\b' + re.escape(s) + r'\b', html)]
+                CK.ck("多术互参 金标签名齐全", not miss, str(miss))
             continue
         n += 1
         CK.check(f"{slug} 蓝图冻结", d.get("status"), "frozen")

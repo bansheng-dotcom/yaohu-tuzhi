@@ -8,6 +8,7 @@
      过形制门并产出专属组件（xh-arts / art-cross / xh-fuse / art-board--ji|bi / bh-summary）。
 """
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -138,19 +139,29 @@ def test_fusion(tmp):
     CK.check("一句话去噪", "涂青玉" not in mh["one_line"], True)
 
     f_ok = cross_report.fuse([mh, xl, zr])
-    CK.check("同侧一致+异侧互补→总判一致", f_ok["verdict"], "一致")
+    CK.check("同侧不同口径+异侧互补→分层并列", f_ok["verdict"], "分层并列")
     CK.check("无降级", f_ok["downgrade"], False)
     pair_ok = next(p for p in f_ok["pairs"] if p["a"] == "梅花" and p["b"] == "小六壬")
-    CK.check("梅花×小六壬 同侧一致", pair_ok["mark"], "一致")
+    CK.check("梅花×小六壬 同侧不同口径→并列", (pair_ok["relation"], pair_ok["mark"]), ("分层", "并列"))
     pair_c = next(p for p in f_ok["pairs"] if p["b"] == "择日")
     CK.check("梅花×择日 异侧互补", (pair_c["relation"], pair_c["mark"]), ("互补", "互补"))
 
+    # 细盘 vs 粗档不再判冲突、不降级
     f_bad = cross_report.fuse([mhg, xlb])
-    CK.check("同侧吉凶相反→信号冲突", f_bad["verdict"], "信号冲突")
-    CK.check("冲突强制降级", f_bad["downgrade"], True)
-    CK.check("冲突置信降级", f_bad["confidence"], "低")
+    CK.check("细盘×粗档→分层并列", f_bad["verdict"], "分层并列")
+    CK.check("口径差不判冲突、不降级", f_bad["downgrade"], False)
+    CK.check("口径差置信不降", f_bad["confidence"], "中")
     md_bad = cross_report.compose_markdown([mhg, xlb], f_bad)
-    CK.check("冲突正文写仅供参考", "仅供参考" in md_bad, True)
+    CK.check("口径差正文不写降级结论", "（信号冲突，仅供参考）" in md_bad, False)
+
+    # 同口径（细盘 vs 细盘）吉凶相反仍判信号冲突
+    ly_bad = _write(tmp, "六爻_上吉.md", MH_GOOD_MD.replace("梅花", "六爻"))
+    mh_worst = _write(tmp, "梅花_下下.md", MH_GOOD_MD.replace("上吉", "下下").replace("88/100", "12/100"))
+    ly = cross_report.parse_source(ly_bad)
+    mhw = cross_report.parse_source(mh_worst)
+    f_pure = cross_report.fuse([ly, mhw])
+    CK.check("同口径吉凶相反→信号冲突", f_pure["verdict"], "信号冲突")
+    CK.check("同口径冲突强制降级", f_pure["downgrade"], True)
 
 
 def test_guards(tmp):
@@ -180,12 +191,25 @@ def test_build(tmp):
     CK.ck("合并底稿留档", os.path.isfile(res["draft"]) and os.path.dirname(res["draft"]).endswith("drafts"))
     md = open(res["md"], encoding="utf-8").read()
     html = open(res["html"], encoding="utf-8").read()
-    for kw in ("融合三态", "融合小结", "综合结论", "趋吉避凶", "风险边界", "梅花", "小六壬", "择日"):
+    for kw in ("对勘总表", "维度信号对照", "融合三态", "综合结论", "趋吉避凶", "风险边界",
+               "梅花", "小六壬", "择日"):
         CK.ck("正文含「%s」" % kw, kw in md)
-    for cls in ("xh-arts", "xh-art", "art-cross", "xh-fuse", "art-board--ji",
-                "art-board--bi", "bh-summary", "step-line", "art-note-line"):
+    for cls in ("xh-arts", "xh-art", "art-cross", "xh-compare-board", "xh-fusion-board",
+                "art-board--ji", "art-board--bi", "bh-summary", "step-line", "art-note-line",
+                # 表→图 重绘后的互参专属图版（2–20 术通用）
+                "xh-role", "xh-caliber", "xh-duikan", "xh-ruling", "xh-why", "xh-yingqi",
+                # 行动盘（卷首章 + 术签 + 动作题 + 依据）与五维裁决账（维度侧栏 + 逐条明细）
+                "xh-ab-hub", "xh-ab-art", "xh-vd-side", "xh-vd-item"):
         CK.ck("HTML 含组件类 .%s" % cls, cls in html)
     CK.ck("HTML 无兜底盒 art-fallback", 'class="art-fallback' not in html and " art-fallback" not in html)
+    body_only = re.sub(r"<style[\s\S]*?</style>", "", html.split("<body", 1)[-1])
+    CK.ck("正文不泄漏 markdown 表格语法",
+          "| 优先" not in body_only and "|---" not in body_only and "**" not in body_only)
+    CK.ck("正文无裸表（表已重绘成图）", "<table" not in html.split("xh-embed-css")[0])
+    CK.ck("章节题牌补齐副标题", html.count('class="h2-sub"') >= 6)
+    CK.ck("展卷框与题牌样式晚于源样式注入",
+          'id="xh-embed-css"' not in html or
+          html.find('id="xh-embed-css"') < html.find('id="xh-layout-css"'))
 
 
 def test_html_input(tmp):
@@ -238,13 +262,18 @@ def test_embed_panels(tmp):
                              question="明日运势如何", moment="2026-12-23 21:20", gate=True)
     html = open(res["html"], encoding="utf-8").read()
     CK.ck("展卷容器 xh-pan-scope", 'class="xh-pan-scope"' in html and 'data-src="xiaoliuren"' in html)
+    CK.ck("展卷题头 / 读图注脚到位",
+          'class="xh-pan-head"' in html and 'class="xh-pan-hint"' in html)
     CK.ck("原盘图嵌入（figure.pan-card xl-pan）", "pan-card pn-wheel6 xl-pan" in html and "xl-orbit" in html)
     CK.ck("本术图鉴嵌入（xl-steps / xl-palaces）", "xl-steps" in html and "xl-palaces" in html)
     CK.ck("展卷不再夹带额外盘眼文本", "xh-pan-essence" not in html and "小吉" in html)
     CK.ck("源样式已注入并作用域化", "xh-embed-css" in html and
           '.xh-pan-scope[data-src="xiaoliuren"] .xl-orbit' in html)
     md = open(res["md"], encoding="utf-8").read()
-    CK.ck("底稿含差异与共识小节", "不同在哪" in md and "同在哪" in md and "盘面形态对照" in md)
+    CK.ck("底稿七章骨架", all(k in md for k in ("## 一、", "## 二、", "## 三、同题合读",
+                                            "## 四、同题对勘与分歧裁定", "## 五、时机与宜忌",
+                                            "## 六、结论总结", "## 七、风险边界")))
+    CK.ck("底稿含对勘与分歧裁定", "对勘总表" in md and "分歧归因与裁定" in md)
 
 
 def test_facts_meta(tmp):
@@ -295,18 +324,19 @@ def test_dimensions(tmp):
     dims = cross_report.fuse_dimensions(reps, f)
     CK.check("五维齐", [d["dim"] for d in dims],
              ["方向（等级带）", "节奏（三段）", "宜忌（趋避）", "时机（应期）", "风险"])
-    CK.check("方向同档一致", dims[0]["state"], "一致")
+    CK.check("方向不同口径不比（细盘×粗档）", dims[0]["state"], "无同侧方向")
     CK.ck("节奏收尾共识", any("收尾同趋「凶」" in x for x in dims[1]["shared"]), str(dims[1]["shared"]))
     md = cross_report.compose_markdown(reps, f, dims)
     CK.ck("正文含维度信号对照", "维度信号对照" in md and "五维裁决" in md)
     CK.ck("正文含收尾共识", "收尾同趋「凶」" in md)
 
-    # 同侧同向不同档 → 同向档位差（不能叫一致）
+    # 同侧同口径、同向不同档 → 同向档位差（不能叫一致）
     mh_mid = _write(tmp, "梅花_中平.md",
                     MH_MD.replace("七级评级：中下", "七级评级：中平")
                     .replace("中下（51/100）", "中平（65/100）").replace("51/100", "65/100"))
+    ly_mid = _write(tmp, "六爻_中下.md", MH_MD.replace("梅花", "六爻"))
     r1 = cross_report.parse_source(mh_mid)
-    r2 = cross_report.parse_source(xl_p)
+    r2 = cross_report.parse_source(ly_mid)
     f2 = cross_report.fuse([r1, r2])
     CK.check("同向档位差总判", f2["verdict"], "同向档位差")
     d2 = cross_report.fuse_dimensions([r1, r2], f2)

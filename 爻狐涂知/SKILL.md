@@ -28,13 +28,15 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
    ② 写作者按 `docs/<术>.md`「输出格式」把骨架填成厚解读底稿（`workplace/drafts/`，长期保留）；
    ③ `cast.py <术> --report-from <底稿路径> --out <前缀>` 渲染报告。
    盘图必须照抄骨架的四列字符画（宽 ≤64，带 `读法` 行）——自己另画（尤其加左侧标签列的五列写法）会退化成残表，并被形制门打回。
-   - **默认证过交付门**：③ 出文件前先跑内容门 `fcfv_test --strict`（五率 + 盘图 + 被否分支 + 可证伪 + **骨架对拍**）与形制门（评分条不得落兜底分支、正文不得出现附录章、八字盘图必须是结构化四柱卡）；任一条红即**退出 1 且不写任何文件**。只有调试才用 `--no-gate` 显式放行。
+   - **默认证过交付门**：③ 出文件前先跑内容门 `fcfv_test --strict`（五率 + 盘图 + 被否分支 + 可证伪 + **骨架对拍**）与形制门（评分条不得落兜底分支、正文不得出现附录章、八字盘图必须是结构化四柱卡、**金标最低产出标准对拍**——本次 HTML 的正文体量/章节/卡片/逐句白话/引文/专属模块数量任一低于该术金标基线 `design-system/gold_minimums.json` 即拒产）；任一条红即**退出 1 且不写任何文件**。只有调试才用 `--no-gate` 显式放行。
    - **骨架对拍已并入正式 gate（强制）**：③ 默认自动在 `workplace/manifest/` 找与底稿同名/同前缀的盘面骨架，把骨架当「应到清单」逐字段对拍总表，漏行即拒绝出报告；找不到骨架也会被拒（逼着先走 ①），可用 `--skeleton <骨架.md>` 显式指定。
    - **底稿与产物不得同名**：`--out` 前缀会同时写 `.md` 与 `.html`，与底稿同名会互相覆盖（回写稿顶掉底稿）；底稿放 `workplace/drafts/`，报告落 `workplace/report/`，同名会被直接拒绝。
    - **多术互参另走合并步（强制，不得只交 N 份独立报告）**：同一问事要两术及以上同参时，先按上面 ①②③ 逐术各出单术报告，再执行
      `python scripts/cast.py cross --from <单术报告1.md|html> <单术报告2.md|html> [...] --out 多术互参_<问事简称>`
-     产出**一份合并的《多术互参报告》**（多术总览 + 逐术摘要 + 融合三态 + 融合小结 + 综合结论 + 趋避 + 边界）；
+     产出**一份合并的《多术互参报告》**（七章合参骨架：各术一览 → 各术盘图 → 五维同题合读 → 同题对勘与分歧裁定 → 时机与宜忌 → 结论总结 → 风险边界与免责）；
      单术报告保留作底册与追溯，但**主交付物是这份合并报告**。细则见 `docs/多术互参.md`。
+     - **不锁死固定组合**：任选 2–N 术都可合并（20 术已全量登记盘图块与评分口径）；同侧同口径才直比，同侧不同口径（如六爻细盘 76 vs 小六壬粗档 44）记「分层并列」，不判信号冲突、不降级。
+     - **盘图原样展卷**：每术按 `PAN_BLOCKS` 嵌入整块原盘图（含六爻 `ly-hero` 卦画与 `ly-lines` 卦谱、梅花 `mh-hexes` 五卦、小六壬 `xl-steps`/`xl-palaces` 等），不得只截 figure 致卦画丢失。
    - **技能自行决定的运行产物一律写入当前工作区的 Workplace，不得写入技能安装目录**；云端必须把 `YAOHU_WORKPLACE` 指向当前工作区可写的 Workplace 精确目录（不是其父目录）。
    - 未设置该变量时自动定位已有 `workplace` / `Workplace`；在非技能目录启动且无既有目录时，使用 `当前目录/workplace`。本地与云端都不依赖 `d:/卜算01` 等机器路径。
    - 默认布局：厚解读底稿 `workplace/drafts/`；报告与单独 HTML 盘图 `workplace/report/`；盘面骨架 `workplace/manifest/`；新案例、错因、反馈、trace、后验 `workplace/cases/`；评测 `workplace/bench/`；知识图谱重建产物 `workplace/data/`。
@@ -60,7 +62,13 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
    - **评级必带层次精讲**：逐项打分＋为什么不是上一档＋为什么不是下一档。
    - 细则、反面清单、自检清单、长度纪律见 [`docs/解读层标准.md`](docs/解读层标准.md)。
    - **验收样板**：`examples/厚解读/`（20 术 20 份，`fcfv --strict` 全过）。新报告须与样板同构同厚；样板只读，不删不改。
-9. **金标即最低产出标准（20 术，强制）**：金标案例是**最低线，不是上限**。20 术全部蓝图已 `status=frozen` 并指向 `examples/html/` 金标（`design-system/blueprints/*.json`），每术的 `dedicatedSignatures` 必须在该术成稿全数在位；`report_adapter._gate_structure` 对 20 术签名缺失硬拒（不落盘）；`tests/cross_gold_regression.py` 守 20 术金标（蓝图冻结、金标存在、签名齐全）。多术互参目前**未冻结金标**（`duoshu` 蓝图 `status=draft`，原 21_多术互参金标样例已删除），不得自称达到金标。**不得以「门禁全绿」代替「达到金标」；交付前必须与对应金标逐项比对。**
+9. **金标即最低产出标准（20 术，强制硬门，v1.18.0 用户定稿）**：**每一个术法的产出，对应金标就是最低产出标准，不是上限、不是参考**。20 术全部蓝图 `status=frozen` 并指向 `examples/html/` 金标（`design-system/blueprints/*.json`）。执行纪律与代码门（缺一不可，违反即拒产/不合格）：
+   - **① 签名门**：每术 `dedicatedSignatures` 必须在成稿全数在位，缺一硬拒（`report_adapter._gate_structure`）。
+   - **② 金标基线门（v1.18.0 新增，强制）**：`design-system/gold_minimums.json` 由 `python scripts/build_gold_minimums.py` 从 20 术金标 HTML 自动提取；`report_adapter._gate_structure` 在每次 `--report-from` 出报告前逐项对拍——**正文可见字数、章节数、小节牌、判词卡、引文卡、逐句白话行、要点行、原文出处段、一小步行、盘图卡，以及该术专属组件的每一个类及数量，任一项低于该术金标即「金标最低产出标准未达」并拒绝落盘**。写作时必须写到「≥ 金标」的厚度与结构（对照金标分卷体量、原文五步条数、专属组件清单），不存在「过门禁就行」——门禁本身就按金标判。
+   - **③ 底稿先拦**：`draft_preflight.py`（10 术）与 `zeri_preflight.py`（择日）在底稿阶段即按对应金标厚解读底稿校「行数 / 字数 / 原文五步条数 ≥ 金标」，不够先报 `E_GOLD_MIN`，省得白写。
+   - **④ 守护测试**：`tests/gold_minimum_gate_test.py`（基线最新性 + 20 术金标自检全过 + 偏薄拒产 + 底稿拦截）；`tests/cross_gold_regression.py` 守 20 术金标（蓝图冻结、金标存在、签名齐全）。**任何金标 HTML / 厚解读底稿改动后必须重算基线**（`python scripts/build_gold_minimums.py`）并跑上述两个测试。
+   - **警告**：写稿前先量金标（`wc -m` 对应 `examples/厚解读/0X_*.md`、比对 `examples/html/0X_*.html` 的组件清单），**禁止再以骨架最小图/最少段数交差**；盘图 1.1 字符画必须按金标同粒度写全（五行方位、落点标记、路径行等）。
+   - 多术互参金标自 v1.23.0 冻结：成品 `examples/html/21_多术互参.html`、厚解读底稿 `examples/厚解读/21_多术互参_厚解读.md`（`duoshu` 蓝图 `status=frozen`）；它不进 `gold_minimums` 逐项基线（参术 2–20 术可变），由专属图鉴签名门（`xh-arts` / `art-cross` / `xh-duikan` / `xh-compare-board` / `xh-fusion-board` / `xh-ruling` / `xh-why` / `xh-yingqi` / `bh-summary`）守住下限；纳入合并的每一份单术报告必须先各自过单术金标最低标准门。
 
 ## 一、路由契约
 
@@ -704,7 +712,7 @@ python scripts/cast.py liuyao --report-from "<Workplace>/drafts/六爻底稿.md"
 **合并报告产线（强制，不只交 N 份独立报告）**：同一问事两术及以上同参时——
 1. 先逐术各出完整单术报告（`cast.py <术> --report-from … --out …`，过各自交付门与骨架对拍，HTML 须带 `yaohu-cross-facts` meta）；
 2. 再跑 `python scripts/cast.py cross --from <单术报告1.md|html> <单术报告2.md|html> [...] --out 多术互参_<问事简称>`，
-   链路按 `docs/多术互参_cross-thick-v1.md` 契约执行：逐术成 `ArtBundle`（`art-bundle-v1`，落盘 `workplace/manifest/`）→ 问事/占时一致性校验 → 「同侧比吉凶 / 异侧只互补」+ 五维融合（`judge/cross.py::same_side` + `judge/rules.fusion_mark`）→ 合成统一厚解读底稿（`cross-thick-v1` 八章，`cross_fcfv --strict` 硬校验：①总览 → ②各术盘面展卷 → ③异同对照 → ④原文依据（各术取典对照）→ ⑤综合结论 → ⑥应期 → ⑦趋吉避凶（金标行动盘 `art-board--ji|bi`）→ ⑧风险边界）→ `duoshu` 渲染链出 HTML（原盘面 DOM 原样嵌入 + `pan_renderer` 严格作用域样式，趋避走金标 `art-board/artb-tile`）；
+   链路按 `docs/多术互参_cross-thick-v1.md` 契约执行：逐术成 `ArtBundle`（`art-bundle-v1`，落盘 `workplace/manifest/`）→ 问事/占时一致性校验 → 「同侧比吉凶 / 异侧只互补」+ 五维融合（`judge/cross.py::same_side` + `judge/rules.fusion_mark`）→ 合成统一厚解读底稿（`cross-thick-v1` **七章合参骨架 v2**，`cross_fcfv --strict` 硬校验：一、N术一览 → 二、N术盘图（一术一盘原图占位）→ 三、同题合读（方向/节奏/宜忌/时机/风险五维，每维=结论+逐术+怎么做）→ 四、同题对勘与分歧裁定（对勘总表 / 维度信号对照 / 分歧归因 / 为什么不是信号冲突 / 融合三态）→ 五、时机与宜忌（应期 · 趋吉避凶，金标行动盘 `art-board--ji|bi`）→ 六、结论总结 → 七、风险边界与免责）→ `duoshu` 渲染链出 HTML（原盘面 DOM 原样嵌入 + `pan_renderer` 严格作用域样式，趋避走金标 `art-board/artb-tile`，重复章自动剥离）；
 3. 冲突必须降级为「信号冲突，仅供参考」，不得取有利一维硬下结论；单术报告作底册与追溯保留。
 细则、命令与门禁见 `docs/多术互参.md`；链路契约见 `docs/多术互参_cross-thick-v1.md`；模板见 `docs/templates/多术互参_厚解读_模板.md`。
 

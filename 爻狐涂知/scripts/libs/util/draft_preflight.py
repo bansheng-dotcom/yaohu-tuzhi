@@ -550,6 +550,28 @@ def check_text(art, text, manifest_text=None):
     if len(text) < prof["gold_chars"] * 0.45:
         W("W_CHARS", f"底稿 {len(text)} 字 < 金标 {prof['gold_chars']} 字的 45%，偏薄")
 
+    # 金标最低产出标准（v1.18.0，用户定稿）：金标即最低线——底稿行数/字数/原文五步条数不得低于对应金标厚解读底稿
+    try:
+        from . import gold_minimum as _gm
+    except Exception:  # pragma: no cover
+        try:
+            from util import gold_minimum as _gm  # type: ignore
+        except Exception:
+            _gm = None
+    gb = _gm.draft_baseline(prof.get("example", "")) if _gm is not None else {}
+    if gb:
+        low = []
+        if len(lines) < gb["lines"]:
+            low.append(f"行数 {len(lines)} < 金标 {gb['lines']}")
+        if len(text) < gb["chars"]:
+            low.append(f"字数 {len(text)} < 金标 {gb['chars']}")
+        if stats.get("five_step", 0) < gb["five_step"]:
+            low.append(f"原文五步 {stats.get('five_step', 0)} 条 < 金标 {gb['five_step']} 条")
+        if low:
+            E("E_GOLD_MIN", "未达金标最低产出标准（金标 %s 即最低线：%s）" % (gb["file"], "；".join(low)))
+        else:
+            P(f"金标最低产出标准（≥ {gb['file']} 行数/字数/原文五步）")
+
     return {"ok": not errors, "errors": errors, "warnings": warnings, "passed": passed, "stats": stats}
 
 

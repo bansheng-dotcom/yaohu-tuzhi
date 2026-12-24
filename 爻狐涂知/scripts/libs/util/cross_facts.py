@@ -176,6 +176,45 @@ def essence_map(essence):
     return out
 
 
+_MD_TABLE_SEP = re.compile(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$")
+_MD_TABLE_HEAD = ("优先", "动作", "为什么", "序号", "条目", "依据", "说明", "优先级", "项")
+
+
+def _md_table_item(ln):
+    """markdown 表格行 → 一条宜忌（表头/分隔行丢弃；首列序号丢弃；「动作：依据」）。"""
+    s = str(ln or "").strip()
+    if not s.startswith("|"):
+        return ""
+    compact = re.sub(r"\s+", "", s)
+    if _MD_TABLE_SEP.match(compact):
+        return ""
+    cells = [re.sub(r"\*\*|`", "", c).strip() for c in s.strip("|").split("|")]
+    cells = [c for c in cells if c]
+    if not cells:
+        return ""
+    if any(h in cells[0] for h in _MD_TABLE_HEAD):
+        return ""
+    if len(cells) >= 2 and re.fullmatch(r"[0-9一二三四五六七八九十①-⑳.、]+", cells[0]):
+        cells = cells[1:]
+    if not cells:
+        return ""
+    head = cells[0].strip(" ：:，,。")
+    basis = cells[-1].strip(" ：:，,。") if len(cells) >= 2 else ""
+    if basis and basis != head:
+        return (_clean(head) + " —— " + _clean(basis))[:120]
+    return _clean(head)[:110]
+
+
+def clean_yiji_item(x):
+    """宜忌条目清洗：markdown 表格行转文字、去 ** 粗体与内部层标签；非法行返回空串。"""
+    s = str(x or "").strip()
+    if not s:
+        return ""
+    if s.startswith("|"):
+        return _md_table_item(s)
+    return _clean(re.sub(r"\*\*", "", s))
+
+
 def _extract_yiji(lines):
     quji, bixiong = [], []
     act_lines = _section_lines(lines, ["趋吉避凶", "行动建议"])
@@ -194,6 +233,14 @@ def _extract_yiji(lines):
             continue
         if bucket is None:
             continue
+        if plain_ln.startswith("|"):
+            # 底稿里的宜忌常写成 markdown 表：按单元格转成「动作：依据」，不把表格语法当条目
+            item = _md_table_item(plain_ln)
+            if len(item) >= 4 and item not in bucket:
+                bucket.append(item[:110])
+                if len(bucket) >= 6:
+                    bucket = None
+            continue
         if plain_ln.startswith(("说明：", "说明:")):
             if bucket:
                 tail = re.sub(r"^说明[：:]\s*", "", plain_ln).strip()
@@ -205,6 +252,7 @@ def _extract_yiji(lines):
             continue
         t = re.sub(r"^(?:[-*•]|\d{1,2}(?=[\u4e00-\u9fa5])|\d{1,2}[.、]|[①-⑳])\s*",
                    "", plain_ln).strip(" 、，,；;")
+        t = re.sub(r"\*\*", "", t)
         if len(t) >= 4 and t not in bucket:
             bucket.append(t[:90])
             if len(bucket) >= 4:
@@ -472,8 +520,10 @@ def build_facts(art, text, question="", moment="", essence=None, source="md"):
     yingqi = _clean(yingqi)
     step = _clean(step)
     risk = _clean(risk)
-    quji = [_clean(x) for x in quji if _clean(x)]
-    bixiong = [_clean(x) for x in bixiong if _clean(x)]
+    quji = [clean_yiji_item(x) for x in quji]
+    bixiong = [clean_yiji_item(x) for x in bixiong]
+    quji = [x for x in quji if x]
+    bixiong = [x for x in bixiong if x]
     for x in rhythm:
         x["label"] = _clean(x.get("label", ""))
     quotes = _extract_quotes(lines)

@@ -4,45 +4,58 @@
   "version": "1.0.0",
   "art": "多术互参",
   "slug": "duoshu",
-  "status": "draft",
+  "status": "frozen",
   "docFiles": [
     "docs/多术互参.md",
+    "docs/多术互参_cross-thick-v1.md",
     "docs/报告视觉设计规范.md"
   ],
-  "sample": "",
-  "golds": [],
+  "sample": "examples/厚解读/21_多术互参_厚解读.md",
+  "golds": [
+    "examples/html/21_多术互参.html"
+  ],
   "dedicatedSignatures": [
     "xh-arts",
-    "xh-art",
     "art-cross",
-    "xh-cross",
-    "xh-fuse",
+    "xh-duikan",
     "xh-compare-board",
     "xh-fusion-board",
-    "xh-pan-scope"
+    "xh-ruling",
+    "xh-why",
+    "xh-yingqi",
+    "bh-summary"
   ],
   "docOutputFormats": [],
   "requiredClasses": [
     "xh-arts",
     "art-cross",
+    "xh-duikan",
+    "xh-ruling",
+    "xh-why",
+    "xh-yingqi",
+    "xh-role",
     "xh-compare-board",
     "xh-fusion-board",
     "art-board--ji",
     "art-board--bi",
+    "xh-ab-hub",
     "bh-summary"
   ],
   "requiredComponents": [],
   "forbiddenComponents": [
-    "art-fallback"
+    "art-fallback",
+    "at-dossiers",
+    "at-mosaic",
+    "art-ledger--conditions"
   ],
   "renderOutline": [
-    "多术总览",
-    "各术盘面展卷",
-    "异同对照",
-    "综合结论",
-    "应期",
-    "趋吉避凶",
-    "风险边界"
+    "各术一览",
+    "各术盘图",
+    "同题合读（五维）",
+    "同题对勘与分歧裁定",
+    "时机与宜忌",
+    "结论总结",
+    "风险边界与免责"
   ],
   "sectionIndex": []
 }

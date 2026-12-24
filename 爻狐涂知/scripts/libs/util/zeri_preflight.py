@@ -637,6 +637,28 @@ def check_text(text: str, manifest_text: str | None = None) -> dict:
     if len(text) < 25000:
         W("W_THICK", f"底稿 {len(text)} 字，低于金标样例（约 35K 字）与实测（约 31–32K 字），建议补厚至 ≥25K")
 
+    # 金标最低产出标准（v1.18.0，用户定稿）：金标即最低线——底稿行数/字数/原文五步条数不得低于择日金标底稿
+    try:
+        from . import gold_minimum as _gm
+    except Exception:  # pragma: no cover
+        try:
+            from util import gold_minimum as _gm  # type: ignore
+        except Exception:
+            _gm = None
+    gb = _gm.draft_baseline("10_择日_厚解读.md") if _gm is not None else {}
+    if gb:
+        low = []
+        _lines = len(text.splitlines()) if text else 0
+        if _lines < gb["lines"]:
+            low.append(f"行数 {_lines} < 金标 {gb['lines']}")
+        if len(text) < gb["chars"]:
+            low.append(f"字数 {len(text)} < 金标 {gb['chars']}")
+        _five = _gm.five_step_count(text)
+        if _five < gb["five_step"]:
+            low.append(f"原文五步 {_five} 条 < 金标 {gb['five_step']} 条")
+        if low:
+            E("E_GOLD_MIN", "未达金标最低产出标准（金标 %s 即最低线：%s）" % (gb["file"], "；".join(low)))
+
     return {"ok": not errors, "errors": errors, "warnings": warnings, "passed": passed, "stats": stats}
 
 

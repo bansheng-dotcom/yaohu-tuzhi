@@ -113,9 +113,24 @@ def scoped_pan_css(css, slug, dom_classes_set):
     return "\n".join(out)
 
 
-def render_scope_html(slug, raw_blocks):
-    """只包原盘面 DOM，不添加任何自造标题/盘眼等夹带文本。"""
+def render_scope_html(slug, raw_blocks, head=None):
+    """包原盘面 DOM；head 给定时加「盘卷题头 / 读图注脚」两层展卷框。
+
+    head 只允许盘型、分工、读图要点这类结构性信息（由调用方从 PAN_META 取），
+    不重复盘面里的断语，也不生成盘眼摘要（xh-pan-essence）。
+    """
     inner = ('<div class="xh-pan-raw">' + "".join(raw_blocks) + "</div>"
              if raw_blocks else
              '<p class="xh-pan-fallback">（源报告未提供可嵌入盘面图，详见原分册）</p>')
-    return f'<section class="xh-pan-scope" data-src="{slug}">{inner}</section>'
+    hd = ft = ""
+    if head:
+        hd = ('<header class="xh-pan-head">'
+              f'<span class="xh-pan-no">{head.get("no", "")}</span>'
+              f'<b class="xh-pan-name">{head.get("name", "")}</b>'
+              f'<em class="xh-pan-role">{head.get("role", "")}</em>'
+              f'<span class="xh-pan-shape">{head.get("shape", "")}</span>'
+              '</header>')
+        if head.get("hint"):
+            ft = (f'<footer class="xh-pan-hint"><i>读图</i>'
+                  f'<span>{head["hint"]}</span></footer>')
+    return f'<section class="xh-pan-scope" data-src="{slug}">{hd}{inner}{ft}</section>'

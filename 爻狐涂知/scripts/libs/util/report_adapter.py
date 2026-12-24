@@ -296,15 +296,18 @@ def _h2_region(body, keyword):
     return None
 
 
-def _gate_gold_layout(body):
+def _gate_gold_layout(body, shufa=""):
     """趋吉避凶 / 风险边界 的最低结构门（对齐 06_八字 / 07_紫微 四份金标）。
 
     - H2「趋吉避凶」内必须有：趋吉行动盘 + 避凶行动盘 + 白话总结（bh-summary）+ 一小步（step-line）；
     - H2「风险边界」必须是独立章，章内必须落到「判断卡（verdict-card 或旧金标 def-list bound）+ 免责经引 art-note-line」。
     金标自身的旧写法（zw-board / bz-lucky / bz-avoid / def-list bound）放行，保证旧金标可复现。
+    多术互参的合参骨架把这章叫「时机与宜忌」，同一章承担趋避盘，故按等价章名识别。
     """
     fails = []
     qj = _h2_region(body, "趋吉避凶")
+    if qj is None and ("多术互参" in str(shufa) or "参" in str(shufa)):
+        qj = _h2_region(body, "时机与宜忌")
     if qj is None:
         fails.append("缺少「趋吉避凶」章（金标最低标准：趋吉盘 + 避凶盘 + 白话总结 + 一小步）")
     else:
@@ -502,7 +505,7 @@ def _gate_structure(shufa, md_text, html_text):
             fails.append("内容契约校验失败：%s" % exc)
     body = html_text[html_text.find("</style>"):] if "</style>" in html_text else html_text
     # 「趋吉避凶 / 风险边界」版式硬门（2026-12-17）：对齐四份金标的最低下限，防输出漂移
-    fails.extend(_gate_gold_layout(body))
+    fails.extend(_gate_gold_layout(body, shufa))
     if "紫微" in str(shufa):
         forbidden = []
         for c in ("at-mosaic", "at-dossiers", "art-ledger", "chart-cols",
@@ -519,6 +522,15 @@ def _gate_structure(shufa, md_text, html_text):
         if miss:
             fails.append("紫微必需专属图鉴缺失：%s（最低标准为 07_紫微.html / 07_紫薇02样例.html）"
                          % "、".join(miss))
+    # 金标最低产出标准（v1.18.0，用户定稿）：金标不是上限而是最低线——正文体量/章节/卡片/逐句白话/引文/专属模块
+    # 任一低于该术金标基线（design-system/gold_minimums.json）即拒产，不得以「门禁全绿」代替「达到金标」。
+    try:
+        from util import gold_minimum as _gm
+        _greport = _gm.check(html_text, shufa, root=_gm.skill_root())
+        if not _greport.get("ok"):
+            fails.append(_gm.message(_greport))
+    except Exception as exc:  # pragma: no cover
+        fails.append("金标最低产出标准校验执行失败：%s" % exc)
     if fails:
         raise ReportGateError("形制门未过：\n  · " + "\n  · ".join(fails))
 

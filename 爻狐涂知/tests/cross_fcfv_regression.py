@@ -190,18 +190,28 @@ def test_validator(tmp, rows):
     md = cross_report.compose_markdown(rows, fusion, dims,
                                        question="明日运势如何", moment="2026-12-23 21:20")
     CK.check("合法统一厚解读通过 strict", cross_fcfv.validate_draft(md, rows, fusion, dims), [])
-    CK.ck("统一厚解读含原文依据章", "## ④ 原文依据（各术取典对照）" in md)
-    CK.ck("4.1 取典表按术列行", "| 梅花 |" in md and "| 择日 |" in md)
+    CK.ck("统一厚解读七章骨架", "## 三、同题合读" in md and "### 4.1 对勘总表" in md)
+    CK.ck("4.1 对勘表按术列行", "| 梅花 |" in md and "| 择日 |" in md and "共题" in md)
 
     # 缺章节
-    bad = md.replace("## ④ 原文依据（各术取典对照）", "## 原文依据")
+    bad = md.replace("## 四、同题对勘与分歧裁定", "## 四、对勘")
     errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
     CK.ck("缺章节被拒", any("缺章节" in e for e in errs), str(errs[:2]))
 
-    # 缺分卷字段
-    bad = md.replace("**本术盘眼**：", "**盘眼**：", 1)
+    # 缺盘图分卷
+    bad = md.replace("### 2.1 梅花盘图", "### 2.1 梅花")
     errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
-    CK.ck("分卷缺字段被拒", any("本术盘眼" in e for e in errs), str(errs[:2]))
+    CK.ck("缺盘图分卷被拒", any("盘图分卷" in e for e in errs), str(errs[:2]))
+
+    # 盘图分卷既无原盘图也未说明无盘
+    bad = md.replace("本术无原盘图", "本术有盘", 1)
+    errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
+    CK.ck("盘图占位缺失被拒", any("既无原盘图占位" in e for e in errs), str(errs[:2]))
+
+    # 五维缺某术逐术行
+    bad = md.replace("- **梅花**：", "- **梅花x**：", 1)
+    errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
+    CK.ck("五维缺逐术行被拒", any("缺 梅花 的逐术行" in e for e in errs), str(errs[:2]))
 
     # 内部标签
     bad = md + "\n[代码] 残留\n"
@@ -218,10 +228,10 @@ def test_validator(tmp, rows):
     errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
     CK.ck("模板占位符被拒", any("{{" in e for e in errs))
 
-    # 取典表缺行
-    bad = md.replace("| 择日 |", "| 择日X |")
+    # 取典引文未落正文
+    bad = md.replace("体克用，诸事吉；用克", "体用总诀（缺引文）")
     errs = cross_fcfv.validate_draft(bad, rows, fusion, dims)
-    CK.ck("4.1 取典表缺行被拒", any("4.1 取典表缺" in e for e in errs), str(errs[:2]))
+    CK.ck("原文引文缺行被拒", any("原文引文未落正文" in e for e in errs), str(errs[:2]))
 
     # 过短（总厚度不足）
     errs = cross_fcfv.validate_draft("# 多术互参报告\n\n短\n", rows, fusion, dims)

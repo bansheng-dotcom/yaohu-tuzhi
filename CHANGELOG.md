@@ -1,5 +1,76 @@
 # CHANGELOG
 
+## [1.23.0] - 2026-12-24
+
+### 多术互参金标归档（21_多术互参）+ 蓝图冻结
+- **新增金标两件**：`examples/html/21_多术互参.html`（1.29MB，三术 六爻 × 梅花 × 小六壬《今日运势如何》，7 个带副标 H2 / 3 卷展卷 / 0 裸表）与 `examples/厚解读/21_多术互参_厚解读.md`（23.5KB）；由 `多术互参_骨架v2_今日运势.html` 与同名厚解读底稿归档而来。
+- **蓝图冻结**：`design-system/blueprints/duoshu.json` `status: draft → frozen`，`sample` 指向 21 底稿、`golds=[examples/html/21_多术互参.html]`；`dedicatedSignatures` 收窄为「任何 2–20 术合并报告都必然出现」的 9 项图版（`xh-arts` / `art-cross` / `xh-duikan` / `xh-compare-board` / `xh-fusion-board` / `xh-ruling` / `xh-why` / `xh-yingqi` / `bh-summary`，移除 `xh-pan-scope`，因 `.md` 输入无原盘可嵌）；`requiredClasses` 补 `xh-duikan` / `xh-ruling` / `xh-why` / `xh-yingqi` / `xh-role` / `xh-ab-hub`；`forbiddenComponents` 补 `at-dossiers` / `at-mosaic` / `art-ledger--conditions`。
+- **不进逐项金标基线**：`util/gold_minimum._frozen_blueprints` 显式跳过 `duoshu`——合并报告体量随参术数量 2–20 术变化，不能拿 3 术金标计数当 2 术下限；`gold_minimums.json` 保持 20 术基线不变，多术下限由签名门 + `_design_coverage_fails` + `render_coverage` 守。
+- **回归更新**：`tests/cross_gold_regression.py` 的 duoshu 分支改为校验「蓝图冻结 / 金标在位 / 金标底稿在位 / 金标签名齐全」（不再断言 draft/无金标）；其余 20 术断言与 `gold_minimum_gate_test`（基线覆盖 20 术、无漂移）不变。
+- **文档同步**：`CLAUDE.md` §5.6 / §5.7、`SKILL.md` 零·第 9 条、`docs/多术互参.md`「金标（v1.23.0 冻结）」节与测试清单、`docs/多术互参_cross-thick-v1.md` 回归表、`docs/报告视觉设计规范.md` 升至 v1.92（金标清单 + v1.92 修订）、`docs/templates/多术互参_厚解读_模板.md` 同步到合参骨架 v2 · v1.23.0（各节补 HTML 图版说明：1.3 分工牌/口径签、盘卷三件套 + 两段样式、4.1 对勘谱、4.2 横列/术卡自适应、4.3 裁定账、4.4 论证账、4.5 一维一行裁决账、5.1 应期刻度谱、5.2/5.3 行动图版、宜忌去 markdown 表格；附节改写为金标已冻结与 9 项签名门）；`cross_report._first_clause` 按标点回退不硬切词；`duoshu._convert_roles` 单条附注按内容给签（口径 / 命理 / 提示）。
+- **版本**：1.22.0 → 1.23.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.22.0] - 2026-12-24
+
+### 多术互参：行动盘 / 五维裁决账 / 对勘谱重做 + 宜忌条目去 markdown 表格泄漏
+- **根因修复（宜忌条目被 markdown 表格污染）**：单术底稿的趋吉避凶常写成 markdown 表，`util/cross_facts.py::_extract_yiji` 曾把表头 / 对齐行 / 竖线行当条目（如 `| 优先 | 动作 | 为什么这么排 |`、`|---|---|---|`），合并后泄漏到 5.2/5.3 行动卡、4.1 对勘格与 `point` 段。新增 `_md_table_item` / `clean_yiji_item`：表格行按单元格转成「动作 —— 依据」，表头 / 对齐行丢弃、`**` 粗体去掉；`_extract_yiji` 处理表格行并把上限放宽到 6 条（梅花 宜 2→5 条）；`cross_report.parse_source` 对旧单术报告 meta 里的同款污染条目一并清洗。
+- **宜忌标题 / 正文去重与不截断**：`cross_report` 新增 `_item_head` / `_split_action_item`（分隔符需 ≥4 字才切，保留「借力：请同事…」这类完整动作名）；5.2/5.3 不再「**六爻 · **动作****：**动作**：…」嵌套粗体；4.1 对勘格改用动作标题头 + `_first_clause` 标点回退不硬切词（方向 66 字、时机 44 字）。
+- **5.2 趋吉 / 5.3 避凶（`xh-aboard`）重做**：`art-board` 改为「卷首章 + 行动卡网格」——左栏 `xh-ab-hub`（实心「趋 / 避」方章 + 图版名 + 条数说明，趋青玉 / 避朱砂），右栏 `artb-tile`（编号 + `xh-ab-art` 术签 + 衬线动作题 + 依据正文），按案色顶线、墨线发丝分隔；旧「六爻 ·」空题与重复正文消失。
+- **4.5 五维裁决（`xh-vd`）重做**：由五张薄卡改为「一维一行」裁决账——左栏 `xh-vd-side`（两位编号 + 维度名 + 状态印，左色条按一致青玉 / 差异朱砂 / 其余狐橙），右栏 `xh-vd-body` 逐条 `xh-vd-item`（方形标 + 发丝线）；`fuse_dimensions` 的宜忌 / 风险明细补首条动作与先防项，不再只有「宜4条 / 忌4条」计数。
+- **4.1 对勘谱（`xh-duikan`）重做**：≤4 术改「对勘矩阵」`xh-dk-matrix`（首行各术列头 + 首列五维与对勘结论）；≥5 术仍走一维一账的格阵；修掉转换器把整块错替换成只剩 `xh-cap` 的丢内容缺陷（`_new` 首元素陷阱）。
+- **交付门补强**：`_design_coverage_fails` 追加「关键小节必须落到专属图版」——对勘总表 / 维度信号对照 / 分歧裁定 / 融合三态 / 各术应期任一缺失对应 `xh-duikan` / `xh-compare-board` / `xh-ruling` / `xh-fusion-board` / `xh-yingqi` 即拒绝落盘。
+- **回归更新**：`cross_report_regression` 93→98 项（新增 `xh-ab-hub` / `xh-ab-art` / `xh-vd-side` / `xh-vd-item`、正文不泄漏 markdown 表格语法断言）全绿；`cross_fcfv_regression` 27/0、`cross_20arts_regression` 119/0、`doc_path_test` 1/0、`cross_gold_regression` 64/0、`gold_minimum_gate_test` 11/0 全过。
+- **实机验证**：三术（六爻 / 梅花 / 小六壬）单术报告经 `cast.py <术> --report-from` 重出（meta 宜 5 条），合并报告重新生成：4.1 走对勘矩阵、4.5 五维裁决账 5 行 14 条明细、5.2/5.3 各 6 张行动卡（术签 / 动作 / 依据齐全），正文 0 markdown 残留；六术组合（含大六壬 / 奇门 / 八字）复跑仍走 `xh-sa-grid` 术卡，门禁全绿。
+- **文档同步**：`docs/多术互参.md`、`docs/多术互参_cross-thick-v1.md`。
+- **版本**：1.21.0 → 1.22.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.21.0] - 2026-12-24
+
+### 多术互参：盘面展卷去灰带 + 把「表」全部重绘成「图」（2–20 术通用）
+- **盘卷去灰带**：`pan_renderer.render_scope_html` 新增 `head=` 参数，展卷容器内只补「`xh-pan-head` 盘卷题头（盘序 / 术名 / 角色 / 盘型，取自 `PAN_META`）＋ `xh-pan-hint` 读图一句话（`PAN_META` 的读法侧）」，仍不夹带盘眼摘要与断语；`inject_panels` 追加 `<style id="xh-layout-css">`（`atlas_ext/duoshu.py::PAN_LAYOUT_CSS`），**必须晚于 `xh-embed-css` 注入**，选择器带 `.page` + `[data-src]`（类级权重 5–7）压过各术源稿里 `figure.pan-card` / 图鉴块带 `!important` 的边距与底色：盘卷单框单线，内部各块 margin 归零、透明底、以一道发丝线分隔。
+- **表→图重绘（互参专属图版）**：`atlas_ext/duoshu.py` 新增五个转换器——1.3 分工台账 → `xh-role` 分工牌（分工卡：序/术名/角色/主句/锚点/原文引）＋ 单条口径改 `xh-caliber` 口径提示；4.1 对勘总表 → `xh-duikan` 对勘谱（一维一行，左维度色条 + 右各术格 + 末格对勘结论）；4.3 分歧裁定 → `xh-ruling` 裁定账（表象/归因/裁定三行，归因打标签）；4.4 论证 → `xh-why` 论证账（逐条过闸门，末条为结论）；5.1 应期 → `xh-yingqi` 观察刻度谱（一术一刻度）。均按语义着色（吉青玉 / 凶朱砂 / 其余狐橙）。
+- **4.2 异同对照按术数自适应**：`cross_report.build_boards_html` 对 2–4 术仍用横列对照格 `xh-cmp`；**≥5 术自动改「一术一卡」`xh-sa-grid/.xh-sa`**（卡内纵列同一批维度），不写死 3 列、不为任何术做专属 hack。
+- **章题 / 小节题**：沿用 20 术同族牌式（朱印 + 大号章序 + 衬线题 + 副标），只统一章间留白、首章上留白、章题到首个小节的间距；缺副标的章由 `cross_report._decorate_heads` 按章名补固定导读（与参术数量、术种无关），不新增口径；3.4 小节原有副标保留。
+- **交付门硬化**：`gate_cross_html` 追加 `_design_coverage_fails`——展卷之外正文出现 `at-dossiers` / `at-mosaic` / `art-ledger--conditions` / `art-fallback` 或未转图的 `<table>` 即拒绝落盘。
+- **回归更新**：`cross_report_regression` 83→93 项（新增 `.xh-role/.xh-caliber/.xh-duikan/.xh-ruling/.xh-why/.xh-yingqi`、无裸表、副标齐全、`xh-embed-css` 早于 `xh-layout-css`、展卷题头/读图注脚断言）全绿；`cross_fcfv_regression` 27/0、`cross_20arts_regression` 119/0、`doc_path_test` 1/0、`cross_gold_regression` 64/0、`gold_minimum_gate_test` 11/0、`render_coverage_test` 全过。
+- **实机验证**：三术样例（六爻/梅花/小六壬）重出 `workplace/report/多术互参_骨架v2_今日运势.html`（7 个 H2、3 卷展卷、0 裸表 / 0 at-dossiers）；六术组合（六爻/梅花/小六壬/大六壬/奇门/八字）走 `xh-sa-grid` 一术一卡，门禁全绿。
+- **文档同步**：`docs/多术互参.md`（七章结构表组件列、表→图重设计小节、展卷说明与设计约束清单）。
+- **版本**：1.20.0 → 1.21.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md`）。
+
+## [1.20.0] - 2026-12-24
+
+### 多术互参：合参骨架 v2（七章 / 五维同题合读）固化进 `cast.py cross`
+- **变更底线**：`cross_report.compose_markdown` 由旧八章改为**七章精简合参**：一、N术一览（1.1 断语一览 / 1.2 互参表 / 1.3 分工与读法，含「分数不可横比」）→ 二、N术盘图（每术 `### 2.n <术简称>盘图` + `【原盘图：<slug>】` 占位）→ 三、同题合读（方向/节奏/宜忌/时机/风险五维，每维 = 合成结论 + 逐术一行 + 怎么做）→ 四、同题对勘与分歧裁定（4.1 对勘总表 / 4.2 维度信号对照 / 4.3 分歧归因与裁定 / 4.4 为什么不是信号冲突 / 4.5 融合三态）→ 五、时机与宜忌（5.1 应期 / 5.2 趋吉 / 5.3 避凶 / 5.4 白话总结 / 5.5 一小步）→ 六、结论总结（6.1 综合结论 / 6.2 整件事怎么看 / 6.3 现在就能做）→ 七、风险边界与免责。不再伪造「底色/自身/对方」等十议题字段（facts 无此数据）。
+- **新增**：`_cn_num` / `_art_roles`（主参·辅参·节奏参·旁参·专项参按侧面与口径分工）/ `_ASPECT_Q`（术法侧面 → 人话问句）/ `_dim_conclusion` / `_dim_action` / `_pick_items`（趋避六条轮转取）/ `strip_auto_sections_md` / `_normalize_duoshu_heads`（剥离单术骨架自动追加的「术语小抄/原文依据/应期/白话解读/结论总结/免责声明」重复章，还原「一、N术一览 / 五、时机与宜忌」章名并重排目录）。
+- **校验契约同步**：`cross_fcfv` 由「八章 + 每术分卷 11 字段」改为「七章正则 + 每术五处到位（1.1/4.1 表行、1.3 分工条目、2.n 盘图分卷与原盘图占位、3.1–3.5 逐术行、引文前 10 字落正文）+ 五维每节 ≥120 字 + 总厚度 ≥ max(1800, 700×术数) + 4.4 ≥120 字」。
+- **渲染接线**：`inject_panels` 改为按 `【原盘图：<slug>】` 匹配（兼容旧「盘面图位 · 术名」行）；4.2 / 4.5 占位表替换为 `xh-compare-board` / `xh-fusion-board`；`atlas_ext/duoshu.py::_convert_overview` 触发词补「一览」；`report_adapter._gate_gold_layout` 对多术互参把「时机与宜忌」视作趋避章（该章承载 `art-board--ji|bi` + `bh-summary` + `step-line`）。
+- **回归更新**：`cross_report_regression` 83/0、`cross_fcfv_regression` 27/0、`cross_20arts_regression` 119/0、`doc_path_test` 1/0、`cross_gold_regression` 64/0 全绿。
+- **文档同步**：`docs/多术互参.md`（七章结构表 + 五维裁决指向 4.5 + 专项模板落位 1.3）、`docs/多术互参_cross-thick-v1.md`（④ 契约与质量门、⑥ 章名归一）、`SKILL.md`（多术互参合并步与链路描述改七章）、`design-system/blueprints/duoshu.json`（renderOutline 七章、签名去 `xh-fuse`）。
+- **版本**：1.19.0 → 1.20.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.19.0] - 2026-12-24
+
+### 多术互参：任意 N 术组合 + 同侧不同口径「分层并列」
+- **新增评分口径表 `judge/cross.py::SCALE` 与 `scale_of()` / `comparable()`**：细盘（六爻/梅花/大六壬/奇门/太乙/金口诀/投资占验）、粗档（小六壬）、宜忌（择日）、命理（八字/紫微/七政）、方位（风水）、合配（合婚）、取象（射覆/失物/测字/相术/天文占/其他）。只有「同侧面 + 同口径」的两术才直接比吉凶。
+- **融合裁决改分层**：`cross_report.fuse()` 对同侧不同口径（典型：六爻细盘 76 vs 小六壬落宫粗档 44）判 **「分层并列」**——并列保留、不互比、不降级；只有同侧同口径吉凶相反才判「信号冲突」并降级。新增 `fusion["layered"]` 与 pair `relation="分层"`。
+- **五维方向维同步**：`fuse_dimensions()` 方向维只让细盘术参与评级，粗档术在 detail 注明「只入节奏层，不参与方向评级」；无同口径对时状态为「无同侧方向」，不再硬比。
+- **盘图块补全 20 术**：`PAN_BLOCKS` 由 11 术扩到 20 术，并修正六爻漏掉卦画的问题（`ly-hero` + `ly-lines`）；新增八字 `bz-wuxing`、紫微 `zw-palaces`、奇门 `qm-l1`/`qm-palaces`、大六壬 `lj-plate-wrap`、七政 `qz-planets`/`qz-remainders`、金口诀 `jk-four`/`jk-tally`、择日 `zr-dayu`/`zr-spirits`、风水 `fs-you`/`fs-fly`/`fs-xk`、合婚 `hh-pillars`/`hh-notes`/`hh-dims`、射覆 `sf-chuans`/`sf-profile`、失物 `sw-orbit`/`sw-gua`、测字 `cz-sum`、其他 `qt-sum`、小六壬 `xl-steps`/`xl-palaces`。合并报告的盘图不再只剩 figure 外壳。
+- **回归更新**：`tests/cross_report_regression.py` 改为覆盖「同侧同口径一致 / 同口径冲突降级 / 同侧不同口径分层并列 / 异侧互补」，并新增细盘×细盘冲突用例（80/0）；`cross_20arts_regression`（119/0）、`cross_fcfv_regression`（25/0）全过。
+- **实机验证**：三术样例（六爻/梅花/小六壬）融合判「一致」、六爻×梅花一致、小六壬分层并列、不降级；另跑八字+紫微、奇门+大六壬+太乙、射覆+测字、六爻+小六壬四组组合，盘图块与融合判定均正常。
+- **文档同步**：`docs/多术互参.md` 改写融合规则（口径表、四态、任意 N 术、PAN_BLOCKS 20 术）；`SKILL.md` 多术互参条新增「不锁死固定组合」与「盘图原样展卷」两条。
+- **版本**：1.18.0 → 1.19.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.18.0] - 2026-12-24
+
+### 金标即最低产出标准（用户定稿：每一个术法的产出，金标是底线而非上限）
+- **新增基线 `design-system/gold_minimums.json`（`schema: gold-minimums-v1`）**：由 `python scripts/build_gold_minimums.py` 从 20 术冻结蓝图指向的金标 HTML 自动提取；逐术记录正文可见字数、`h2-t`/`h3-plate`/`verdict-card`/`art-quote`/`gl-row`/`point`/`source-p`/`step-row`/`pan-card` 计数，以及该术专属前缀组件类（如 `ly-*` / `mh-*` / `xl-*` / `w6-*`）的每一个类及数量（多金标术取逐类最小值）。
+- **新增模块 `scripts/libs/util/gold_minimum.py`**：`build_baseline()` / `check(html, 术法)` / `message()` / `draft_baseline()`；`check` 逐项按「≥ 金标」判定，输出缺项明细与重算指引。
+- **出报告硬门接线**：`report_adapter._gate_structure` 末尾调用 `gold_minimum.check(html_text, 术法)`——本次成稿的正文体量、章节/卡片/逐句白话/引文/原文出处/一步行/盘图卡、专属组件类数量任一低于该术金标，即抛 `ReportGateError` 拒绝落盘（文案「金标最低产出标准未达」）；门禁全绿不再等于达到金标，门禁本身按金标判。
+- **底稿侧提前拦截**：`draft_preflight.py`（10 术）与 `zeri_preflight.py`（择日）按对应金标厚解读底稿校「行数 / 字数 / 原文五步条数 ≥ 金标」，不足报 `E_GOLD_MIN`；金标底稿本身仍全绿通过。
+- **新增回归 `tests/gold_minimum_gate_test.py`**：基线最新性（与 20 术金标实时重算一致）、20 术金标自检全过、偏薄 HTML 被拒且 `_gate_structure` 接线生效、偏薄底稿被 `E_GOLD_MIN` 拦下。`draft_preflight_test` 117/0、`zeri_preflight_test` 27/0 全过。
+- **文档同步**：`SKILL.md` 零·第 9 条改写为「金标即最低产出标准（强制硬门）」并更新交付门说明；`CLAUDE.md` 新增 §5.7；`docs/解读层标准.md` 新增第十一节；`docs/报告视觉设计规范.md` 新增第十八节。
+- **版本**：1.17.0 → 1.18.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.17.0] - 2026-12-24
 
 ### 多术互参整链升级（P0–P6 全部落地）
