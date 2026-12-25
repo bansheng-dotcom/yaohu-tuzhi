@@ -31,7 +31,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("未安装 fastapi/uvicorn：pip install fastapi uvicorn\n")
     raise SystemExit(2)
 
-app = FastAPI(title="爻狐涂知 API", version="1.23.2",
+app = FastAPI(title="爻狐涂知 API", version="1.28.0",
               description="确定性起盘 + 断语质检。仅供传统文化研究，不构成决策依据。")
 
 METHODS = ["bazi", "ziwei", "liuyao", "qimen", "liuren", "meihua", "xiaoliuren",

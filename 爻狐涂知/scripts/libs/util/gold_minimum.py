@@ -141,6 +141,22 @@ def _frozen_blueprints(root=None):
     return out
 
 
+# 动态色签（由卦象/置信数据决定，同日同术不同盘数量会变）不作固定下限：
+# 金标 HTML 只记录了「那一盘」的阴爻数、六亲五行色签分布与置信高/中/低的数量——
+# 这些是状态色而不是结构厚度，若写死为下限，会让「乾为天」这类全阳卦的合格报告被误拒。
+# 投资占验只对以下动态类豁免；其余结构类与全部内容指标仍按金标逐项 ≥ 守门。
+DYNAMIC_CLASS_PATTERNS = {
+    "投资占验": [r"^tz-cf-(?:high|mid|low)$", r"^tzv-bar--broken$", r"^tzv-hrow--[a-z]+$"],
+}
+
+
+def _is_dynamic_class(art, cls):
+    for pat in DYNAMIC_CLASS_PATTERNS.get(art, []):
+        if re.search(pat, cls):
+            return True
+    return False
+
+
 def build_baseline(root=None):
     """从 20 术冻结蓝图指向的金标 HTML 重新提取基线。"""
     root = root or skill_root()
@@ -162,6 +178,8 @@ def build_baseline(root=None):
         for c in cs[1:]:
             common &= set(c)
         for k in sorted(common):
+            if _is_dynamic_class(art, k):
+                continue
             v = min(c.get(k, 0) for c in cs)
             if v > 0:
                 classes[k] = v

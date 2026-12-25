@@ -219,6 +219,9 @@ def judge(pan):
         "时间窗": timing(pan["input"]["时间窗"], pan["六爻"]["动爻"]),
         "limitation": LIMITATION,
     }
+    pair = (1.2 * _DIR_W.get(lt["direction"], 0.0)
+            + 1.0 * _DIR_W.get(mt["direction"], 0.0)) / 2.2
+    res["明确方向"] = clear_verdict(pair, lt.get("score"), mt["direction"])
     mf = pan.get("行情事实")
     if mf and mf.get("可用"):
         res["数据侧"] = {
@@ -241,6 +244,10 @@ def pan_fact(pan):
     fact["limitation"] = LIMITATION
     if "行情事实" in pan:
         fact["行情事实"] = pan["行情事实"]
+    try:
+        fact["明确方向"] = judge(pan).get("明确方向")
+    except Exception:  # noqa: BLE001 — 事实层不因派生判读失败而中断
+        pass
     return fact
 
 
@@ -252,6 +259,14 @@ def pan_fact_multi(multi):
     fact["limitation"] = LIMITATION
     fact["窗口"] = [{"时间窗": p["input"]["时间窗"], "时间窗名": p["input"]["时间窗名"],
                      "盘面": pan_fact(p)} for p in multi["窗口"]]
+    try:
+        jm = judge_multi(multi)
+        fact["明确方向"] = jm.get("明确方向")
+        fact["明确结论"] = jm.get("明确结论")
+        for slot, row in zip(fact["窗口"], jm.get("窗口") or []):
+            slot["明确方向"] = row.get("明确方向")
+    except Exception:  # noqa: BLE001
+        pass
     return fact
 
 
@@ -269,6 +284,7 @@ def summary(pan, res, sector=""):
         f"  六爻：{pan['六爻']['本卦']} → {pan['六爻']['变卦']}　"
         f"动爻 {pan['六爻']['动爻'] or '无(静卦)'}　{lt['basis']}",
         f"  方向：{lt['direction']}（{lt['grade']} · {lt['score']}/100 · 强度{lt['strength']}）",
+        f"  明确方向：{res.get('明确方向', '看涨')}（卦象一眼结论：看涨 / 看跌，仅供参考）",
         f"  交叉验证：{fu['verdict']}——{fu['note']}",
     ]
     # 行情事实锚点 + 数据侧交叉验证（仅 with_data 且拉取成功时）
@@ -373,6 +389,23 @@ def _score_dir(score):
     if score > -0.55:
         return "震荡偏弱"
     return "偏跌"
+
+
+def clear_verdict(score, liu_score=None, mei_dir=None):
+    """卦象明确涨跌（给用户一眼可读的“看涨 / 看跌”）。
+
+    综合分正→看涨、负→看跌；恰为 0 的平局先看梅花方向，再看六爻分（≥50 看涨）。
+    这只是把卦象倾向翻成一句话，仍然是方向判断，不是价格、幅度或买卖建议，仅供参考。
+    """
+    if score > 1e-9:
+        return "看涨"
+    if score < -1e-9:
+        return "看跌"
+    if mei_dir and abs(_DIR_W.get(mei_dir, 0.0)) > 1e-9:
+        return "看涨" if _DIR_W[mei_dir] > 0 else "看跌"
+    if liu_score is not None and liu_score != 50:
+        return "看涨" if liu_score > 50 else "看跌"
+    return "看涨" if (liu_score is None or liu_score >= 50) else "看跌"
 
 
 def xlr_trend(detail):
@@ -629,10 +662,12 @@ def judge_multi(multi):
             conf = "低"
 
         t = res["时间窗"]
+        mei_dir = next((v["方向"] for v in votes if v["术"] == "梅花"), None)
         row = {
             "时间窗": w, "窗名": WINDOW_SHORT.get(w, t["window"]),
             "全称": t["window"], "交易日数": t["days"],
             "综合分": round(score, 2), "方向": direction,
+            "明确方向": clear_verdict(score, res["六爻"]["score"], mei_dir),
             "评级": res["六爻"]["grade"], "六爻分": res["六爻"]["score"],
             "强度": next((v["强度"] for v in votes if v["术"] == "六爻"), "中"),
             "置信": conf, "降级": degrade,
@@ -691,12 +726,17 @@ def judge_multi(multi):
                               _window_label(w) for w in SHIJIA[v["术"]]["覆盖"])})
 
     hold = _holding_advice(rows)
+    best_row = next((r for r in rows if r["窗名"] == hold["最优窗"]), rows[0])
+    clear_line = "；".join(f"{r['窗名']}{r['明确方向']}" for r in rows)
     return {
         "输入": multi["输入"],
         "窗口": rows,
         "时家": sj_sum,
         "风险汇总": risks,
         "适配持有期": hold,
+        "明确方向": best_row["明确方向"],
+        "明确结论": (f"最顺一档「{best_row['窗名']}」明确{best_row['明确方向']}；"
+                    f"五档明确涨跌：{clear_line}（卦象一眼结论，仅供参考）"),
         "该不该买": {
             "能回答": [
                 f"方向倾向：五档见上方矩阵——最顺是「{hold['最优窗']}」"
@@ -722,7 +762,8 @@ def summary_multi(multi, res, sector=""):
         mark = " ⚠降级" if r["降级"] else ""
         lines.append(f"    {r['窗名']:<8}  {r['方向']:<6}  {r['评级']}  {r['强度']}    "
                      f"{r['置信']}    {r['节点']}{mark}")
-        lines.append(f"      六爻 {r['六爻卦']}｜梅花 {r['梅花卦']}")
+        lines.append(f"      六爻 {r['六爻卦']}｜梅花 {r['梅花卦']}｜明确方向 {r['明确方向']}")
+    lines.append(f"  明确方向：{res['明确方向']}——{res['明确结论']}")
     sj = res["时家"]
     lines.append(f"  时家五术（{sj['占时']} 立盘，不按窗重起）：")
     lines.append(f"    · 小六壬：{sj['小六壬']['三宫']}，落{sj['小六壬']['落宫']} → {sj['小六壬']['方向']}")

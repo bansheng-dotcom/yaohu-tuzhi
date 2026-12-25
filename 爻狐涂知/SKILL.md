@@ -132,7 +132,7 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
 | 七政四余 | 星曜落宫、相位、果老 | 星命终身、流年、合婚 | 需出生年月日时+性别 |
 | 风水堪舆 | 八宅命卦、玄空飞星 | 阳宅坐向、流年方位、布局 | 需出生年+坐向+性别 |
 | 择日 | 建除黄道、神煞宜忌 | 婚嫁开业动土搬家等择吉 | 自动（当前日）+事项 |
-| 投资占验 | 方向、时间窗、风险信号、适配持有期 | 股票、基金、黄金、大宗商品趋势 | 自动（标的+市场+时间窗+占时指纹）+可铜钱；`--multi` 短线五分档一档一卦 |
+| 投资占验 | 明确看涨/看跌、方向、时间窗、风险信号、适配持有期 | 股票、基金、黄金、大宗商品、加密、美股趋势 | 自动（标的+市场+时间窗+占时指纹）+可铜钱；`--multi` 短线五分档一档一卦；`touzi-backtest` 离线历史校准 |
 | 相术 | 面相骨相、神气色 | 看相、识人 | 需照片/五官描述（无盘） |
 | 天文占 | 星象灾异、天人感应 | 大事星占 | 纯文本(无盘) |
 | 测字 | 拆字取义、十法六法 | 报字测事、测字问吉凶 | 需字（无盘） |
@@ -229,7 +229,7 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
 | 七政四余 | `docs/七政四余.md` | 星曜落宫、相位、果老 |
 | 风水堪舆 | `docs/风水堪舆.md` | 八宅命卦、玄空飞星 |
 | 择日 | `docs/择日.md` | 建除黄道、神煞宜忌 |
-| 投资占验 | `docs/投资占验.md` | 方向、时间窗、风险信号、五分档矩阵与六术分工 |
+| 投资占验 | `docs/投资占验.md` | 明确涨跌、方向、时间窗、风险信号、五分档矩阵、六术分工、离线历史校准 |
 | 相术 | `docs/相术.md` | 面相骨相、神气色 |
 | 天文占 | `docs/天文占.md` | 星象灾异、天人感应 |
 | 测字 | `docs/测字.md` | 拆字取义、十法六法 |
@@ -247,44 +247,48 @@ description: 爻狐涂知（中国传统术数占卜）。当用户要起卦、�
 
 ### 投资分析·对话流程（数据层增强）
 
-用户问股票 / 基金 / 黄金 / 大宗等「趋势、方向、能不能拿」时，走投资占验，并**默认接入真实行情**做交叉验证。这是本技能唯一带数据层的场景。
+用户问股票 / 基金 / 黄金 / 大宗 / 加密 / 美股等「趋势、方向、能不能拿」时，走投资占验，并**默认接入真实行情**做交叉验证。这是本技能唯一带数据层的场景。输出里**从卦象直接给明确「看涨 / 看跌」**，再附时间窗、风险信号与适配持有期；明确涨跌只是方向，不是价格。
 
 **1. 标的识别 → 市场映射**
 - A 股个股（6 位代码或名称）→ `--market a`
 - ETF / 场内基金（5 开头 / 1 开头）→ `--market etf`
 - 黄金（黄金 ETF 518880、上海金、金价）→ `--market gold`
-- 加密 / 海外 → 暂无行情数据源，仅纯术数推演（会标注「未接入行情」）
+- 加密资产（BTC / ETH / 比特币等）→ `--market crypto`（Binance 公共 K 线）
+- 海外市场（美股 AAPL / TSLA / NVDA 等）→ `--market overseas`（新浪美股/东财美股）
 - 时间窗缺省用 `1w`，用户说「短线/这周」→ `1w`，「一个月」→ `1m`，「几天」→ `3d`
 
 **2. 起盘命令（必须先跑，取输出再解读）**
 ```bash
-python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2w|1m|3m> --with-data
+python scripts/cast.py touzi <标的> --market <a|etf|gold|crypto|overseas> --window <1d|3d|1w|2w|1m|3m> --with-data
 ```
-加 `--register` 可把本次方向预测登记进后验池（到期自动回填，用于校准准确率）。
+加 `--multi`（或 `--windows 3d,1w,2w,1m,3m`）一次起五档（一档一卦，+时家五术）；加 `--register` 可把本次方向预测登记进后验池（到期自动回填，用于校准准确率）；加 `--out <前缀>` 自动出厚解读报告（达金标门）。
 
 **3. 解读时必须覆盖三段**
 - **行情事实锚点**：当前价、近 5/20 日涨跌、均线状态——这是已发生的事实，先陈述
-- **术数推演**：六爻 + 梅花的方向、评级、风险信号
+- **术数推演**：六爻 + 梅花（+时家五术）的方向、评级、风险信号、**明确看涨/看跌**
 - **数据交叉验证**：数据侧与术数侧「一致 / 冲突 / 中性」；冲突时必须以事实为准并标注「仅供参考」
 
 **4. 支持的追问**（同一标的或跨标的）
 - 换时间窗：重跑 `--window 1m`
 - 对比多标的：分别起盘，横向对比方向与数据侧
 - 只看技术面 / 只看卦象：从输出里摘取对应段
-- 查后验：`python scripts/cast.py touzi-check` 看历史预测命中情况
+- 查后验：`python scripts/cast.py touzi-check` 看历史预测命中情况（回填后自动打印向前样本进度）
+- 向前进度：`python scripts/cast.py touzi-progress [--json]`（已裁决/待到期/排除模拟、距 30/100 目标差距、按窗口/资产分布、待到期估算、盘后登记与缺明确方向体检；真实样本 <30 条继续写「准确率未知，仅供文化参考」）
+- 离线校准：`python scripts/cast.py touzi-backtest <标的> --windows 3d,1w,1m --start ... --end ...`（历史回放 + 随机/多数类基线，样本<30 条明确写「准确率未知，仅供文化参考」）
+- 校准评估：`python scripts/cast.py touzi-calibrate --source offline|forward|all --assets 600519:a,518880:etf --windows 1w --split holdout:0.3 --experiment confidence,data-filter,risk-volatility`（分桶 + 95%CI + 二项检验 + Brier/ECE + 置信度校准/数据过滤A/B/风险信号vs前向波动实验；offline 与 forward 分栏不合并；只做统计不改方向规则，<30 条强制告警；预注册协议见 `docs/投资占验_校准协议.md`）
 
 **5. 硬边界（对话中任何情况下都不得越过）**
-- 不出买卖点、目标价、涨跌幅预测、仓位、收益金额
+- 不出买卖点、目标价、涨跌幅预测、仓位、收益金额；明确涨跌只到「看涨 / 看跌」，不含幅度
 - 不说「买入 / 卖出 / 加仓 / 满仓 / 梭哈」
 - 数据侧只做方向交叉验证与事实锚点，**不构成投资建议**
-- 每次结论末尾附：「以上属传统术数文化研习 + 公开行情数据的交叉参考，不构成投资建议」
+- 每次结论末尾附：「以上属传统术数文化研习 + 公开行情数据的交叉参考，另含明确涨跌判断，仅供参考，不构成投资建议，据此操作风险自担」
 - 拉不到行情时明确说「未获取到行情数据，以下为纯术数推演」，不得编造价格
 
 ## 五、起盘与依赖（scripts/cast.py，必须先跑）
 
 - 起盘这一步**必须用脚本**，输出本卦/互卦/变卦/动爻/体用/四柱/大运/四课三传/八门九星/太乙落宫等确定性结果。
 - **六爻默认路径**：直接跑 `python scripts/cast.py liuyao ...` 内置离线摇卦装卦（纯标准库，不依赖网络）；云端 `python scripts/liuyao_mcp_client.py`（王虎应体系）**仅作辅助复核与理法检索**，连不上就跳过，无需提示降级。
-- **依赖**（见 `requirements.txt`）：核心 `pip install lunar_python`；排盘与出图 `ephem cn2an bidict drawsvg py-iztro`；投资占验行情层可选 `akshare pandas numpy`（未装时自动降级为纯术数推演）。
+- **依赖**（见 `requirements.txt`）：核心 `pip install lunar_python`；排盘与出图 `ephem cn2an bidict drawsvg py-iztro`；投资占验行情层可选 `akshare pandas numpy`（未装时自动降级为纯术数推演；加密资产走标准库直连 Binance 公共 K 线，不依赖 akshare 的加密接口）。
   - 梅花易数/小六壬：农历换算走 `lunar_python`（`Solar.fromYmd(...).getLunar()`，缺失时退用公历并打印警告）；六爻：**默认纯内置**，可选 `scripts/liuyao_mcp_client.py` 以 STDIO 拉起 `liuyao-mcp` 做辅助校验。
   - 八字：`lunar_python`。
   - 紫微运限：`py-iztro`（`libs/pan/ziwei_horoscope.py`；`libs/pan/zhiwei.py` 自写命盘/飞星不依赖它，py-iztro 仅用于流年流月流日流时运限 + 对照校验）。
@@ -304,7 +308,7 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
   - `python scripts/cast.py events <年 月 日 时 性别> [经度] --future N`：命理三术**事件级**前事反推 + 后事预测——三通道并列展示（年份 + 事件标签 + 证据链 + 共振强度 ★高 ☆中 ·低，分歧标 ⚠），`--json` 双轨供回测程序消费。详见 `docs/前事反推事件级升级方案.md`。
 - 各术具体起盘命令见 `docs/` 对应文档「起盘」节。
 
-**`cast.py` 子命令总览（以 `python scripts/cast.py --help` 为准，共 34 条）**：
+**`cast.py` 子命令总览（以 `python scripts/cast.py --help` 为准，共 37 条）**：
 
 | 术 | 子命令 |
 |---|---|
@@ -317,7 +321,7 @@ python scripts/cast.py touzi <标的> --market <a|etf|gold> --window <1d|3d|1w|2
 | 紫微 | `zhiwei`、`zhiwei-liunian`、`zhiwei-yanqian` |
 | 七政四余 | `qizheng`、`qizheng-liunian` |
 | 风水 / 择日 | `fengshui` / `zeri`、`zeri-month` |
-| 投资占验 | `touzi`、`touzi-check` |
+| 投资占验 | `touzi`、`touzi-check`、`touzi-progress`（向前后验池进度）、`touzi-backtest`（离线历史校准）、`touzi-calibrate`（校准评估：分桶/CI/p 值/切分） |
 | 命理三术事件级 | `qianshi`、`events`（三通道独立）、`yuanqu`、`event-rules` |
 | 射覆 / 失物寻人 | `shefu <liuren\|meihua\|miaogong>` / `shiwu <xiaoliuren\|liuyao\|jinkoujue>` |
 

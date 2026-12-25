@@ -1,4 +1,4 @@
-name: "CI"
+﻿name: "CI"
 
 on:
   push:
@@ -49,6 +49,14 @@ jobs:
 
       - name: 投资占验（确定性起卦 / 一标的一卦 / 越界拦截）
         run: python tests/touzi_regression.py
+      - name: touzi calibration regression
+        run: python tests/touzi_calibration_regression.py
+      - name: touzi calibration v2 regression
+        run: python tests/touzi_calibration_v2_regression.py
+      - name: touzi forward flow regression
+        run: python tests/touzi_forward_flow_regression.py
+      - name: touzi p2 experiments regression
+        run: python tests/touzi_p2_experiments_regression.py
 
       - name: 用神表覆盖率与出处回查
         run: python tests/yongshen_coverage_regression.py

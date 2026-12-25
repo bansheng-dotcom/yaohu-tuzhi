@@ -21,7 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CI = [
     "architecture_test.py", "doc_path_test.py", "regression_test.py",
     "review_structured_regression.py", "gatewrap_regression.py", "gold_regression.py",
-    "touzi_regression.py", "yongshen_coverage_regression.py", "judge_modules_regression.py",
+    "touzi_regression.py", "touzi_calibration_regression.py", "touzi_calibration_v2_regression.py",
+    "touzi_forward_flow_regression.py", "touzi_p2_experiments_regression.py",
+    "yongshen_coverage_regression.py", "judge_modules_regression.py",
     "duanyu_regression.py", "diagnostics_regression.py", "outcome_loop_regression.py",
     "reasoning_chain_regression.py", "report_regression.py",
 ]

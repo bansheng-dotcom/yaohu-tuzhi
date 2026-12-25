@@ -133,12 +133,33 @@ def main():
 
     from util import report as rp
     from util import touzi_report
+    print("[明确涨跌] 卦象明确给看涨/看跌（仅供参考，不含价位幅度）")
+    ok("多窗每档明确方向非看涨即看跌",
+       all(r.get("明确方向") in ("看涨", "看跌") for r in mr["窗口"]),
+       str([r.get("明确方向") for r in mr["窗口"]]))
+    ok("多窗顶层明确方向与结论", mr.get("明确方向") in ("看涨", "看跌")
+       and "明确" in (mr.get("明确结论") or ""))
+    ok("多窗摘要含明确方向", "明确方向：" in text_m)
+    res_one = _silent(tj.judge, p1)
+    ok("单窗明确方向非看涨即看跌", res_one.get("明确方向") in ("看涨", "看跌"))
+    s_one = _silent(tj.summary, p1, res_one)
+    ok("单窗摘要含明确方向", "明确方向：" in s_one)
+    ok("明确方向函数破平有效",
+       tj.clear_verdict(0.0, 60, "震荡") == "看涨" and tj.clear_verdict(0.0, 40, "震荡") == "看跌")
     import tempfile
     tmp1 = tempfile.mkdtemp(prefix="touzi_spec_")
     md_p, html_p, hits = touzi_report.emit(m, mr, "", os.path.join(tmp1, "q"))
     md_r = open(md_p, encoding="utf-8").read()
     html_r = open(html_p, encoding="utf-8").read()
     ok("报告含时间窗矩阵", "时间窗矩阵" in md_r and 'class="tz-windows"' in html_r)
+    ok("报告含校准状态（必读）与规则置信未校准",
+       "校准状态（必读）" in md_r and "规则置信（未校准）" in md_r
+       and "校准状态" in html_r and "规则置信（未校准）" in html_r)
+    ok("矩阵表头标明置信未校准", "置信（规则·未校准）" in md_r)
+    ok("时间窗矩阵每档都带明确涨跌（看涨/看跌·五档）",
+       len(re.findall(r'class="tz-win-dir[^"]*">(?:看涨|看跌)·', html_r)) == 5,
+       str(re.findall(r'class="tz-win-dir[^"]*">([^<]+)<', html_r)))
+    ok("矩阵卡六爻/梅花无嵌套加粗", 'tz-win-row"><i>六爻</i><b><b>' not in html_r)
     ok("报告含逐窗解读", "逐窗解读" in md_r and 'class="tz-streams' in html_r)
     ok("报告含术法分工", "分工加权" in md_r and "六术并列" in md_r)
     ok("报告含投资占卜白话章", "先说清三件事" in md_r and 'class="tz-meta"' in html_r)

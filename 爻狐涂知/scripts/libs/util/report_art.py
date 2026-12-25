@@ -2118,8 +2118,12 @@ def finalize_html(html_text):
     return t
 
 
-def audit_leaks(html_text):
-    """检查正文可见文本中的代码残留（不含 appendix trace）。返回命中列表。"""
+def audit_leaks(html_text, allow_latin=False):
+    """检查正文可见文本中的代码残留（不含 appendix trace）。返回命中列表。
+
+    allow_latin=True 时放行英文字母残留检查：投资占验的标的名（如 BTC、AAPL、ETF）
+    本身就是面向用户的合法输入，不属于代码残留；其余残留项仍照常拦截。
+    """
     if BeautifulSoup is None:
         return ["缺少 beautifulsoup4"]
     soup = BeautifulSoup(html_text, "html.parser")
@@ -2135,7 +2139,7 @@ def audit_leaks(html_text):
             c.get_text("", strip=True)[:30] for c in codes[:5]))
     text = body.get_text("\n", strip=True)
     latin_text = text.replace("YAOHU TUZHI", "").replace("YAOHU", "").replace("TUZHI", "")
-    for pat, label, tgt in (
+    rules = [
         (r"\bF\d{1,3}\b", "F编号", text),
         (r"\bR-[A-Z]{2,}", "规则编号", text),
         (r"\b(?:Det|Sto|Und)\b", "Det/Sto/Und", text),
@@ -2147,7 +2151,10 @@ def audit_leaks(html_text):
         (r"原文原文", "原文重复残留", text),
         # 只拦截“英文词组/代码残留”；表格里合法的单字母列头（A–H）与「A股」等不计
         (r"[A-Za-z]{2,}", "英文字母残留", latin_text),
-    ):
+    ]
+    if allow_latin:
+        rules = [r for r in rules if r[1] != "英文字母残留"]
+    for pat, label, tgt in rules:
         ms = list(re.finditer(pat, tgt, flags=re.I))
         if ms:
             hits.append(f"{label} x{len(ms)}: " + " / ".join(
@@ -2396,10 +2403,12 @@ def _css_text(soup):
     return "\n".join(s.get_text() for s in soup.find_all("style"))
 
 
-def audit(html_text, soup=None):
+def audit(html_text, soup=None, allow_latin=None):
     """审计渲染覆盖：裸列表、裸表、Art 组件、样式注入。
 
     `soup` 可由调用方传入已解析的 BeautifulSoup，避免重复解析同一份 HTML。
+    `allow_latin=None` 时按正文 data-shufa 自动判断：投资占验的标的名可为 BTC/AAPL 等字母代码，
+    放行「英文字母残留」这一项；其余术法仍照旧拦截。
     """
     if BeautifulSoup is None:
         return {"ok": False, "error": "缺少 beautifulsoup4"}
@@ -2428,7 +2437,9 @@ def audit(html_text, soup=None):
     art_nodes = body.select("[data-art]")
     css = _css_text(soup)
     shufa = body.get("data-shufa") or ""
-    leaks = audit_leaks(html_text)
+    if allow_latin is None:
+        allow_latin = ("投资占验" in shufa) or (shufa.strip().lower() == "touzi")
+    leaks = audit_leaks(html_text, allow_latin=allow_latin)
     uncovered = _uncovered_top_blocks(body)
     fallback = body.select(".art-fallback")
     inconsistent = []

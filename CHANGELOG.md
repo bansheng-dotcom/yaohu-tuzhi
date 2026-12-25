@@ -1,5 +1,124 @@
 # CHANGELOG
 
+## [1.28.0] - 2026-12-25
+
+### 新增：报告校准状态与置信降级、时家五术缓存提速、风险信号 vs 前向波动实验（预注册 H2）
+
+- **报告「校准状态（必读）」**：
+  - 新增快照 `design-system/touzi_calibration_status.json`（离线 181 条：三态 27.6% vs 随机 33.3%、明确涨跌 48.1% vs 随机 50.0%；置信校准证据不足；数据过滤无显著增益；风险波动实验不成立）；
+  - `touzi_report.calibration_banner()` 读取快照并写入报告「0.0 校准状态（必读）」与卷首；明确「尚无证据优于随机基线，仅供文化参考；未达 30 条真实向前样本前不对准确率做任何保证」。
+- **置信降级展示**：2.1 矩阵与 7.1 断语表头改为「置信（规则·未校准）」；2.1 新增「置信说明」段；2.2 主判窗置信改「规则置信·未校准」；0.0 明示置信标签不代表实际命中率；`touzi_regression` 增断言守护。
+- **时家五术缓存提速**：`pan.touzi.cast_shijia` 按「占时（分钟）+ 地分」缓存（`shijia_cache_info / clear_shijia_cache`），批量离线校准跨资产/多窗口复用；181 条 5 资产 × 1w 非重叠回放耗时 **1056.3s → 663.8s（约 1.6×）**，缓存 hits=84 / misses=97 / size=97。
+- **实验 C · 风险信号 vs 前向波动（`--experiment risk-volatility`）**：
+  - `historical_backtest` 样本新增 `风险信号`（六冲之卦/官鬼发动/兄弟发动/用神月破/用神旬空/应克世）与 `前向波动`（窗口期逐日 |涨跌幅| 平均值，仅用收盘、防未来）；
+  - 置换检验 2000 次双侧、种子 42、7 项 Bonferroni 校正；输出每组均值/中位/差值/置换 p/校正 p 与结论；
+  - **实跑 181 条结论：不成立**——7 项信号组前向波动均未高于无信号组（六冲 0.0105 vs 0.0123、官鬼 0.0120 vs 0.0121、兄弟 0.0116 vs 0.0124、月破 0.0112 vs 0.0122、旬空 0.0108 vs 0.0124、应克世 0.0125 vs 0.0120、任一风险 0.0117 vs 0.0131），置换 p 0.279～0.915、校正 p 均 1.0；
+  - 修复 `permutation_mean_diff_p` 两组样本不等时的归一化错误（第二组均值错除 `na+nb`）；增不等样本组/零差异回归断言并重算；报告落盘 `workplace/report/touzi_calibration_riskvol_5assets_1w_20261225.json/.txt`。
+- **真实向前样本**：为 5 个观察标的（600519、000001、518880、BTC、AAPL，1w）同一占时登记 5 条真实向前预测（`O-20261225-01..05`，pending）；`touzi-progress` 已裁决 0 / 待到期 5 / 距 30 条还差 30。
+- **文档、版本**：`docs/投资占验.md` 新增 P3 实施记录；`docs/投资占验_校准协议.md` 新增实验 C 预注册；`SKILL.md` 补 `risk-volatility`；版本 1.27.0 → 1.28.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.27.0] - 2026-12-25
+
+### 新增：投资占验校准实验 P2（置信度校准 + 数据过滤 A/B）与预注册协议
+
+- **预注册协议文档**：新增 `docs/投资占验_校准协议.md`（模板 + P2 两条实验假设/判定/处理规则/纪律清单）。
+- **`touzi-calibrate --experiment confidence,data-filter`**（`calibration.py` 新增，只测不改方向规则）：
+  - **实验 A · 置信度校准**：Cochran-Armitage 趋势检验 + 高低组 Fisher 精确检验（纯标准库）；样本外只在测试集判定（无切分标「探索性」）；每组明确样本 <5 → 证据不足；不严格单调 → 不成立；单调且趋势 p<0.05 + Fisher p<0.05 → 成立（显著）；输出各组命中率/CI、Brier/ECE、建议（不足/不成立时展示层标「规则置信（未校准）」或合并等级，禁止宣传高置信=更准）。`CONF_PROB` 映射固定不回调。
+  - **实验 B · 数据过滤 A/B**：预注册规则 B1——术数三态方向与「短周期趋势」冲突时，三态转震荡、明确方向跟随短周期趋势；配对 McNemar 精确检验；样本 <30 / 冲突 0 / 缺趋势字段 → 证据不足；B 显著改善时结论注明「归因行情过滤层，非术数准确率提升」，否则「无显著增益（不启用）」。
+  - `historical_backtest` 样本新增 `短周期趋势` 字段（`backtest._short_trend`：只用 T-1 及更早收盘，T-1 收盘>MA5>MA10 → 偏涨、反向 → 偏跌、否则震荡；防未来函数）；`touzi-backtest` 原有字段/行为不变。
+  - 修复 `parse_asset_specs` 传逗号字符串被按字符遍历的问题（`--assets "600519:a,518880:etf"`）。
+  - 文本报告新增「实验 · 置信度校准」「实验 · 数据过滤 A/B」两节。
+- **测试**：新增 `tests/touzi_p2_experiments_regression.py`（42/42，全 mock）覆盖 Fisher / Cochran-Armitage / McNemar、置信度成立/不成立/证据不足/样本外判定、数据过滤有增量（归因行情过滤层）/无冲突/缺趋势/小样本、`_short_trend` 无未来函数、`--experiment` 接入与未知实验告警、parse_asset_specs 字符串；纳入 `tests/run_all.py` CI 组与 `.github/workflows/ci.yml`。
+- **实测 smoke（600519 1w 14 条，非重叠）**：三态 64.3%（CI 38.8%~83.7%，p=0.0209）、明确 50.0%、Brier 0.268/ECE 0.154；置信度实验测试集 4 条 → 证据不足；数据过滤冲突 3 条、样本 <30 → 证据不足；均按预期提示「样本不足 30 条：准确率未知，仅供文化参考」。
+- **文档与版本**：`docs/投资占验.md` 新增「P2 实施记录」；升级方案「实施状态」更新 P2 已完成；`SKILL.md` 校准评估命令补 `--experiment` 与协议文件；版本 1.26.0 → 1.27.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.26.0] - 2026-12-25
+
+### 新增：投资占验向前样本日常流程 P1（`touzi-progress` / `touzi-check` 进度 / forward 校准接入）
+
+- **新增命令 `cast.py touzi-progress [--json]`**（`scripts/libs/data/calibration.py::forward_progress / format_progress`，schema `touzi-progress-v1`）：
+  - 真实池汇总：已裁决 / 可判 / 待到期 / 排除模拟（`sim=true` 不计入真实证据），按窗口 / 按资产分布；
+  - 目标差距：最低 30 条、建议 100 条，各还差多少；状态分档（无样本 / <30 准确率未知 / 30–99 统计仍不稳定 / ≥100 可做样本外校准）；
+  - 待到期明细：登记日、窗口天数、已过约交易日、剩余约交易日（A股/ETF/黄金按工作日、加密按自然日；明确标注为估算，以 `touzi-check` 实际回填为准）；
+  - 数据体检：A/ETF 盘后登记（≥15:00，基期取当日收盘，仅标注不改口径）、缺 `timing.明确方向` 的旧记录条数（不反推）、已排除模拟条数；附「下一步」提示。
+- **`touzi-check`**：回填后自动打印一行向前样本进度（已裁决 / 待到期 / 距 30 条差多少 / 状态与警告），只读附加，不影响回填结果。
+- **`touzi-calibrate --source forward`**：报告新增 `进度` 字段，文本版顶部打印「向前样本进度」。
+- **`load_forward_samples`**：新增 `注册时点 / 盘后登记 / 窗口天数` 字段与 `missing_clear / after_close` 统计；旧记录兼容。
+- **未改**：方向规则、报告渲染与 `touzi-backtest` 行为不变。
+- **测试**：新增 `tests/touzi_forward_flow_regression.py`（34/34，全 mock）覆盖登记写入明确方向/降级、`auto_check` 回填→向前解析、`forward_progress` 空池/混合池/30·100 门槛/待到期估算/数据体检、进度接入 forward 报告；纳入 `tests/run_all.py` CI 组与 `.github/workflows/ci.yml`。
+- **文档**：`docs/投资占验.md` 新增「P1 实施记录」；升级方案「实施状态」更新 P1 已完成；`SKILL.md` 子命令 36 → 37 条并补 `touzi-progress` 与日常流程。
+- **版本**：1.25.0 → 1.26.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.25.0] - 2026-12-25
+
+### 新增：投资占验校准评估 P0 —— `cast.py touzi-calibrate`
+
+- **新增模块**：`scripts/libs/data/calibration.py`（纯标准库，复用 `backtest.historical_backtest` 与 `outcome`）：
+  - 统计工具：`wilson_ci(k,n)`（Wilson 95% CI）、`binom_p_two_sided(k,n,p0)`（精确二项检验双侧 p 值）、`_brier_ece`（预注册置信映射 高 0.65 / 中 0.55 / 低 0.45 / 已降级 0.40 / 未知 0.50，不按结果反调）。
+  - 样本采集：`collect_offline_samples`（多标的×多窗口，默认 `non_overlap=True`：同标的同窗口步长 ≥ 该窗口交易日数）；`load_forward_samples`（读 `outcomes.jsonl`，排除 `sim=true`，区分 pending/已裁决，旧记录缺「明确方向」时 `明确命中=None`）。
+  - 分桶：`confidence / degraded / window / asset / market / regime`；切分：`split_samples('holdout:0.3' | 'walk-forward:3')`；汇总 `summarize_calibration` 输出 `schema=touzi-calibration-v1`（总体 + 分桶 + 校准 + 切分 + 警告 + 样本），`format_calibration` 输出可读表；`--source all` 输出 `touzi-calibration-bundle-v1`（offline / forward 分栏，不合并）。
+  - 告警：样本 =0、<30 条（「准确率未知，仅供文化参考」）、30–99 条（统计仍不稳定）；forward 空池提示尚未登记。
+- **新增命令**：`cast.py touzi-calibrate`（`--source offline|forward|all`、`--assets code:market,...`、`--market`、`--windows`、`--start/--end/--step/--hour`、默认非重叠 / `--allow-overlap`、`--bucket`、`--split holdout:0.3|walk-forward:3`、`--protocol-id`、`--json`）。
+- **向前登记增强**：`backtest.register_prediction` 写入 `timing.明确方向` 与 `timing.降级`（`--multi` 逐档传降级标记），供 forward 校准解析；旧记录兼容。
+- **未改**：`judge/touzi.py` 方向/权重/降级规则零改动；`touzi-backtest` 输出与行为不变。
+- **测试**：新增 `tests/touzi_calibration_v2_regression.py`（46/46，全 mock）覆盖 Wilson CI、二项检验、Brier/ECE、分桶、holdout / walk-forward、非重叠步长、向前样本解析（排除 sim / pending）、空池告警与 JSON 序列化；已纳入 `tests/run_all.py` CI 组与 `.github/workflows/ci.yml`。
+- **文档**：`docs/投资占验.md` 新增「P0 实施记录」；`docs/投资占验_准确率与置信度升级方案.md` 增「实施状态」（P0 已完成、P1/P2 待做）；`SKILL.md` 子命令总览 35 → 36 条并补 `touzi-calibrate`。
+- **版本**：1.24.2 → 1.25.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.24.2] - 2026-12-25
+
+### 新增：投资占验「准确率与置信度升级方案」文档（规划）
+
+- **新增文档**：`爻狐涂知/docs/投资占验_准确率与置信度升级方案.md`（v1.0）——把「如何提高置信度与准确率」落成可执行计划：
+  - 现状基线与结论：离线回放 5 标的 × 27 = 135 条，三态 33.3%（随机 33.3%）、有效 44.4%、明确涨跌 52.6%（随机 50%）、多数类基线 44.4%～66.7%；实盘向前后验 0 条；置信度标签未经校准；
+  - 设计红线：预注册、训练/验证/测试分离、offline 与 forward 分栏、不按回测反向调方向规则、不显著不宣称提升、<30 条强制告警、边界与免责不变；
+  - 分阶段：P0 评估骨架（新增 `touzi-calibrate`：非重叠采样 / 分桶 / Wilson CI 与二项检验 / Brier·ECE / holdout·walk-forward / JSON schema）；P1 向前后验闭环（`--register` + `touzi-check` 规范化，`--source forward` 统计）；P2 置信度校准与数据过滤对照实验（只测不改方向规则）；
+  - 附预注册协议模板（YAML）与现有可复现基线命令。
+- **同步**：`docs/投资占验.md` 末尾追加方案链接与摘要；未改动任何方向规则、行情层或报告渲染代码。
+- **验证**：`tests/doc_path_test.py` 通过（0 死引用）。
+- **版本**：1.24.1 → 1.24.2（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.24.1] - 2026-12-25
+
+### 修复：投资占验「五档时间窗矩阵」只显示五档方向、不显示明确涨跌
+
+- **问题**：`examples/html/12_投资占验.html` 金标里的 `.tz-windows` 时间窗矩阵卡片（用户浏览器框选处）逐档只显示「震荡 / 震荡偏强」这类五档方向，没有显示本次新增的「看涨 / 看跌」明确方向；且主判行六爻/梅花格出现 `<b><b>` 嵌套加粗。
+- **根因**：`util/touzi_report.draft_markdown` 的 2.1 矩阵表仍只写入旧 `方向` 字段，明确方向只出现在卷首与 2.2/3.x/7.1；`report_atlas._touzi` 的 2.1 转换器读取 `方向` 后原样输出，并对主判行整格加粗未做去重。
+- **修复**：
+  - 2.1 矩阵表头改为「方向（明确·五档）」，每档值改为 `明确涨跌·五档方向`（如 `看跌·震荡`、`看涨·震荡偏强`）；矩阵卡 `.tz-win-dir` 直接显示并按其显式方向着青玉/朱砂色。
+  - 主判行只加粗档位名（保留主判标识），不再整行加粗；`report_atlas._touzi` 对六爻/梅花格先去除 `<b>` 标签再做外层加粗，杜绝 `<b><b>` 嵌套。
+  - `util/touzi_report.build_payload._matrix` 同步输出 `明确涨跌·方向`，保持两套装配口径一致。
+- **测试**：`tests/touzi_regression.py` 新增 2 条断言（五档矩阵每档都带 `看涨/看跌·`、矩阵卡无嵌套加粗），重新实跑生成 `workplace/report/touzi_518880_20261225.{md,html}` 并过金标门。
+- **版本**：1.24.0 → 1.24.1（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
+## [1.24.0] - 2026-12-24
+
+### 投资占验：明确涨跌 + 自动报告达金标 + 离线历史校准 + 加密/美股数据源
+
+- **新增：卦象明确「看涨 / 看跌」**
+  - `judge/touzi.py` 新增 `clear_verdict(score, liu_score=None, mei_dir=None)`：综合分正→看涨、负→看跌，平局先看梅花方向、再看六爻评分破平；单窗 `judge()` 加 `明确方向`，多窗 `judge_multi()` 逐档加 `明确方向` 并在顶层给 `明确方向` / `明确结论`。
+  - `summary` / `summary_multi` / `pan_fact` / `pan_fact_multi` 同步输出明确涨跌；报告卷首、2.2 定案、逐窗解读、7.1 方向断语、11.2 问事解读、11.3 一句话总结均写明「明确看涨/看跌」，并在末尾保留「仅供参考，不构成投资建议」声明。
+  - 边界不变：仍不出买卖点、目标价、涨跌幅预测、仓位、收益金额、杠杆建议。
+- **修复：`--multi --out` 自动报告路径达金标（`touzi_regression` 69/69 全绿）**
+  - 重写 `util/touzi_report.draft_markdown`：14 段骨架 + 盘图 + 五档矩阵 + 逐窗六件套 + 8 篇原文正文（每篇五步，共 9 处引文 / 49 条逐句白话）+ 1.5/1.6/1.7 自检与引用落实 + 3.6/3.7 失败条件与五档读法 + 5.13 引文说明 + 11.1 术语表 14 条 + 11.4 读者自查 + 附一至附六五件套；F 总表扩到 29 项（决定 12 / 修正 9 / 刻度 6 / 取象 2，主/次两个影响谱各 ≥13/15 项）。
+  - 正文体量稳定 ≥2.15 万字，九大指标（art_quote / gl_row / h2 / h3 / point / source_p / verdict_card / pan_card / body_chars）与 260+ 专属类对齐 `examples/html/12_投资占验.html` 金标；A 股 / 黄金 / ETF / 海外 / 加密 7 组场景实测过门。
+  - `util/gold_minimum.py` 新增 `DYNAMIC_CLASS_PATTERNS`：投资占验的 `tz-cf-high/mid/low`、`tzv-bar--broken`、`tzv-hrow--*` 属卦象/置信状态色（数量随盘面数据变化），不作固定下限；其余结构与内容指标仍逐项 ≥ 金标，并重算 `design-system/gold_minimums.json`。
+  - `util/report_art.audit_leaks/audit` 支持 `allow_latin`（投资占验自动放行英文字母残留，使 BTC / AAPL 等合法标的名可通过；其余术法照旧拦截）。
+- **新增：投资离线历史校准 `cast.py touzi-backtest`**
+  - `data/backtest.py` 新增 `historical_backtest` / `summarize_samples` / `format_historical`：在历史交易日用确定性指纹回放起卦（不注入行情），对照窗口期真实涨跌给出三态命中率、有效命中率（部分命中折半）、明确涨跌二元命中率、分窗与总体统计，并给三态随机基线 1/3、多数类基线与明确涨跌随机基线 50%；样本不足 30 条明确提示「准确率未知，仅供文化参考」。
+  - 命令：`python scripts/cast.py touzi-backtest <标的> [--market ...] [--windows 3d,1w,1m] [--start/--end/--step/--hour] [--json]`；仅作离线校准，不替代 `--register` + `touzi-check` 向前登记后验。
+- **新增：加密资产与海外市场数据源**
+  - `data/sources.py` 新增 `fetch_crypto`（Binance 公共 K 线，`data-api.binance.vision` / `api.binance.com` 双域名，`normalize_crypto_symbol` 支持 BTC / 比特币 / BTC-USDT / BTCUSDT）与 `fetch_overseas`（新浪美股日线主源、东财美股备源）；`ROUTER` 接入 `crypto` / `overseas`，失败仍统一降级为纯术数推演。
+  - 实测：`BTC`（crypto，binance，90 根）与 `AAPL`（overseas，sina-us，62 根）拉取成功，`--with-data` 交叉验证链路可用。
+- **测试**
+  - `tests/touzi_regression.py` 增补 6 条明确涨跌断言（多窗/单窗/摘要/破平）→ 69/69。
+  - 新增 `tests/touzi_calibration_regression.py`（29/29，全程 mock 行情）覆盖三态归一、明确命中、汇总、历史回放、JSON 与无行情降级。
+  - `tests/data_market_regression.py` 更新市场路由断言（crypto/overseas 已接入、未知市场仍返回不可用）→ 26/26。
+  - `tests/gold_minimum_gate_test.py` 全绿（基线重算后无漂移）。
+- **文档与版本**
+  - `docs/投资占验.md` 新增「明确涨跌」「离线历史校准」「加密/海外数据源」「自动报告对齐金标与动态色签」章节；`SKILL.md` 同步市场范围、`touzi-backtest` 命令与明确涨跌说明；`README.md` 版本行同步。
+  - 版本：1.23.2 → 1.24.0（`VERSION` / `pyproject.toml` / `CITATION.cff` / `mcp_server.py` / `api_server.py` / `CLAUDE.md` / `README.md`）。
+
 ## [1.23.2] - 2026-12-24
 
 ### 梅花五卦盘卦名展示全名 + 字体排版重做

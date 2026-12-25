@@ -225,6 +225,25 @@ def _zeri_days(dt, n=5):
     return out
 
 
+# 时家五术缓存：同一占时（精确到分钟）+ 地分的盘完全相同；批量离线校准里
+# 多资产共用同一日期/占时，缓存后只算一次（纯函数结果，只读复用，不修改返回值）。
+_SHIJIA_CACHE = {}
+_SHIJIA_STATS = {"hits": 0, "misses": 0}
+_SHIJIA_CACHE_MAX = 1024
+
+
+def shijia_cache_info():
+    """时家五术缓存统计（hits / misses / size），供校准提速与回归测试核对。"""
+    return {"size": len(_SHIJIA_CACHE), "hits": _SHIJIA_STATS["hits"],
+            "misses": _SHIJIA_STATS["misses"]}
+
+
+def clear_shijia_cache():
+    """清空时家五术缓存（测试或长进程释放内存用）。"""
+    _SHIJIA_CACHE.clear()
+    _SHIJIA_STATS.update({"hits": 0, "misses": 0})
+
+
 def cast_shijia(dt=None, difen=None):
     """起时家五术（小六壬 / 大六壬 / 奇门 / 金口诀 / 择日），供投资占验做当下气机的横向印证。
 
@@ -233,21 +252,33 @@ def cast_shijia(dt=None, difen=None):
     这五术的盘由「占时」（金口诀另加地分）决定，不含标的与周期。同一占时必然同盘：
     若为每个时间窗改一次时间再起，等于事后篡改起课时刻去凑结果，属自欺，也破坏可复现性。
     故五术在占时上各起一盘，再按「取象分工」映射到对应时间窗（映射见 judge.touzi.SHIJIA）。
+
+    缓存：同一占时（分钟）+ 地分的结果按纯函数缓存，批量离线校准可跨资产/窗口复用，
+    显著缩短大样本回放耗时；返回对象按只读约定使用。
     """
     from pan import liuren, qimen, jinkoujue, xiaoliuren
     import contextlib
     import io
 
     dt = dt or _dt.datetime.now()
+    key = (dt.strftime("%Y-%m-%d %H:%M"), str(difen) if difen is not None else None)
+    if key in _SHIJIA_CACHE:
+        _SHIJIA_STATS["hits"] += 1
+        return _SHIJIA_CACHE[key]
+    _SHIJIA_STATS["misses"] += 1
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):   # 四术起盘函数会打印，编排时旁路掉
         xlr = xiaoliuren.cast_detail(dt)
         lr = liuren.cast(dt)
         qm = qimen.cast(dt)
         jk = jinkoujue.cast(dt, difen)
-    return {"占时": dt.strftime("%Y-%m-%d %H:%M"),
-            "小六壬": xlr, "大六壬": lr, "奇门": qm, "金口诀": jk,
-            "择日": _zeri_days(dt, 5)}
+    result = {"占时": dt.strftime("%Y-%m-%d %H:%M"),
+              "小六壬": xlr, "大六壬": lr, "奇门": qm, "金口诀": jk,
+              "择日": _zeri_days(dt, 5)}
+    if len(_SHIJIA_CACHE) >= _SHIJIA_CACHE_MAX:
+        _SHIJIA_CACHE.clear()
+    _SHIJIA_CACHE[key] = result
+    return result
 
 
 def cast_multi(code, market="a", windows=None, dt=None, mode="auto", seed=None,

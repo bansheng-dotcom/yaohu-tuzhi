@@ -80,10 +80,17 @@ def main():
     std_gold = sources._standardize(df_gold, "sge", "gold")
     ok("黄金基准价→close", list(std_gold["close"]) == [801, 806])
 
-    print("[3/6] 未接入市场路由返回不可用")
-    r = market_data.get_kline("BTC", "crypto")
-    ok("crypto 无数据源 available=False", r["available"] is False)
-    ok("crypto reason 含说明", "暂无行情数据源" in (r["reason"] or ""))
+    print("[3/6] 市场路由与 symbol 规范化")
+    ok("路由含 crypto", "crypto" in sources.ROUTER)
+    ok("路由含 overseas", "overseas" in sources.ROUTER)
+    ok("BTC→BTCUSDT", sources.normalize_crypto_symbol("BTC") == "BTCUSDT")
+    ok("比特币→BTCUSDT", sources.normalize_crypto_symbol("比特币") == "BTCUSDT")
+    ok("btc-usdt→BTCUSDT", sources.normalize_crypto_symbol("btc-usdt") == "BTCUSDT")
+    # 仍未接入的市场 → 返回不可用，且 reason 说明已接入范围
+    r = market_data.get_kline("IF2612", "futures")
+    ok("未接入市场 available=False", r["available"] is False)
+    ok("未接入 reason 含说明", "暂无行情数据源" in (r["reason"] or ""))
+    ok("未接入 reason 列出 crypto/overseas", "crypto" in (r["reason"] or "") and "overseas" in (r["reason"] or ""))
 
     print("[4/6] 缓存命中跳过网络")
     fake = _make_df()

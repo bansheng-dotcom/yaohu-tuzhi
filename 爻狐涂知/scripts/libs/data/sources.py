@@ -9,6 +9,8 @@
 * 返回标准化 DataFrame：列固定 [date, open, high, low, close, volume]，date 升序。
 """
 import datetime as _dt
+import json
+import urllib.request
 
 COLS = ["date", "open", "high", "low", "close", "volume"]
 
@@ -195,9 +197,93 @@ def fetch_gold(code=None, lookback_days=60):
     return std
 
 
+_CRYPTO_ALIAS = {
+    "比特币": "BTCUSDT", "比特": "BTCUSDT", "btc": "BTCUSDT",
+    "以太坊": "ETHUSDT", "以太": "ETHUSDT", "eth": "ETHUSDT",
+    "bnb": "BNBUSDT", "sol": "SOLUSDT", "xrp": "XRPUSDT",
+    "doge": "DOGEUSDT", "ada": "ADAUSDT", "avax": "AVAXUSDT",
+    "dot": "DOTUSDT", "link": "LINKUSDT", "ltc": "LTCUSDT",
+}
+
+
+def normalize_crypto_symbol(code):
+    """加密标的规范化：BTC / 比特币 / BTC-USDT / BTCUSDT → BTCUSDT。"""
+    c = str(code or "BTC").strip()
+    if c.lower() in _CRYPTO_ALIAS:
+        return _CRYPTO_ALIAS[c.lower()]
+    if c in _CRYPTO_ALIAS:
+        return _CRYPTO_ALIAS[c]
+    s = c.upper().replace("/", "").replace("-", "").replace("_", "")
+    if s.endswith("USDT"):
+        return s
+    if s in ("BTC", "ETH", "BNB", "SOL", "XRP", "DOGE", "ADA", "AVAX", "DOT", "LINK", "LTC"):
+        return s + "USDT"
+    return s
+
+
+def fetch_crypto(code, lookback_days=60):
+    """加密资产日线（Binance 公共 K 线接口，备用域名自动切换）。
+
+    akshare 未提供加密日线历史，故直连交易所公开行情端点；全部失败抛 DataUnavailable，
+    由上层降级为纯术数推演。
+    """
+    import pandas as pd
+
+    sym = normalize_crypto_symbol(code)
+    limit = max(60, min(1000, int(lookback_days or 60) + 45))
+    errs = []
+    for host in ("https://data-api.binance.vision", "https://api.binance.com"):
+        url = f"{host}/api/v3/klines?symbol={sym}&interval=1d&limit={limit}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                rows = json.loads(r.read().decode("utf-8"))
+            if not rows:
+                raise DataUnavailable("Binance 返回空数据")
+            df = pd.DataFrame(rows, columns=["ot", "open", "high", "low", "close", "volume",
+                                             "ct", "qv", "n", "tb", "tq", "ig"])
+            df["date"] = pd.to_datetime(pd.to_numeric(df["ot"], errors="coerce"), unit="ms")
+            std = _standardize(df, "binance", kind="crypto")
+            cutoff = pd.Timestamp.now() - pd.Timedelta(days=lookback_days + 30)
+            return std[std["date"] >= cutoff].reset_index(drop=True)
+        except DataUnavailable as err:
+            errs.append(f"{host}: {err}")
+        except Exception as err:  # noqa: BLE001 — 网络/解析异常统一归一化
+            errs.append(f"{host}: {type(err).__name__}: {err}")
+    raise DataUnavailable("所有数据源均不可用 — " + " | ".join(errs))
+
+
+def fetch_overseas(code, lookback_days=60):
+    """海外市场（美股个股 / 美股 ETF）日线：主源新浪美股，备源东财美股。"""
+    import akshare as ak
+    import pandas as pd
+
+    raw = str(code or "").strip()
+    s, e = _date_window(lookback_days)
+
+    def _sina():
+        return ak.stock_us_hist_sina(symbol=raw.upper(), period="daily", adjust=""), "sina-us"
+
+    def _em():
+        return ak.stock_us_hist_em(symbol=raw, period="daily", start_date=s, end_date=e,
+                                   adjust=""), "em-us"
+
+    errs = []
+    for fn in (_sina, _em):
+        try:
+            df, src = _try(fn)
+            std = _standardize(df, src, kind="overseas")
+            cutoff = pd.Timestamp.now() - pd.Timedelta(days=lookback_days + 30)
+            return std[std["date"] >= cutoff].reset_index(drop=True)
+        except DataUnavailable as err:
+            errs.append(f"{fn.__name__}: {err}")
+    raise DataUnavailable("所有数据源均不可用 — " + " | ".join(errs))
+
+
 ROUTER = {
     "a": fetch_a_share,
     "etf": fetch_etf,
     "gold": fetch_gold,
-    # 其他市场暂未接入数据源，调用时由上层返回 DataUnavailable
+    "crypto": fetch_crypto,
+    "overseas": fetch_overseas,
 }

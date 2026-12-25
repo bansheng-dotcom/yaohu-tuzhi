@@ -11679,8 +11679,8 @@ def _touzi(soup):
             rating = strip_tags(_fget(fm, "评级")).strip()
             conf = strip_tags(_fget(fm, "置信")).strip()
             node = strip_tags(_fget(fm, "关键节点")).strip()
-            lq = _fget(fm, "六爻")
-            mh = _fget(fm, "梅花")
+            lq = re.sub(r"</?b>", "", str(_fget(fm, "六爻") or ""))
+            mh = re.sub(r"</?b>", "", str(_fget(fm, "梅花") or ""))
             if re.search(r"跌|偏弱|走弱", direc):
                 tone = "down"
             elif re.search(r"涨|偏强", direc):

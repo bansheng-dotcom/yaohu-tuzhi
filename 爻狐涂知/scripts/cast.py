@@ -10,9 +10,14 @@ bushu 起盘统一入口 —— 确定性排盘，避免手工算错。
   python cast.py meihua-zishu <字数>                  梅花易数·字占(后天触机)
   python cast.py meihua-duanfa <物卦> <方位卦>         梅花易数·端法后天起卦(物+方位)
   python cast.py xiaoliuren                          小六壬·月日时
-  python cast.py touzi <标的> [--market a|etf|gold] [--window 1d|1w|1m] [--windows 3d,1w,2w,1m,3m | --multi] [--mode auto|coin] [--seed N] [--sector 行业] [--with-data] [--register] [--out 报告前缀]
-                                                     投资占验(A股/基金/黄金): 六爻+梅花交叉, 只断方向/时间窗/风险; --multi 一档一卦(3日/1周/2周/1月/3月)+时家四术, --with-data 接入真实行情交叉验证, --register 登记后验预测, --out 出 md/html 报告
+  python cast.py touzi <标的> [--market a|etf|gold|crypto|overseas] [--window 1d|1w|1m] [--windows 3d,1w,2w,1m,3m | --multi] [--mode auto|coin] [--seed N] [--sector 行业] [--with-data] [--register] [--out 报告前缀]
+                                                     投资占验(A股/基金/黄金/加密/美股): 六爻+梅花交叉, 明确给看涨/看跌 + 时间窗/风险; --multi 一档一卦(3日/1周/2周/1月/3月)+时家四术, --with-data 接入真实行情交叉验证, --register 登记后验预测, --out 出 md/html 报告
   python cast.py touzi-check                         投资后验: 扫描到期预测, 自动拉行情回填四态裁决(命中/部分命中/未命中/未知)
+  python cast.py touzi-backtest <标的> [--market a|etf|gold|crypto|overseas] [--windows 3d,1w,1m] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--step 3] [--hour 10] [--json]
+                                                     投资离线历史校准: 历史交易日确定性回放起卦, 对照窗口期真实涨跌统计命中率与随机/多数类基线
+  python cast.py touzi-calibrate --source offline|forward|all [--assets 600519:a,518880:etf] [--market a] [--windows 3d,1w,1m] [--start/--end] [--step 3] [--allow-overlap] [--bucket confidence,window] [--split holdout:0.3|walk-forward:3] [--experiment confidence,data-filter,risk-volatility] [--protocol-id ID] [--json]
+                                                     投资占验校准评估(P0+P2): 分桶 + 95%CI + 二项检验 + Brier/ECE + 时间切分 + 置信度校准/数据过滤A/B/风险信号vs波动实验; 只测不改方向规则
+  python cast.py touzi-progress [--json]             投资占验向前样本进度(P1): 已裁决/待到期/距30·100目标差距/待到期估算/数据体检(盘后登记·缺明确方向·排除sim)
   python cast.py liuyao [求财|婚姻|...] [--seed N]      六爻·铜钱摇卦(含纳甲装卦; --seed 固定摇卦可重放)
   python cast.py bazi [年 月 日 时 分 秒 性别]        八字(默认当前, 性别1男0女, --zishi same|next 子时换日, --qianshi 追加前事反推段)
   python cast.py liuren                              大六壬
@@ -349,7 +354,7 @@ def main():
                 else:
                     for pan, row in zip(mpan["窗口"], mres["窗口"]):
                         sub = touzi_judge.judge(pan)
-                        _, msg = touzi_backtest.register_prediction(pan, sub)
+                        _, msg = touzi_backtest.register_prediction(pan, sub, degraded=row.get("降级"))
                         print(f"  后验登记（{row['窗名']}）：{msg}")
             if json_out:
                 print()
@@ -410,6 +415,142 @@ def main():
               f"回填 {report['filled']}，未到期跳过 {report['skipped']}，失败 {report['failed']}")
         for d in report["details"]:
             print(f"  · {d}")
+        # P1：回填后顺带给出向前样本池进度（只读；失败不影响回填结果）
+        try:
+            from data import calibration as cal
+            pg = cal.forward_progress()
+            print(f"【向前样本进度】已裁决 {pg.get('已裁决', 0)} 条｜待到期 {pg.get('待到期', 0)} 条"
+                  f"｜距最低 30 条还差 {pg.get('目标', {}).get('距最低还差', 0)} 条 —— {pg.get('状态')}")
+            for w in pg.get("警告") or []:
+                print(f"  ⚠ {w}")
+        except Exception:  # noqa: BLE001 — 进度摘要为附加信息，不影响 touzi-check 主流程
+            pass
+    elif cmd == "touzi-progress":
+        # P1：向前后验池只读进度摘要
+        try:
+            from data import calibration as cal
+        except Exception as e:  # noqa: BLE001
+            print(f"[向前样本进度] 校准模块不可用：{type(e).__name__}: {e}")
+            raise SystemExit(2)
+        rep = cal.forward_progress()
+        if json_out:
+            print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+        else:
+            print(cal.format_progress(rep))
+    elif cmd == "touzi-backtest":
+        # 投资离线历史校准：历史交易日确定性回放起卦 + 真实窗口涨跌 + 基线对照
+        touzi_backtest = _try_data_backtest()
+        if touzi_backtest is None:
+            print("[投资历史校准] 数据层未安装，无法校准")
+            raise SystemExit(2)
+        args = a[1:]
+        opts, code, i = {}, "", 0
+        while i < len(args):
+            x = args[i]
+            if x in ("--market", "--windows", "--window", "--start", "--end",
+                     "--step", "--hour") and i + 1 < len(args):
+                opts[x[2:]] = args[i + 1]
+                i += 2
+            else:
+                code = code or x
+                i += 1
+        if not code:
+            print("用法: cast.py touzi-backtest <标的> [--market a|etf|gold|crypto|overseas] "
+                  "[--windows 3d,1w,1m] [--start YYYY-MM-DD] [--end YYYY-MM-DD] "
+                  "[--step 3] [--hour 10] [--json]")
+            print("      在历史交易日上确定性回放起卦，对照窗口期真实涨跌，输出命中率与随机/多数类基线")
+            raise SystemExit(2)
+        ws = opts.get("windows") or opts.get("window") or "3d,1w,1m"
+        try:
+            step = int(opts.get("step", 3))
+            hour = int(opts.get("hour", 10))
+        except ValueError:
+            print("[投资历史校准] --step / --hour 需为整数")
+            raise SystemExit(2)
+        try:
+            rep = touzi_backtest.historical_backtest(
+                code, market=opts.get("market", "a"), windows=ws,
+                start=opts.get("start"), end=opts.get("end"), step=step, hour=hour)
+        except ValueError as e:
+            print(f"[投资历史校准] {e}")
+            raise SystemExit(2)
+        print()
+        if json_out:
+            print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+        else:
+            print(touzi_backtest.format_historical(rep))
+    elif cmd == "touzi-calibrate":
+        # 投资占验校准评估（P0）：分桶 + 95%CI + 二项检验 + Brier/ECE + 时间切分
+        try:
+            from data import calibration as cal
+        except Exception as e:  # noqa: BLE001
+            print(f"[投资校准] 校准模块不可用：{type(e).__name__}: {e}")
+            raise SystemExit(2)
+        args = a[1:]
+        opts, positionals, i = {}, [], 0
+        non_overlap = True
+        while i < len(args):
+            x = args[i]
+            if x in ("--source", "--assets", "--market", "--windows", "--window",
+                     "--start", "--end", "--step", "--hour", "--bucket", "--split",
+                     "--experiment", "--protocol-id") and i + 1 < len(args):
+                opts[x[2:]] = args[i + 1]
+                i += 2
+            elif x == "--allow-overlap":
+                non_overlap = False
+                i += 1
+            else:
+                positionals.append(x)
+                i += 1
+        source = opts.get("source", "offline").strip().lower()
+        if source not in ("offline", "forward", "all"):
+            print("[投资校准] --source 只支持 offline|forward|all")
+            raise SystemExit(2)
+        try:
+            step = int(opts.get("step", 3))
+            hour = int(opts.get("hour", 10))
+        except ValueError:
+            print("[投资校准] --step / --hour 需为整数")
+            raise SystemExit(2)
+        by = opts.get("bucket", "confidence,window")
+        protocol_id = opts.get("protocol-id", "")
+        experiments = opts.get("experiment", "")
+
+        def _run_offline():
+            specs = (opts.get("assets") or ",".join(positionals)).strip()
+            assets = cal.parse_asset_specs(specs, default_market=opts.get("market", "a"))
+            if not assets:
+                print("[投资校准] 离线校准需要标的：--assets 600519:a,518880:etf 或位置参数；"
+                      "只统计真实后验用 --source forward")
+                raise SystemExit(2)
+            samples, errors, meta = cal.collect_offline_samples(
+                assets, windows=opts.get("windows") or opts.get("window") or "1w",
+                start=opts.get("start"), end=opts.get("end"), step=step,
+                non_overlap=non_overlap, hour=hour)
+            meta["errors"] = errors[:10]
+            return cal.summarize_calibration(
+                samples, by=by, source="offline", protocol_id=protocol_id,
+                meta=meta, split_spec=opts.get("split"), experiments=experiments)
+
+        def _run_forward():
+            samples, meta = cal.load_forward_samples()
+            return cal.summarize_calibration(
+                samples, by=by, source="forward", protocol_id=protocol_id,
+                meta=meta, split_spec=opts.get("split"),
+                progress=cal.forward_progress(), experiments=experiments)
+
+        if source == "offline":
+            rep = _run_offline()
+        elif source == "forward":
+            rep = _run_forward()
+        else:
+            rep = {"schema": cal.BUNDLE_SCHEMA, "offline": _run_offline(),
+                   "forward": _run_forward()}
+        print()
+        if json_out:
+            print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+        else:
+            print(cal.format_calibration(rep))
     elif cmd == "bazi":
         a, _qs = _strip_flag(a, "--qianshi")
         args = [int(x) for x in a[1:]]

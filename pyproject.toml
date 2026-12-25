@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yaohu-tuzhi"
-version = "1.23.2"
+version = "1.28.0"
 description = "爻狐涂知：中国传统术数确定性起盘 + 典籍断卦（八字/紫微/六爻/六壬/奇门/梅花/太乙等）"
 readme = "README.md"
 requires-python = ">=3.11"

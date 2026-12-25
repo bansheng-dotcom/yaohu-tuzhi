@@ -31,7 +31,7 @@ def get_kline(code, market, period="daily", lookback_days=60):
 
     # 1. 未缓存的市场直接返回不可用
     if market not in sources.ROUTER:
-        result["reason"] = f"市场「{market}」暂无行情数据源（已接入：a/etf/gold）"
+        result["reason"] = f"市场「{market}」暂无行情数据源（已接入：a/etf/gold/crypto/overseas）"
         return result
 
     # 2. 缓存命中（未过期）
